@@ -1,5 +1,6 @@
 import { BOSSES, CHECKS, GRAMMAR_LESSONS, LABS, PACKS, RESCUES } from "@/lib/lessons-list";
 import { GRAMMAR_TRACK } from "@/content/curriculum";
+import PhraseRequest from "@/components/PhraseRequest";
 
 /**
  * Práctica: everything beside the twelve core modules. The placement check, the spoken checkpoints, the London Life
@@ -91,6 +92,22 @@ export default function Practice() {
         ))}
       </ul>
 
+      <h2>A tu medida</h2>
+      <ul className="links">
+        <li>
+          <a href="/playlist?min=15">
+            <strong>Lista de 15 minutos</strong>
+            <small>Lo que toca repasar, tu sonido más flojo y oído, cortado a 15 minutos (o a 5, o a 30).</small>
+          </a>
+        </li>
+        <li>
+          <a href="/practice/mias">
+            <strong>Mis frases</strong>
+            <small>Escribe las frases que tú necesitas (en español y en inglés) y practícalas como una lección.</small>
+          </a>
+        </li>
+      </ul>
+
       <h2>Jefes finales</h2>
       <p className="note">Seis minutos de frases difíciles para un solo hábito. Saca un 80 en todas y ese hábito es tuyo.</p>
       <ul className="links">
@@ -136,6 +153,8 @@ export default function Practice() {
           );
         })}
       </ol>
+
+      <PhraseRequest />
 
       <p className="note" style={{ marginTop: 24 }}>
         ¿Das clase? <a href="/tutor">Resultados de tus alumnos en diapositivas →</a>

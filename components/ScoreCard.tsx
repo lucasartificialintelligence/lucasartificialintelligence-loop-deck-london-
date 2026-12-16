@@ -6,6 +6,7 @@
 import { useState } from "react";
 import type { Attempt } from "@/lib/types";
 import { MISS_ES, whyMissed } from "@/lib/smart-coach";
+import { articulationTip } from "@/lib/growth";
 import { dtwAlign } from "@/lib/pitch";
 import { makeClip, wrap, type ClipPart } from "@/lib/clip";
 
@@ -128,6 +129,11 @@ export default function ScoreCard({ a, lessonTitle, onStar, starred }: { a: Atte
             {clip === "busy" ? "Creando vídeo…" : "Vídeo: Londres vs yo"}
           </button>
         )}
+        {a.scores.overall >= 60 && a.kind !== "tap" && a.kind !== "tap-ear" && (
+          <a className="btn ghost" target="_blank" rel="noreferrer" href={challengeLink(a)}>
+            Retar a un amigo
+          </a>
+        )}
         <button className="btn ghost" onClick={() => setRaw(!raw)}>
           {raw ? "Ocultar datos" : "Ver datos"}
         </button>
@@ -222,6 +228,8 @@ function Deductions({ a }: { a: Attempt }) {
   if (a.timing.wordsPerSec && a.timing.wordsPerSec < 1.5) rows.push(`Muy despacio: ${a.timing.wordsPerSec} palabras por segundo (lo natural, de 2 a 4)`);
   if (a.scores.rhythm !== null && a.scores.rhythm < 60) rows.push(`El ritmo no siguió al modelo (${a.scores.rhythm}%)`);
   for (const f of a.flags.slice(0, 2)) rows.push(f.note);
+  const tip = articulationTip(a.flags.map((f) => f.tag), missed);
+  if (tip) rows.push(tip);
   if (!rows.length) return null;
   return (
     <details className="deductions">
@@ -235,3 +243,13 @@ function Deductions({ a }: { a: Attempt }) {
   );
 }
 
+
+/**
+ * A WhatsApp challenge: the line and your score, no name and no voice. The link opens /reto with the same line for the
+ * friend to try.
+ */
+function challengeLink(a: Attempt): string {
+  const origin = typeof location === "undefined" ? "" : location.origin;
+  const url = `${origin}/reto?l=${encodeURIComponent(a.lessonId)}&s=${encodeURIComponent(a.segmentId.replace(/\.\d+$/, ""))}&n=${a.scores.overall}`;
+  return `https://wa.me/?text=${encodeURIComponent(`He sacado un ${a.scores.overall}% diciendo «${a.target}» con acento de Londres. ¿Me ganas? ${url}`)}`;
+}

@@ -23,7 +23,10 @@ export default function Insights() {
     const j = (await r.json()) as { total?: number; rows?: Insight[]; lost?: { lesson: string; segment: string; count: number }[]; matrix?: Matrix; error?: string };
     if (j.error) return setMsg(j.error);
     setData({ total: j.total || 0, rows: j.rows || [], lost: j.lost || [], matrix: j.matrix || null });
+    const q = (await (await fetch("/api/requests", { headers: { "x-studio-pin": pin } })).json().catch(() => ({}))) as { requests?: { text: string; context: string | null; created_at: string }[] };
+    setAsks(q.requests || []);
   };
+  const [asks, setAsks] = useState<{ text: string; context: string | null; created_at: string }[]>([]);
   const rows = data ? (byImpact ? [...data.rows].sort((a, b) => impact(b) - impact(a)) : data.rows) : [];
   const m = data?.matrix;
   const mMax = m ? Math.max(1, ...m.lessons.flatMap((l) => m.tags.map((t) => m.cell[l]?.[t] || 0))) : 1;
@@ -110,6 +113,21 @@ export default function Insights() {
             </section>
           )}
         </>
+      )}
+      {data && (
+        <section className="card">
+          <h3>Frases que piden los alumnos</h3>
+          {!asks.length && <p className="note">Ninguna todavía.</p>}
+          {asks.map((q, i) => (
+            <div key={i} className="seg">
+              <div>
+                <div>{q.text}</div>
+                {q.context && <small className="note">{q.context}</small>}
+              </div>
+              <small>{q.created_at.slice(0, 10)}</small>
+            </div>
+          ))}
+        </section>
       )}
       <section className="card">
         <h3>Qué practica cada módulo</h3>

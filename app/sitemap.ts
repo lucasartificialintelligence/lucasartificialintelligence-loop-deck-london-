@@ -1,0 +1,17 @@
+import type { MetadataRoute } from "next";
+import { ALL_LESSONS } from "@/lib/lessons-list";
+
+const PAISES = ["mexico", "colombia", "argentina", "uruguay", "peru", "chile", "venezuela", "ecuador", "bolivia", "republica-dominicana", "cuba", "espana"];
+
+/** Public pages for search engines: home, practice, the country pages and every lesson. */
+export default function sitemap(): MetadataRoute.Sitemap {
+  const base = (process.env.NEXT_PUBLIC_ENGLISH_URL || "https://lucasartificialintelligence-loop-de.vercel.app").replace(/\/$/, "");
+  return [
+    { url: `${base}/` },
+    { url: `${base}/practice` },
+    { url: `${base}/como-puntuamos` },
+    { url: `${base}/privacidad` },
+    ...PAISES.map((p) => ({ url: `${base}/para/${p}` })),
+    ...ALL_LESSONS.map((l) => ({ url: `${base}/lesson/${l.id}` })),
+  ];
+}

@@ -77,7 +77,7 @@ export default async function Home() {
       </ol>
       </details>
       <p className="note footer">
-        <a href="/privacidad">Privacidad</a> · <a href="/como-puntuamos">Cómo puntuamos</a> · <a href="/novedades">Novedades</a> · <a href="/sound-check">Prueba de sonido</a>
+        <a href="/privacidad">Privacidad</a> · <a href="/como-puntuamos">Cómo puntuamos</a> · <a href="/novedades">Novedades</a> · <a href="/sound-check">Prueba de sonido</a> · <a href="/para/mexico">Por países</a>
       </p>
     </>
   );

@@ -5,13 +5,16 @@
  */
 import { useEffect, useState } from "react";
 import { CORE_LESSONS } from "@/lib/lessons-list";
-import { moduleRows } from "@/lib/results";
-import { loadAttempts } from "@/lib/store";
+import { moduleRows, results } from "@/lib/results";
+import { loadAttempts, loadSettings } from "@/lib/store";
+import { CARRY_ES, DIALECT_WATCH } from "@/lib/smart-coach";
 import { WEEK_GOAL, weekSessions, weeksInARow } from "@/lib/streak";
 
 export default function Continue() {
   const [next, setNext] = useState<{ id: string; module: number; titleEs: string; first: boolean } | null>(null);
   const [week, setWeek] = useState<{ n: number; run: number } | null>(null);
+  // One thing to listen for today: the weakest habit so far, or the one this Spanish tends to bring, before any history.
+  const [cue, setCue] = useState<string | null>(null);
   useEffect(() => {
     const all = loadAttempts();
     const rows = moduleRows(all, CORE_LESSONS);
@@ -19,6 +22,8 @@ export default function Continue() {
     const pick = going ?? rows.find((r) => r.status === "next") ?? rows.find((r) => r.status !== "passed") ?? rows[0]!;
     setNext({ id: pick.id, module: pick.module, titleEs: pick.titleEs, first: !all.length });
     if (all.length) setWeek({ n: weekSessions(all), run: weeksInARow(all) });
+    const weak = (all.length ? results(all, CORE_LESSONS).weakTags[0] : undefined) ?? DIALECT_WATCH[loadSettings().flavour];
+    setCue(weak ? CARRY_ES[weak] : null);
   }, []);
   const n = next ?? { id: "l01", module: 1, titleEs: CORE_LESSONS[0]!.titleEs, first: true };
   return (
@@ -35,6 +40,7 @@ export default function Continue() {
           Antes de empezar: <a href="/sound-check">prueba tus auriculares y el micrófono (30 s)</a>. ¿Ya sabes algo de inglés? <a href="/lesson/placement">Prueba de nivel (1 minuto)</a>.
         </p>
       )}
+      {cue && <p className="cue">👂 {cue}</p>}
       {/* Four sessions a week, not every day: a missed day never breaks anything. */}
       {week && (
         <p className="note">

@@ -15,7 +15,8 @@ import { weakestSounds } from "./score";
 import { CALIBRATION } from "./calibration";
 
 type A = Attempt & { tags?: Tag[] };
-export type Goal = { name: string; pass: number };
+/** The learner's goal: a name, the pass mark they set, and optionally the date (a trip, an interview). */
+export type Goal = { name: string; pass: number; date?: string };
 export const DEFAULT_GOAL: Goal = { name: "mi objetivo", pass: CALIBRATION.goalPass };
 export const MODULE_PASS = CALIBRATION.modulePass;
 
@@ -175,7 +176,7 @@ export function slides(r: Results, tagEs: (t: Tag) => string): Slide[] {
 }
 
 /** The same picture, spoken by the Guide: nothing to read. Ends with one prompt on the weakest sound. */
-export function spokenBriefing(r: Results, tagEs: (t: Tag) => string, practice: PromptSegment | null): Lesson {
+export function spokenBriefing(r: Results, tagEs: (t: Tag) => string, practice: PromptSegment | null, extra?: { best?: { target: string; score: number } | null; delta?: number | null; daysLeft?: number | null }): Lesson {
   const m = r.meters;
   const next = r.modules.find((x) => x.status !== "passed");
   const say = (id: string, text: string) => ({ id, kind: "say" as const, voice: "guide" as const, lang: "es" as const, text });
@@ -183,6 +184,12 @@ export function spokenBriefing(r: Results, tagEs: (t: Tag) => string, practice: 
     say("b1", r.index === null ? "Todavía no tengo suficientes respuestas tuyas para darte una foto completa. Haz unas cuantas lecciones y vuelve." : `Escucha dónde estás ahora mismo. Tu preparación general es de un ${r.index} por ciento. Hablando con claridad, ${pc(m.speaking).replace("%", " por ciento")}; entendiendo inglés rápido, ${pc(m.ear).replace("%", " por ciento")}; ritmo y fluidez, ${pc(m.rhythm).replace("%", " por ciento")}; y control de hábitos, ${pc(m.habits).replace("%", " por ciento")}.`.replace(/—/g, "sin datos todavía")),
     say("b2", `Llevas ${r.passedCount} de doce módulos aprobados. ${next ? (next.status === "going" ? `El siguiente es el módulo ${next.module}, ${next.titleEs}: llevas un ${next.score} por ciento y te faltan ${next.pointsAway} puntos.` : `El siguiente es el módulo ${next.module}, ${next.titleEs}.`) : "Has aprobado todos. Ahora toca soltura en la calle."}`),
   ];
+  // Something to be proud of: the best line lately, and how far you've come since day one.
+  const proud: string[] = [];
+  if (extra?.best) proud.push(`Tu mejor frase de este mes: «${extra.best.target}», con un ${extra.best.score} por ciento.`);
+  if (extra?.delta !== null && extra?.delta !== undefined && extra.delta > 0) proud.push(`Desde tu primer día has subido ${extra.delta} puntos de media.`);
+  if (proud.length) lines.push(say("b2b", proud.join(" ")));
+  if (extra?.daysLeft !== null && extra?.daysLeft !== undefined) lines.push(say("b2c", extra.daysLeft === 0 ? `Hoy es el día de ${r.goal.name}. Mucha suerte.` : `Faltan ${extra.daysLeft} días para ${r.goal.name}.`));
   if (r.pointsLeft !== null) lines.push(say("b3", r.pointsLeft === 0 ? `Para ${r.goal.name}, ya llegas al ${r.goal.pass} por ciento que te pusiste.` : `Para ${r.goal.name} te pusiste un ${r.goal.pass} por ciento. Estás en un ${r.index}, así que te faltan ${r.pointsLeft} puntos: unas ${r.sessions} sesiones. Es una estimación mía, no una nota oficial.`));
   if (r.weakTags[0]) lines.push(say("b4", `¿Qué es lo que más te frena ahora? ${tagEs(r.weakTags[0])}${r.weakTags[1] ? ` y ${tagEs(r.weakTags[1])}` : ""}. Vamos a trabajarlo ahora mismo, hablando, sin escribir nada.`));
   const segs: Lesson["segments"] = [...lines];
@@ -197,7 +204,7 @@ export function spokenBriefing(r: Results, tagEs: (t: Tag) => string, practice: 
  *   memory and recall          the phrases that slipped when asked cold: what's due in recall, and the lapses
  *   grammar and sentences      Spanish structure creeping in (I have 26 years, the -s, the tenses, gonna / have to)
  */
-const PRON: Tag[] = ["glottal-t", "th", "silent-h", "e-before-s", "schwa", "stress", "dark-l", "diphthong", "linking", "final-consonant"];
+const PRON: Tag[] = ["glottal-t", "th", "silent-h", "e-before-s", "schwa", "stress", "dark-l", "diphthong", "linking", "final-consonant", "silent-letter", "b-v", "weak-form"];
 const GRAMMAR: Tag[] = ["age", "final-s", "tense", "gonna", "wanna", "polite", "cognate", "false-friend"];
 
 export type Bucket = { key: "pron" | "memory" | "grammar"; titleEs: string; items: string[]; tags: Tag[] };

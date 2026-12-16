@@ -74,6 +74,14 @@ create table if not exists lesson_versions (
 );
 create index if not exists lesson_versions_lesson on lesson_versions (lesson_id, created_at desc);
 
+-- "Which phrase do you want to learn?": the request only (no name, no contact). Server only.
+create table if not exists phrase_requests (
+  id bigserial primary key,
+  text text not null,
+  context text,
+  created_at timestamptz not null default now()
+);
+
 -- Fast insights and calibration as attempts grow.
 create index if not exists attempts_lesson_segment on attempts (lesson_id, segment_id);
 create index if not exists attempts_created on attempts (created_at desc);
@@ -88,6 +96,7 @@ alter table lost enable row level security;
 alter table errors enable row level security;
 alter table reports enable row level security;
 alter table lesson_versions enable row level security;
+alter table phrase_requests enable row level security;
 
 -- Anyone may read published lessons and stems; only the server (service role, behind the studio PIN) writes them.
 drop policy if exists "lessons: read published" on lessons;
@@ -104,4 +113,5 @@ create or replace function loopdeck_retention() returns void language sql as $$
   delete from attempts where created_at < now() - interval '180 days';
   delete from lost where created_at < now() - interval '180 days';
   delete from errors where created_at < now() - interval '180 days';
+  delete from phrase_requests where created_at < now() - interval '365 days';
 $$;

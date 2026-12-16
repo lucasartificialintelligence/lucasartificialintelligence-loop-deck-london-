@@ -8,6 +8,7 @@ import { SCENES, mateCommand, type MateTurn, type Scene } from "@/lib/mate";
 import { audioCtx, chime, speak } from "@/lib/audio";
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
 import { loadSettings } from "@/lib/store";
+import { polishEn } from "@/lib/growth";
 
 const OK_KEY = "loopdeck.mate.ok";
 
@@ -176,6 +177,7 @@ export default function Mate() {
                     <small>{t.who === "mate" ? "Londoner" : "Tú"}</small>
                     <div>{t.text || "(silencio)"}</div>
                     {t.tip && <p className="flag">💡 {t.tip}</p>}
+                    {t.who === "me" && t.text && polishEn(t.text) && <small className="note">Más de Londres: «{polishEn(t.text)}»</small>}
                   </div>
                 </div>
               ))}

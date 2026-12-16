@@ -89,3 +89,16 @@ table.heat tbody th { text-align: left; }
 .prompter .line { font-size: clamp(26px, 5vw, 54px); line-height: 1.25; max-width: 30ch; margin: 12px auto; }
 .prompter .count { font-size: 72px; font-weight: 700; }
 .prompter .rec { color: #ff5a5a; font-weight: 700; }
+
+/* Embeddable ear quiz: no site chrome inside someone else's page */
+body.embed .switch, body.embed header.top { display: none; }
+body.embed main { padding-bottom: 16px; }
+.embedquiz .choices { display: grid; gap: 8px; margin: 12px 0; }
+.embedquiz .choices .ok { border-color: var(--ok); color: var(--ok); }
+.embedquiz .choices .bad { border-color: var(--bad); color: var(--bad); }
+/* Results extras */
+.stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.stamp { border: 2px dashed var(--acc); border-radius: 50%; aspect-ratio: 1; display: grid; place-items: center; text-align: center; padding: 8px; transform: rotate(-6deg); font-size: 11px; }
+.stamp strong { display: block; font-size: 13px; color: var(--acc); }
+.radar text { fill: var(--soft); font-size: 11px; }
+.continue .cue { margin: 10px 0 0; font-size: 15px; color: var(--ink); background: color-mix(in srgb, var(--acc) 14%, transparent); border-radius: 12px; padding: 10px 12px; }
