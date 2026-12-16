@@ -5,10 +5,12 @@
  * thing back. The lock screen's play, pause, next and back control it. Everything on screen is optional to look at.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Attempt, DecodeSegment, Lesson, PromptSegment, RhythmSegment, Segment, StreetSegment, Tag, Voice } from "@/lib/types";
-import { beat, chime, duckBed, envelopeOfUrl, playStem, setBed, speak, wait } from "@/lib/audio";
+import type { Attempt, DecodeSegment, Lesson, PairSegment, PeelSegment, PromptSegment, RhythmSegment, Segment, StreetSegment, SubtextSegment, Tag, Voice } from "@/lib/types";
+import { beat, chime, duckBed, envelopeOfUrl, playStem, setBed, sfx, speak, wait } from "@/lib/audio";
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
-import { SELF_GRADE, envelopeMatch, envelopeOf, hasKeys, scoreAttempt, spokenFeedback, weakestSounds, words } from "@/lib/score";
+import { SELF_GRADE, closer, envelopeMatch, envelopeOf, hasKeys, scoreAttempt, spokenFeedback, weakestSounds, words } from "@/lib/score";
+import { CARRY_ES, MISS_ES, RESET_ES, adaptPace, missSummary, warmUp } from "@/lib/smart-coach";
+import { ALL_LESSONS } from "@/lib/lessons-list";
 import { contour, movement, shape, tuneOf, tuneTip } from "@/lib/pitch";
 import { beatFeedback, beatScore, stressContrast, stressedWords } from "@/lib/rhythm";
 import { pillars } from "@/lib/pillars";
@@ -49,6 +51,8 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
   const [listening, setListening] = useState(false);
   const [last, setLast] = useState<(Attempt & { take?: string | null; model?: string | null }) | null>(null);
   const [drill, setDrill] = useState<Tag | null>(null);
+  const [carry, setCarry] = useState<string | null>(null);
+  const [lost, setLost] = useState<"" | "sent" | "kept">("");
   // An answer the browser couldn't hear the words of: the learner grades it themselves (Phase 1 fallback).
   const [self, setSelf] = useState<{ p: PromptSegment; take: string | null } | null>(null);
   const ctrl = useRef<AbortController | null>(null);
@@ -87,8 +91,17 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
   type Kind = NonNullable<Attempt["kind"]>;
   /** What hearing an answer came to: a scored attempt; null (nothing to score, or the self-grade card is up); or
    * "again" (the learner asked for the prompt again, or said nothing at all), which is never held against them. */
-  type Heard = Scored | null | "again";
+  /** again: say it again; slower: again, slowly; lost: "I don't know" / "what does that mean?", so build a bridge. */
+  type Cmd = "again" | "slower" | "lost";
+  type Heard = Scored | null | Cmd;
+  const isCmd = (x: Heard): x is Cmd => x === "again" || x === "slower" || x === "lost";
   const AGAIN = /^(again|repeat|one more time|sorry|pardon|what|otra vez|repite|rep[ií]telo|de nuevo|otra)\b/i;
+  const SLOWER = /^(slower|slowly|more slowly|slow down|m[aá]s despacio|despacio|m[aá]s lento)\b/i;
+  const LOST = /^(i don'?t know|dunno|no s[eé]|what does (that|it) mean|what does that mean|meaning|qu[eé] significa|no entiendo|no lo s[eé]|help|ayuda)\b/i;
+  // The thinking pause adapts to the learner (lib/smart-coach.ts): when the voice keeps coming in late, a little more.
+  const pace = useRef<{ lat: number[]; win: number[] }>({ lat: [], win: [] });
+  const resetSaid = useRef<Set<string>>(new Set());
+  const weakTag = useRef<Tag | null>(null);
 
   /** The thinking pause, which the earphones' "next" button ends early (I'm ready). */
   const think = (ms: number, signal: AbortSignal) =>
@@ -112,7 +125,7 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
    */
   const hear = useCallback(
     async (p: Pick<PromptSegment, "id" | "answers" | "tags" | "think" | "tune">, signal: AbortSignal, modelId: string, kind: Kind = "prompt", queueAs?: PromptSegment): Promise<Heard> => {
-      const thinkMs = (p.think ?? 3.5) * PAUSE_X[s.pause] * 1000;
+      const thinkMs = (p.think ?? 3.5) * PAUSE_X[s.pause] * (s.pace || 1) * 1000;
       const asPrompt: PromptSegment = { id: p.id, kind: "prompt", es: "", answers: p.answers, tags: p.tags, think: p.think };
       if (!s.autoListen || typeof navigator === "undefined" || !navigator.mediaDevices) {
         await think(thinkMs, signal);
@@ -129,7 +142,17 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
         ready.current = null;
         // Nothing said (fewer than 0.2 s of voice), or "otra vez": ask again, no score, nothing queued.
         const said = h.text.trim();
-        if (h.voiced < 10 || (said && words(said).length <= 3 && AGAIN.test(said))) return "again";
+        const n = said ? words(said).length : 0;
+        if (said && n <= 5 && LOST.test(said)) return "lost";
+        if (said && n <= 3 && SLOWER.test(said)) return "slower";
+        if (h.voiced < 10 || (said && n <= 3 && AGAIN.test(said))) return "again";
+        // Pacing: how far into the thinking time the voice came in.
+        if (h.firstVoiceMs !== null) {
+          pace.current.lat.push(h.firstVoiceMs);
+          pace.current.win.push(thinkMs);
+          const next = adaptPace(pace.current.lat, pace.current.win, s.pace || 1);
+          if (next !== (s.pace || 1)) update({ pace: next });
+        }
         const take = envelopeOf(h.samples, h.rate);
         let rhythm: number | null = null;
         let modelShape: (number | null)[] | null = null;
@@ -152,6 +175,7 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
         const a: Scored = {
           ...base,
           kind,
+          ...(h.firstVoiceMs !== null ? { latencyMs: Math.round(h.firstVoiceMs) } : {}),
           pitch: { take: takeShape, model: modelShape, movement: mv },
           tune: { heard: heardTune, wanted: p.tune ?? null },
           pillars: pillars(base, { contrast: stressContrast(h.levels), heardTune, wanted: p.tune ?? null, movement: mv }),
@@ -183,21 +207,36 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
     [lesson.id, s, stems],
   );
 
+  /** The Michel Thomas bridge: no scolding, just the first bricks of the answer to start from. */
+  const bridge = useCallback(
+    async (answer: string, signal: AbortSignal, meaningEs?: string) => {
+      if (meaningEs) await sayLine({ id: "bridge.means", text: meaningEs, lang: "es", voice: "guide" }, signal);
+      const start = answer.split(/\s+/).slice(0, Math.min(3, Math.max(1, Math.ceil(answer.split(/\s+/).length / 3)))).join(" ");
+      await sayLine({ id: "bridge", text: "Tranquilo. Empieza diciendo:", lang: "es", voice: "guide" }, signal);
+      await sayLine({ id: "bridge.start", text: `${start}…`, lang: "en", voice: "a" }, signal, 0.9);
+    },
+    [sayLine],
+  );
+
   /** Ask, chime, hear; and once, if the learner asks again or stays silent, ask again. */
   const ask = useCallback(
     async (p: Pick<PromptSegment, "id" | "answers" | "tags" | "think" | "tune"> & { es: string }, signal: AbortSignal, modelId: string, kind: Kind = "prompt", queueAs?: PromptSegment): Promise<Scored | null> => {
       await sayLine({ id: `${p.id}.q`, text: p.es, lang: "es", voice: "guide" }, signal);
       chime();
       let got = await hear(p, signal, modelId, kind, queueAs);
-      if (got === "again") {
-        await sayLine({ id: "again", text: "Otra vez:", lang: "es", voice: "guide" }, signal);
-        await sayLine({ id: `${p.id}.q`, text: p.es, lang: "es", voice: "guide" }, signal);
+      // Never left stranded: asked again, slower, or with the first words as a bridge. Once; then the model answer.
+      if (isCmd(got)) {
+        if (got === "lost") await bridge(p.answers[0]!.text, signal);
+        else {
+          await sayLine({ id: "again", text: got === "slower" ? "Más despacio:" : "Otra vez:", lang: "es", voice: "guide" }, signal);
+          await sayLine({ id: `${p.id}.q`, text: p.es, lang: "es", voice: "guide" }, signal, got === "slower" ? 0.85 : s.speed);
+        }
         chime();
         got = await hear(p, signal, modelId, kind, queueAs);
       }
-      return got === "again" ? null : got;
+      return isCmd(got) ? null : got;
     },
-    [hear, sayLine],
+    [bridge, hear, s.speed, sayLine],
   );
 
   const feedback = useCallback(
@@ -214,6 +253,13 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
   const prompt = useCallback(
     async (p: PromptSegment, signal: AbortSignal, queueAs?: PromptSegment) => {
       const es = p.variants?.[s.flavour] || p.es;
+      // A physical reset before the sound: the prompt's own, or the cue for the learner's weakest sound (once a lesson).
+      const weak = weakTag.current;
+      if (p.reset) await sayLine({ id: `${p.id}.reset`, text: p.reset, lang: "es", voice: "guide" }, signal);
+      else if (weak && p.tags.includes(weak) && RESET_ES[weak] && !resetSaid.current.has(weak)) {
+        resetSaid.current.add(weak);
+        await sayLine({ id: `reset.${weak}`, text: RESET_ES[weak]!, lang: "es", voice: "guide" }, signal);
+      }
       const attempt = await ask({ ...p, es }, signal, p.id, "prompt", queueAs);
       // Diego's mistake, and the Guide's correction.
       if (p.mistake) {
@@ -252,21 +298,35 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
       await sayLine({ id: `${g.id}.hint`, text: g.hintEs, lang: "es", voice: "guide" }, signal, 1.1);
       chime();
       let first = await hear(g, signal, `${g.id}.good`, "street");
-      if (first === "again") {
-        await sayLine({ id: g.id, text: g.line, lang: "en", voice: "local" }, signal, 1);
+      // "Más despacio": the Londoner again, slowly. "No sé" / "What does that mean?" / silence: what it means and the
+      // first bricks of an answer, whispered. Never left stranded.
+      if (first === "slower" || first === "again") {
+        await sayLine({ id: g.id, text: g.line, lang: "en", voice: "local" }, signal, first === "slower" ? 0.8 : 1);
         chime();
         first = await hear(g, signal, `${g.id}.good`, "street");
       }
-      const got = first === "again" ? null : first;
-      const ok = first !== "again" && (!got || (got.scores.overall >= 70 && hasKeys(got.heard, g.keys)));
+      if (first === "lost" || first === "again") {
+        await bridge(g.answers[0]!.text, signal, g.meaningEs || g.hintEs);
+        chime();
+        first = await hear(g, signal, `${g.id}.good`, "street");
+      }
+      const got = isCmd(first) ? null : first;
+      const ok = !isCmd(first) && (!got || (got.scores.overall >= 70 && hasKeys(got.heard, g.keys)));
       if (!ok) {
         await sayLine({ id: `${g.id}.retry`, text: g.retry, lang: "en", voice: "local" }, signal);
         chime();
-        await hear({ ...g, id: `${g.id}.2` }, signal, `${g.id}.good`, "street-retry");
+        const again = await hear({ ...g, id: `${g.id}.2` }, signal, `${g.id}.good`, "street-retry");
+        if (isCmd(again)) await bridge(g.answers[0]!.text, signal);
+      } else if (got && g.stretch && words(got.heard).length <= 6) {
+        // Stretch it: a short good answer, made longer by one natural piece.
+        await sayLine({ id: `${g.id}.stretch`, text: `Bien. Ahora alárgala: añade «${g.stretch.en}», ${g.stretch.es}.`, lang: "es", voice: "guide" }, signal);
+        chime();
+        const longer = `${got.heard} ${g.stretch.en}`;
+        await hear({ ...g, id: `${g.id}.s`, answers: [{ text: longer }, ...g.answers.map((x) => ({ text: `${x.text} ${g.stretch!.en}` }))] }, signal, `${g.id}.good`, "street");
       }
       await sayLine({ id: `${g.id}.good`, text: g.good, lang: "en", voice: "local" }, signal);
     },
-    [hear, s.speed, sayLine],
+    [bridge, hear, s.speed, sayLine],
   );
 
   /** What did the Londoner just say? A fast line, the learner says it in plain English, then the answer and its meaning. */
@@ -278,14 +338,14 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
       await sayLine({ id: "decode.ask", text: "¿Qué ha dicho? Dilo en inglés normal.", lang: "es", voice: "guide" }, signal);
       chime();
       let got = await hear({ id: d.id, answers: d.answers, tags: d.tags, think: 3.5 }, signal, `${d.id}.plain`, "decode");
-      if (got === "again") {
-        await sayLine({ id: d.id, text: d.answers[0]!.text, lang: "en", voice: "local" }, signal, 1);
+      if (isCmd(got)) {
+        await sayLine({ id: d.id, text: d.answers[0]!.text, lang: "en", voice: "local" }, signal, got === "slower" ? 0.8 : 1);
         chime();
         got = await hear({ id: d.id, answers: d.answers, tags: d.tags, think: 3.5 }, signal, `${d.id}.plain`, "decode");
       }
       await sayLine({ id: `${d.id}.plain`, text: d.answers[0]!.text, lang: "en", voice: "a" }, signal);
       await sayLine({ id: `${d.id}.es`, text: `Quiere decir: ${d.es}`, lang: "es", voice: "guide" }, signal);
-      if (got && got !== "again") await feedback(got, signal);
+      if (got && !isCmd(got)) await feedback(got, signal);
     },
     [feedback, hear, sayLine],
   );
@@ -328,6 +388,110 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
     [lesson.id, s.autoListen, sayLine],
   );
 
+  /** A listening attempt (anchor hunt, contrast pair) saved for the radar: caught or not. */
+  const saveListen = useCallback(
+    (id: string, kind: "peel" | "pair", target: string, heard: string, caught: boolean, tags: Tag[]) => {
+      const v = caught ? 100 : 30;
+      const a: Scored = { lessonId: lesson.id, segmentId: id, at: new Date().toISOString(), target, heard, matched: caught ? target : null, street: false, scores: { accuracy: v, completeness: v, flow: v, rhythm: null, overall: v }, timing: { ms: 0, wordsPerSec: 0, pauses: 0 }, flags: [], words: [], engine: "device", kind };
+      saveAttempt({ ...a, tags });
+    },
+    [lesson.id],
+  );
+
+  /** Listen once, for a word or a line, with no score card: the text heard (or "" for none or a command). */
+  const catchWord = useCallback(
+    async (id: string, answers: { text: string }[], tags: Tag[], signal: AbortSignal): Promise<string> => {
+      if (!s.autoListen || typeof navigator === "undefined" || !navigator.mediaDevices) {
+        await think(3500 * PAUSE_X[s.pause], signal);
+        return "";
+      }
+      setListening(true);
+      duckBed(true);
+      const r = new AbortController();
+      ready.current = r;
+      try {
+        const h = await listen({ ms: 3500 * PAUSE_X[s.pause] * (s.pace || 1) + 2000, signal, done: r.signal });
+        return h.voiced >= 10 ? h.text.trim() : "";
+      } catch (e) {
+        if ((e as Error).name === "AbortError") throw e;
+        return "";
+      } finally {
+        setListening(false);
+        duckBed(false);
+        ready.current = null;
+      }
+    },
+    [s],
+  );
+
+  /**
+   * The peel-back loop: (1) the raw street hit, no text; (2) the anchor hunt, one word; (3) the fused pieces revealed and
+   * the line again; then the ladder: at 1.1× over noise, to check the ear still catches it.
+   */
+  const peel = useCallback(
+    async (g: PeelSegment, signal: AbortSignal) => {
+      setLine(null);
+      await sayLine({ id: `${g.id}.fast`, text: g.full, lang: "en", voice: "local" }, signal, 1);
+      await sayLine({ id: `${g.id}.ask`, text: g.askEs, lang: "es", voice: "guide" }, signal);
+      chime();
+      const heard = await catchWord(g.id, g.anchors.map((t) => ({ text: t })), g.tags, signal);
+      const hit = g.anchors.find((x) => ` ${words(heard).join(" ")} `.includes(` ${words(x).join(" ")} `));
+      saveListen(g.id, "peel", g.anchors[0]!, heard, !!hit, g.tags);
+      await sayLine({ id: hit ? "peel.yes" : "peel.no", text: hit ? `¡Eso es! «${hit}».` : `Era «${g.anchors[0]}». Escucha cómo se esconde.`, lang: "es", voice: "guide" }, signal);
+      setLine({ en: g.fast, es: g.es });
+      for (const [k, part] of g.slow.split(/\s*–\s*/).entries()) {
+        await sayLine({ id: `${g.id}.slow${k}`, text: part, lang: "en", voice: "a" }, signal, 0.8);
+        await wait(250, signal);
+      }
+      await sayLine({ id: `${g.id}.es`, text: `Quiere decir: ${g.es}`, lang: "es", voice: "guide" }, signal);
+      await sayLine({ id: `${g.id}.fast`, text: g.full, lang: "en", voice: "local" }, signal, 1);
+      // The ladder's last rung: faster, over the café or the platform.
+      await sayLine({ id: "peel.noise", text: "Y ahora, como en la calle: más rápido y con ruido.", lang: "es", voice: "guide" }, signal);
+      const base = lesson.bed ?? s.bed;
+      if (base === "studio") setBed(g.clutter || "cafe", 0.16);
+      await sayLine({ id: `${g.id}.fast`, text: g.full, lang: "en", voice: "local" }, signal, 1.1);
+      if (base === "studio") setBed("studio");
+    },
+    [catchWord, lesson.bed, s.bed, saveListen, sayLine],
+  );
+
+  /** Spot the trap: one of two near-identical lines; the learner says it back; both are played to compare. */
+  const pair = useCallback(
+    async (g: PairSegment, signal: AbortSignal) => {
+      const pick = Math.random() < 0.5 ? "a" : "b";
+      const it = g[pick];
+      const other = g[pick === "a" ? "b" : "a"];
+      await sayLine({ id: "pair.ask", text: "¿Cuál oyes? Repítela.", lang: "es", voice: "guide" }, signal);
+      await sayLine({ id: `${g.id}.${pick}`, text: it.en, lang: "en", voice: "a" }, signal);
+      chime();
+      const heard = await catchWord(g.id, [{ text: it.en }], g.tags, signal);
+      const said = heard ? closer(heard, g.a.en, g.b.en) : null;
+      const right = said === pick;
+      saveListen(g.id, "pair", it.en, heard, right, g.tags);
+      setLine({ en: `${g.a.en}  ·  ${g.b.en}` });
+      await sayLine({ id: right ? "pair.yes" : "pair.no", text: right ? `¡Bien! Era «${it.en}»: ${it.es}.` : `Era «${it.en}», ${it.es}. No «${other.en}», ${other.es}.`, lang: "es", voice: "guide" }, signal);
+      await sayLine({ id: "pair.both", text: "Las dos:", lang: "es", voice: "guide" }, signal);
+      await sayLine({ id: `${g.id}.a`, text: g.a.en, lang: "en", voice: "a" }, signal);
+      await wait(350, signal);
+      await sayLine({ id: `${g.id}.b`, text: g.b.en, lang: "en", voice: "a" }, signal);
+    },
+    [catchWord, saveListen, sayLine],
+  );
+
+  /** What they said vs what they meant: the line, a beat to think, then both meanings. */
+  const subtext = useCallback(
+    async (g: SubtextSegment, signal: AbortSignal) => {
+      setLine({ en: g.line });
+      await sayLine({ id: g.id, text: g.line, lang: "en", voice: g.voice || "local" }, signal);
+      await sayLine({ id: "subtext.ask", text: "¿Qué quiere decir de verdad?", lang: "es", voice: "guide" }, signal);
+      await think(3000 * PAUSE_X[s.pause], signal);
+      await sayLine({ id: `${g.id}.said`, text: `Literalmente: ${g.saidEs}`, lang: "es", voice: "guide" }, signal);
+      await sayLine({ id: `${g.id}.meant`, text: `Pero quiere decir: ${g.meantEs}`, lang: "es", voice: "guide" }, signal);
+      await sayLine({ id: g.id, text: g.line, lang: "en", voice: g.voice || "local" }, signal);
+    },
+    [s.pause, sayLine],
+  );
+
   const play = useCallback(
     async (seg: Segment, signal: AbortSignal) => {
       switch (seg.kind) {
@@ -339,6 +503,14 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
           return street(seg, signal);
         case "decode":
           return decode(seg, signal);
+        case "peel":
+          return peel(seg, signal);
+        case "pair":
+          return pair(seg, signal);
+        case "subtext":
+          return subtext(seg, signal);
+        case "sfx":
+          return sfx(seg.sound, signal);
         case "rhythm":
           return rhythmDrill(seg, signal);
         case "xray":
@@ -366,7 +538,7 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
         }
       }
     },
-    [decode, prompt, rhythmDrill, street, s.flavour, sayLine],
+    [decode, pair, peel, prompt, rhythmDrill, street, subtext, s.flavour, sayLine],
   );
 
   run.current = async (from: number, list = lesson.segments) => {
@@ -381,11 +553,31 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
       silence.current.loop = true;
     }
     void silence.current.play().catch(() => {});
+    const history = loadAttempts();
+    weakTag.current = weakestSounds(history, 1)[0]?.tag ?? null;
     try {
+      // The warm-up: two or three phrases from earlier lessons with the learner's weakest sound, not said for days.
+      if (from === 0 && list === lesson.segments) {
+        const wu = warmUp(history, ALL_LESSONS, lesson);
+        if (wu.length) {
+          await sayLine({ id: "warmup", text: "Calentamiento: unas frases de antes, para despertar la boca.", lang: "es", voice: "guide" }, c.signal);
+          for (const p of wu) await prompt(p, c.signal);
+          await sayLine({ id: "warmup.end", text: "Muy bien. Empezamos.", lang: "es", voice: "guide" }, c.signal);
+        }
+      }
       for (let k = from; k < list.length; k++) {
         idx.current = k;
         setI(k);
         await play(list[k]!, c.signal);
+      }
+      // One thing to carry into the day: the sound that cost most in this lesson (or the one it trained most).
+      const mine = loadAttempts().filter((a) => a.lessonId === lesson.id);
+      const tagCount = new Map<Tag, number>();
+      for (const x of list) if ("tags" in x) for (const t of x.tags) tagCount.set(t, (tagCount.get(t) || 0) + 1);
+      const carryTag = weakestSounds(mine, 1)[0]?.tag ?? [...tagCount.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+      if (carryTag && list === lesson.segments) {
+        setCarry(CARRY_ES[carryTag]);
+        await sayLine({ id: `carry.${carryTag}`, text: CARRY_ES[carryTag], lang: "es", voice: "guide" }, c.signal);
       }
       setStatus("done");
       setBed("studio");
@@ -507,6 +699,51 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
 
       {last && <ScoreCard a={last} lessonTitle={lesson.title} />}
 
+      {status === "done" && carry && (
+        <section className="card">
+          <h3>Para hoy</h3>
+          <p>{carry}</p>
+        </section>
+      )}
+
+      {status === "done" && <WhyMissed lessonId={lesson.id} />}
+
+      {status === "done" && (
+        <section className="card">
+          <h3>¿Te perdiste en algún momento?</h3>
+          {lost ? (
+            <p className="note">{lost === "sent" ? "Gracias: nos ayuda a mejorar esa parte." : "Gracias. (Para enviarlo, activa «Compartir mis notas» en Ajustes.)"}</p>
+          ) : (
+            <>
+              <p className="note">Toca la parte donde perdiste el hilo. Solo se envía el número de la parte, sin audio ni nombre.</p>
+              <div className="row">
+                <button className="btn ghost" onClick={() => setLost("kept")}>
+                  No, todo bien
+                </button>
+                {[0.2, 0.4, 0.6, 0.8, 1].map((f) => {
+                  const k = Math.max(0, Math.round(f * lesson.segments.length) - 1);
+                  return (
+                    <button
+                      key={f}
+                      className="btn ghost"
+                      onClick={() => {
+                        const seg = lesson.segments[k]!;
+                        if (s.share) {
+                          void fetch("/api/lost", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ device: deviceId(), lessonId: lesson.id, segmentId: seg.id }) }).catch(() => {});
+                          setLost("sent");
+                        } else setLost("kept");
+                      }}
+                    >
+                      Hacia el {Math.round(f * 100)}%
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </section>
+      )}
+
       {status === "done" && lesson.id === PLACEMENT_ID && <PlacementResult />}
       {status === "done" && lesson.track === "check" && lesson.id !== PLACEMENT_ID && <CheckpointResult id={lesson.id} />}
 
@@ -576,6 +813,14 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
         <label className="check">
           <input type="checkbox" checked={s.keepTake} onChange={(e) => update({ keepTake: e.target.checked })} /> Guardar mi última respuesta para escucharla (solo en este móvil)
         </label>
+        <p className="note">
+          Tiempo para pensar ajustado a ti: ×{s.pace || 1}{" "}
+          {(s.pace || 1) !== 1 && (
+            <button className="btn ghost" onClick={() => update({ pace: 1 })}>
+              Volver a ×1
+            </button>
+          )}
+        </p>
         <label className="check">
           <input type="checkbox" checked={s.share} onChange={(e) => update({ share: e.target.checked })} /> Compartir mis notas (sin audio ni nombre) para mejorar el curso
         </label>
@@ -584,10 +829,10 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
   );
 }
 
-/** Where to start, from the six placement answers. Modules 9–12 aren't written yet, so 9 points to the 8 simulation. */
+/** Where to start, from the six placement answers. */
 function PlacementResult() {
   const r = placement(loadAttempts());
-  const target = r.module === 9 ? "l08" : `l0${r.module}`;
+  const target = `l0${r.module}`;
   return (
     <section className="card">
       <h3>Tu punto de partida: módulo {r.module}</h3>
@@ -599,11 +844,11 @@ function PlacementResult() {
           ? "Empieza por el principio: irás rápido por lo que ya sabes y el audio repasa lo que te cueste."
           : r.module === 5
             ? "Lo básico ya lo tienes. Empieza en el módulo 5; si algo de antes te cuesta, vuelve cuando quieras."
-            : "Vas muy bien. Los módulos 9–12 están en camino: mientras tanto, haz la simulación del metro (módulo 8) y los laboratorios."}
+            : "Vas muy bien. Empieza en el módulo 9, y prueba los laboratorios de oído en Práctica."}
       </p>
       <p>
         <a className="btn" href={`/lesson/${target}`}>
-          ▶ Ir al módulo {r.module === 9 ? 8 : r.module}
+          ▶ Ir al módulo {r.module}
         </a>
       </p>
     </section>
@@ -619,6 +864,22 @@ function CheckpointResult({ id }: { id: string }) {
         {r.score}% de media en {r.tries} respuestas (hace falta un 70%).
       </p>
       <p className="note">Tu radar de preparación para Londres está en Mi progreso.</p>
+    </section>
+  );
+}
+
+/** Why the misses happened in this lesson: fast speech, a Spanish habit, rhythm, or words and meaning. */
+function WhyMissed({ lessonId }: { lessonId: string }) {
+  const sum = missSummary(loadAttempts().filter((a) => a.lessonId === lessonId));
+  if (!sum.length) return null;
+  const top = sum[0]!;
+  return (
+    <section className="card">
+      <h3>¿Por qué fallé?</h3>
+      <p>
+        {sum.map((x) => `${MISS_ES[x.reason].title}: ${x.count}`).join(" · ")}
+      </p>
+      <p className="note">{MISS_ES[top.reason].tip}</p>
     </section>
   );
 }

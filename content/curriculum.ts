@@ -1,7 +1,7 @@
 /**
  * The course: twelve modules, each one track of 15 to 20 minutes, built on what came before. Every fourth is a street
- * simulation (a branching, spoken conversation). Lesson 1 is written in full (content/lesson-01.ts); the others are
- * drafted and recorded in /studio from these outlines.
+ * simulation (a branching, spoken conversation). All twelve are written in full (content/lesson-01.ts to lesson-12.ts) and
+ * recorded in /studio; these outlines are what the studio's AI drafts from.
  */
 export type ModuleOutline = {
   n: number;

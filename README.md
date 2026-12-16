@@ -68,6 +68,29 @@ you answer out loud, the phone scores it and says one thing back. No notes, no r
 - **London Mate** (`/mate`): free conversation with an AI Londoner in four scenes, with a Spanish tip per answer. Only the
   text heard is sent, after the learner agrees; nothing stored. Off until `ANTHROPIC_API_KEY` and `MATE_ON=1` are set.
 
+## Added from the third round of reviews
+
+- **The whole core course**: modules 9–12 written (British understatement at work, "what I mean is…" in a job interview,
+  telling a story after the match, and the Brixton night-out simulation), and street test 3.
+- **Michel Thomas scaffolding**: freeze, say "no sé" or "what does that mean?" and the Guide whispers what was asked
+  and the first words to start with; "más despacio" replays slowly; short good answers in street scenes get a nudge to
+  stretch them ("añade «because I'm knackered»"). Stallers ("let me think", "hold on, how do you say…", "the thing is")
+  are set aside before scoring, never counted as mistakes. London Mate does the same, plus comprehension check-ins.
+- **Ear engine**: the peel-back loop (raw street hit → anchor hunt → fused pieces → again faster over noise), spot-the-trap
+  contrast pairs (cold/gold, live/leave, can/can't), what-they-said-vs-what-they-meant segments, and synthesised scene
+  sounds (espresso, Tube doors, rain, pub, shop bell).
+- **Eight new labs**: five-minute ear labs in five stages (glottal cuts, wanna/gonna/hafta, h, dark l and sliding vowels,
+  street contractions), spot the trap, buying time out loud, and the cultural decoder. **Three London Life packs**:
+  arrival and getting around, housing and flatmates, work, gigs and socialising.
+- **Smart coach on the phone**: "why did I miss that?" (fast speech, Spanish habit, rhythm, words), a warm-up of earlier
+  phrases with the learner's weakest sound, a physical reset cue before that sound, one thing to listen for today at
+  the end, and a thinking pause that adapts to how long the learner really takes.
+- **Studio**: grouping by voice, a re-record queue (auto-flagged when a take clips or is too quiet, or flagged by ear),
+  and a warning before publishing with flagged lines.
+- **Sharing and feedback**: a "Day 1 vs today" video from Mi progreso; "where did you get lost?" at the end of each
+  lesson (sent only with score sharing on) shown in `/studio/insights`. Needs the `lost` table: run `supabase/schema.sql`
+  again.
+
 ## Before sharing a lesson publicly: the phone test
 
 Run once on mobile data (not Wi-Fi), with Bluetooth earphones, in Chrome on Android and Safari on iOS:

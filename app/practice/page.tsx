@@ -1,8 +1,9 @@
-import { CHECKS, GRAMMAR_LESSONS, LABS } from "@/lib/lessons-list";
+import { CHECKS, GRAMMAR_LESSONS, LABS, PACKS } from "@/lib/lessons-list";
 import { GRAMMAR_TRACK } from "@/content/curriculum";
 
 /**
- * Práctica: everything beside the twelve core modules. The placement check, the spoken checkpoints, the labs (Track C),
+ * Práctica: everything beside the twelve core modules. The placement check, the spoken checkpoints, the London Life
+ * packs, the labs (Track C),
  * and Track B, sentence architecture by ear (modules 13–24).
  */
 export default function Practice() {
@@ -31,16 +32,25 @@ export default function Practice() {
             </a>
           </li>
         ))}
-        <li className="soon">
-          <div className="card" style={{ margin: 0, opacity: 0.55 }}>
-            <strong>Prueba de calle 3: Londres de verdad</strong>
-            <small className="note"> · llega con los módulos 9–12</small>
-          </div>
-        </li>
+      </ul>
+
+      <h2>Vida en Londres</h2>
+      <p className="note">Escenas cortas para tu vida nueva: llegar, el piso, el trabajo y salir. Si te quedas en blanco, te susurro cómo empezar.</p>
+      <ul className="links">
+        {PACKS.map((l) => (
+          <li key={l.id}>
+            <a href={`/lesson/${l.id}`}>
+              <strong>{l.titleEs}</strong>
+              <small>
+                {l.minutes} min · {l.goalEs}
+              </small>
+            </a>
+          </li>
+        ))}
       </ul>
 
       <h2>Laboratorios</h2>
-      <p className="note">De 6 a 8 minutos: un sonido, un hábito o el oído, a fondo. Cuando quieras.</p>
+      <p className="note">De 5 a 8 minutos: un sonido, un hábito o el oído, a fondo. Cuando quieras.</p>
       <ul className="links">
         {LABS.map((l) => (
           <li key={l.id}>

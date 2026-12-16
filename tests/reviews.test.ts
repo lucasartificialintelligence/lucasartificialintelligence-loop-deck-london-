@@ -22,7 +22,7 @@ describe("every lesson in the app", () => {
   it("has lessons 1–8, the placement check, two checkpoints, seven labs and module 13", () => {
     const ids = ALL_LESSONS.map((l) => l.id);
     for (const id of ["l01", "l05", "l06", "l07", "l08", "l13", "placement", "c1", "c2"]) expect(ids).toContain(id);
-    expect(LABS).toHaveLength(7);
+    expect(LABS.length).toBeGreaterThanOrEqual(15);
     expect(CHECKS[0]!.segments.map((s) => s.id)).toEqual(expect.arrayContaining(["pl1", "pl2", "pl3", "pl4", "pl5", "pl6"]));
   });
   it("lesson 8 is a street simulation over the Tube bed, with announcements to decode", () => {

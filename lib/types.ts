@@ -9,6 +9,11 @@
  *   recall  filled at play time from the learner's recall queue (phrases they found hard 1, 3 and 7 days ago)
  *   street  a Londoner speaks at street speed; the learner answers in their own words; it branches
  *   decode  "what did the Londoner just say?": a fast London line, and the learner says it back in plain English
+ *   peel    the peel-back listening loop: a raw street hit, hunt for one anchor word, the fused pieces revealed, then
+ *           the line again at speed and over noise (the speed and clutter ladder)
+ *   pair    spot the trap: one of two near-identical lines is played; the learner says which one they heard
+ *   subtext what they said vs what they meant: a British line, a beat to think, then its real meaning
+ *   sfx     a short London sound (espresso machine, Tube doors, rain, a pub) to set the scene; made, not recorded
  *
  * A segment plays its recorded stem when there is one (recorded in /studio) and the device's voice when there isn't.
  */
@@ -72,6 +77,8 @@ export type PromptSegment = {
   twist?: { es: string; answers: Answer[] };
   /** The tune the answer should end on, when it matters (questions, polite requests). */
   tune?: Tune;
+  /** A 10-second physical reset said before the prompt: where the sound lives in the mouth, not a spelling rule. */
+  reset?: string;
 };
 
 /** "What did the Londoner just say?": a fast line (as said), then the learner says it back in plain English. */
@@ -134,9 +141,57 @@ export type StreetSegment = {
   retry: string;
   think?: number;
   tags: Tag[];
+  /** What the line means, in Spanish, for "what does that mean?" (defaults to the hint). */
+  meaningEs?: string;
+  /** After a short good answer, a nudge to make it longer: the piece to add (English) and its Spanish. */
+  stretch?: { es: string; en: string };
 };
 
-export type Segment = SaySegment | PromptSegment | RhythmSegment | XraySegment | RecallSegment | StreetSegment | DecodeSegment;
+/** The peel-back listening loop. */
+export type PeelSegment = {
+  id: string;
+  kind: "peel";
+  /** As said, spelled as it sounds ("D'yuh reckon it's gonna rain?"). Shown only after the reveal. */
+  fast: string;
+  /** The full words. */
+  full: string;
+  /** The fused pieces, with " – " between them. */
+  slow: string;
+  es: string;
+  /** The anchor hunt: the Guide's question in Spanish, and the words that count as caught. */
+  askEs: string;
+  anchors: string[];
+  /** The last rung of the ladder: the line again over this background (default: the café). */
+  clutter?: "cafe" | "tube";
+  tags: Tag[];
+};
+
+/** Spot the trap: two lines that sound nearly the same. One is played; the learner says it back. */
+export type PairSegment = {
+  id: string;
+  kind: "pair";
+  a: { en: string; es: string };
+  b: { en: string; es: string };
+  tags: Tag[];
+};
+
+/** What they said vs what they meant. */
+export type SubtextSegment = {
+  id: string;
+  kind: "subtext";
+  line: string;
+  voice?: Voice;
+  /** What the words say, and what they mean, in Spanish. */
+  saidEs: string;
+  meantEs: string;
+  tune?: Tune;
+  tags: Tag[];
+};
+
+export type Sfx = "espresso" | "doors" | "rain" | "pub" | "bell";
+export type SfxSegment = { id: string; kind: "sfx"; sound: Sfx };
+
+export type Segment = SaySegment | PromptSegment | RhythmSegment | XraySegment | RecallSegment | StreetSegment | DecodeSegment | PeelSegment | PairSegment | SubtextSegment | SfxSegment;
 
 export type Lesson = {
   id: string;
@@ -152,7 +207,7 @@ export type Lesson = {
    * core: the twelve modules (Track A). grammar: sentence architecture by ear (Track B). lab: a 6–8 minute drill
    * (Track C). check: a placement check or a spoken checkpoint. Missing means core.
    */
-  track?: "core" | "grammar" | "lab" | "check";
+  track?: "core" | "grammar" | "lab" | "check" | "pack";
   /** For grammar lessons, what it builds, in plain words ("because / although / unless"). */
   grammarFocus?: string;
   /** A background this lesson always plays over (street-noise labs), whatever the learner's setting. */
@@ -177,7 +232,11 @@ export type Attempt = {
   /** The voice's rise and fall in semitones (learner, and the recorded model when there is one), for the pitch curve. */
   pitch?: { take: (number | null)[]; model: (number | null)[] | null; movement: number };
   /** What was being answered, for the readiness radar: a prompt, a street turn (first go or the retry), a decode, a rhythm drill. */
-  kind?: "prompt" | "street" | "street-retry" | "decode" | "rhythm";
+  kind?: "prompt" | "street" | "street-retry" | "decode" | "rhythm" | "peel" | "pair";
+  /** How long after the chime the voice started, for adaptive pacing. */
+  latencyMs?: number;
+  /** A thinking-out-loud phrase the learner opened with ("let me think"), set aside before scoring. */
+  staller?: string;
   /** The four parts of pronunciation, estimated on the phone (see lib/pillars.ts). Null where it can't be measured. */
   pillars?: { sound: number; connected: number; rhythm: number | null; tune: number | null };
   /** The tune heard at the end of the answer, and the one the line wanted. */

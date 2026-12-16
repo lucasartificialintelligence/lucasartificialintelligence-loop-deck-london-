@@ -5,13 +5,13 @@ import type { Insight } from "@/lib/insights";
 
 export default function Insights() {
   const [pin, setPin] = useState("");
-  const [data, setData] = useState<{ total: number; rows: Insight[] } | null>(null);
+  const [data, setData] = useState<{ total: number; rows: Insight[]; lost: { lesson: string; segment: string; count: number }[] } | null>(null);
   const [msg, setMsg] = useState("");
   const load = async () => {
     const r = await fetch("/api/studio/insights", { headers: { "x-studio-pin": pin } });
-    const j = (await r.json()) as { total?: number; rows?: Insight[]; error?: string };
+    const j = (await r.json()) as { total?: number; rows?: Insight[]; lost?: { lesson: string; segment: string; count: number }[]; error?: string };
     if (j.error) return setMsg(j.error);
-    setData({ total: j.total || 0, rows: j.rows || [] });
+    setData({ total: j.total || 0, rows: j.rows || [], lost: j.lost || [] });
   };
   return (
     <>
@@ -43,6 +43,16 @@ export default function Insights() {
                 </small>
               </div>
               <strong style={{ color: r.average < 60 ? "var(--bad)" : r.average < 75 ? "var(--near)" : "var(--ok)" }}>{r.average}%</strong>
+            </div>
+          ))}
+          <h3 style={{ marginTop: 18 }}>Dónde dicen que se perdieron</h3>
+          {!data.lost.length && <p className="note">Nadie todavía.</p>}
+          {data.lost.map((r) => (
+            <div key={`${r.lesson}${r.segment}`} className="seg">
+              <div>
+                {r.lesson} · {r.segment}
+              </div>
+              <strong>{r.count}</strong>
             </div>
           ))}
         </section>

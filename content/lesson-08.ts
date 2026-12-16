@@ -13,6 +13,7 @@ export const LESSON_08: Lesson = {
   minutes: 16,
   bed: "tube",
   segments: [
+    { id: "sx1", kind: "sfx", sound: "doors" },
     { id: "s01", kind: "say", voice: "guide", lang: "es", text: "Son las seis de la tarde en King's Cross. Vas a Camden, en la Northern line. El andén está lleno y hay ruido de verdad. Escucha los avisos." },
     { id: "s02", kind: "say", voice: "guide", lang: "es", text: "Como en el café: te digo en español lo que te preguntan, y si no te entienden, te lo vuelven a preguntar." },
     { id: "d01", kind: "decode", fast: "Mind the gap between the train and the pla'form.", answers: [{ text: "Mind the gap between the train and the platform" }], es: "Cuidado con el hueco entre el tren y el andén.", tags: ["glottal-t", "linking"] },

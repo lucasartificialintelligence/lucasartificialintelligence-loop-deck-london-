@@ -13,6 +13,7 @@ export const LESSON_01: Lesson = {
   goalEs: "Pedir en un café de Londres, decir lo que quieres y tu edad, y usar cientos de palabras que ya sabes.",
   minutes: 18,
   segments: [
+    { id: "sx1", kind: "sfx", sound: "espresso" },
     { id: "s01", kind: "say", voice: "guide", lang: "es", text: "Bienvenido a Loop Deck. Hoy no vas a escribir nada. Nada de apuntes. Solo escucha, piensa y habla en voz alta.", variants: { rioplatense: "Bienvenido a Loop Deck. Hoy no vas a escribir nada. Nada de apuntes. Solo escuchá, pensá y hablá en voz alta." } },
     { id: "s02", kind: "say", voice: "guide", lang: "es", text: "Conmigo están dos estudiantes. Ana habla con seguridad. Diego se equivoca a veces, como todos, y aprendemos de sus errores." },
     { id: "s03", kind: "say", voice: "guide", lang: "es", text: "Empezamos con algo que ya sabes. Muchas palabras que terminan en -ción en español terminan en -tion en inglés." },

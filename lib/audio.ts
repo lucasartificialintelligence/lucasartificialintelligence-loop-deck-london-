@@ -194,3 +194,72 @@ export async function envelopeOfUrl(url: string): Promise<{ samples: Float32Arra
     return null;
   }
 }
+
+/*
+ * Scene sounds, made here from noise and tones (no recordings, nothing to license), kept quiet and short: the steam of an
+ * espresso machine, train doors, rain on a window, a pub's murmur and a glass, a shop-door bell. They anchor the English
+ * to a place.
+ */
+function noiseBuffer(c: AudioContext, seconds: number): AudioBuffer {
+  const b = c.createBuffer(1, Math.floor(c.sampleRate * seconds), c.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return b;
+}
+function tone(c: AudioContext, f: number, at: number, dur: number, peak: number, type: OscillatorType = "sine") {
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = type;
+  o.frequency.value = f;
+  g.gain.setValueAtTime(0, at);
+  g.gain.linearRampToValueAtTime(peak, at + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0005, at + dur);
+  o.connect(g).connect(c.destination);
+  o.start(at);
+  o.stop(at + dur + 0.05);
+}
+function hiss(c: AudioContext, at: number, dur: number, o: { type: BiquadFilterType; f: number; q?: number; peak: number; attack?: number }) {
+  const n = c.createBufferSource();
+  n.buffer = noiseBuffer(c, dur);
+  const f = c.createBiquadFilter();
+  f.type = o.type;
+  f.frequency.value = o.f;
+  f.Q.value = o.q ?? 0.7;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, at);
+  g.gain.linearRampToValueAtTime(o.peak, at + (o.attack ?? 0.15));
+  g.gain.setValueAtTime(o.peak, at + dur * 0.7);
+  g.gain.linearRampToValueAtTime(0, at + dur);
+  n.connect(f).connect(g).connect(c.destination);
+  n.start(at);
+}
+
+export function sfx(sound: "espresso" | "doors" | "rain" | "pub" | "bell", signal: AbortSignal): Promise<void> {
+  const c = audioCtx();
+  const t = c.currentTime + 0.05;
+  let dur = 2;
+  if (sound === "espresso") {
+    hiss(c, t, 1.8, { type: "highpass", f: 3500, peak: 0.09, attack: 0.3 });
+    for (let k = 0; k < 6; k++) hiss(c, t + 0.2 + k * 0.22, 0.12, { type: "lowpass", f: 500, peak: 0.12, attack: 0.02 });
+    dur = 2.1;
+  } else if (sound === "doors") {
+    tone(c, 659, t, 0.5, 0.12);
+    tone(c, 523, t + 0.45, 0.7, 0.12);
+    hiss(c, t + 1.3, 0.9, { type: "bandpass", f: 1800, q: 0.5, peak: 0.08, attack: 0.05 });
+    dur = 2.3;
+  } else if (sound === "rain") {
+    hiss(c, t, 3, { type: "bandpass", f: 2500, q: 0.4, peak: 0.06, attack: 0.6 });
+    for (let k = 0; k < 40; k++) tone(c, 3000 + Math.random() * 3000, t + Math.random() * 2.8, 0.03, 0.02 + Math.random() * 0.03);
+    dur = 3;
+  } else if (sound === "pub") {
+    hiss(c, t, 2.5, { type: "bandpass", f: 420, q: 0.6, peak: 0.1, attack: 0.5 });
+    tone(c, 2637, t + 1.1, 0.6, 0.06);
+    tone(c, 3951, t + 1.1, 0.4, 0.04);
+    dur = 2.5;
+  } else {
+    tone(c, 1760, t, 1.2, 0.08);
+    tone(c, 2637, t + 0.02, 0.9, 0.05);
+    dur = 1.3;
+  }
+  return wait(dur * 1000, signal);
+}

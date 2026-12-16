@@ -4,7 +4,7 @@
  *   placement  six spoken prompts (lesson "placement"): the first four cover modules 1–4, the last two modules 5–8 and a
  *              fast London line. Nail the first four → start at module 5; nail all six → module 9.
  *   readiness  four numbers for the radar, each from at least three attempts:
- *                comprehension  decoding fast London lines ("what did they just say?")
+ *                comprehension  decoding fast London lines, anchor hunts and contrast pairs
  *                rhythmFlow     pace without gaps, and stressed syllables on the beat or like the model
  *                habits         how often the Spanish-speaker habits (age, espeak, missing -s, th…) did NOT show
  *                recovery       street turns answered well first time, and rescued after a clarification
@@ -34,8 +34,9 @@ const HABITS: Tag[] = ["age", "e-before-s", "final-s", "th", "silent-h", "tense"
 export type Readiness = { comprehension: number | null; rhythmFlow: number | null; habits: number | null; recovery: number | null };
 
 export function readiness(attempts: A[], min = 3): Readiness {
-  const decode = attempts.filter((a) => a.kind === "decode").map((a) => a.scores.overall);
-  const spoken = attempts.filter((a) => a.engine === "device" && a.kind !== "decode");
+  const listening = (a: A) => a.kind === "decode" || a.kind === "peel" || a.kind === "pair";
+  const decode = attempts.filter(listening).map((a) => a.scores.overall);
+  const spoken = attempts.filter((a) => a.engine === "device" && !listening(a));
   const rf = spoken.map((a) => (a.scores.rhythm === null ? a.scores.flow : (a.scores.flow + a.scores.rhythm) / 2));
   const habitTries = attempts.filter((a) => a.engine === "device" && (a.tags || []).some((t) => HABITS.includes(t)));
   const slipped = habitTries.filter((a) => a.flags.some((f) => HABITS.includes(f.tag))).length;

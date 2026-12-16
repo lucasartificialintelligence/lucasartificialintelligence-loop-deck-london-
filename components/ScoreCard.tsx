@@ -5,6 +5,8 @@
  */
 import { useState } from "react";
 import type { Attempt } from "@/lib/types";
+import { MISS_ES, whyMissed } from "@/lib/smart-coach";
+import { makeClip, wrap, type ClipPart } from "@/lib/clip";
 
 const RING = (label: string, v: number | null) => (
   <div className="ring" key={label}>
@@ -20,90 +22,14 @@ const RING = (label: string, v: number | null) => (
 export default function ScoreCard({ a, lessonTitle }: { a: Attempt & { take?: string | null; model?: string | null }; lessonTitle: string }) {
   const [raw, setRaw] = useState(false);
   const [clip, setClip] = useState<"" | "busy">("");
-  /**
-   * A short vertical video (Phase 2): the phrase and the score on screen, a moving waveform, the London model then the
-   * learner's take, recorded in the browser from a canvas and the two sounds. Shared through the phone, or downloaded.
-   */
-  const makeClip = async () => {
+  /** A short vertical video (Phase 2): the London model then the learner's take, with a moving waveform. */
+  const clipIt = async () => {
     setClip("busy");
     try {
-      const c = document.createElement("canvas");
-      c.width = 720;
-      c.height = 1280;
-      const g = c.getContext("2d")!;
-      const ac = new AudioContext();
-      const dest = ac.createMediaStreamDestination();
-      const an = ac.createAnalyser();
-      an.fftSize = 1024;
-      an.connect(dest);
-      const load = async (u: string) => ac.decodeAudioData(await (await fetch(u)).arrayBuffer());
-      const parts: { label: string; buf: AudioBuffer }[] = [];
-      if (a.model) parts.push({ label: "Londres", buf: await load(a.model) });
-      parts.push({ label: "Yo", buf: await load(a.take!) });
-      const stream = new MediaStream([...c.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
-      const rec = new MediaRecorder(stream);
-      const chunks: Blob[] = [];
-      rec.ondataavailable = (e) => chunks.push(e.data);
-      const done = new Promise<void>((r) => (rec.onstop = () => r()));
-      rec.start();
-      const wave = new Uint8Array(an.fftSize);
-      let label = "";
-      let on = true;
-      const draw = () => {
-        if (!on) return;
-        g.fillStyle = "#14112b";
-        g.fillRect(0, 0, 720, 1280);
-        g.fillStyle = "#b9a7ff";
-        g.font = "700 30px system-ui";
-        g.fillText("LOOP DECK · LONDON ENGLISH", 50, 110);
-        g.fillStyle = "#ffffff";
-        g.font = "800 48px system-ui";
-        wrap(g, `“${a.target}”`, 50, 230, 620, 58);
-        g.fillStyle = "#8d7bff";
-        g.font = "900 150px system-ui";
-        g.fillText(`${a.scores.overall}%`, 50, 1060);
-        g.fillStyle = "#e9e6ff";
-        g.font = "700 40px system-ui";
-        g.fillText(label, 50, 560);
-        an.getByteTimeDomainData(wave);
-        g.strokeStyle = label === "Yo" ? "#fbbf24" : "#8d7bff";
-        g.lineWidth = 6;
-        g.beginPath();
-        for (let i = 0; i < wave.length; i += 8) {
-          const x = 50 + (i / wave.length) * 620;
-          const y = 760 + ((wave[i]! - 128) / 128) * 160;
-          if (i) g.lineTo(x, y);
-          else g.moveTo(x, y);
-        }
-        g.stroke();
-        requestAnimationFrame(draw);
-      };
-      draw();
-      for (const part of parts) {
-        label = part.label;
-        const src = ac.createBufferSource();
-        src.buffer = part.buf;
-        src.connect(an);
-        await new Promise<void>((r) => {
-          src.onended = () => r();
-          src.start();
-        });
-        await new Promise((r) => setTimeout(r, 400));
-      }
-      on = false;
-      rec.stop();
-      await done;
-      void ac.close();
-      const blob = new Blob(chunks, { type: rec.mimeType || "video/webm" });
-      const ext = blob.type.includes("mp4") ? "mp4" : "webm";
-      const file = new File([blob], `loop-deck-london.${ext}`, { type: blob.type });
-      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text: "Londres vs yo · Loop Deck" }).catch(() => {});
-      else {
-        const l = document.createElement("a");
-        l.href = URL.createObjectURL(blob);
-        l.download = file.name;
-        l.click();
-      }
+      const parts: ClipPart[] = [];
+      if (a.model) parts.push({ label: "Londres", src: a.model });
+      parts.push({ label: "Yo", src: a.take!, color: "#fbbf24" });
+      await makeClip({ parts, quote: a.target, big: `${a.scores.overall}%`, file: "loop-deck-london", text: "Londres vs yo · Loop Deck" });
     } finally {
       setClip("");
     }
@@ -181,7 +107,7 @@ export default function ScoreCard({ a, lessonTitle }: { a: Attempt & { take?: st
           </button>
         )}
         {a.scores.overall >= 85 && a.take && (
-          <button className="btn ghost" disabled={clip === "busy"} onClick={() => void makeClip()}>
+          <button className="btn ghost" disabled={clip === "busy"} onClick={() => void clipIt()}>
             {clip === "busy" ? "Creando vídeo…" : "Vídeo: Londres vs yo"}
           </button>
         )}
@@ -191,6 +117,14 @@ export default function ScoreCard({ a, lessonTitle }: { a: Attempt & { take?: st
       </div>
       {a.pitch && a.pitch.take.length > 4 && <PitchCurve take={a.pitch.take} model={a.pitch.model} movement={a.pitch.movement} />}
       {a.pillars && <Pillars p={a.pillars} tune={a.tune} />}
+      {(() => {
+        const why = whyMissed(a);
+        return why ? (
+          <p className="flag">
+            <strong>Por qué: {MISS_ES[why].title}.</strong> {MISS_ES[why].tip}
+          </p>
+        ) : null;
+      })()}
       {a.scores.rhythm === null && <p className="note">Ritmo: se mide cuando la lección tiene la grabación del modelo.</p>}
       <p className="note">Nota calculada en tu móvil a partir de las palabras, la fluidez y el ritmo. No es un análisis de fonemas.</p>
       {raw && <pre>{JSON.stringify({ ...a, take: undefined, model: undefined }, null, 2)}</pre>}
@@ -198,18 +132,6 @@ export default function ScoreCard({ a, lessonTitle }: { a: Attempt & { take?: st
   );
 }
 
-function wrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, w: number, lh: number) {
-  let lineText = "";
-  for (const word of text.split(" ")) {
-    const t = lineText ? `${lineText} ${word}` : word;
-    if (g.measureText(t).width > w && lineText) {
-      g.fillText(lineText, x, y);
-      y += lh;
-      lineText = word;
-    } else lineText = t;
-  }
-  g.fillText(lineText, x, y);
-}
 
 /** The voice's rise and fall (Phase 3): the London model's curve and the learner's, in semitones, over time. */
 function PitchCurve({ take, model, movement }: { take: (number | null)[]; model: (number | null)[] | null; movement: number }) {

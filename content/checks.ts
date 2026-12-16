@@ -71,3 +71,27 @@ export const CHECKPOINT_2: Lesson = {
     { id: "s02", kind: "say", voice: "guide", lang: "es", text: "Fin de la prueba. Tu resultado está en la pantalla, y tu radar en Mi progreso." },
   ],
 };
+
+/** After modules 9–12: understatement, buying time, a story, and a whole pub conversation. */
+export const CHECKPOINT_3: Lesson = {
+  id: "c3",
+  module: 0,
+  track: "check",
+  title: "Street test 3: full London flow",
+  titleEs: "Prueba de calle 3: Londres de verdad",
+  goalEs: "Después de los módulos 9–12: leer la ironía, ganar tiempo, contar una historia y aguantar una conversación entera en un pub. Se supera con un 70%.",
+  minutes: 8,
+  bed: "cafe",
+  segments: [
+    { id: "sx1", kind: "sfx", sound: "pub" },
+    { id: "s01", kind: "say", voice: "guide", lang: "es", text: "Prueba de calle tres, la última. Un pub lleno. Sin ayudas en pantalla." },
+    { id: "cd1", kind: "decode", fast: "Not bad a' all, tha'.", answers: [{ text: "That's not bad at all" }, { text: "Not bad at all that" }], es: "Eso está muy bien (un elogio de verdad).", tags: ["glottal-t", "polite"] },
+    { id: "q1", kind: "prompt", es: "No estás de acuerdo, pero con educación británica: entiendo lo que dices, pero no estoy seguro.", answers: [{ text: "I see what you mean but I'm not sure" }, { text: "I see what you mean but I'm not so sure" }], think: 4.5, tags: ["polite"], tune: "fall-rise" },
+    { id: "q2", kind: "prompt", es: "Gana tiempo y explícate: déjame pensar… lo que quiero decir es que me gusta Londres, pero es cara.", answers: [{ text: "Let me think what I mean is I like London but it's expensive" }, { text: "Let me think what I mean is I love London but it's expensive" }], think: 6, tags: ["th", "linking", "e-before-s"] },
+    { id: "q3", kind: "prompt", es: "Cuenta: estaba en el autobús, se paró, y yo en plan: ¿en serio?", answers: [{ text: "So I was on the bus and then it stopped and I was like are you serious" }, { text: "I was on the bus it stopped and I was like are you serious" }], think: 6, tags: ["tense", "linking"] },
+    { id: "cs1", kind: "street", line: "Alright? Fancy another one? It's my round.", hintEs: "Te ofrece otra ronda. Acepta y pide algo.", answers: [{ text: "Go on then I'll have a lemonade" }, { text: "Yeah go on a pint please" }, { text: "Yes please just a soda" }], keys: [["go on", "yes", "yeah", "please"], ["pint", "lemonade", "soda", "water", "cider", "coke", "one", "same"]], good: "Sorted. So what do you do?", retry: "Another drink, yeah?", think: 4, tags: ["polite"] },
+    { id: "cs2", kind: "street", line: "So what do you do, then?", hintEs: "¿A qué te dedicas? Contesta y gana tiempo si hace falta.", answers: [{ text: "I work in a café in Shoreditch" }, { text: "The thing is I'm looking for a job" }, { text: "Let me think I'm a student at the moment" }], keys: [["work", "job", "student", "study", "looking", "café", "cafe"]], good: "Nice. Anyway, I've got to head off. Great chatting!", retry: "What's your job?", think: 5, tags: ["th", "tense"] },
+    { id: "cs3", kind: "street", line: "Anyway, I've got to head off. Great chatting!", hintEs: "Se va. Despídete con un poco de Londres.", answers: [{ text: "Cheers you too see you soon" }, { text: "No worries great to meet you" }, { text: "Thanks see you around" }], keys: [["cheers", "thanks", "worries", "bye", "see", "night"]], good: "Night!", retry: "See you, yeah?", think: 3, tags: ["polite"] },
+    { id: "s02", kind: "say", voice: "guide", lang: "es", text: "Fin de la prueba. Tu resultado está en la pantalla, y tu radar en Mi progreso." },
+  ],
+};

@@ -34,9 +34,10 @@ export async function POST(req: Request) {
   if (!r.ok) return NextResponse.json({ error: `No reply (${r.status}).` }, { status: 502 });
   const j = (await r.json()) as { content?: { type: string; text?: string }[] };
   const text = (j.content || []).filter((c) => c.type === "text").map((c) => c.text || "").join("");
-  const out = jsonOf(text) as { reply?: string; tipEs?: string; stage?: string; done?: boolean } | null;
+  const out = jsonOf(text) as { reply?: string; meaningEs?: string; tipEs?: string; bridgeEs?: string; stretchEs?: string; stage?: string; done?: boolean } | null;
   const reply = (out?.reply || text).trim().slice(0, 400);
-  return NextResponse.json({ reply, tipEs: (out?.tipEs || "").slice(0, 200), stage: out?.stage || "", done: !!out?.done || mine >= MAX_TURNS });
+  const cut = (x: string | undefined, n: number) => (x || "").trim().slice(0, n);
+  return NextResponse.json({ reply, meaningEs: cut(out?.meaningEs, 300), tipEs: cut(out?.tipEs, 200), bridgeEs: cut(out?.bridgeEs, 250), stretchEs: cut(out?.stretchEs, 200), stage: out?.stage || "", done: !!out?.done || mine >= MAX_TURNS });
 }
 
 /** Whether it's switched on, for the page. */

@@ -122,16 +122,37 @@ export function envelopeOf(samples: Float32Array, rate: number): { env: number[]
   return { env: inner, pauses, voicedMs: inner.length * 20 };
 }
 
-/** One attempt, scored against every accepted answer; the closest one counts. */
+/**
+ * Buying time out loud is a real London skill, not a mistake: "let me think", "hold on, how do you say…", "the thing
+ * is…". A staller at the start is set aside before scoring (and noticed, for the feedback).
+ */
+const STALLERS = ["let me think", "let me see", "hold on how do you say", "hang on how do you say", "how do you say", "hold on", "hang on", "what i mean is", "the thing is", "you know", "um", "erm", "er", "uh", "well", "so"];
+export function stripStaller(heard: string): { rest: string; staller: string | null } {
+  let w = words(heard).join(" ");
+  let found: string | null = null;
+  for (let pass = 0; pass < 3; pass++) {
+    const hit = STALLERS.find((x) => w === x || w.startsWith(`${x} `));
+    if (!hit) break;
+    found = found ? `${found}, ${hit}` : hit;
+    w = w.slice(hit.length).trim();
+  }
+  return { rest: w, staller: found && w ? found : null };
+}
+
+/** One attempt, scored against every accepted answer; the closest one counts (with or without a staller in front). */
 export function scoreAttempt(o: { lessonId: string; prompt: PromptSegment; heard: string; ms: number; pauses: number; rhythm: number | null }): Attempt {
+  const st = stripStaller(o.heard);
+  const heards = st.staller ? [o.heard, st.rest] : [o.heard];
   const best = o.prompt.answers
-    .map((a) => {
-      const al = align(a.text, o.heard);
+    .flatMap((a) => heards.map((h) => ({ a, h })))
+    .map(({ a, h }) => {
+      const al = align(a.text, h);
       const ok = al.filter((x) => x.status === "ok").length;
       const near = al.filter((x) => x.status === "near").length;
-      return { a, al, acc: ((ok + near * 0.5) / Math.max(1, al.length)) * 100, comp: ((ok + near) / Math.max(1, al.length)) * 100 };
+      return { a, h, al, acc: ((ok + near * 0.5) / Math.max(1, al.length)) * 100, comp: ((ok + near) / Math.max(1, al.length)) * 100 };
     })
     .sort((x, y) => y.acc - x.acc)[0]!;
+  const usedStaller = st.staller && best.h === st.rest ? st.staller : null;
   const wc = words(o.heard).length;
   const flow = flowScore({ ms: o.ms, wordCount: wc, pauses: o.pauses });
   const street = !!best.a.street && best.acc >= 70;
@@ -150,6 +171,7 @@ export function scoreAttempt(o: { lessonId: string; prompt: PromptSegment; heard
     flags: interference(o.heard, o.prompt),
     words: best.al,
     engine: "device",
+    ...(usedStaller ? { staller: usedStaller } : {}),
   };
 }
 
@@ -158,7 +180,7 @@ export function spokenFeedback(a: Attempt): { en: string; es: string } {
   const missed = a.words.find((w) => w.status === "missed")?.word;
   const flag = a.flags[0];
   const headline = a.scores.overall >= 85 ? "Brilliant" : a.scores.overall >= 65 ? "Nice one" : "Good try";
-  const tip = flag ? flag.note : missed ? `Listen again for “${missed}”.` : a.street ? "Proper London. Well done." : "Now try it a bit faster, linked together.";
+  const tip = flag ? flag.note : missed ? `Listen again for “${missed}”.` : a.staller && a.scores.overall >= 65 ? `Nice: “${a.staller}” buys you time, just like a Londoner.` : a.street ? "Proper London. Well done." : "Now try it a bit faster, linked together.";
   return { en: `${headline}. ${a.scores.overall} percent. ${tip}`, es: `${a.scores.overall} por ciento.` };
 }
 
@@ -184,3 +206,15 @@ export function hasKeys(heard: string, keys: string[][]): boolean {
 
 /** What a learner's own grade counts as, where the browser can't hear the words. */
 export const SELF_GRADE = { nailed: 90, almost: 70, again: 40 } as const;
+
+/** Spot the trap: which of two near-identical lines is what was said? Null when it's too close to call. */
+export function closer(heard: string, a: string, b: string): "a" | "b" | null {
+  const sc = (t: string) => {
+    const al = align(t, heard);
+    return al.reduce((s, x) => s + (x.status === "ok" ? 1 : x.status === "near" ? 0.4 : 0), 0) / Math.max(1, al.length);
+  };
+  const x = sc(a);
+  const y = sc(b);
+  if (Math.abs(x - y) < 0.05) return null;
+  return x > y ? "a" : "b";
+}

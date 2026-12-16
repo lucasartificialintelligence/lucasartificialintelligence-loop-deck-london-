@@ -12,8 +12,10 @@ export type Settings = {
   showText: boolean;
   keepTake: boolean;
   share: boolean;
+  /** Thinking time, adapted to the learner (lib/smart-coach.ts adaptPace): 0.8 to 1.6. */
+  pace: number;
 };
-export const DEFAULTS: Settings = { flavour: "neutral", pause: "normal", speed: 1, bed: "studio", autoListen: true, showText: false, keepTake: true, share: false };
+export const DEFAULTS: Settings = { flavour: "neutral", pause: "normal", speed: 1, bed: "studio", autoListen: true, showText: false, keepTake: true, share: false, pace: 1 };
 export const PAUSE_X: Record<Settings["pause"], number> = { short: 0.6, normal: 1, long: 1.45 };
 
 const get = <T,>(k: string, d: T): T => {

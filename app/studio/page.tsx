@@ -42,6 +42,31 @@ export default function Studio() {
   const [continuous, setContinuous] = useState(false);
   const [busy, setBusy] = useState<Record<string, string>>({});
   const nextAfter = useRef<string | null>(null);
+  // The re-record queue: lines flagged by the clean-up (clipped, too quiet) or by ear (⚑), kept on this computer.
+  const FLAGS = "loopdeck.studio.flags";
+  const [flags, setFlags] = useState<Record<string, string>>({});
+  const [byVoice, setByVoice] = useState(false);
+  useEffect(() => {
+    try {
+      setFlags((JSON.parse(localStorage.getItem(FLAGS) || "{}") as Record<string, Record<string, string>>)[lessonId] || {});
+    } catch {
+      setFlags({});
+    }
+  }, [lessonId]);
+  const flag = (id: string, why: string | null) =>
+    setFlags((f) => {
+      const next = { ...f };
+      if (why) next[id] = why;
+      else delete next[id];
+      try {
+        const all = JSON.parse(localStorage.getItem(FLAGS) || "{}") as Record<string, Record<string, string>>;
+        all[lessonId] = next;
+        localStorage.setItem(FLAGS, JSON.stringify(all));
+      } catch {
+        /* private mode */
+      }
+      return next;
+    });
 
   const load = async (id: string) => {
     const r = await fetch(`/api/lessons?id=${encodeURIComponent(id)}`);
@@ -96,6 +121,8 @@ export default function Studio() {
   };
 
   const save = async (publish: boolean) => {
+    const n = Object.keys(flags).length;
+    if (publish && n && !window.confirm(`Hay ${n} línea(s) marcadas para regrabar. ¿Publicar igualmente?`)) return;
     const r = await fetch("/api/studio/lesson", { method: "POST", headers: { "content-type": "application/json", "x-studio-pin": pin }, body: JSON.stringify({ script: lesson, publish }) });
     const j = (await r.json()) as { error?: string };
     setMsg(j.error ? `No se guardó: ${j.error}` : publish ? "Publicada." : "Guardada (sin publicar).");
@@ -144,6 +171,7 @@ export default function Studio() {
         const c = await processTake(raw);
         file = c.blob;
         note = `${(c.ms / 1000).toFixed(1)} s · recortado ${c.cutMs} ms · ${c.gainDb >= 0 ? "+" : ""}${c.gainDb} dB${c.clipped ? " · ⚠ saturó: regrábala un poco más lejos" : ""}${c.tooQuiet ? " · ⚠ muy bajo: acércate al micro" : ""}`;
+        flag(line.id, c.clipped ? "Saturó" : c.tooQuiet ? "Muy bajo" : null);
       } catch {
         note = "sin limpiar (este navegador no la pudo leer)";
       }
@@ -170,7 +198,14 @@ export default function Studio() {
 
   // Continuous mode: space stops the take and starts the next unrecorded line in this tab; with nothing recording, it
   // starts the first unrecorded one. Ignored while typing in the script.
-  const shown = (lesson ? recordable(lesson) : []).filter((TABS.find((t) => t.key === tab) || TABS[0]!).keep);
+  // Grouped by voice (Guide in English, then Spanish, Diego, Ana, the Londoner), so one person records in one sitting.
+  const VOICE_ORDER = ["guide-en", "guide-es", "b-en", "a-en", "local-en"];
+  const rank = (l: Line) => {
+    const k = VOICE_ORDER.indexOf(`${l.voice}-${l.lang}`);
+    return k < 0 ? 9 : k;
+  };
+  const filtered = (lesson ? recordable(lesson) : []).filter((l) => (tab === "flags" ? !!flags[l.id] : (TABS.find((t) => t.key === tab) || TABS[0]!).keep(l)));
+  const shown = byVoice ? [...filtered].sort((x, y) => rank(x) - rank(y)) : filtered;
   const nextUnrecorded = (after: string | null) => {
     const from = after ? shown.findIndex((l) => l.id === after) + 1 : 0;
     return [...shown.slice(from), ...shown.slice(0, from)].find((l) => !stems[l.id] && l.id !== after) || null;
@@ -253,7 +288,15 @@ export default function Studio() {
               </button>
             );
           })}
+          {Object.keys(flags).length > 0 && (
+            <button role="tab" aria-selected={tab === "flags"} className={tab === "flags" ? "on" : ""} onClick={() => setTab("flags")}>
+              ⚑ Regrabar <small>{Object.keys(flags).length}</small>
+            </button>
+          )}
         </div>
+        <label className="check">
+          <input type="checkbox" checked={byVoice} onChange={(e) => setByVoice(e.target.checked)} /> Agrupar por voz (Guide en inglés, en español, Diego, Ana, Londoner)
+        </label>
         <label className="check">
           <input type="checkbox" checked={continuous} onChange={(e) => setContinuous(e.target.checked)} /> Modo continuo: la barra espaciadora para la toma y empieza la siguiente sin grabar
         </label>
@@ -271,11 +314,17 @@ export default function Studio() {
               </small>
               <div>{l.text}</div>
               {busy[l.id] && <small className="note">{busy[l.id]}</small>}
+              {flags[l.id] && <small className="flag"> ⚑ {flags[l.id]}</small>}
             </div>
             <div className="row" style={{ marginTop: 0 }}>
               {stems[l.id] && (
                 <button className="btn ghost" onClick={() => void new Audio(stems[l.id]).play()}>
                   ▶
+                </button>
+              )}
+              {stems[l.id] && (
+                <button className="btn ghost" title="Marcar para regrabar" aria-pressed={!!flags[l.id]} onClick={() => flag(l.id, flags[l.id] ? null : "Suena raro (ritmo, tono)")}>
+                  ⚑
                 </button>
               )}
               <button className="btn" disabled={!!rec && rec !== l.id} onClick={() => void record(l)}>

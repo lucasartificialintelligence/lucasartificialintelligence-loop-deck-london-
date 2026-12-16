@@ -25,6 +25,8 @@ export type Heard = {
   startedAt: number;
   /** How many of those frames had a voice in them: almost none means the learner said nothing. */
   voiced: number;
+  /** When the voice first came in, in ms after the window opened (null: never). */
+  firstVoiceMs: number | null;
 };
 
 /*
@@ -95,6 +97,7 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
   const started = performance.now();
   let spoke = 0;
   let quiet = 0;
+  let first: number | null = null;
   await new Promise<void>((res) => {
     const tick = () => {
       if (o.signal.aborted || o.done?.aborted) return res();
@@ -106,6 +109,7 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
       // Pitch every other frame (every 40 ms), enough for the shape of a sentence.
       if (k++ % 2 === 0) pitch.push(pitchOf(frame, c.sampleRate));
       if (lv > 0.02) {
+        if (first === null) first = performance.now() - started;
         spoke++;
         quiet = 0;
       } else quiet++;
@@ -123,5 +127,5 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
   const samples = new Float32Array(levels.length * 4);
   // Expand the levels into a small signal envelopeOf can read at 200 "samples" a second.
   levels.forEach((v, i) => samples.fill(v, i * 4, i * 4 + 4));
-  return { text, ms: performance.now() - started, samples, rate: 200, recognised: !!rec, pitch, levels, startedAt: started, voiced: spoke, blob: chunks.length ? new Blob(chunks, { type: chunks[0]!.type }) : null };
+  return { text, ms: performance.now() - started, samples, rate: 200, recognised: !!rec, pitch, levels, startedAt: started, voiced: spoke, firstVoiceMs: first, blob: chunks.length ? new Blob(chunks, { type: chunks[0]!.type }) : null };
 }

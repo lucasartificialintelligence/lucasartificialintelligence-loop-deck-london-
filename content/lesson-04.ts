@@ -12,6 +12,7 @@ export const LESSON_04: Lesson = {
   goalEs: "Pedir en un café de Londres con prisa, a velocidad real, entendiendo lo que te preguntan.",
   minutes: 15,
   segments: [
+    { id: "sx1", kind: "sfx", sound: "espresso" },
     { id: "s01", kind: "say", voice: "guide", lang: "es", text: "Hoy no hay clase. Estás en una cola larga en un café del centro de Londres, a las ocho y media. La camarera habla rápido. Contesta como puedas: no hay una sola respuesta correcta." },
     { id: "s02", kind: "say", voice: "guide", lang: "es", text: "Te susurro en español lo que te preguntan. Si no te entiende, te lo vuelve a preguntar. Respira. Vamos." },
     {

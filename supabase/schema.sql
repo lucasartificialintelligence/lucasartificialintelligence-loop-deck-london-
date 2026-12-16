@@ -33,9 +33,19 @@ create table if not exists attempts (
   created_at timestamptz not null default now()
 );
 
+-- "Where did you get lost?": the segment a learner tapped at the end of a lesson, if they share scores. Nothing else.
+create table if not exists lost (
+  id bigint generated always as identity primary key,
+  device_id uuid not null,
+  lesson_id text not null,
+  segment_id text not null,
+  created_at timestamptz not null default now()
+);
+
 alter table lessons enable row level security;
 alter table stems enable row level security;
 alter table attempts enable row level security;
+alter table lost enable row level security;
 
 -- Anyone may read published lessons and stems; only the server (service role, behind the studio PIN) writes them.
 drop policy if exists "lessons: read published" on lessons;

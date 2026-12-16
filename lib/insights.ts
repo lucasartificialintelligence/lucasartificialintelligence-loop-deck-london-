@@ -23,3 +23,10 @@ export function insights(rows: Row[], min = 3): Insight[] {
   }
   return out.sort((a, b) => a.average - b.average);
 }
+
+/** Where learners said they got lost: segment by segment, most first. */
+export function lostSpots(rows: { lesson_id: string; segment_id: string }[]): { lesson: string; segment: string; count: number }[] {
+  const c = new Map<string, number>();
+  for (const r of rows) c.set(`${r.lesson_id}|${r.segment_id}`, (c.get(`${r.lesson_id}|${r.segment_id}`) || 0) + 1);
+  return [...c.entries()].map(([k, count]) => ({ lesson: k.split("|")[0]!, segment: k.split("|")[1]!, count })).sort((a, b) => b.count - a.count).slice(0, 30);
+}

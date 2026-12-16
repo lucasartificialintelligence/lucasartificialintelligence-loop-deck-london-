@@ -4,7 +4,7 @@
  * and a one-line tip in Spanish appears for each of your answers. Only the text your phone heard is sent; no audio.
  */
 import { useEffect, useRef, useState } from "react";
-import { SCENES, type MateTurn, type Scene } from "@/lib/mate";
+import { SCENES, mateCommand, type MateTurn, type Scene } from "@/lib/mate";
 import { audioCtx, chime, speak } from "@/lib/audio";
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
 import { loadSettings } from "@/lib/store";
@@ -76,7 +76,7 @@ export default function Mate() {
       for (;;) {
         setState("thinking");
         const r = await fetch("/api/spar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scene: sc, turns: convo.map(({ who, text }) => ({ who, text })) }), signal: c.signal });
-        const j = (await r.json()) as { reply?: string; tipEs?: string; done?: boolean; error?: string };
+        const j = (await r.json()) as { reply?: string; meaningEs?: string; tipEs?: string; bridgeEs?: string; stretchEs?: string; done?: boolean; error?: string };
         if (!j.reply) throw new Error(j.error || "Sin respuesta");
         // The tip is about your last answer: it goes under it.
         if (j.tipEs && convo.length) convo = convo.map((t, i) => (i === convo.length - 1 ? { ...t, tip: j.tipEs } : t));
@@ -85,7 +85,19 @@ export default function Mate() {
         setState("talking");
         await speak(j.reply, { lang: "en", voice: "local", flavour: s.flavour, rate: s.speed, signal: c.signal });
         if (j.done) break;
-        const said = await answer(c.signal);
+        // The Guide whispers in Spanish: a bridge when you froze, or a nudge to make a short answer longer.
+        const whisper = j.bridgeEs || j.stretchEs;
+        if (whisper) await speak(whisper, { lang: "es", voice: "guide", flavour: s.flavour, rate: 1, signal: c.signal });
+        let said = await answer(c.signal);
+        // "Más despacio" and "¿qué significa?" are for the app: handled here, not sent, up to twice.
+        for (let k = 0; k < 2; k++) {
+          const cmd = mateCommand(said);
+          if (!cmd) break;
+          if (cmd === "meaning" && j.meaningEs) await speak(j.meaningEs, { lang: "es", voice: "guide", flavour: s.flavour, rate: 1, signal: c.signal });
+          setState("talking");
+          await speak(j.reply, { lang: "en", voice: "local", flavour: s.flavour, rate: cmd === "slower" ? 0.75 : s.speed, signal: c.signal });
+          said = await answer(c.signal);
+        }
         convo = [...convo, { who: "me", text: said }];
         setTurns(convo);
       }
@@ -108,7 +120,7 @@ export default function Mate() {
   return (
     <>
       <h1>London Mate</h1>
-      <p className="note">Conversación libre con un londinense de inteligencia artificial. Te habla, contestas en voz alta, te responde. Para después del módulo 4.</p>
+      <p className="note">Conversación libre con un londinense de inteligencia artificial. Te habla, contestas en voz alta, te responde. Si te quedas en blanco, te susurra cómo empezar. Di «más despacio» o «¿qué significa?» cuando quieras. Para después del módulo 4.</p>
 
       {on === false && (
         <section className="card">

@@ -9,6 +9,7 @@ import { getCapsule, loadAttempts, putCapsule, type Capsule } from "@/lib/store"
 import { canRecognise, listen, releaseMic } from "@/lib/listen";
 import { readiness, type Readiness } from "@/lib/placement";
 import { isBackup, mergeLocal, type BackupFile } from "@/lib/backup";
+import { makeClip } from "@/lib/clip";
 import { envelopeOf, scoreAttempt } from "@/lib/score";
 import type { PromptSegment } from "@/lib/types";
 
@@ -28,6 +29,26 @@ export default function CapsulePage() {
   const [radar, setRadar] = useState<Readiness | null>(null);
   const [recognises, setRecognises] = useState(true);
   const [note, setNote] = useState("");
+  const [clipping, setClipping] = useState(false);
+  /** Day 1 then today, in one vertical video to share: the before-and-after flex. */
+  const shareBeforeAfter = async () => {
+    if (!day1 || !latest) return;
+    setClipping(true);
+    try {
+      await makeClip({
+        parts: [
+          { label: "Día 1", src: day1.blob, color: "#a9a3d6", big: day1.scores ? `${day1.scores.overall}%` : "Día 1" },
+          { label: `Día ${days}`, src: latest.blob, color: "#fbbf24", big: latest.scores ? `${latest.scores.overall}%` : `Día ${days}` },
+        ],
+        quote: "Hi, I wanna speak English like a Londoner. I'm gonna get a coffee.",
+        big: "",
+        file: "loop-deck-antes-y-ahora",
+        text: `Mi inglés de Londres: día 1 vs día ${days} · Loop Deck`,
+      });
+    } finally {
+      setClipping(false);
+    }
+  };
   const refresh = () => {
     void getCapsule("day1").then(setDay1);
     void getCapsule("latest").then(setLatest);
@@ -175,6 +196,13 @@ export default function CapsulePage() {
               Total: {day1.scores.overall}% → {latest.scores.overall}% ({latest.scores.overall - day1.scores.overall >= 0 ? "+" : ""}
               {latest.scores.overall - day1.scores.overall})
             </p>
+          )}
+          {day1 && latest && (
+            <div className="row">
+              <button className="btn" disabled={clipping} onClick={() => void shareBeforeAfter()}>
+                {clipping ? "Creando vídeo…" : "Compartir antes y ahora"}
+              </button>
+            </div>
           )}
         </section>
       )}
