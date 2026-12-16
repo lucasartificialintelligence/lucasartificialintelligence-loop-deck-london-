@@ -175,3 +175,12 @@ export function weakestSounds(attempts: (Attempt & { tags?: Tag[] })[], top = 3)
     .slice(0, top)
     .map(([tag, weight]) => ({ tag, weight }));
 }
+
+/** A street answer: does it carry the key words (one from each group)? */
+export function hasKeys(heard: string, keys: string[][]): boolean {
+  const h = ` ${words(heard).join(" ")} `;
+  return keys.every((group) => group.some((k) => h.includes(` ${words(k).join(" ")} `)));
+}
+
+/** What a learner's own grade counts as, where the browser can't hear the words. */
+export const SELF_GRADE = { nailed: 90, almost: 70, again: 40 } as const;

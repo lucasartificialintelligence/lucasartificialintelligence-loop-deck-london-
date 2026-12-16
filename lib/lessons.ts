@@ -1,10 +1,13 @@
 import { LESSON_01 } from "@/content/lesson-01";
+import { LESSON_02 } from "@/content/lesson-02";
+import { LESSON_03 } from "@/content/lesson-03";
+import { LESSON_04 } from "@/content/lesson-04";
 import { CURRICULUM } from "@/content/curriculum";
 import type { Lesson } from "./types";
 import { admin, STEMS_BUCKET } from "./supabase";
 
 /** The lessons written into the app. A lesson published from /studio with the same id replaces it. */
-export const BUILT_IN: Record<string, Lesson> = { [LESSON_01.id]: LESSON_01 };
+export const BUILT_IN: Record<string, Lesson> = Object.fromEntries([LESSON_01, LESSON_02, LESSON_03, LESSON_04].map((l) => [l.id, l]));
 
 export type Stems = Record<string, string>;
 

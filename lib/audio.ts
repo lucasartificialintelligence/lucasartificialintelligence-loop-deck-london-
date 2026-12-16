@@ -42,7 +42,7 @@ export function pickVoice(lang: Lang, who: Voice, flavour: Flavour): SpeechSynth
   }
   const gb = all.filter((x) => /^en[-_]GB/i.test(x.lang));
   const pool = gb.length ? gb : all.filter((x) => /^en/i.test(x.lang));
-  const i = who === "guide" ? 0 : who === "a" ? 1 : 2;
+  const i = who === "guide" ? 0 : who === "a" ? 1 : who === "b" ? 2 : 3;
   return pool[i % Math.max(1, pool.length)] || null;
 }
 
@@ -55,7 +55,7 @@ export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flav
     if (v) u.voice = v;
     u.lang = v?.lang || (o.lang === "es" ? "es-419" : "en-GB");
     u.rate = o.rate * (o.voice === "b" ? 0.95 : 1);
-    u.pitch = o.voice === "a" ? 1.1 : o.voice === "b" ? 0.95 : 1;
+    u.pitch = o.voice === "a" ? 1.1 : o.voice === "b" ? 0.95 : o.voice === "local" ? 0.9 : 1;
     u.onend = () => res();
     u.onerror = () => res();
     o.signal.addEventListener("abort", () => (speechSynthesis.cancel(), rej(new DOMException("stopped", "AbortError"))), { once: true });

@@ -9,7 +9,7 @@ import type { Lesson } from "@/lib/types";
 import { recordable } from "@/lib/validate";
 import { CURRICULUM } from "@/content/curriculum";
 
-const WHO: Record<string, string> = { guide: "Guide", a: "Ana (Student A)", b: "Diego (Student B)" };
+const WHO: Record<string, string> = { guide: "Guide", a: "Ana (Student A)", b: "Diego (Student B)", local: "Londoner (street)" };
 
 export default function Studio() {
   const [pin, setPin] = useState("");
@@ -52,6 +52,26 @@ export default function Studio() {
   } catch {
     lesson = null;
   }
+
+  /** Draft this module's lesson with AI into the editor (Phase 3). Nothing is saved until Guardar or Publicar. */
+  const [drafting, setDrafting] = useState(false);
+  const draft = async () => {
+    setDrafting(true);
+    setMsg("Escribiendo un borrador (1–2 minutos)…");
+    try {
+      const r = await fetch("/api/studio/draft", { method: "POST", headers: { "content-type": "application/json", "x-studio-pin": pin }, body: JSON.stringify({ module: Number(lessonId.slice(1)) }) });
+      const j = (await r.json()) as { lesson?: Lesson; error?: string; raw?: string };
+      if (j.lesson) {
+        setText(JSON.stringify(j.lesson, null, 2));
+        setMsg("Borrador listo. Revísalo, guárdalo y graba las líneas.");
+      } else {
+        if (j.raw) setText(j.raw);
+        setMsg(`Borrador: ${j.error}`);
+      }
+    } finally {
+      setDrafting(false);
+    }
+  };
 
   const save = async (publish: boolean) => {
     const r = await fetch("/api/studio/lesson", { method: "POST", headers: { "content-type": "application/json", "x-studio-pin": pin }, body: JSON.stringify({ script: lesson, publish }) });
@@ -118,6 +138,9 @@ export default function Studio() {
         </select>
       </label>
       {msg && <p className="flag">{msg}</p>}
+      <p className="note">
+        <a href="/studio/insights">Ver lo más difícil del curso →</a>
+      </p>
       <section className="card">
         <h3>
           Grabar tu voz · {done}/{lines.length} líneas
@@ -149,6 +172,9 @@ export default function Studio() {
         <textarea rows={18} value={text} onChange={(e) => setText(e.target.value)} />
         {!lesson && <p className="flag">El JSON no es válido.</p>}
         <div className="row">
+          <button className="btn ghost" disabled={drafting} onClick={() => void draft()}>
+            {drafting ? "Escribiendo…" : "✨ Borrador con IA"}
+          </button>
           <button className="btn ghost" disabled={!lesson} onClick={() => void save(false)}>
             Guardar
           </button>

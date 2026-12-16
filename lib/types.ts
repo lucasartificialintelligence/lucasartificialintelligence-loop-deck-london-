@@ -11,7 +11,8 @@
  * A segment plays its recorded stem when there is one (recorded in /studio) and the device's voice when there isn't.
  */
 
-export type Voice = "guide" | "a" | "b";
+/** guide, Ana (a), Diego (b), and a Londoner in the street simulations (local). */
+export type Voice = "guide" | "a" | "b" | "local";
 export type Lang = "en" | "es";
 export type Flavour = "neutral" | "rioplatense" | "andean" | "caribbean" | "spain";
 
@@ -83,7 +84,31 @@ export type XraySegment = {
 
 export type RecallSegment = { id: string; kind: "recall"; count: number };
 
-export type Segment = SaySegment | PromptSegment | RhythmSegment | XraySegment | RecallSegment;
+/**
+ * A turn in a street simulation (modules 4, 8, 12): a Londoner says something at street speed, the learner answers in
+ * their own words, and the conversation branches. A good answer (overall 70+ and the key words said) gets the natural
+ * reply; a hesitant or incomplete one gets a London clarification and one more go, then the reply either way.
+ */
+export type StreetSegment = {
+  id: string;
+  kind: "street";
+  /** What the Londoner says. */
+  line: string;
+  /** A whisper from the Guide, in Spanish: what is being asked. */
+  hintEs: string;
+  /** Answers that count, as in a prompt. */
+  answers: { text: string; street?: boolean }[];
+  /** Words that must be there for the answer to work (any one of each group). */
+  keys: string[][];
+  /** The Londoner's reply to a good answer. */
+  good: string;
+  /** The clarification after a weak one. */
+  retry: string;
+  think?: number;
+  tags: Tag[];
+};
+
+export type Segment = SaySegment | PromptSegment | RhythmSegment | XraySegment | RecallSegment | StreetSegment;
 
 export type Lesson = {
   id: string;
@@ -110,5 +135,8 @@ export type Attempt = {
   timing: { ms: number; wordsPerSec: number; pauses: number };
   flags: { tag: Tag; note: string }[];
   words: { word: string; status: "ok" | "near" | "missed" }[];
-  engine: "device" | "speechace";
+  /** device: scored on the phone; self: the learner graded it (no speech recognition); speechace: server (off). */
+  engine: "device" | "self" | "speechace";
+  /** The voice's rise and fall in semitones (learner, and the recorded model when there is one), for the pitch curve. */
+  pitch?: { take: (number | null)[]; model: (number | null)[] | null; movement: number };
 };

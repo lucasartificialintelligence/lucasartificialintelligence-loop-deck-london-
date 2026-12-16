@@ -33,11 +33,22 @@ you answer out loud, the phone scores it and says one thing back. No notes, no r
 - **Database** (`supabase/schema.sql`): lessons, stems (and the `stems` storage bucket), and opt-in attempts (numbers
   only, never audio or names).
 
+## Added from the roadmap
+
+- **Branching street simulations**: a `street` segment (a Londoner speaks, you answer in your own words; a good answer
+  moves the scene on, a weak one gets a London clarification and another go). Lesson 4, the café rush, uses it.
+- **Lessons 2, 3 and 4** written in full (`content/lesson-02.ts` to `lesson-04.ts`).
+- **Self-grade** (Lo clavé / Casi / Otra vez) where the browser can't recognise speech; "Otra vez" goes to recall.
+- **Pitch curve** on the score card: your rise and fall against the recorded London model.
+- **Video share clip** at 85%+: the London model then your take, with a moving waveform, as a vertical video.
+- **Studio insights** (`/studio/insights`): the hardest lines, from shared scores.
+- **AI drafting in the studio** (needs `ANTHROPIC_API_KEY`): drafts a module's lesson into the editor; never publishes.
+
 ## Not in this version (on purpose)
 
 - Payments (Stripe) and paid pronunciation scoring (Speechace): off. `/api/score` returns 501 until a key is set and the
   integration is written against their current documentation.
-- AI script drafting in the studio, voice cloning, branching street simulations, WhatsApp bot, video share clips.
+- Voice cloning, WhatsApp bot.
 
 ## Run it
 

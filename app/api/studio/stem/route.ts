@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const segmentId = String(form.get("segmentId") || "");
   const voice = String(form.get("voice") || "");
   const file = form.get("file");
-  if (!/^[a-z0-9-]{1,20}$/.test(lessonId) || !/^[a-z0-9.-]{1,30}$/i.test(segmentId) || !["guide", "a", "b"].includes(voice)) return NextResponse.json({ error: "Bad segment" }, { status: 400 });
+  if (!/^[a-z0-9-]{1,20}$/.test(lessonId) || !/^[a-z0-9.-]{1,30}$/i.test(segmentId) || !["guide", "a", "b", "local"].includes(voice)) return NextResponse.json({ error: "Bad segment" }, { status: 400 });
   if (!(file instanceof Blob) || file.size > 2_000_000 || !/^audio\//.test(file.type)) return NextResponse.json({ error: "An audio file under 2 MB" }, { status: 400 });
   const ext = file.type.includes("mp4") ? "m4a" : file.type.includes("mpeg") ? "mp3" : file.type.includes("ogg") ? "ogg" : "webm";
   const path = `${lessonId}/${segmentId}-${Date.now()}.${ext}`;

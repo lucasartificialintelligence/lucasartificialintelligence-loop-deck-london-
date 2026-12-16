@@ -6,12 +6,13 @@
  * (Firefox) still gets pace and rhythm, and is told the words can't be checked there.
  */
 import { audioCtx } from "./audio";
+import { pitchOf } from "./pitch";
 
 type Rec = { lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
 
 export const canRecognise = () => typeof window !== "undefined" && !!((window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition);
 
-export type Heard = { text: string; ms: number; samples: Float32Array; rate: number; recognised: boolean; blob: Blob | null };
+export type Heard = { text: string; ms: number; samples: Float32Array; rate: number; recognised: boolean; blob: Blob | null; pitch: number[] };
 
 /** Open the mic for up to `ms`; stop early after 1.2 s of silence once something has been said. */
 export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: boolean }): Promise<Heard> {
@@ -23,6 +24,8 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
   src.connect(an);
   const frame = new Float32Array(an.fftSize);
   const levels: number[] = [];
+  const pitch: number[] = [];
+  let k = 0;
   const chunks: Blob[] = [];
   const mr = o.keepAudio && typeof MediaRecorder !== "undefined" ? new MediaRecorder(stream) : null;
   mr?.addEventListener("dataavailable", (e) => chunks.push(e.data));
@@ -58,6 +61,8 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
       for (const v of frame) s += v * v;
       const lv = Math.sqrt(s / frame.length);
       levels.push(lv);
+      // Pitch every other frame (every 40 ms), enough for the shape of a sentence.
+      if (k++ % 2 === 0) pitch.push(pitchOf(frame, c.sampleRate));
       if (lv > 0.02) {
         spoke++;
         quiet = 0;
@@ -76,5 +81,5 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
   const samples = new Float32Array(levels.length * 4);
   // Expand the levels into a small signal envelopeOf can read at 200 "samples" a second.
   levels.forEach((v, i) => samples.fill(v, i * 4, i * 4 + 4));
-  return { text, ms: performance.now() - started, samples, rate: 200, recognised: !!rec, blob: chunks.length ? new Blob(chunks, { type: chunks[0]!.type }) : null };
+  return { text, ms: performance.now() - started, samples, rate: 200, recognised: !!rec, pitch, blob: chunks.length ? new Blob(chunks, { type: chunks[0]!.type }) : null };
 }

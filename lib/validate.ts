@@ -13,12 +13,13 @@ export function checkLesson(x: unknown): { lesson: Lesson } | { error: string } 
     const at = `segment ${i + 1}`;
     if (!/^[a-z0-9.-]{1,30}$/i.test(String(s.id)) || ids.has(s.id)) return { error: `${at}: a unique id` };
     ids.add(s.id);
-    if (s.kind === "say" && (!["guide", "a", "b"].includes(s.voice) || !["en", "es"].includes(s.lang) || !s.text?.trim())) return { error: `${at}: say needs voice, lang and text` };
+    if (s.kind === "say" && (!["guide", "a", "b", "local"].includes(s.voice) || !["en", "es"].includes(s.lang) || !s.text?.trim())) return { error: `${at}: say needs voice, lang and text` };
     if (s.kind === "prompt" && (!s.es?.trim() || !Array.isArray(s.answers) || !s.answers.length || !Array.isArray(s.tags))) return { error: `${at}: prompt needs es, answers and tags` };
     if (s.kind === "rhythm" && (!s.chunk?.trim() || !(s.bpm >= 50 && s.bpm <= 140))) return { error: `${at}: rhythm needs chunk and bpm 50–140` };
     if (s.kind === "xray" && (!s.fast || !s.slow || !s.full || !s.es)) return { error: `${at}: xray needs fast, slow, full and es` };
     if (s.kind === "recall" && !(s.count >= 1 && s.count <= 6)) return { error: `${at}: recall count 1–6` };
-    if (!["say", "prompt", "rhythm", "xray", "recall"].includes(s.kind)) return { error: `${at}: unknown kind` };
+    if (s.kind === "street" && (!s.line?.trim() || !s.hintEs?.trim() || !s.answers?.length || !Array.isArray(s.keys) || !s.good?.trim() || !s.retry?.trim())) return { error: `${at}: street needs line, hintEs, answers, keys, good and retry` };
+    if (!["say", "prompt", "rhythm", "xray", "recall", "street"].includes(s.kind)) return { error: `${at}: unknown kind` };
   }
   return { lesson: { ...l, minutes: Number(l.minutes) || 15 } };
 }
@@ -38,6 +39,7 @@ export function recordable(l: Lesson): { id: string; voice: string; lang: string
     }
     if (s.kind === "rhythm") out.push({ id: s.id, voice: "a", lang: "en", text: s.chunk.toLowerCase() });
     if (s.kind === "xray") out.push({ id: `${s.id}.fast`, voice: "a", lang: "en", text: s.full });
+    if (s.kind === "street") out.push({ id: s.id, voice: "local", lang: "en", text: s.line }, { id: `${s.id}.retry`, voice: "local", lang: "en", text: s.retry }, { id: `${s.id}.good`, voice: "local", lang: "en", text: s.good });
   }
   return out;
 }
