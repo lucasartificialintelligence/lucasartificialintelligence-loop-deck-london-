@@ -64,6 +64,16 @@ create table if not exists reports (
   created_at timestamptz not null default now()
 );
 
+-- Every studio save, so a lesson can be rolled back. Server only (no public policy).
+create table if not exists lesson_versions (
+  id bigserial primary key,
+  lesson_id text not null,
+  script jsonb not null,
+  published boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists lesson_versions_lesson on lesson_versions (lesson_id, created_at desc);
+
 -- Fast insights and calibration as attempts grow.
 create index if not exists attempts_lesson_segment on attempts (lesson_id, segment_id);
 create index if not exists attempts_created on attempts (created_at desc);
@@ -77,6 +87,7 @@ alter table attempts enable row level security;
 alter table lost enable row level security;
 alter table errors enable row level security;
 alter table reports enable row level security;
+alter table lesson_versions enable row level security;
 
 -- Anyone may read published lessons and stems; only the server (service role, behind the studio PIN) writes them.
 drop policy if exists "lessons: read published" on lessons;

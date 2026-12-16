@@ -1,18 +1,34 @@
 "use client";
-/** Course insights: which lines learners find hardest, from the scores they chose to share. Studio PIN required. */
+/**
+ * Course insights: which lines learners find hardest, from the scores they chose to share (studio PIN required); which
+ * habits trip people in which lesson; and, from the scripts themselves, which habits each module practises.
+ */
 import { useState } from "react";
 import type { Insight } from "@/lib/insights";
+import { impact, tagCoverage } from "@/lib/studio-tools";
+import { ALL_LESSONS } from "@/lib/lessons-list";
+import { TAG_ES } from "@/lib/tags-es";
+import type { Tag } from "@/lib/types";
+
+type Matrix = { lessons: string[]; tags: string[]; cell: Record<string, Record<string, number>> };
+const heat = (n: number, max: number) => (n ? `color-mix(in srgb, var(--bad) ${Math.round(15 + (n / Math.max(1, max)) * 70)}%, transparent)` : "transparent");
 
 export default function Insights() {
   const [pin, setPin] = useState("");
-  const [data, setData] = useState<{ total: number; rows: Insight[]; lost: { lesson: string; segment: string; count: number }[] } | null>(null);
+  const [data, setData] = useState<{ total: number; rows: Insight[]; lost: { lesson: string; segment: string; count: number }[]; matrix: Matrix | null } | null>(null);
   const [msg, setMsg] = useState("");
+  const [byImpact, setByImpact] = useState(true);
   const load = async () => {
     const r = await fetch("/api/studio/insights", { headers: { "x-studio-pin": pin } });
-    const j = (await r.json()) as { total?: number; rows?: Insight[]; lost?: { lesson: string; segment: string; count: number }[]; error?: string };
+    const j = (await r.json()) as { total?: number; rows?: Insight[]; lost?: { lesson: string; segment: string; count: number }[]; matrix?: Matrix; error?: string };
     if (j.error) return setMsg(j.error);
-    setData({ total: j.total || 0, rows: j.rows || [], lost: j.lost || [] });
+    setData({ total: j.total || 0, rows: j.rows || [], lost: j.lost || [], matrix: j.matrix || null });
   };
+  const rows = data ? (byImpact ? [...data.rows].sort((a, b) => impact(b) - impact(a)) : data.rows) : [];
+  const m = data?.matrix;
+  const mMax = m ? Math.max(1, ...m.lessons.flatMap((l) => m.tags.map((t) => m.cell[l]?.[t] || 0))) : 1;
+  const cov = tagCoverage(ALL_LESSONS);
+  const cMax = Math.max(1, ...cov.rows.flatMap((r) => Object.values(r.counts)));
   return (
     <>
       <h1>Lo más difícil del curso</h1>
@@ -28,35 +44,101 @@ export default function Insights() {
           {msg && <p className="flag">{msg}</p>}
         </section>
       ) : (
-        <section className="card">
-          <p className="note">{data.total} intentos compartidos.</p>
-          {!data.rows.length && <p>Todavía no hay suficientes intentos.</p>}
-          {data.rows.map((r) => (
-            <div key={`${r.lesson}${r.segment}`} className="seg">
-              <div>
-                <strong>
+        <>
+          <section className="card">
+            <p className="note">{data.total} intentos compartidos.</p>
+            <label className="check">
+              <input type="checkbox" checked={byImpact} onChange={(e) => setByImpact(e.target.checked)} /> Ordenar por impacto (intentos × lo que falta hasta 85%): lo que más alumnos atasca, primero
+            </label>
+            {!rows.length && <p>Todavía no hay suficientes intentos.</p>}
+            {rows.map((r) => (
+              <div key={`${r.lesson}${r.segment}`} className="seg">
+                <div>
+                  <strong>
+                    {r.lesson} · {r.segment}
+                  </strong>
+                  <small>
+                    {" "}
+                    {r.attempts} intentos · {r.flagged}% con un hábito marcado{r.topFlag ? ` (${r.topFlag})` : ""}
+                    {byImpact ? ` · impacto ${Math.round(impact(r))}` : ""}
+                  </small>
+                </div>
+                <strong style={{ color: r.average < 60 ? "var(--bad)" : r.average < 75 ? "var(--near)" : "var(--ok)" }}>{r.average}%</strong>
+              </div>
+            ))}
+            <h3 style={{ marginTop: 18 }}>Dónde dicen que se perdieron</h3>
+            {!data.lost.length && <p className="note">Nadie todavía.</p>}
+            {data.lost.map((r) => (
+              <div key={`${r.lesson}${r.segment}`} className="seg">
+                <div>
                   {r.lesson} · {r.segment}
-                </strong>
-                <small>
-                  {" "}
-                  {r.attempts} intentos · {r.flagged}% con un hábito marcado{r.topFlag ? ` (${r.topFlag})` : ""}
-                </small>
+                </div>
+                <strong>{r.count}</strong>
               </div>
-              <strong style={{ color: r.average < 60 ? "var(--bad)" : r.average < 75 ? "var(--near)" : "var(--ok)" }}>{r.average}%</strong>
-            </div>
-          ))}
-          <h3 style={{ marginTop: 18 }}>Dónde dicen que se perdieron</h3>
-          {!data.lost.length && <p className="note">Nadie todavía.</p>}
-          {data.lost.map((r) => (
-            <div key={`${r.lesson}${r.segment}`} className="seg">
-              <div>
-                {r.lesson} · {r.segment}
+            ))}
+          </section>
+          {m && m.tags.length > 0 && (
+            <section className="card">
+              <h3>Hábitos por lección</h3>
+              <p className="note">Cuántas veces salta cada hábito en cada lección. Más oscuro, más veces.</p>
+              <div className="heatwrap">
+                <table className="heat">
+                  <thead>
+                    <tr>
+                      <th />
+                      {m.tags.map((t) => (
+                        <th key={t} title={TAG_ES[t as Tag] || t}>
+                          {t}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {m.lessons.map((l) => (
+                      <tr key={l}>
+                        <th>{l}</th>
+                        {m.tags.map((t) => (
+                          <td key={t} style={{ background: heat(m.cell[l]?.[t] || 0, mMax) }}>
+                            {m.cell[l]?.[t] || ""}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <strong>{r.count}</strong>
-            </div>
-          ))}
-        </section>
+            </section>
+          )}
+        </>
       )}
+      <section className="card">
+        <h3>Qué practica cada módulo</h3>
+        <p className="note">De los guiones del curso: cuántas veces se practica cada hábito en cada módulo. Una fila con huecos largos es un hábito que se olvida.</p>
+        <div className="heatwrap">
+          <table className="heat">
+            <thead>
+              <tr>
+                <th />
+                {cov.modules.map((n) => (
+                  <th key={n}>{n}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {cov.rows.map((r) => (
+                <tr key={r.tag}>
+                  <th title={TAG_ES[r.tag]}>{r.tag}</th>
+                  {cov.modules.map((n) => (
+                    <td key={n} style={{ background: heat(r.counts[n] || 0, cMax).replace("var(--bad)", "var(--ok)") }}>
+                      {r.counts[n] || ""}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </>
   );
 }

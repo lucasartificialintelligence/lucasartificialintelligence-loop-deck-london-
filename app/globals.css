@@ -76,3 +76,16 @@ body.playing .top,body.playing .switch{display:none}
 .readable body{font-family:Verdana,"Atkinson Hyperlegible",Tahoma,sans-serif;letter-spacing:.03em;word-spacing:.12em;line-height:1.7}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 main{padding-bottom:120px}
+
+/* Studio heatmaps */
+.heatwrap { overflow-x: auto; }
+table.heat { border-collapse: collapse; font-size: 12px; }
+table.heat th, table.heat td { padding: 3px 6px; border: 1px solid var(--line, #8883); text-align: center; min-width: 26px; }
+table.heat th { font-weight: 600; white-space: nowrap; }
+table.heat tbody th { text-align: left; }
+/* Studio teleprompter */
+.prompter { position: fixed; inset: 0; z-index: 50; background: #000d; color: #fff; display: grid; place-items: center; text-align: center; padding: 24px; }
+.prompter .who { font-size: 16px; opacity: .7; }
+.prompter .line { font-size: clamp(26px, 5vw, 54px); line-height: 1.25; max-width: 30ch; margin: 12px auto; }
+.prompter .count { font-size: 72px; font-weight: 700; }
+.prompter .rec { color: #ff5a5a; font-weight: 700; }

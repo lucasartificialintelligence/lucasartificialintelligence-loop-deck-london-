@@ -30,7 +30,7 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
-  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/studio") || url.pathname.startsWith("/studio") || url.pathname.startsWith("/api/spar")) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/studio") || url.pathname.startsWith("/studio") || url.pathname.startsWith("/preview") || url.pathname.startsWith("/api/spar")) return;
   // Pages and lesson data: the network first, the cached copy when there is no signal.
   e.respondWith(
     fetch(req)

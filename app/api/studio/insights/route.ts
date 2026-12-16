@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { admin, pinCheck } from "@/lib/supabase";
 import { insights, lostSpots, type Row } from "@/lib/insights";
+import { flagMatrix } from "@/lib/studio-tools";
 
 /** The hardest lines across the course, from shared scores (the last 5,000). Studio PIN required. */
 export async function GET(req: Request) {
@@ -11,5 +12,5 @@ export async function GET(req: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   // Where learners say they got lost (the table may not exist yet on an older database: then none).
   const lostRes = await db.from("lost").select("lesson_id,segment_id").order("created_at", { ascending: false }).limit(5000);
-  return NextResponse.json({ total: (data || []).length, rows: insights((data || []) as Row[]), lost: lostSpots((lostRes.data || []) as { lesson_id: string; segment_id: string }[]) });
+  return NextResponse.json({ total: (data || []).length, rows: insights((data || []) as Row[]), matrix: flagMatrix((data || []) as Row[]), lost: lostSpots((lostRes.data || []) as { lesson_id: string; segment_id: string }[]) });
 }
