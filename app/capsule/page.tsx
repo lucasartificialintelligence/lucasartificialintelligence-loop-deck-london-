@@ -155,6 +155,24 @@ export default function CapsulePage() {
     <>
       <h1>Mi progreso</h1>
       <section className="card">
+        <h3>Mis resultados</h3>
+        <p className="note">Dónde estás, cuánto te falta para aprobar cada módulo y tu objetivo, en diapositivas o en voz alta.</p>
+        <div className="row">
+          <a className="btn" href="/results">
+            Ver y escuchar mis resultados
+          </a>
+          <a className="btn ghost" href="/test/week">
+            Prueba de la semana
+          </a>
+          <a className="btn ghost" href="/test/month">
+            Prueba del mes
+          </a>
+          <a className="btn ghost" href="/tap">
+            Modo tocar
+          </a>
+        </div>
+      </section>
+      <section className="card">
         <h3>¿Listo para Londres?</h3>
         <div className="radar">
           {(

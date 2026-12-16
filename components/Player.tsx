@@ -15,35 +15,19 @@ import { contour, movement, shape, tuneOf, tuneTip } from "@/lib/pitch";
 import { beatFeedback, beatScore, stressContrast, stressedWords } from "@/lib/rhythm";
 import { pillars } from "@/lib/pillars";
 import { PLACEMENT_ID, checkpoint, placement } from "@/lib/placement";
+import { history, isPeriodic } from "@/lib/periodic";
 import { dueNow, passed, remember } from "@/lib/recall";
 import { DEFAULTS, PAUSE_X, deviceId, loadAttempts, loadSettings, saveAttempt, saveSettings, type Settings } from "@/lib/store";
 import ScoreCard from "./ScoreCard";
+import { TAG_ES } from "@/lib/tags-es";
+import CoachFace, { type MouthShape } from "./CoachFace";
 
 type Stems = Record<string, string>;
 // A second of silence, looped while a lesson plays, so the phone keeps the lock-screen controls (Media Session).
 const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 
-const TAG_ES: Record<Tag, string> = {
-  schwa: "la vocal relajada (schwa)",
-  gonna: "gonna",
-  wanna: "wanna",
-  "glottal-t": "la t de Londres",
-  "silent-h": "la h",
-  "e-before-s": "la s sin e delante",
-  "final-s": "la -s final",
-  "final-consonant": "las consonantes finales",
-  th: "la th",
-  linking: "unir las palabras",
-  stress: "el acento de la frase",
-  "dark-l": "la l oscura",
-  diphthong: "los diptongos",
-  age: "la edad (I'm 25)",
-  cognate: "las palabras parecidas",
-  tense: "los tiempos (I did / I've done)",
-  polite: "pedir con educación",
-};
 
-export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems }) {
+export default function Player({ lesson, stems, face = false }: { lesson: Lesson; stems: Stems; face?: boolean }) {
   const [s, setS] = useState<Settings>(DEFAULTS);
   const [i, setI] = useState(0);
   const [status, setStatus] = useState<"idle" | "playing" | "paused" | "done">("idle");
@@ -52,6 +36,7 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
   const [last, setLast] = useState<(Attempt & { take?: string | null; model?: string | null }) | null>(null);
   const [drill, setDrill] = useState<Tag | null>(null);
   const [carry, setCarry] = useState<string | null>(null);
+  const [mouth, setMouth] = useState<MouthShape>(null);
   const [lost, setLost] = useState<"" | "sent" | "kept">("");
   // An answer the browser couldn't hear the words of: the learner grades it themselves (Phase 1 fallback).
   const [self, setSelf] = useState<{ p: PromptSegment; take: string | null } | null>(null);
@@ -80,7 +65,7 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
     async (seg: { id: string; text: string; lang: "en" | "es"; voice: Voice }, signal: AbortSignal, rate: number = s.speed) => {
       setLine(seg.lang === "es" ? { es: seg.text, who: seg.voice } : { en: seg.text, who: seg.voice });
       const stem = stems[seg.id];
-      if (stem) await playStem(stem, { rate, signal });
+      if (stem) await playStem(stem, { rate, signal, who: seg.voice });
       else await speak(seg.text, { lang: seg.lang, voice: seg.voice, flavour: s.flavour, rate, signal });
       await wait(250, signal);
     },
@@ -255,10 +240,15 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
       const es = p.variants?.[s.flavour] || p.es;
       // A physical reset before the sound: the prompt's own, or the cue for the learner's weakest sound (once a lesson).
       const weak = weakTag.current;
-      if (p.reset) await sayLine({ id: `${p.id}.reset`, text: p.reset, lang: "es", voice: "guide" }, signal);
-      else if (weak && p.tags.includes(weak) && RESET_ES[weak] && !resetSaid.current.has(weak)) {
+      // The face shows where the sound lives while the cue is said.
+      const cueTag = p.tags.find((t) => RESET_ES[t]) ?? null;
+      if (p.reset) {
+        setMouth(cueTag);
+        await sayLine({ id: `${p.id}.reset`, text: p.reset, lang: "es", voice: "guide" }, signal).finally(() => setMouth(null));
+      } else if (weak && p.tags.includes(weak) && RESET_ES[weak] && !resetSaid.current.has(weak)) {
         resetSaid.current.add(weak);
-        await sayLine({ id: `reset.${weak}`, text: RESET_ES[weak]!, lang: "es", voice: "guide" }, signal);
+        setMouth(weak);
+        await sayLine({ id: `reset.${weak}`, text: RESET_ES[weak]!, lang: "es", voice: "guide" }, signal).finally(() => setMouth(null));
       }
       const attempt = await ask({ ...p, es }, signal, p.id, "prompt", queueAs);
       // Diego's mistake, and the Guide's correction.
@@ -632,6 +622,7 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
         <div className="bar">
           <div style={{ width: `${status === "done" ? 100 : pct}%` }} />
         </div>
+        {(face || s.face) && <CoachFace listening={listening} shape={mouth} />}
         <button className={`big ${status === "playing" ? "on" : ""}`} onClick={() => (status === "playing" ? pause() : void run.current(status === "done" ? 0 : idx.current))} aria-label={status === "playing" ? "Pausa" : "Reproducir"}>
           {status === "playing" ? "❚❚" : "▶"}
         </button>
@@ -708,7 +699,7 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
 
       {status === "done" && <WhyMissed lessonId={lesson.id} />}
 
-      {status === "done" && (
+      {status === "done" && lesson.id !== "briefing" && (
         <section className="card">
           <h3>¿Te perdiste en algún momento?</h3>
           {lost ? (
@@ -745,7 +736,7 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
       )}
 
       {status === "done" && lesson.id === PLACEMENT_ID && <PlacementResult />}
-      {status === "done" && lesson.track === "check" && lesson.id !== PLACEMENT_ID && <CheckpointResult id={lesson.id} />}
+      {status === "done" && lesson.track === "check" && lesson.id !== PLACEMENT_ID && lesson.id !== "briefing" && <CheckpointResult id={lesson.id} />}
 
       {status === "done" && (
         <section className="card">
@@ -808,6 +799,9 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
           <input type="checkbox" checked={s.autoListen} onChange={(e) => update({ autoListen: e.target.checked })} /> Escuchar mi respuesta y darme la nota
         </label>
         <label className="check">
+          <input type="checkbox" checked={s.face} onChange={(e) => update({ face: e.target.checked })} /> Mostrar la cara del coach (gasta un poco más de batería)
+        </label>
+        <label className="check">
           <input type="checkbox" checked={s.showText} onChange={(e) => update({ showText: e.target.checked })} /> Mostrar el texto (por defecto, solo audio)
         </label>
         <label className="check">
@@ -856,12 +850,25 @@ function PlacementResult() {
 }
 
 function CheckpointResult({ id }: { id: string }) {
-  const r = checkpoint(loadAttempts(), id);
+  const all = loadAttempts();
+  const r = checkpoint(all, id);
+  // Weekly and monthly tests: against the last one of the same kind.
+  const past = isPeriodic(id) ? history(all, id.slice(0, 2) as "wk" | "mo").filter((x) => x.id !== id) : [];
+  const prev = past[past.length - 1];
   return (
     <section className="card">
       <h3>{r.passed ? "¡Prueba superada!" : "Casi: repítela cuando quieras"}</h3>
       <p>
         {r.score}% de media en {r.tries} respuestas (hace falta un 70%).
+      </p>
+      {prev && (
+        <p className="flag">
+          {r.score - prev.score >= 0 ? "+" : ""}
+          {r.score - prev.score} puntos frente a {id.startsWith("wk") ? "la semana" : "el mes"} anterior ({prev.score}%).
+        </p>
+      )}
+      <p className="note">
+        <a href="/results">Ver y escuchar mis resultados →</a>
       </p>
       <p className="note">Tu radar de preparación para Londres está en Mi progreso.</p>
     </section>

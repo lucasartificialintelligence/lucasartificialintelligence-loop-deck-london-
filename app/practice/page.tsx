@@ -22,6 +22,22 @@ export default function Practice() {
         </a>
       </section>
 
+      <section className="card">
+        <h3>Pruebas de la semana y del mes</h3>
+        <p className="note">Hechas con tus propias lecciones y tu repaso. Al final ves cuánto has subido.</p>
+        <div className="row">
+          <a className="btn" href="/test/week">
+            Prueba de la semana
+          </a>
+          <a className="btn ghost" href="/test/month">
+            Prueba del mes
+          </a>
+          <a className="btn ghost" href="/tap">
+            Modo tocar (sin hablar)
+          </a>
+        </div>
+      </section>
+
       <h2>Pruebas de calle</h2>
       <ul className="links">
         {checkpoints.map((l) => (

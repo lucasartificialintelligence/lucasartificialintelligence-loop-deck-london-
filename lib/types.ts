@@ -232,7 +232,7 @@ export type Attempt = {
   /** The voice's rise and fall in semitones (learner, and the recorded model when there is one), for the pitch curve. */
   pitch?: { take: (number | null)[]; model: (number | null)[] | null; movement: number };
   /** What was being answered, for the readiness radar: a prompt, a street turn (first go or the retry), a decode, a rhythm drill. */
-  kind?: "prompt" | "street" | "street-retry" | "decode" | "rhythm" | "peel" | "pair";
+  kind?: "prompt" | "street" | "street-retry" | "decode" | "rhythm" | "peel" | "pair" | "tap" | "tap-ear";
   /** How long after the chime the voice started, for adaptive pacing. */
   latencyMs?: number;
   /** A thinking-out-loud phrase the learner opened with ("let me think"), set aside before scoring. */

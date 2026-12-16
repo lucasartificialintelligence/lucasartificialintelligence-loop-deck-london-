@@ -13,7 +13,7 @@ describe("the whole course is there", () => {
   it("has twelve core modules, four checks, three packs and the labs", () => {
     for (const id of ["l09", "l10", "l11", "l12", "c3", "pack-arrival", "pack-housing", "pack-social", "lab-cuts", "lab-gonna", "lab-h", "lab-l", "lab-street", "lab-pairs", "lab-stall", "lab-subtext"]) expect(ALL_LESSONS.map((l) => l.id)).toContain(id);
     expect(CHECKS).toHaveLength(4);
-    expect(PACKS).toHaveLength(3);
+    expect(PACKS).toHaveLength(4);
   });
   it("every five-minute lab runs the five stages: street hit + anchor hunt, beat, speak, one cue", () => {
     for (const l of LABS.filter((x) => x.minutes === 5)) {

@@ -57,6 +57,19 @@ export function pickVoice(lang: Lang, who: Voice, flavour: Flavour): SpeechSynth
   return pool[i % Math.max(1, pool.length)] || null;
 }
 
+/*
+ * The voice signal for the coach's face: 0 (silent) to 1 (a word landing). The device's voice reports each word as it
+ * starts, so the mouth moves with the words; a recorded line moves it in a steady talking rhythm (reading the
+ * recording's real loudness would need it played through the audio graph, which cross-site recordings don't allow).
+ */
+type VoiceListener = (level: number, who: Voice | null) => void;
+const voiceListeners = new Set<VoiceListener>();
+export function onVoice(f: VoiceListener): () => void {
+  voiceListeners.add(f);
+  return () => voiceListeners.delete(f);
+}
+const emitVoice = (level: number, who: Voice | null) => voiceListeners.forEach((f) => f(level, who));
+
 /** Speak a line with the device's voice. Resolves when it has finished. */
 export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flavour; rate: number; signal: AbortSignal }): Promise<void> {
   return new Promise((res, rej) => {
@@ -67,23 +80,28 @@ export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flav
     u.lang = v?.lang || (o.lang === "es" ? "es-419" : "en-GB");
     u.rate = o.rate * (o.voice === "b" ? 0.95 : 1);
     u.pitch = o.voice === "a" ? 1.1 : o.voice === "b" ? 0.95 : o.voice === "local" ? 0.9 : 1;
-    u.onend = () => res();
-    u.onerror = () => res();
-    o.signal.addEventListener("abort", () => (speechSynthesis.cancel(), rej(new DOMException("stopped", "AbortError"))), { once: true });
+    u.onstart = () => emitVoice(0.7, o.voice);
+    u.onboundary = () => emitVoice(1, o.voice);
+    u.onend = () => (emitVoice(0, null), res());
+    u.onerror = () => (emitVoice(0, null), res());
+    o.signal.addEventListener("abort", () => (speechSynthesis.cancel(), emitVoice(0, null), rej(new DOMException("stopped", "AbortError"))), { once: true });
     speechSynthesis.speak(u);
   });
 }
 
 /** Play a recorded stem at the chosen speed. */
-export function playStem(url: string, o: { rate: number; signal: AbortSignal }): Promise<void> {
+export function playStem(url: string, o: { rate: number; signal: AbortSignal; who?: Voice }): Promise<void> {
   return new Promise((res, rej) => {
     const a = new Audio(url);
     a.playbackRate = o.rate;
     a.preservesPitch = true;
-    a.onended = () => res();
-    a.onerror = () => res();
-    o.signal.addEventListener("abort", () => (a.pause(), rej(new DOMException("stopped", "AbortError"))), { once: true });
-    void a.play().catch(() => res());
+    let k = 0;
+    const flap = setInterval(() => emitVoice(k++ % 3 === 2 ? 0.25 : 0.6 + Math.random() * 0.4, o.who ?? null), 110);
+    const stop = () => (clearInterval(flap), emitVoice(0, null));
+    a.onended = () => (stop(), res());
+    a.onerror = () => (stop(), res());
+    o.signal.addEventListener("abort", () => (a.pause(), stop(), rej(new DOMException("stopped", "AbortError"))), { once: true });
+    void a.play().catch(() => (stop(), res()));
   });
 }
 

@@ -14,8 +14,10 @@ export type Settings = {
   share: boolean;
   /** Thinking time, adapted to the learner (lib/smart-coach.ts adaptPace): 0.8 to 1.6. */
   pace: number;
+  /** Show the coach's face on screen (off by default: the course is for the pocket). */
+  face: boolean;
 };
-export const DEFAULTS: Settings = { flavour: "neutral", pause: "normal", speed: 1, bed: "studio", autoListen: true, showText: false, keepTake: true, share: false, pace: 1 };
+export const DEFAULTS: Settings = { flavour: "neutral", pause: "normal", speed: 1, bed: "studio", autoListen: true, showText: false, keepTake: true, share: false, pace: 1, face: false };
 export const PAUSE_X: Record<Settings["pause"], number> = { short: 0.6, normal: 1, long: 1.45 };
 
 const get = <T,>(k: string, d: T): T => {

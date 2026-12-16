@@ -19,7 +19,8 @@ import { LESSON_13 } from "@/content/lesson-13";
 import { CHECKPOINT_1, CHECKPOINT_2, CHECKPOINT_3, PLACEMENT } from "@/content/checks";
 import { LABS as LABS_1 } from "@/content/labs";
 import { LABS_2 } from "@/content/labs2";
-import { PACKS } from "@/content/packs";
+import { PACKS as PACKS_1 } from "@/content/packs";
+import { OVERHEAR } from "@/content/dialogues";
 import type { Lesson } from "./types";
 
 export const CORE_LESSONS: Lesson[] = [LESSON_01, LESSON_02, LESSON_03, LESSON_04, LESSON_05, LESSON_06, LESSON_07, LESSON_08, LESSON_09, LESSON_10, LESSON_11, LESSON_12];
@@ -27,7 +28,7 @@ export const CHECKS: Lesson[] = [PLACEMENT, CHECKPOINT_1, CHECKPOINT_2, CHECKPOI
 export const GRAMMAR_LESSONS: Lesson[] = [LESSON_13];
 /** The five-minute ear labs first, then the longer drills. */
 export const LABS: Lesson[] = [...LABS_2, ...LABS_1];
-export { PACKS };
+export const PACKS: Lesson[] = [OVERHEAR, ...PACKS_1];
 
 /** Outside the twelve core modules: what the studio lists after them. */
 export const EXTRA_LESSONS: Lesson[] = [...GRAMMAR_LESSONS, ...CHECKS, ...PACKS, ...LABS];

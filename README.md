@@ -91,6 +91,23 @@ you answer out loud, the phone scores it and says one thing back. No notes, no r
   lesson (sent only with score sharing on) shown in `/studio/insights`. Needs the `lost` table: run `supabase/schema.sql`
   again.
 
+## Added from the fourth round of reviews
+
+- **Mis resultados** (`/results`, `lib/results.ts`): a six-slide deck to swipe (snapshot, four meters, distance to
+  passing each module at 75%, distance to the learner's own goal, what to do next, this week's audio plan), a 4-week
+  and 3-month trend, and **"Escuchar mis resultados"**: the Guide speaks the whole picture, nothing to read, and ends
+  with a drill on the weakest sound. The goal (an entrance test, an interview, a level) and its pass mark are the
+  learner's; the readiness against it is labelled everywhere as Loop Deck's estimate, not an official result.
+- **The coach's face** (`components/CoachFace.tsx`): drawn, on the phone, free and offline. The mouth moves with the
+  device voice word by word (in a talking rhythm for recordings), the ring pulses while listening, and before a tricky
+  sound it shows where the sound lives (th, dark l, the London t, h). On in the spoken results; a setting in lessons.
+- **Weekly and monthly tests** (`/test/week`, `/test/month`, `lib/periodic.ts`): built from the learner's own lessons
+  and recall, spoken and ear-first, with the change against the last one.
+- **Tap mode** (`/tap`, `lib/tap.ts`): ten screen-on activities for when speaking isn't possible: ear picks, chunk
+  order, spot the Spanish habit. Saved into progress; speaking stays the core.
+- **Eavesdrop and step in**: Ana and Diego talk, it stops at the key moment, and the learner takes over.
+- Not built: photorealistic AI video faces (paid streaming services, per minute; on hold with payments).
+
 ## Before sharing a lesson publicly: the phone test
 
 Run once on mobile data (not Wi-Fi), with Bluetooth earphones, in Chrome on Android and Safari on iOS:

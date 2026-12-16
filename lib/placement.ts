@@ -34,9 +34,9 @@ const HABITS: Tag[] = ["age", "e-before-s", "final-s", "th", "silent-h", "tense"
 export type Readiness = { comprehension: number | null; rhythmFlow: number | null; habits: number | null; recovery: number | null };
 
 export function readiness(attempts: A[], min = 3): Readiness {
-  const listening = (a: A) => a.kind === "decode" || a.kind === "peel" || a.kind === "pair";
+  const listening = (a: A) => a.kind === "decode" || a.kind === "peel" || a.kind === "pair" || a.kind === "tap-ear";
   const decode = attempts.filter(listening).map((a) => a.scores.overall);
-  const spoken = attempts.filter((a) => a.engine === "device" && !listening(a));
+  const spoken = attempts.filter((a) => a.engine === "device" && !listening(a) && a.kind !== "tap");
   const rf = spoken.map((a) => (a.scores.rhythm === null ? a.scores.flow : (a.scores.flow + a.scores.rhythm) / 2));
   const habitTries = attempts.filter((a) => a.engine === "device" && (a.tags || []).some((t) => HABITS.includes(t)));
   const slipped = habitTries.filter((a) => a.flags.some((f) => HABITS.includes(f.tag))).length;
