@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { admin, pinOk } from "@/lib/supabase";
+import { admin, pinCheck } from "@/lib/supabase";
 import { checkLesson } from "@/lib/validate";
 
 /** Save (and optionally publish) a lesson from the studio. The studio PIN, in the x-studio-pin header, is required. */
 export async function POST(req: Request) {
-  if (!pinOk(req.headers.get("x-studio-pin"))) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
+  if (!pinCheck(req)) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
   const db = admin();
   if (!db) return NextResponse.json({ error: "Supabase isn't set up yet (see .env.example)" }, { status: 503 });
   const body = (await req.json().catch(() => null)) as { script?: unknown; publish?: boolean } | null;
@@ -16,5 +16,5 @@ export async function POST(req: Request) {
 
 /** Check the PIN without saving anything. */
 export async function GET(req: Request) {
-  return NextResponse.json({ ok: pinOk(req.headers.get("x-studio-pin")), supabase: !!admin() });
+  return NextResponse.json({ ok: pinCheck(req), supabase: !!admin() });
 }

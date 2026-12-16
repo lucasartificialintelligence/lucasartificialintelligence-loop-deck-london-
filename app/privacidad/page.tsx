@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Privacidad · Loop Deck London English", description: "Qué guarda Loop Deck, dónde, y cómo borrarlo. Tu voz no sale de tu móvil." };
+
+/** What the app keeps, where, and how to delete it: practices, plainly, not legal promises. */
+export default function Privacy() {
+  return (
+    <>
+      <h1>Privacidad</h1>
+      <section className="card">
+        <h3>Lo corto</h3>
+        <ul>
+          <li>Tu voz se comprueba en tu móvil. No se envía a ningún servidor.</li>
+          <li>No hay cuentas, ni correo, ni contraseñas.</li>
+          <li>No usamos rastreadores ni publicidad.</li>
+        </ul>
+      </section>
+      <section className="card">
+        <h3>Qué se guarda en tu móvil</h3>
+        <ul>
+          <li>Tus ajustes, tus notas y tu repaso (en el almacenamiento del navegador).</li>
+          <li>Tus grabaciones del día 1 y de la lección 1, solo si las haces (en la base de datos del navegador).</li>
+          <li>Las lecciones que guardes para el metro.</li>
+        </ul>
+        <p className="note">Lo borras todo en Mi progreso → Borrar todos mis datos. Puedes protegerlo con un PIN y cifrar tus copias con una contraseña.</p>
+      </section>
+      <section className="card">
+        <h3>Qué sale de tu móvil, y solo si lo eliges</h3>
+        <ul>
+          <li>
+            <strong>Compartir mis notas</strong> (desactivado por defecto): los números de cada respuesta, los hábitos marcados, en qué parte te perdiste y los códigos de error del micrófono, con un número al azar de tu móvil que puedes cambiar. Nunca audio, ni palabras, ni tu nombre. Sirve para mejorar las frases que más cuestan. Se borran a los 180 días.
+          </li>
+          <li>
+            <strong>London Mate</strong> (si está activo y lo aceptas): el texto de lo que dices en esa conversación va a un servicio de inteligencia artificial para que te conteste. No se guarda.
+          </li>
+          <li>
+            <strong>Reportar un problema</strong>: lo que escribas, con la lección y la parte.
+          </li>
+        </ul>
+      </section>
+      <p className="note">¿Preguntas sobre tus datos? Escríbenos con el botón «Reportar un problema».</p>
+    </>
+  );
+}

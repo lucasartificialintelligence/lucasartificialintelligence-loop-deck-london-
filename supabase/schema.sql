@@ -45,10 +45,38 @@ create table if not exists lost (
 -- What each shared attempt was (prompt, street, decode, rhythm…), for the calibration page. Added later: safe to re-run.
 alter table attempts add column if not exists kind text;
 
+-- Microphone / recognition error codes (no audio, no words), and bug reports, for learners who share.
+create table if not exists errors (
+  id bigint generated always as identity primary key,
+  device_id uuid not null,
+  code text not null,
+  browser text not null,
+  lesson_id text not null,
+  created_at timestamptz not null default now()
+);
+create table if not exists reports (
+  id bigint generated always as identity primary key,
+  text text not null,
+  lesson_id text,
+  segment_id text,
+  score int,
+  browser text,
+  created_at timestamptz not null default now()
+);
+
+-- Fast insights and calibration as attempts grow.
+create index if not exists attempts_lesson_segment on attempts (lesson_id, segment_id);
+create index if not exists attempts_created on attempts (created_at desc);
+create index if not exists attempts_device on attempts (device_id);
+create index if not exists stems_lesson on stems (lesson_id);
+create index if not exists lost_lesson on lost (lesson_id, segment_id);
+
 alter table lessons enable row level security;
 alter table stems enable row level security;
 alter table attempts enable row level security;
 alter table lost enable row level security;
+alter table errors enable row level security;
+alter table reports enable row level security;
 
 -- Anyone may read published lessons and stems; only the server (service role, behind the studio PIN) writes them.
 drop policy if exists "lessons: read published" on lessons;
@@ -58,3 +86,11 @@ create policy "stems: read" on stems for select using (true);
 -- Attempts are written by the server only; nobody reads them back through the public key.
 
 insert into storage.buckets (id, name, public) values ('stems', 'stems', true) on conflict (id) do nothing;
+
+-- Retention: shared attempts, lost points and error codes older than 180 days are deleted. Run by hand, or schedule it
+-- with pg_cron where it's enabled:  select cron.schedule('loopdeck-retention', '0 3 * * *', 'select loopdeck_retention()');
+create or replace function loopdeck_retention() returns void language sql as $$
+  delete from attempts where created_at < now() - interval '180 days';
+  delete from lost where created_at < now() - interval '180 days';
+  delete from errors where created_at < now() - interval '180 days';
+$$;

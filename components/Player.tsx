@@ -10,6 +10,9 @@ import { beat, chime, duckBed, envelopeOfUrl, onInterrupt, onMic, playStem, setB
 import { browserKind, listenNote, micHelp, type BrowserKind } from "@/lib/browser";
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
 import { isSavedOffline, prefetch, saveForOffline } from "@/lib/offline";
+import { send } from "@/lib/outbox";
+import InstallPrompt from "./InstallPrompt";
+import ReportProblem from "./ReportProblem";
 import { acousticFlags } from "@/lib/acoustic";
 import { SELF_GRADE, closer, envelopeMatch, envelopeOf, hasKeys, scoreAttempt, spokenFeedback, weakestSounds, words } from "@/lib/score";
 import { CARRY_ES, DIALECT_WATCH, MISS_ES, RESET_ES, adaptPace, daysAway, drillAcross, missSummary, primerFor, tired, tuneUp, warmUp } from "@/lib/smart-coach";
@@ -203,6 +206,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         setListening(false);
         duckBed(false);
         ready.current = null;
+        // The recogniser's error code (never audio or words), for learners who share: tells us which phones struggle.
+        if (h.error && s.share) void send("/api/errors", { device: deviceId(), code: h.error, browser, lessonId: lesson.id });
         // Nothing said (fewer than 0.2 s of voice), or "otra vez": ask again, no score, nothing queued.
         const said = h.text.trim();
         const n = said ? words(said).length : 0;
@@ -291,7 +296,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
           setTimeout(() => setMood("neutral"), 2500);
         }
         if (s.share)
-          void fetch("/api/attempts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ device: deviceId(), lessonId: lesson.id, segmentId: p.id, scores: a.scores, timing: a.timing, flags: a.flags, kind }) }).catch(() => {});
+          void send("/api/attempts", { device: deviceId(), lessonId: lesson.id, segmentId: p.id, scores: a.scores, timing: a.timing, flags: a.flags, kind });
         return a;
       } catch (e) {
         setListening(false);
@@ -306,7 +311,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         return null;
       }
     },
-    [lesson.id, s, sayLine, shadow, stems],
+    [browser, lesson.id, s, sayLine, shadow, stems],
   );
 
   /** The Michel Thomas bridge: no scolding, just the first bricks of the answer to start from. */
@@ -1143,7 +1148,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
                 className="btn ghost"
                 onClick={() => {
                   setPoll("done");
-                  if (s.share) void fetch("/api/lost", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ device: deviceId(), lessonId: lesson.id, segmentId: `poll.${k}` }) }).catch(() => {});
+                  if (s.share) void send("/api/lost", { device: deviceId(), lessonId: lesson.id, segmentId: `poll.${k}` });
                   if (k === "rapido") update({ speed: 0.85, pause: "long" });
                 }}
               >
@@ -1202,7 +1207,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
                       onClick={() => {
                         const seg = lesson.segments[k]!;
                         if (s.share) {
-                          void fetch("/api/lost", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ device: deviceId(), lessonId: lesson.id, segmentId: seg.id }) }).catch(() => {});
+                          void send("/api/lost", { device: deviceId(), lessonId: lesson.id, segmentId: seg.id });
                           setLost("sent");
                         } else setLost("kept");
                       }}
@@ -1227,6 +1232,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
           </a>
         </section>
       )}
+
+      {status === "done" && lesson.id === "l01" && <InstallPrompt />}
 
       {status === "done" && lesson.id === PLACEMENT_ID && <PlacementResult />}
       {status === "done" && lesson.track === "check" && lesson.id !== PLACEMENT_ID && lesson.id !== "briefing" && <CheckpointResult id={lesson.id} />}
@@ -1367,6 +1374,12 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         <label className="check">
           <input type="checkbox" checked={s.share} onChange={(e) => update({ share: e.target.checked })} /> Compartir mis notas (sin audio ni nombre) para mejorar el curso
         </label>
+        <details>
+          <summary className="note">¿Qué se envía exactamente?</summary>
+          <pre>{JSON.stringify({ device: "un número al azar de este móvil", lessonId: lesson.id, segmentId: "p03", scores: { accuracy: 82, completeness: 90, flow: 76, rhythm: null, overall: 83 }, timing: { ms: 2100, wordsPerSec: 2.9, pauses: 0 }, flags: [{ tag: "e-before-s" }], kind: "prompt" }, null, 2)}</pre>
+          <p className="note">Nunca tu voz, nunca tus palabras, nunca tu nombre. El número al azar lo puedes cambiar en Mi progreso.</p>
+        </details>
+        <ReportProblem lessonId={lesson.id} segmentId={lesson.segments[i]?.id} score={last?.scores.overall} />
       </details>
     </div>
   );

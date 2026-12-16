@@ -18,3 +18,30 @@ export function pinOk(given: string | null | undefined): boolean {
   for (let i = 0; i < want.length; i++) d |= want.charCodeAt(i) ^ got.charCodeAt(i);
   return d === 0;
 }
+
+/*
+ * Brute-force brake for the studio PIN: ten wrong tries from one address in fifteen minutes locks it out for the rest of
+ * that window. Per server instance (enough to make guessing a four-digit PIN impractical), with the comparison above in
+ * constant time.
+ */
+const fails = new Map<string, number[]>();
+const WINDOW = 15 * 60_000;
+export function ipOf(req: Request): string {
+  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "?";
+}
+export function pinCheck(req: Request): boolean {
+  const ip = ipOf(req);
+  const now = Date.now();
+  const recent = (fails.get(ip) || []).filter((t) => now - t < WINDOW);
+  if (recent.length >= 10) return false;
+  if (pinOk(req.headers.get("x-studio-pin"))) return true;
+  recent.push(now);
+  fails.set(ip, recent);
+  if (fails.size > 5000) fails.clear();
+  return false;
+}
+
+/** A database call that gives up after `ms` (1.5 s by default): the app falls back to the built-in lessons. */
+export async function within<T>(p: PromiseLike<T>, ms = 1500): Promise<T | null> {
+  return Promise.race([Promise.resolve(p), new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+}

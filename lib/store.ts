@@ -80,10 +80,21 @@ export function deviceId(): string {
 
 /* The time capsule (Day 1 vs today): two recordings, on this phone only. */
 const DB = "loopdeck";
+/*
+ * The on-phone database, versioned: each step upgrades it once, in order, and never touches what's already stored, so a
+ * new version of the app can add stores without ever wiping someone's Day 1 recording.
+ */
+const MIGRATIONS: ((d: IDBDatabase) => void)[] = [
+  (d) => {
+    if (!d.objectStoreNames.contains("capsule")) d.createObjectStore("capsule");
+  },
+];
 function db(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
-    const r = indexedDB.open(DB, 1);
-    r.onupgradeneeded = () => r.result.createObjectStore("capsule");
+    const r = indexedDB.open(DB, MIGRATIONS.length);
+    r.onupgradeneeded = (e) => {
+      for (let v = (e as IDBVersionChangeEvent).oldVersion; v < MIGRATIONS.length; v++) MIGRATIONS[v]!(r.result);
+    };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
   });
@@ -92,6 +103,8 @@ export type Capsule = { at: string; blob: Blob; scores?: Attempt["scores"]; targ
 /** Keys: "day1" and "latest" (the capsule phrase), and "first:<line>" / "last:<line>" for each Lesson 1 phrase. */
 export type CapsuleKey = "day1" | "latest" | `first:${string}` | `last:${string}`;
 export async function putCapsule(key: CapsuleKey, c: Capsule) {
+  // Recordings are precious: ask the browser not to clear them when the phone runs low on space.
+  void navigator.storage?.persist?.().catch(() => false);
   const d = await db();
   await new Promise<void>((res, rej) => {
     const t = d.transaction("capsule", "readwrite");
@@ -130,4 +143,25 @@ export async function firstAndLast(): Promise<{ id: string; first: Capsule; last
     if (first && last && last.at !== first.at) out.push({ id, first, last });
   }
   return out;
+}
+
+/** A new random id for this phone (for learners who share scores and want a fresh start). */
+export function newDeviceId(): string {
+  const id = crypto.randomUUID();
+  set("loopdeck.device", id);
+  return id;
+}
+
+/** Delete everything this app keeps on the phone: settings, scores, review, recordings, offline lessons. */
+export async function wipeEverything(): Promise<void> {
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith("loopdeck.")) localStorage.removeItem(k);
+  } catch {
+    /* private mode */
+  }
+  await new Promise<void>((res) => {
+    const r = indexedDB.deleteDatabase(DB);
+    r.onsuccess = r.onerror = r.onblocked = () => res();
+  });
+  if (typeof caches !== "undefined") for (const k of await caches.keys()) if (k.startsWith("loopdeck")) await caches.delete(k);
 }

@@ -1,8 +1,23 @@
+import type { Metadata } from "next";
 import { listLessons } from "@/lib/lessons";
 import Continue from "@/components/Continue";
 import { RESCUES } from "@/lib/lessons-list";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Loop Deck · Inglés de Londres sin apuntes",
+  description: "Aprende a entender y hablar el inglés británico de Londres: audio con auriculares, respondes en voz alta y tu móvil te corrige. Gratis, sin cuenta.",
+  openGraph: { title: "Loop Deck · Inglés de Londres", description: "Entiende el inglés rápido de Londres y habla con su ritmo. Sin apuntes: solo auriculares y tu voz.", type: "website", locale: "es_ES" },
+};
+
+/** Questions people search for, answered (structured data for search engines). */
+const FAQ = [
+  ["¿Cómo entender el inglés británico rápido?", "Escuchando frases reales de Londres a velocidad de calle, luego despacio para ver cómo se juntan las palabras, y otra vez rápido. Loop Deck lo hace en cada lección."],
+  ["¿Necesito cuenta o pagar?", "No. Las lecciones son gratis y no hace falta cuenta. Tu progreso se guarda en tu móvil."],
+  ["¿Mi voz se graba en un servidor?", "No. Tu respuesta se comprueba en tu propio móvil y no se envía."],
+  ["¿Sirve para la pronunciación del inglés de Londres?", "Sí: practica la t de Londres, la schwa, el ritmo y las formas como gonna y wanna, con nota y consejo en cada respuesta."],
+];
 
 /**
  * Home: one path. A big Continue button takes most of the screen; three-minute rescues for right now sit under it; the
@@ -12,9 +27,11 @@ export default async function Home() {
   const lessons = await listLessons();
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }) }} />
       <h1>Habla inglés de Londres. Sin apuntes.</h1>
       <p className="note">Auriculares puestos, móvil en el bolsillo. Escuchas, piensas y respondes en voz alta. Tu respuesta se comprueba en tu móvil y te decimos una sola cosa para mejorar.</p>
       <Continue />
+      <p className="note privacy">🔒 Tu voz nunca sale de tu teléfono. Sin cuentas. Sin rastreo.</p>
       <section className="rescue">
         <h3>¿Lo necesitas ya? Rescate en 3 minutos</h3>
         <div className="row">
@@ -56,6 +73,9 @@ export default async function Home() {
         )}
       </ol>
       </details>
+      <p className="note footer">
+        <a href="/privacidad">Privacidad</a> · <a href="/como-puntuamos">Cómo puntuamos</a> · <a href="/novedades">Novedades</a> · <a href="/sound-check">Prueba de sonido</a>
+      </p>
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { admin, pinOk } from "@/lib/supabase";
+import { admin, pinCheck } from "@/lib/supabase";
 import { meters, readinessIndex } from "@/lib/results";
 import type { Attempt } from "@/lib/types";
 
@@ -8,7 +8,7 @@ import type { Attempt } from "@/lib/types";
  * their four meters and readiness index from the last 10,000 shared attempts. Studio PIN required.
  */
 export async function GET(req: Request) {
-  if (!pinOk(req.headers.get("x-studio-pin"))) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
+  if (!pinCheck(req)) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
   const db = admin();
   if (!db) return NextResponse.json({ error: "Supabase isn't set up yet" }, { status: 503 });
   // A database from before the kind column: read without it.

@@ -12,6 +12,8 @@ import { canRecognise, listen, releaseMic } from "@/lib/listen";
 import { readiness, type Readiness } from "@/lib/placement";
 import { isBackup, mergeLocal, type BackupFile } from "@/lib/backup";
 import { makeClip } from "@/lib/clip";
+import { hashPin, isSealed, pinMatches, seal, unseal } from "@/lib/crypto";
+import { newDeviceId, wipeEverything } from "@/lib/store";
 import { envelopeOf, scoreAttempt } from "@/lib/score";
 import type { PromptSegment } from "@/lib/types";
 
@@ -32,6 +34,19 @@ export default function CapsulePage() {
   const [recognises, setRecognises] = useState(true);
   const [note, setNote] = useState("");
   const [clipping, setClipping] = useState(false);
+  const [pass, setPass] = useState("");
+  // The optional lock on this page (a shared family phone): the PIN is kept only as a salted hash.
+  const LOCK = "loopdeck.lock";
+  const [locked, setLocked] = useState(false);
+  const [pinTry, setPinTry] = useState("");
+  const [newPin, setNewPin] = useState("");
+  useEffect(() => {
+    try {
+      setLocked(!!localStorage.getItem(LOCK));
+    } catch {
+      /* private mode */
+    }
+  }, []);
   const [pairs, setPairs] = useState<{ id: string; first: Capsule; last: Capsule }[]>([]);
   const [playing, setPlaying] = useState<string | null>(null);
   useEffect(() => {
@@ -116,8 +131,10 @@ export default function CapsulePage() {
       if (c) capsules[k] = { at: c.at, scores: c.scores, target: c.target, data: await asData(c.blob) };
     }
     const file: BackupFile = { app: "loopdeck-london", v: 1, at: new Date().toISOString(), local, capsules };
+    // With a passphrase, the whole file (recordings included) is encrypted on the phone before it's saved.
+    const body = pass ? JSON.stringify(await seal(JSON.stringify(file), pass)) : JSON.stringify(file);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/json" }));
+    a.href = URL.createObjectURL(new Blob([body], { type: "application/json" }));
     a.download = `loopdeck-progreso-${file.at.slice(0, 10)}.loopdeck`;
     a.click();
     setNote("Copia descargada. Ábrela en el móvil nuevo, en esta misma página.");
@@ -126,7 +143,12 @@ export default function CapsulePage() {
   /** Bring a backup in: scores and recall merged with what's here; recordings only where this phone has none. */
   const importFile = async (f: File) => {
     try {
-      const b: unknown = JSON.parse(await f.text());
+      let b: unknown = JSON.parse(await f.text());
+      if (isSealed(b)) {
+        const open = await unseal(b, pass);
+        if (open === null) return setNote("Esta copia tiene contraseña: escríbela arriba y vuelve a abrirla.");
+        b = JSON.parse(open);
+      }
       if (!isBackup(b)) return setNote("Ese archivo no es una copia de Loop Deck.");
       const mine: Record<string, unknown> = {};
       for (const k of Object.keys(b.local)) {
@@ -188,6 +210,19 @@ export default function CapsulePage() {
         </button>
       </div>
     ) : null;
+  if (locked)
+    return (
+      <section className="card">
+        <h1>Mi progreso</h1>
+        <p className="note">Esta página tiene un PIN para que nadie más escuche tus grabaciones.</p>
+        <input type="password" inputMode="numeric" value={pinTry} onChange={(e) => setPinTry(e.target.value)} placeholder="PIN" />
+        <div className="row">
+          <button className="btn" onClick={async () => setLocked(!(await pinMatches(pinTry, localStorage.getItem(LOCK) || "")))}>
+            Abrir
+          </button>
+        </div>
+      </section>
+    );
   return (
     <>
       <h1>Mi progreso</h1>
@@ -305,6 +340,10 @@ export default function CapsulePage() {
       <section className="card">
         <h3>Cambiar de móvil</h3>
         <p className="note">Sin cuenta ni contraseña: descarga una copia con tus notas, tu repaso y tu grabación del día 1, y ábrela en el móvil nuevo.</p>
+        <label className="row">
+          Contraseña (opcional)
+          <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Para cifrar la copia" />
+        </label>
         <div className="row">
           <button className="btn ghost" onClick={() => void exportFile()}>
             Descargar copia
@@ -315,6 +354,43 @@ export default function CapsulePage() {
           </label>
         </div>
         {note && <p className="flag">{note}</p>}
+      </section>
+      <section className="card">
+        <h3>Privacidad</h3>
+        <p className="note">Tu voz se comprueba en el móvil y no sale de él. No hay cuentas ni rastreadores. <a href="/privacidad">Más detalles</a></p>
+        <label className="row">
+          PIN para esta página
+          <input type="password" inputMode="numeric" value={newPin} onChange={(e) => setNewPin(e.target.value)} placeholder="4 o más cifras" />
+        </label>
+        <div className="row">
+          <button
+            className="btn ghost"
+            disabled={newPin.length < 4}
+            onClick={async () => {
+              localStorage.setItem(LOCK, await hashPin(newPin));
+              setNewPin("");
+              setNote("PIN puesto: la próxima vez que abras esta página te lo pedirá.");
+            }}
+          >
+            Poner PIN
+          </button>
+          <button className="btn ghost" onClick={() => (localStorage.removeItem(LOCK), setNote("PIN quitado."))}>
+            Quitar PIN
+          </button>
+          <button className="btn ghost" onClick={() => (newDeviceId(), setNote("Número al azar cambiado: tus notas compartidas empiezan de cero."))}>
+            Cambiar mi número al azar
+          </button>
+          <button
+            className="btn ghost"
+            onClick={async () => {
+              if (!window.confirm("¿Borrar todo lo que Loop Deck guarda en este móvil? Notas, repaso, grabaciones y lecciones sin conexión. No se puede deshacer.")) return;
+              await wipeEverything();
+              window.location.href = "/";
+            }}
+          >
+            Borrar todos mis datos
+          </button>
+        </div>
       </section>
     </>
   );

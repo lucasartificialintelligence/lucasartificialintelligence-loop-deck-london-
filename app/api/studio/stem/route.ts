@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { admin, pinOk, STEMS_BUCKET } from "@/lib/supabase";
+import { admin, pinCheck, STEMS_BUCKET } from "@/lib/supabase";
 
 /** Upload one recorded line (a browser recording, trimmed and levelled to WAV in the studio; up to 4 MB) for a segment. The studio PIN is required. */
 export async function POST(req: Request) {
-  if (!pinOk(req.headers.get("x-studio-pin"))) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
+  if (!pinCheck(req)) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
   const db = admin();
   if (!db) return NextResponse.json({ error: "Supabase isn't set up yet" }, { status: 503 });
   const form = await req.formData();
