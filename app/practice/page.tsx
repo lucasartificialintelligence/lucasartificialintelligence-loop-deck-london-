@@ -1,4 +1,4 @@
-import { CHECKS, GRAMMAR_LESSONS, LABS, PACKS } from "@/lib/lessons-list";
+import { CHECKS, GRAMMAR_LESSONS, LABS, PACKS, RESCUES } from "@/lib/lessons-list";
 import { GRAMMAR_TRACK } from "@/content/curriculum";
 
 /**
@@ -13,6 +13,17 @@ export default function Practice() {
     <>
       <h1>Práctica</h1>
       <p className="note">Lo que va aparte de los doce módulos: por dónde empezar, pruebas de calle, laboratorios cortos y la segunda parte del curso.</p>
+
+      <section className="card">
+        <h3>¿Lo necesitas ya? Rescate en 3 minutos</h3>
+        <div className="row">
+          {RESCUES.map((r) => (
+            <a key={r.id} className="btn ghost" href={`/lesson/${r.id}`}>
+              {r.titleEs}
+            </a>
+          ))}
+        </div>
+      </section>
 
       <section className="card">
         <h3>¿Por dónde empiezo?</h3>
@@ -110,6 +121,10 @@ export default function Practice() {
           );
         })}
       </ol>
+
+      <p className="note" style={{ marginTop: 24 }}>
+        ¿Das clase? <a href="/tutor">Resultados de tus alumnos en diapositivas →</a>
+      </p>
     </>
   );
 }

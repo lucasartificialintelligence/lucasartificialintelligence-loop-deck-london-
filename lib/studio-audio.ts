@@ -2,13 +2,14 @@
  * Cleaning a studio take in the browser before it is uploaded, so every voice sits at the same level:
  *
  *   trim       dead air off the start and end (120 ms of breathing room kept)
- *   level      to the same loudness (an RMS of −20 dBFS, about where speech sits on a podcast), never past −1 dBFS peak
+ *   level      to the same loudness: an RMS of −16 dBFS (close to the −16 LUFS podcasts use for speech; true LUFS adds a
+ *              frequency weighting this skips), never past −1 dBFS peak
  *   format     mono, 24 kHz, 16-bit WAV: clean, plays everywhere, about 48 KB a second
  *
  * The pure parts (trim, level, WAV) are separate so they can be tested; `processTake` does the browser's decoding.
  */
 
-export const TARGET_RMS_DB = -20;
+export const TARGET_RMS_DB = -16;
 export const PEAK_CEILING_DB = -1;
 export const OUT_RATE = 24000;
 
@@ -35,7 +36,7 @@ export function trimBounds(x: Float32Array, rate: number, padMs = 120): { start:
   return { start: Math.max(0, a * hop - pad), end: Math.min(x.length, (b + 1) * hop + pad) };
 }
 
-/** The gain that brings speech to −20 dBFS RMS without the peak passing −1 dBFS. */
+/** The gain that brings speech to −16 dBFS RMS without the peak passing −1 dBFS. */
 export function levelGain(x: Float32Array): { gain: number; rmsDb: number; peakDb: number; clipped: boolean } {
   let s = 0;
   let peak = 0;

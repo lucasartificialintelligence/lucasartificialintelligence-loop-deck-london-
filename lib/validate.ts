@@ -6,9 +6,10 @@ export function checkLesson(x: unknown): { lesson: Lesson } | { error: string } 
   if (!l || typeof l !== "object") return { error: "Not a lesson" };
   if (!/^[a-z0-9-]{1,20}$/.test(String(l.id))) return { error: "id: lowercase letters, numbers and dashes" };
   // Labs and checks sit outside the numbered modules (module 0).
-  const loose = l.track === "lab" || l.track === "check" || l.track === "pack";
+  const loose = l.track === "lab" || l.track === "check" || l.track === "pack" || l.track === "rescue";
   if (!Number.isInteger(l.module) || l.module < (loose ? 0 : 1) || l.module > 50) return { error: "module: a number from 1" };
-  if (l.track !== undefined && !["core", "grammar", "lab", "check", "pack"].includes(l.track)) return { error: "track: core, grammar, lab, check or pack" };
+  if (l.track !== undefined && !["core", "grammar", "lab", "check", "pack", "rescue"].includes(l.track)) return { error: "track: core, grammar, lab, check, pack or rescue" };
+  if (l.episode && (!l.episode.beforeEs?.trim() || !l.episode.afterEs?.trim())) return { error: "episode needs beforeEs and afterEs" };
   for (const k of ["title", "titleEs", "goalEs"] as const) if (typeof l[k] !== "string" || !l[k].trim()) return { error: `${k} is missing` };
   if (!Array.isArray(l.segments) || !l.segments.length || l.segments.length > 200) return { error: "segments: 1 to 200" };
   const ids = new Set<string>();
@@ -29,8 +30,9 @@ export function checkLesson(x: unknown): { lesson: Lesson } | { error: string } 
     if (s.kind === "peel" && (!s.fast?.trim() || !s.full?.trim() || !s.slow?.trim() || !s.es?.trim() || !s.askEs?.trim() || !Array.isArray(s.anchors) || !s.anchors.length)) return { error: `${at}: peel needs fast, full, slow, es, askEs and anchors` };
     if (s.kind === "pair" && (!s.a?.en?.trim() || !s.b?.en?.trim() || !s.a.es || !s.b.es)) return { error: `${at}: pair needs a and b, each with en and es` };
     if (s.kind === "subtext" && (!s.line?.trim() || !s.saidEs?.trim() || !s.meantEs?.trim())) return { error: `${at}: subtext needs line, saidEs and meantEs` };
+    if (s.kind === "shadow" && (!s.chunk?.trim() || !(s.bpm >= 50 && s.bpm <= 140))) return { error: `${at}: shadow needs chunk and bpm 50–140` };
     if (s.kind === "sfx" && !["espresso", "doors", "rain", "pub", "bell"].includes(s.sound)) return { error: `${at}: sfx is espresso, doors, rain, pub or bell` };
-    if (!["say", "prompt", "rhythm", "xray", "recall", "street", "decode", "peel", "pair", "subtext", "sfx"].includes(s.kind)) return { error: `${at}: unknown kind` };
+    if (!["say", "prompt", "rhythm", "xray", "recall", "street", "decode", "peel", "pair", "subtext", "sfx", "shadow"].includes(s.kind)) return { error: `${at}: unknown kind` };
   }
   return { lesson: { ...l, minutes: Number(l.minutes) || 15 } };
 }
@@ -38,6 +40,7 @@ export function checkLesson(x: unknown): { lesson: Lesson } | { error: string } 
 /** Every line a studio can record for a lesson: the id the player looks a stem up by, who says it, and what. */
 export function recordable(l: Lesson): { id: string; voice: string; lang: string; text: string }[] {
   const out: { id: string; voice: string; lang: string; text: string }[] = [];
+  if (l.episode) out.push({ id: "ep.before", voice: "guide", lang: "es", text: l.episode.beforeEs }, { id: "ep.after", voice: "guide", lang: "es", text: l.episode.afterEs });
   for (const s of l.segments) {
     if (s.kind === "say") out.push({ id: s.id, voice: s.voice, lang: s.lang, text: s.text });
     if (s.kind === "prompt") {
@@ -68,7 +71,7 @@ export function recordable(l: Lesson): { id: string; voice: string; lang: string
     if (s.kind === "pair") out.push({ id: `${s.id}.a`, voice: "a", lang: "en", text: s.a.en }, { id: `${s.id}.b`, voice: "a", lang: "en", text: s.b.en });
     if (s.kind === "subtext") out.push({ id: s.id, voice: s.voice || "local", lang: "en", text: s.line }, { id: `${s.id}.said`, voice: "guide", lang: "es", text: `Literalmente: ${s.saidEs}` }, { id: `${s.id}.meant`, voice: "guide", lang: "es", text: `Pero quiere decir: ${s.meantEs}` });
     if (s.kind === "decode") out.push({ id: s.id, voice: "local", lang: "en", text: s.fast }, { id: `${s.id}.plain`, voice: "a", lang: "en", text: s.answers[0]!.text }, { id: `${s.id}.es`, voice: "guide", lang: "es", text: `Quiere decir: ${s.es}` });
-    if (s.kind === "rhythm") out.push({ id: s.id, voice: "a", lang: "en", text: s.chunk.toLowerCase() });
+    if (s.kind === "rhythm" || s.kind === "shadow") out.push({ id: s.id, voice: "a", lang: "en", text: s.chunk.toLowerCase() });
     if (s.kind === "xray") out.push({ id: `${s.id}.fast`, voice: "a", lang: "en", text: s.full });
     if (s.kind === "street") out.push({ id: s.id, voice: "local", lang: "en", text: s.line }, { id: `${s.id}.retry`, voice: "local", lang: "en", text: s.retry }, { id: `${s.id}.good`, voice: "local", lang: "en", text: s.good });
   }

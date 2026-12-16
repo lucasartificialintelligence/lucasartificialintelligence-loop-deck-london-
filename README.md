@@ -63,7 +63,7 @@ you answer out loud, the phone scores it and says one thing back. No notes, no r
 - **Seven labs** (Track C): habit traps, what did you just hear?, street-noise survival, the five times, schwa, the
   London t, th. **Track B** outlined (modules 13–24), with module 13 (because / so / but) written. All on `/practice`.
 - **Studio**: voice tabs (record only Ana's lines, say), a live level meter that flashes on clipping, every take trimmed
-  and levelled to −20 dBFS as a 24 kHz WAV before upload, and continuous mode (space bar = next unrecorded line).
+  and levelled (now to about −16 LUFS) as a 24 kHz WAV before upload, and continuous mode (space bar = next unrecorded line).
 - **Backup file** in Mi progreso: scores, recall and the Day 1 recording in one `.loopdeck` file to open on a new phone.
 - **London Mate** (`/mate`): free conversation with an AI Londoner in four scenes, with a Spanish tip per answer. Only the
   text heard is sent, after the learner agrees; nothing stored. Off until `ANTHROPIC_API_KEY` and `MATE_ON=1` are set.
@@ -107,6 +107,33 @@ you answer out loud, the phone scores it and says one thing back. No notes, no r
   order, spot the Spanish habit. Saved into progress; speaking stays the core.
 - **Eavesdrop and step in**: Ana and Diego talk, it stops at the key moment, and the learner takes over.
 - Not built: photorealistic AI video faces (paid streaming services, per minute; on hold with payments).
+
+## Added from the fifth round of reviews
+
+- **One path on the front door**: a big Continue button (the module you're on), three-minute rescues under it, the
+  twelve modules folded away. **Pocket mode** in every lesson: the whole screen is one control (tap: pause; swipe
+  right: I'm ready / next; left: again; down: leave).
+- **Smart spacing** (`lib/recall.ts`): stability and difficulty per phrase, FSRS-style. A nailed phrase rests for a
+  week; a missed one comes back a few minutes later in the same session and again tomorrow.
+- **Listening to the sound, not just the transcript** (`lib/acoustic.ts`): a vowel before the s of "speak" and a
+  missing final -s are heard in the signal even when speech recognition tidies them away. Flags only, never scores.
+- **Shadow mode**: when recognition fails twice running (a noisy Tube), the lesson switches to say it → hear the model
+  → tap how it went, so the loop never freezes. Also a setting.
+- **Coach face v2**: mouth shapes from the words being spoken (th, f/v, round, wide, closed), nods when you start,
+  tilts while you think, smiles when you nail it, the London pitch curve as a halo, tap on an x-ray for 0.75×. In the
+  spoken results, each line brings its slide under the face. Soundscape volume slider.
+- **Shadow and groove** drills (listen with the pulse, speak along at 0.85×, solo on the beat) and the groove lab.
+- **The Ana and Diego story**: every module is an episode, with what happened before and what's next.
+- **Rescate rápido**: four three-minute packs (GP or pharmacy, flat viewing, trial shift, rounds at the pub).
+- **First day vs today** for every Lesson 1 phrase: the coach plays both and says what changed; share as a video.
+- **Results**: three buckets (pronunciation and rhythm, memory and recall, grammar and sentences) and three targets for
+  the next session; print or save as PDF. **/tutor**: open learners' backup files for a deck each and a group summary,
+  in the browser, nothing uploaded, learners numbered.
+- **Calibration**: every threshold and weight in `lib/calibration.ts`; `/studio/calibrate` suggests new ones from
+  learners you label. Takes levelled to about −16 LUFS. The studio tracks Block 1 (lessons 1–4 and the cuts lab).
+  After each street simulation, a free version of the scene with London Mate.
+- Run `supabase/schema.sql` again (adds the attempts `kind` column).
+- Not built: photorealistic avatars and neural viseme models (paid services or large downloads).
 
 ## Before sharing a lesson publicly: the phone test
 

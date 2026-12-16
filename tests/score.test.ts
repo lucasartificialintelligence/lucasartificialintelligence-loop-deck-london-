@@ -3,7 +3,7 @@ import { align, envelopeMatch, envelopeOf, flowScore, interference, scoreAttempt
 import { checkLesson, recordable } from "../lib/validate";
 import { LESSON_01 } from "../content/lesson-01";
 import { CURRICULUM } from "../content/curriculum";
-import { dueNow, passed, remember } from "../lib/recall";
+import { dueNow, nextMemory, remember, review } from "../lib/recall";
 import type { PromptSegment } from "../lib/types";
 
 const p = LESSON_01.segments.find((s) => s.id === "p03") as PromptSegment;
@@ -51,7 +51,7 @@ describe("the course", () => {
   });
   it("lesson 1 is valid, has every kind of segment, and every line can be recorded", () => {
     expect("lesson" in checkLesson(LESSON_01)).toBe(true);
-    expect(new Set(LESSON_01.segments.map((s) => s.kind))).toEqual(new Set(["say", "prompt", "rhythm", "xray", "recall"]));
+    expect([...new Set(LESSON_01.segments.map((s) => s.kind))].sort()).toEqual(["prompt", "recall", "rhythm", "say", "sfx", "xray"]);
     const lines = recordable(LESSON_01);
     expect(new Set(lines.map((l) => l.id)).size).toBe(lines.length);
     expect(lines.length).toBeGreaterThan(30);
@@ -61,16 +61,31 @@ describe("the course", () => {
   });
 });
 
-describe("spaced recall", () => {
-  it("brings a weak phrase back after 1, 3 and 7 days, then lets it go", () => {
+describe("smart spacing", () => {
+  it("brings a missed phrase back tomorrow, and lets a nailed one rest for a week", () => {
     const t0 = new Date("2027-01-01T09:00:00Z");
     let q = remember("l01", p, t0, []);
     expect(dueNow(3, t0, q)).toEqual([]);
-    const d1 = new Date("2027-01-02T10:00:00Z");
-    expect(dueNow(3, d1, q)).toHaveLength(1);
-    q = passed(p.id, d1, q);
-    q = passed(p.id, d1, q);
-    q = passed(p.id, d1, q);
+    expect(dueNow(3, new Date("2027-01-02T09:00:00Z"), q)).toHaveLength(1);
+    const easy = review("l01", { ...p, id: "other" }, 95, t0, []);
+    expect(easy.soon).toBe(false);
+    expect(dueNow(3, new Date("2027-01-07T09:00:00Z"), easy.queue)).toHaveLength(0);
+    expect(dueNow(3, new Date("2027-01-08T10:00:00Z"), easy.queue)).toHaveLength(1);
+  });
+  it("asks for a weak phrase again in the same session, and grows the gap with each good answer until it leaves", () => {
+    const t0 = new Date("2027-01-01T09:00:00Z");
+    expect(review("l01", p, 50, t0, []).soon).toBe(true);
+    let q = review("l01", p, 80, t0, []).queue;
+    const gaps: number[] = [];
+    for (let k = 0; k < 8 && q.length; k++) {
+      gaps.push(q[0]!.s!);
+      q = review("l01", p, 92, t0, q).queue;
+    }
+    expect(gaps[1]!).toBeGreaterThan(gaps[0]!);
     expect(q).toEqual([]);
+  });
+  it("a miss cuts the gap and makes the phrase harder", () => {
+    expect(nextMemory({ s: 10, d: 5 }, "again")).toEqual({ s: 3, d: 6.5 });
+    expect(nextMemory({ step: 2 }, "good").s).toBeGreaterThan(7);
   });
 });

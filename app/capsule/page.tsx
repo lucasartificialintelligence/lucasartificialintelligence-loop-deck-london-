@@ -5,7 +5,9 @@
  * new phone. Recordings stay on this phone (IndexedDB) and are never uploaded.
  */
 import { useEffect, useRef, useState } from "react";
-import { getCapsule, loadAttempts, putCapsule, type Capsule } from "@/lib/store";
+import { capsuleKeys, firstAndLast, getCapsule, loadAttempts, loadSettings, putCapsule, type Capsule, type CapsuleKey } from "@/lib/store";
+import { speak } from "@/lib/audio";
+import CoachFace from "@/components/CoachFace";
 import { canRecognise, listen, releaseMic } from "@/lib/listen";
 import { readiness, type Readiness } from "@/lib/placement";
 import { isBackup, mergeLocal, type BackupFile } from "@/lib/backup";
@@ -30,6 +32,38 @@ export default function CapsulePage() {
   const [recognises, setRecognises] = useState(true);
   const [note, setNote] = useState("");
   const [clipping, setClipping] = useState(false);
+  const [pairs, setPairs] = useState<{ id: string; first: Capsule; last: Capsule }[]>([]);
+  const [playing, setPlaying] = useState<string | null>(null);
+  useEffect(() => {
+    void firstAndLast().then(setPairs).catch(() => {});
+  }, []);
+  /** The coach plays your first take, a beat, today's, then says what changed. */
+  const compare = async (p: { id: string; first: Capsule; last: Capsule }) => {
+    setPlaying(p.id);
+    const ctl = new AbortController();
+    const playBlob = (b: Blob) => new Promise<void>((res) => {
+      const a = new Audio(URL.createObjectURL(b));
+      a.onended = () => res();
+      a.onerror = () => res();
+      void a.play().catch(() => res());
+    });
+    const st = loadSettings();
+    const say = (t: string) => speak(t, { lang: "es", voice: "guide", flavour: st.flavour, rate: 1, signal: ctl.signal }).catch(() => {});
+    try {
+      await say("Tu primer día:");
+      await playBlob(p.first.blob);
+      await new Promise((r) => setTimeout(r, 600));
+      await say("Y hoy:");
+      await playBlob(p.last.blob);
+      const a = p.first.scores?.overall;
+      const b = p.last.scores?.overall;
+      const fa = p.first.scores?.flow;
+      const fb = p.last.scores?.flow;
+      await say(a !== undefined && b !== undefined ? (b > a ? `¿Lo oyes? Has subido ${b - a} puntos${fa !== undefined && fb !== undefined && fb > fa ? `, y tu fluidez ${fb - fa}` : ""}. Suenas mucho más a Londres.` : b === a ? "Lo mantienes. La próxima vez, más rápido y más unido." : "Hoy te ha costado un poco más. Es normal: repítela en la lección uno y vuelve.") : "Escucha la diferencia.");
+    } finally {
+      setPlaying(null);
+    }
+  };
   /** Day 1 then today, in one vertical video to share: the before-and-after flex. */
   const shareBeforeAfter = async () => {
     if (!day1 || !latest) return;
@@ -77,9 +111,9 @@ export default function CapsulePage() {
       r.readAsDataURL(b);
     });
     const capsules: BackupFile["capsules"] = {};
-    for (const k of ["day1", "latest"] as const) {
+    for (const k of await capsuleKeys()) {
       const c = await getCapsule(k);
-      if (c) capsules[k] = { at: c.at, scores: c.scores, data: await asData(c.blob) };
+      if (c) capsules[k] = { at: c.at, scores: c.scores, target: c.target, data: await asData(c.blob) };
     }
     const file: BackupFile = { app: "loopdeck-london", v: 1, at: new Date().toISOString(), local, capsules };
     const a = document.createElement("a");
@@ -100,11 +134,14 @@ export default function CapsulePage() {
         if (v !== null) mine[k] = JSON.parse(v);
       }
       for (const [k, v] of Object.entries(mergeLocal(mine, b.local))) if (k.startsWith("loopdeck.")) localStorage.setItem(k, JSON.stringify(v));
-      for (const k of ["day1", "latest"] as const) {
-        const c = b.capsules[k];
+      // A first take keeps the earlier one; a latest take keeps the newer one.
+      for (const [key, c] of Object.entries(b.capsules)) {
+        if (!/^(day1|latest|first:[\w.-]+|last:[\w.-]+)$/.test(key)) continue;
+        const k = key as CapsuleKey;
         const here = await getCapsule(k);
-        if (!c || (here && (k === "latest" || here.at <= c.at))) continue;
-        await putCapsule(k, { at: c.at, scores: c.scores as Capsule["scores"], blob: await (await fetch(c.data)).blob() });
+        const earliest = k === "day1" || k.startsWith("first:");
+        if (here && (earliest ? here.at <= c.at : here.at >= c.at)) continue;
+        await putCapsule(k, { at: c.at, scores: c.scores as Capsule["scores"], target: c.target, blob: await (await fetch(c.data)).blob() });
       }
       setNote("Progreso recuperado.");
       refresh();
@@ -222,6 +259,47 @@ export default function CapsulePage() {
               </button>
             </div>
           )}
+        </section>
+      )}
+      {pairs.length > 0 && (
+        <section className="card">
+          <h3>Tu primer día vs hoy</h3>
+          <p className="note">Las frases de la lección 1: tu primera vez y la última. El coach te las pone una detrás de otra.</p>
+          {playing && <CoachFace listening={false} shape={null} size={110} />}
+          {pairs.map((p) => (
+            <div key={p.id} className="seg">
+              <div>
+                <strong>{p.last.target || p.id}</strong>
+                <small className="note">
+                  {" "}
+                  {p.first.scores ? `${p.first.scores.overall}%` : "—"} → {p.last.scores ? `${p.last.scores.overall}%` : "—"}
+                </small>
+              </div>
+              <div className="row" style={{ marginTop: 0 }}>
+                <button className="btn ghost" disabled={!!playing} onClick={() => void compare(p)}>
+                  ▶ Antes y ahora
+                </button>
+                <button
+                  className="btn ghost"
+                  disabled={!!playing}
+                  onClick={() =>
+                    void makeClip({
+                      parts: [
+                        { label: "Primer día", src: p.first.blob, color: "#a9a3d6", big: p.first.scores ? `${p.first.scores.overall}%` : "Antes" },
+                        { label: "Hoy", src: p.last.blob, color: "#fbbf24", big: p.last.scores ? `${p.last.scores.overall}%` : "Hoy" },
+                      ],
+                      quote: p.last.target || "",
+                      big: "",
+                      file: "loop-deck-antes-y-ahora",
+                      text: "Mi inglés de Londres: primer día vs hoy · Loop Deck",
+                    })
+                  }
+                >
+                  Compartir
+                </button>
+              </div>
+            </div>
+          ))}
         </section>
       )}
       <section className="card">

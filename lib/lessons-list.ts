@@ -18,18 +18,22 @@ import { LESSON_12 } from "@/content/lesson-12";
 import { LESSON_13 } from "@/content/lesson-13";
 import { CHECKPOINT_1, CHECKPOINT_2, CHECKPOINT_3, PLACEMENT } from "@/content/checks";
 import { LABS as LABS_1 } from "@/content/labs";
-import { LABS_2 } from "@/content/labs2";
+import { LAB_GROOVE, LABS_2 } from "@/content/labs2";
 import { PACKS as PACKS_1 } from "@/content/packs";
 import { OVERHEAR } from "@/content/dialogues";
+import { EPISODES } from "@/content/story";
+import { RESCUES } from "@/content/rescue";
 import type { Lesson } from "./types";
 
-export const CORE_LESSONS: Lesson[] = [LESSON_01, LESSON_02, LESSON_03, LESSON_04, LESSON_05, LESSON_06, LESSON_07, LESSON_08, LESSON_09, LESSON_10, LESSON_11, LESSON_12];
+/** The twelve, each with its episode of the Ana and Diego story (content/story.ts). */
+export const CORE_LESSONS: Lesson[] = [LESSON_01, LESSON_02, LESSON_03, LESSON_04, LESSON_05, LESSON_06, LESSON_07, LESSON_08, LESSON_09, LESSON_10, LESSON_11, LESSON_12].map((l) => (EPISODES[l.id] ? { ...l, episode: EPISODES[l.id] } : l));
 export const CHECKS: Lesson[] = [PLACEMENT, CHECKPOINT_1, CHECKPOINT_2, CHECKPOINT_3];
 export const GRAMMAR_LESSONS: Lesson[] = [LESSON_13];
 /** The five-minute ear labs first, then the longer drills. */
-export const LABS: Lesson[] = [...LABS_2, ...LABS_1];
+export const LABS: Lesson[] = [LAB_GROOVE, ...LABS_2, ...LABS_1];
 export const PACKS: Lesson[] = [OVERHEAR, ...PACKS_1];
+export { RESCUES };
 
 /** Outside the twelve core modules: what the studio lists after them. */
-export const EXTRA_LESSONS: Lesson[] = [...GRAMMAR_LESSONS, ...CHECKS, ...PACKS, ...LABS];
+export const EXTRA_LESSONS: Lesson[] = [...GRAMMAR_LESSONS, ...CHECKS, ...RESCUES, ...PACKS, ...LABS];
 export const ALL_LESSONS: Lesson[] = [...CORE_LESSONS, ...EXTRA_LESSONS];

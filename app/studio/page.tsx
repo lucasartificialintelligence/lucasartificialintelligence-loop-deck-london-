@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Lesson } from "@/lib/types";
 import { recordable } from "@/lib/validate";
 import { ALL_OUTLINES } from "@/content/curriculum";
-import { EXTRA_LESSONS } from "@/lib/lessons-list";
+import { ALL_LESSONS, EXTRA_LESSONS } from "@/lib/lessons-list";
 import { processTake } from "@/lib/studio-audio";
 
 type Line = { id: string; voice: string; lang: string; text: string };
@@ -271,8 +271,9 @@ export default function Studio() {
       </label>
       {msg && <p className="flag">{msg}</p>}
       <p className="note">
-        <a href="/studio/insights">Ver lo más difícil del curso →</a>
+        <a href="/studio/insights">Ver lo más difícil del curso →</a> · <a href="/studio/calibrate">Calibrar las notas →</a>
       </p>
+      <Block1 pin={pin} current={lessonId} onPick={setLessonId} />
       <section className="card">
         <h3>
           Grabar tu voz · {done}/{lines.length} líneas
@@ -353,3 +354,50 @@ export default function Studio() {
     </>
   );
 }
+
+/**
+ * Block 1 first (lessons 1–4 and the glottal-stop lab): a complete, real-voice first hour beats everything else. How many
+ * lines each has recorded, tap to open it.
+ */
+const BLOCK_1 = ["l01", "l02", "l03", "l04", "lab-cuts"];
+function Block1({ pin, current, onPick }: { pin: string; current: string; onPick: (id: string) => void }) {
+  const [rec, setRec] = useState<Record<string, string[]> | null>(null);
+  useEffect(() => {
+    void fetch(`/api/studio/progress?ids=${BLOCK_1.join(",")}`, { headers: { "x-studio-pin": pin } })
+      .then((r) => r.json() as Promise<{ recorded?: Record<string, string[]> }>)
+      .then((j) => setRec(j.recorded || {}))
+      .catch(() => setRec({}));
+  }, [pin, current]);
+  const lessons = BLOCK_1.map((id) => ALL_LESSONS.find((l) => l.id === id)).filter((l): l is Lesson => !!l);
+  const rows = lessons.map((l) => {
+    const lines = recordable(l);
+    const done = lines.filter((x) => (rec?.[l.id] || []).includes(x.id)).length;
+    return { l, done, total: lines.length };
+  });
+  const done = rows.reduce((a, r) => a + r.done, 0);
+  const total = rows.reduce((a, r) => a + r.total, 0);
+  return (
+    <section className="card">
+      <h3>
+        Bloque 1 con voces reales · {done}/{total} líneas
+      </h3>
+      <p className="note">Lo primero: las lecciones 1–4 y el laboratorio de cortes, grabados y nivelados. Luego, a 10 alumnos de prueba.</p>
+      <div className="pillars">
+        {rows.map((r) => (
+          <div key={r.l.id}>
+            <a href="#" onClick={(e) => (e.preventDefault(), onPick(r.l.id))}>
+              {r.l.titleEs}
+            </a>{" "}
+            <strong>
+              {r.done}/{r.total}
+            </strong>
+            <i>
+              <b style={{ width: `${r.total ? (r.done / r.total) * 100 : 0}%` }} />
+            </i>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+

@@ -10,6 +10,7 @@
  *                recovery       street turns answered well first time, and rescued after a clarification
  */
 import type { Attempt, Tag } from "./types";
+import { CALIBRATION } from "./calibration";
 
 type A = Attempt & { tags?: Tag[] };
 const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : 0);
@@ -57,5 +58,5 @@ export function checkpoint(attempts: A[], lessonId: string): { tries: number; sc
   const latest = new Map<string, A>();
   for (const a of mine) latest.set(a.segmentId, a);
   const score = avg([...latest.values()].map((a) => a.scores.overall));
-  return { tries: latest.size, score, passed: latest.size >= 3 && score >= 70 };
+  return { tries: latest.size, score, passed: latest.size >= 3 && score >= CALIBRATION.checkPass };
 }

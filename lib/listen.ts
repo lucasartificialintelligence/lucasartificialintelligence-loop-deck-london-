@@ -5,7 +5,7 @@
  * when the window closes, only the numbers and the recognised text are kept. A browser without speech recognition
  * (Firefox) still gets pace and rhythm, and is told the words can't be checked there.
  */
-import { audioCtx } from "./audio";
+import { audioCtx, emitMic } from "./audio";
 import { pitchOf } from "./pitch";
 
 type Rec = { lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
@@ -27,6 +27,8 @@ export type Heard = {
   voiced: number;
   /** When the voice first came in, in ms after the window opened (null: never). */
   firstVoiceMs: number | null;
+  /** How often the signal crosses zero in each frame (0–1), beside `levels`: hissy sounds (s, sh, f) are high, vowels low. */
+  zcr: number[];
 };
 
 /*
@@ -68,6 +70,7 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
   src.connect(an);
   const frame = new Float32Array(an.fftSize);
   const levels: number[] = [];
+  const zcr: number[] = [];
   const pitch: number[] = [];
   let k = 0;
   const chunks: Blob[] = [];
@@ -106,6 +109,10 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
       for (const v of frame) s += v * v;
       const lv = Math.sqrt(s / frame.length);
       levels.push(lv);
+      emitMic(lv);
+      let z = 0;
+      for (let i = 1; i < frame.length; i++) if ((frame[i]! >= 0) !== (frame[i - 1]! >= 0)) z++;
+      zcr.push(z / frame.length);
       // Pitch every other frame (every 40 ms), enough for the shape of a sentence.
       if (k++ % 2 === 0) pitch.push(pitchOf(frame, c.sampleRate));
       if (lv > 0.02) {
@@ -119,6 +126,7 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
     };
     tick();
   });
+  emitMic(0);
   rec?.stop();
   mr?.stop();
   // Recognition results arrive just after stop.
@@ -127,5 +135,5 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
   const samples = new Float32Array(levels.length * 4);
   // Expand the levels into a small signal envelopeOf can read at 200 "samples" a second.
   levels.forEach((v, i) => samples.fill(v, i * 4, i * 4 + 4));
-  return { text, ms: performance.now() - started, samples, rate: 200, recognised: !!rec, pitch, levels, startedAt: started, voiced: spoke, firstVoiceMs: first, blob: chunks.length ? new Blob(chunks, { type: chunks[0]!.type }) : null };
+  return { text, ms: performance.now() - started, samples, rate: 200, recognised: !!rec, pitch, levels, startedAt: started, voiced: spoke, firstVoiceMs: first, zcr, blob: chunks.length ? new Blob(chunks, { type: chunks[0]!.type }) : null };
 }

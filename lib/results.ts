@@ -12,11 +12,12 @@
 import type { Attempt, Lesson, PromptSegment, Tag } from "./types";
 import { readiness } from "./placement";
 import { weakestSounds } from "./score";
+import { CALIBRATION } from "./calibration";
 
 type A = Attempt & { tags?: Tag[] };
 export type Goal = { name: string; pass: number };
-export const DEFAULT_GOAL: Goal = { name: "mi objetivo", pass: 80 };
-export const MODULE_PASS = 75;
+export const DEFAULT_GOAL: Goal = { name: "mi objetivo", pass: CALIBRATION.goalPass };
+export const MODULE_PASS = CALIBRATION.modulePass;
 
 const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null);
 const LISTEN: NonNullable<Attempt["kind"]>[] = ["decode", "peel", "pair", "tap-ear"];
@@ -31,13 +32,14 @@ export function meters(attempts: A[]): Meters {
   return { speaking: spoken.length >= 3 ? avg(spoken.map((a) => a.scores.accuracy)) : null, rhythm: r.rhythmFlow, ear: ear.length >= 3 ? avg(ear) : null, habits: r.habits };
 }
 
-/** The readiness index: speaking 35%, listening 30%, rhythm 15%, habits 20%, over the meters there are numbers for. */
+/** The readiness index: the meters weighted (lib/calibration.ts: speaking 35%, listening 30%, rhythm 15%, habits 20%), over the meters there are numbers for. */
 export function readinessIndex(m: Meters): number | null {
+  const w0 = CALIBRATION.weights;
   const parts: [number | null, number][] = [
-    [m.speaking, 0.35],
-    [m.ear, 0.3],
-    [m.rhythm, 0.15],
-    [m.habits, 0.2],
+    [m.speaking, w0.speaking],
+    [m.ear, w0.ear],
+    [m.rhythm, w0.rhythm],
+    [m.habits, w0.habits],
   ];
   const have = parts.filter((p): p is [number, number] => p[0] !== null);
   if (have.length < 2) return null;
@@ -183,4 +185,51 @@ export function spokenBriefing(r: Results, tagEs: (t: Tag) => string, practice: 
   if (practice) segs.push({ ...practice, id: `x-${practice.id}`.slice(0, 30), grow: undefined, twist: undefined });
   segs.push(say("b5", r.actions[0] ? `Lo siguiente: ${r.actions[0].es}` : "Lo siguiente: sigue con tu próxima lección."));
   return { id: "briefing", module: 0, track: "check", title: "Your results, spoken", titleEs: "Mis resultados, en voz alta", goalEs: "El Guide te cuenta dónde estás y qué hacer, sin que tengas que leer nada.", minutes: 3, segments: segs };
+}
+
+/**
+ * Three buckets for "what to work on", so nobody drowns:
+ *   pronunciation and rhythm   the sounds and timing (glottal t, th, h, e before s, schwa, stress…) and the rhythm meter
+ *   memory and recall          the phrases that slipped when asked cold: what's due in recall, and the lapses
+ *   grammar and sentences      Spanish structure creeping in (I have 26 years, the -s, the tenses, gonna / have to)
+ */
+const PRON: Tag[] = ["glottal-t", "th", "silent-h", "e-before-s", "schwa", "stress", "dark-l", "diphthong", "linking", "final-consonant"];
+const GRAMMAR: Tag[] = ["age", "final-s", "tense", "gonna", "wanna", "polite", "cognate"];
+
+export type Bucket = { key: "pron" | "memory" | "grammar"; titleEs: string; items: string[]; tags: Tag[] };
+
+export function buckets(attempts: A[], due: { prompt: PromptSegment; lapses?: number }[], tagEs: (t: Tag) => string): Bucket[] {
+  const weak = weakestSounds(attempts, 8).map((w) => w.tag);
+  const pron = weak.filter((t) => PRON.includes(t)).slice(0, 3);
+  const gram = weak.filter((t) => GRAMMAR.includes(t)).slice(0, 3);
+  const slipped = [...due].sort((a, b) => (b.lapses ?? 0) - (a.lapses ?? 0)).slice(0, 3).map((d) => `«${(d.prompt.answers.find((x) => !x.street) || d.prompt.answers[0]!).text}»`);
+  return [
+    { key: "pron", titleEs: "Pronunciación y ritmo", items: pron.length ? pron.map(tagEs) : ["Nada destacado: sigue así."], tags: pron },
+    { key: "memory", titleEs: "Memoria y repaso", items: slipped.length ? slipped : ["Nada pendiente de repaso ahora mismo."], tags: [] },
+    { key: "grammar", titleEs: "Gramática y frases", items: gram.length ? gram.map(tagEs) : ["Nada destacado: sigue así."], tags: gram },
+  ];
+}
+
+/** Three concrete targets for the next session: fix one habit, close one module gap, step up the challenge. */
+export function targets(r: Results, b: Bucket[], tagEs: (t: Tag) => string): { es: string; href: string }[] {
+  const out: { es: string; href: string }[] = [];
+  const habit = b.find((x) => x.key === "pron")!.tags[0] ?? b.find((x) => x.key === "grammar")!.tags[0] ?? r.weakTags[0];
+  if (habit) out.push({ es: `Arreglar un hábito: llegar al 80% en ${tagEs(habit)}, sin pausas.`, href: `/lesson/${LAB_FOR[habit] ?? "lab-traps"}` });
+  const gap = r.modules.find((x) => x.status === "going");
+  if (gap) out.push({ es: `Cerrar un módulo: subir ${gap.pointsAway} puntos en el módulo ${gap.module} para llegar al ${MODULE_PASS}%.`, href: `/lesson/${gap.id}` });
+  else {
+    const nxt = r.modules.find((x) => x.status !== "passed");
+    if (nxt) out.push({ es: `Abrir el módulo ${nxt.module}: ${nxt.titleEs}.`, href: `/lesson/${nxt.id}` });
+  }
+  const sim = [...r.modules].reverse().find((x) => x.status === "passed" && [4, 8, 12].includes(x.module));
+  out.push(sim ? { es: `Subir el reto: repetir la simulación del módulo ${sim.module} a 1.15×, con ruido de fondo.`, href: `/lesson/${sim.id}` } : { es: "Subir el reto: el laboratorio de 5 minutos de cortes de garganta a velocidad de calle.", href: "/lesson/lab-cuts" });
+  return out.slice(0, 3);
+}
+
+/** The deck with the buckets and the targets: seven slides. */
+export function slidesWithTargets(r: Results, b: Bucket[], t: { es: string }[], tagEs: (t: Tag) => string): Slide[] {
+  const base = slides(r, tagEs);
+  const what: Slide = { title: "Qué trabajar", big: "3 áreas", lines: b.map((x) => `${x.titleEs}: ${x.items.join(", ")}`) };
+  const next: Slide = { title: "Mis 3 objetivos para la próxima sesión", big: "Próxima sesión", lines: t.map((x, i) => `${i + 1}. ${x.es}`) };
+  return [base[0]!, base[1]!, what, base[2]!, base[3]!, next, base[5]!];
 }

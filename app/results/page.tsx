@@ -5,11 +5,12 @@
  * Everything from the learner's own attempts on this phone. The goal and its pass mark are the learner's own; the
  * readiness against it is Loop Deck's estimate, and every place it appears says so.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Player from "@/components/Player";
 import { CORE_LESSONS } from "@/lib/lessons-list";
 import { loadAttempts } from "@/lib/store";
-import { DEFAULT_GOAL, results, slides, spokenBriefing, type Goal, type Results } from "@/lib/results";
+import { DEFAULT_GOAL, buckets, results, slidesWithTargets, spokenBriefing, targets, type Goal, type Results } from "@/lib/results";
+import { dueNow } from "@/lib/recall";
 import { TAG_ES } from "@/lib/tags-es";
 import type { PromptSegment } from "@/lib/types";
 
@@ -19,6 +20,16 @@ export default function ResultsPage() {
   const [r, setR] = useState<Results | null>(null);
   const [goal, setGoal] = useState<Goal>(DEFAULT_GOAL);
   const [listen, setListen] = useState(false);
+  const [onSlide, setOnSlide] = useState<number | null>(null);
+  const slideRefs = useRef<(HTMLElement | null)[]>([]);
+  // Coach mode: each spoken line brings its slide under the face.
+  const SLIDE_FOR: Record<string, number> = { b1: 1, b2: 3, b3: 4, b4: 2, b5: 5 };
+  const follow = (id: string) => {
+    const k = SLIDE_FOR[id];
+    if (k === undefined) return;
+    setOnSlide(k);
+    slideRefs.current[k]?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+  };
   useEffect(() => {
     let g = DEFAULT_GOAL;
     try {
@@ -38,7 +49,12 @@ export default function ResultsPage() {
     }
     setR(results(loadAttempts(), CORE_LESSONS, g));
   };
-  const deck = useMemo(() => (r ? slides(r, (t) => TAG_ES[t]) : []), [r]);
+  const plan = useMemo(() => {
+    if (!r) return null;
+    const b = buckets(loadAttempts(), dueNow(20), (t) => TAG_ES[t]);
+    return { b, t: targets(r, b, (t) => TAG_ES[t]) };
+  }, [r]);
+  const deck = useMemo(() => (r && plan ? slidesWithTargets(r, plan.b, plan.t, (t) => TAG_ES[t]) : []), [r, plan]);
   const briefing = useMemo(() => {
     if (!r) return null;
     const weak = r.weakTags[0];
@@ -54,7 +70,7 @@ export default function ResultsPage() {
 
       <section className="card">
         {listen && briefing ? (
-          <Player lesson={briefing} stems={{}} face />
+          <Player lesson={briefing} stems={{}} face onSegment={follow} />
         ) : (
           <button className="btn" onClick={() => setListen(true)}>
             ▶ Escuchar mis resultados
@@ -64,7 +80,9 @@ export default function ResultsPage() {
 
       <div className="deck" role="region" aria-label="Mis resultados en diapositivas">
         {deck.map((d, i) => (
-          <article key={d.title} className="slide">
+          <article key={d.title} className={`slide ${onSlide === i ? "now" : ""}`} ref={(el) => {
+            slideRefs.current[i] = el;
+          }}>
             <small>
               {i + 1} / {deck.length}
             </small>
@@ -89,7 +107,7 @@ export default function ResultsPage() {
                 ))}
               </div>
             )}
-            {i === 2 && (
+            {i === 3 && (
               <div className="pillars">
                 {r.modules.map((m) => (
                   <div key={m.id}>
@@ -106,17 +124,23 @@ export default function ResultsPage() {
                 <li key={l}>{l}</li>
               ))}
             </ul>
-            {i === 4 && (
+            {i === 5 && plan && (
               <div className="row">
-                {r.actions.map((a) => (
-                  <a key={a.href} className="btn ghost" href={a.href}>
-                    {a.es.split(":")[0]}
+                {plan.t.map((a, k) => (
+                  <a key={a.href + k} className="btn ghost" href={a.href}>
+                    Objetivo {k + 1} →
                   </a>
                 ))}
               </div>
             )}
           </article>
         ))}
+      </div>
+
+      <div className="row noprint">
+        <button className="btn ghost" onClick={() => window.print()}>
+          Descargar en PDF / imprimir
+        </button>
       </div>
 
       <section className="card">

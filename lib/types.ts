@@ -13,6 +13,7 @@
  *           the line again at speed and over noise (the speed and clutter ladder)
  *   pair    spot the trap: one of two near-identical lines is played; the learner says which one they heard
  *   subtext what they said vs what they meant: a British line, a beat to think, then its real meaning
+ *   shadow  shadow and groove: listen with a pulse, speak along at 0.85×, then solo on the beat
  *   sfx     a short London sound (espresso machine, Tube doors, rain, a pub) to set the scene; made, not recorded
  *
  * A segment plays its recorded stem when there is one (recorded in /studio) and the device's voice when there isn't.
@@ -188,10 +189,13 @@ export type SubtextSegment = {
   tags: Tag[];
 };
 
+/** Shadow and groove: listen with the pulse, speak along at 0.85×, then solo on the beat. Capitals mark the stresses. */
+export type ShadowSegment = { id: string; kind: "shadow"; chunk: string; bpm: number; tags: Tag[] };
+
 export type Sfx = "espresso" | "doors" | "rain" | "pub" | "bell";
 export type SfxSegment = { id: string; kind: "sfx"; sound: Sfx };
 
-export type Segment = SaySegment | PromptSegment | RhythmSegment | XraySegment | RecallSegment | StreetSegment | DecodeSegment | PeelSegment | PairSegment | SubtextSegment | SfxSegment;
+export type Segment = SaySegment | PromptSegment | RhythmSegment | XraySegment | RecallSegment | StreetSegment | DecodeSegment | PeelSegment | PairSegment | SubtextSegment | SfxSegment | ShadowSegment;
 
 export type Lesson = {
   id: string;
@@ -207,7 +211,9 @@ export type Lesson = {
    * core: the twelve modules (Track A). grammar: sentence architecture by ear (Track B). lab: a 6–8 minute drill
    * (Track C). check: a placement check or a spoken checkpoint. Missing means core.
    */
-  track?: "core" | "grammar" | "lab" | "check" | "pack";
+  track?: "core" | "grammar" | "lab" | "check" | "pack" | "rescue";
+  /** The Ana and Diego story: what happened before this episode, and a hint of what comes next (Spanish, spoken). */
+  episode?: { beforeEs: string; afterEs: string };
   /** For grammar lessons, what it builds, in plain words ("because / although / unless"). */
   grammarFocus?: string;
   /** A background this lesson always plays over (street-noise labs), whatever the learner's setting. */

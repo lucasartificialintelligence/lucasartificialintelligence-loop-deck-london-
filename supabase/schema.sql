@@ -42,6 +42,9 @@ create table if not exists lost (
   created_at timestamptz not null default now()
 );
 
+-- What each shared attempt was (prompt, street, decode, rhythm…), for the calibration page. Added later: safe to re-run.
+alter table attempts add column if not exists kind text;
+
 alter table lessons enable row level security;
 alter table stems enable row level security;
 alter table attempts enable row level security;

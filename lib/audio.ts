@@ -5,6 +5,7 @@
  * the ear for real London noise. Every bed is made here from filtered noise: no recordings of anyone, nothing to license.
  */
 import type { Flavour, Lang, Voice } from "./types";
+import { visemesOf, wordAt, type Viseme } from "./visemes";
 
 /*
  * One audio context for the whole visit, never torn down: the chime, the beat, the bed and the mic all share it. iOS
@@ -62,13 +63,22 @@ export function pickVoice(lang: Lang, who: Voice, flavour: Flavour): SpeechSynth
  * starts, so the mouth moves with the words; a recorded line moves it in a steady talking rhythm (reading the
  * recording's real loudness would need it played through the audio graph, which cross-site recordings don't allow).
  */
-type VoiceListener = (level: number, who: Voice | null) => void;
+type VoiceListener = (level: number, who: Voice | null, shapes?: Viseme[]) => void;
 const voiceListeners = new Set<VoiceListener>();
 export function onVoice(f: VoiceListener): () => void {
   voiceListeners.add(f);
   return () => voiceListeners.delete(f);
 }
-const emitVoice = (level: number, who: Voice | null) => voiceListeners.forEach((f) => f(level, who));
+const emitVoice = (level: number, who: Voice | null, shapes?: Viseme[]) => voiceListeners.forEach((f) => f(level, who, shapes));
+
+/** The learner's mic level while it's open, for the face to react to (it nods when you start). */
+type MicListener = (level: number) => void;
+const micListeners = new Set<MicListener>();
+export function onMic(f: MicListener): () => void {
+  micListeners.add(f);
+  return () => micListeners.delete(f);
+}
+export const emitMic = (level: number) => micListeners.forEach((f) => f(level));
 
 /** Speak a line with the device's voice. Resolves when it has finished. */
 export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flavour; rate: number; signal: AbortSignal }): Promise<void> {
@@ -81,7 +91,7 @@ export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flav
     u.rate = o.rate * (o.voice === "b" ? 0.95 : 1);
     u.pitch = o.voice === "a" ? 1.1 : o.voice === "b" ? 0.95 : o.voice === "local" ? 0.9 : 1;
     u.onstart = () => emitVoice(0.7, o.voice);
-    u.onboundary = () => emitVoice(1, o.voice);
+    u.onboundary = (e) => emitVoice(1, o.voice, visemesOf(wordAt(text, e.charIndex)));
     u.onend = () => (emitVoice(0, null), res());
     u.onerror = () => (emitVoice(0, null), res());
     o.signal.addEventListener("abort", () => (speechSynthesis.cancel(), emitVoice(0, null), rej(new DOMException("stopped", "AbortError"))), { once: true });

@@ -164,10 +164,10 @@ describe("studio audio", () => {
     expect(b.start).toBeLessThan(rate);
     expect(b.end).toBeLessThan(rate * 2.2);
   });
-  it("levels to −20 dBFS without passing −1 dBFS peak", () => {
+  it("levels to −16 dBFS without passing −1 dBFS peak", () => {
     const g = levelGain(take().slice(rate, rate * 2));
     const rms = 0.05 / Math.SQRT2;
-    expect(20 * Math.log10(rms * g.gain)).toBeCloseTo(-20, 0);
+    expect(20 * Math.log10(rms * g.gain)).toBeCloseTo(-16, 0);
     const hot = new Float32Array(1000).fill(0.9);
     expect(0.9 * levelGain(hot).gain).toBeLessThanOrEqual(10 ** (-1 / 20) + 1e-9);
   });

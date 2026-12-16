@@ -5,9 +5,10 @@
  * thing back. The lock screen's play, pause, next and back control it. Everything on screen is optional to look at.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Attempt, DecodeSegment, Lesson, PairSegment, PeelSegment, PromptSegment, RhythmSegment, Segment, StreetSegment, SubtextSegment, Tag, Voice } from "@/lib/types";
+import type { Attempt, DecodeSegment, Lesson, PairSegment, PeelSegment, PromptSegment, RhythmSegment, Segment, ShadowSegment, StreetSegment, SubtextSegment, Tag, Voice } from "@/lib/types";
 import { beat, chime, duckBed, envelopeOfUrl, playStem, setBed, sfx, speak, wait } from "@/lib/audio";
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
+import { acousticFlags } from "@/lib/acoustic";
 import { SELF_GRADE, closer, envelopeMatch, envelopeOf, hasKeys, scoreAttempt, spokenFeedback, weakestSounds, words } from "@/lib/score";
 import { CARRY_ES, MISS_ES, RESET_ES, adaptPace, missSummary, warmUp } from "@/lib/smart-coach";
 import { ALL_LESSONS } from "@/lib/lessons-list";
@@ -16,18 +17,18 @@ import { beatFeedback, beatScore, stressContrast, stressedWords } from "@/lib/rh
 import { pillars } from "@/lib/pillars";
 import { PLACEMENT_ID, checkpoint, placement } from "@/lib/placement";
 import { history, isPeriodic } from "@/lib/periodic";
-import { dueNow, passed, remember } from "@/lib/recall";
-import { DEFAULTS, PAUSE_X, deviceId, loadAttempts, loadSettings, saveAttempt, saveSettings, type Settings } from "@/lib/store";
+import { dueNow, review } from "@/lib/recall";
+import { DEFAULTS, PAUSE_X, deviceId, getCapsule, loadAttempts, loadSettings, putCapsule, saveAttempt, saveSettings, type Settings } from "@/lib/store";
 import ScoreCard from "./ScoreCard";
 import { TAG_ES } from "@/lib/tags-es";
-import CoachFace, { type MouthShape } from "./CoachFace";
+import CoachFace, { type Mood, type MouthShape } from "./CoachFace";
 
 type Stems = Record<string, string>;
 // A second of silence, looped while a lesson plays, so the phone keeps the lock-screen controls (Media Session).
 const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 
 
-export default function Player({ lesson, stems, face = false }: { lesson: Lesson; stems: Stems; face?: boolean }) {
+export default function Player({ lesson, stems, face = false, onSegment }: { lesson: Lesson; stems: Stems; face?: boolean; onSegment?: (id: string) => void }) {
   const [s, setS] = useState<Settings>(DEFAULTS);
   const [i, setI] = useState(0);
   const [status, setStatus] = useState<"idle" | "playing" | "paused" | "done">("idle");
@@ -37,6 +38,10 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
   const [drill, setDrill] = useState<Tag | null>(null);
   const [carry, setCarry] = useState<string | null>(null);
   const [mouth, setMouth] = useState<MouthShape>(null);
+  const [mood, setMood] = useState<Mood>("neutral");
+  const [zoom, setZoom] = useState(false);
+  const [pocket, setPocket] = useState(false);
+  const touch = useRef<{ x: number; y: number } | null>(null);
   const [lost, setLost] = useState<"" | "sent" | "kept">("");
   // An answer the browser couldn't hear the words of: the learner grades it themselves (Phase 1 fallback).
   const [self, setSelf] = useState<{ p: PromptSegment; take: string | null } | null>(null);
@@ -58,7 +63,7 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
     const n = { ...s, ...p };
     setS(n);
     saveSettings(n);
-    if (p.bed && status === "playing") setBed(p.bed);
+    if ((p.bed || p.bedLevel !== undefined) && status === "playing") setBed(lesson.bed ?? n.bed, n.bedLevel ?? 0.12);
   };
 
   const sayLine = useCallback(
@@ -87,6 +92,10 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
   const pace = useRef<{ lat: number[]; win: number[] }>({ lat: [], win: [] });
   const resetSaid = useRef<Set<string>>(new Set());
   const weakTag = useRef<Tag | null>(null);
+  // Phrases missed in this session, asked again about three minutes later (once more, at most twice).
+  const soonQueue = useRef<{ p: PromptSegment; at: number; times: number }[]>([]);
+  const misses = useRef(0);
+  const [shadow, setShadow] = useState(false);
 
   /** The thinking pause, which the earphones' "next" button ends early (I'm ready). */
   const think = (ms: number, signal: AbortSignal) =>
@@ -114,6 +123,12 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
       const asPrompt: PromptSegment = { id: p.id, kind: "prompt", es: "", answers: p.answers, tags: p.tags, think: p.think };
       if (!s.autoListen || typeof navigator === "undefined" || !navigator.mediaDevices) {
         await think(thinkMs, signal);
+        return null;
+      }
+      // Shadow mode: say it in the pause, hear the model, tap how it went. The loop never freezes.
+      if (shadow || s.shadow) {
+        await think(thinkMs, signal);
+        setSelf({ p: asPrompt, take: null });
         return null;
       }
       setListening(true);
@@ -150,12 +165,21 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
           }
         }
         if (!h.recognised || !said) {
+          // Voice but no words twice running (a noisy Tube, a weak signal): switch to shadow mode for this lesson.
+          if (h.recognised && h.voiced >= 10 && ++misses.current >= 2 && !shadow) {
+            setShadow(true);
+            await sayLine({ id: "shadow.on", text: "Aquí no te entiendo bien. Seguimos en modo sombra: tú lo dices, escuchas el modelo y me dices con un toque cómo te salió.", lang: "es", voice: "guide" }, signal);
+          }
           setSelf({ p: asPrompt, take: h.blob ? URL.createObjectURL(h.blob) : null });
           return null;
         }
+        misses.current = 0;
         const takeShape = shape(h.pitch);
         const heardTune = tuneOf(takeShape);
-        const base = scoreAttempt({ lessonId: lesson.id, prompt: asPrompt, heard: said, ms: take.voicedMs || h.ms, pauses: take.pauses, rhythm });
+        const scored = scoreAttempt({ lessonId: lesson.id, prompt: asPrompt, heard: said, ms: take.voicedMs || h.ms, pauses: take.pauses, rhythm });
+        // What the sound itself shows (espeak, a dropped -s), which the transcript may have tidied away.
+        const heardFlags = acousticFlags({ target: scored.target, heard: said, levels: h.levels, zcr: h.zcr }).filter((f) => !scored.flags.some((x) => x.tag === f.tag));
+        const base = { ...scored, flags: [...scored.flags, ...heardFlags] };
         const mv = movement(takeShape);
         const a: Scored = {
           ...base,
@@ -168,15 +192,27 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
           model: model || null,
         };
         saveAttempt({ ...a, tags: p.tags });
+        // Lesson 1's phrases keep the very first take and the latest one, on this phone, for "first day vs today".
+        if (lesson.id === "l01" && h.blob && kind === "prompt") {
+          const take = { at: a.at, blob: h.blob, scores: a.scores, target: a.target };
+          void getCapsule(`first:${p.id}`).then((f) => (f ? null : putCapsule(`first:${p.id}`, take))).then(() => putCapsule(`last:${p.id}`, take)).catch(() => {});
+        }
         // A recall twist moves the original phrase through the queue, not the twist.
-        if (kind !== "decode" && kind !== "rhythm") {
-          if (a.scores.overall < 75) remember(lesson.id, queueAs ?? asPrompt);
-          else passed((queueAs ?? asPrompt).id);
+        // Smart spacing: every answer updates the phrase's memory; a weak one comes back later in this session.
+        if (kind === "prompt" || kind === "street") {
+          const qp = queueAs ?? asPrompt;
+          const { soon: again } = review(lesson.id, qp, a.scores.overall);
+          if (again && kind === "prompt" && !soonQueue.current.some((x) => x.p.id === qp.id)) soonQueue.current.push({ p: qp, at: Date.now() + 3 * 60_000, times: 0 });
         }
         setLast(a);
         setSelf(null);
+        // The face smiles and lifts its brows when you nail one.
+        if (a.scores.overall >= 85) {
+          setMood("happy");
+          setTimeout(() => setMood("neutral"), 2500);
+        }
         if (s.share)
-          void fetch("/api/attempts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ device: deviceId(), lessonId: lesson.id, segmentId: p.id, scores: a.scores, timing: a.timing, flags: a.flags }) }).catch(() => {});
+          void fetch("/api/attempts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ device: deviceId(), lessonId: lesson.id, segmentId: p.id, scores: a.scores, timing: a.timing, flags: a.flags, kind }) }).catch(() => {});
         return a;
       } catch (e) {
         setListening(false);
@@ -189,7 +225,7 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
         return null;
       }
     },
-    [lesson.id, s, stems],
+    [lesson.id, s, sayLine, shadow, stems],
   );
 
   /** The Michel Thomas bridge: no scolding, just the first bricks of the answer to start from. */
@@ -341,15 +377,11 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
   );
 
   /** The rhythm drill: the count-in, then the learner speaks over the beat and the strong syllables are timed. */
-  const rhythmDrill = useCallback(
-    async (seg: RhythmSegment, signal: AbortSignal) => {
-      await sayLine({ id: `${seg.id}.intro`, text: "Ahora con ritmo. Las sílabas fuertes caen en el golpe. Escucha primero.", lang: "es", voice: "guide" }, signal);
+  /** The beat-timed take: four clicks to count in, then the learner on eight beats; stressed syllables timed (±120 ms). */
+  const beatSolo = useCallback(
+    async (seg: { id: string; chunk: string; bpm: number; tags: Tag[] }, signal: AbortSignal) => {
       const plain = seg.chunk.toLowerCase();
-      setLine({ en: seg.chunk, who: "guide" });
       const strong = [0, 2];
-      await beat({ bpm: seg.bpm, beats: 4, strong, signal });
-      await sayLine({ id: seg.id, text: plain, lang: "en", voice: "a" }, signal, 0.95);
-      await sayLine({ id: `${seg.id}.you`, text: "Tú. Cuatro golpes y entras.", lang: "es", voice: "guide" }, signal);
       let beats: number[] = [];
       const clicks = beat({ bpm: seg.bpm, beats: 12, strong, signal, onTimes: (t) => (beats = t) });
       if (!s.autoListen || typeof navigator === "undefined" || !navigator.mediaDevices) return clicks;
@@ -376,6 +408,37 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
       await sayLine({ id: "beat", text: beatFeedback(r).en, lang: "en", voice: "guide" }, signal, 1.05);
     },
     [lesson.id, s.autoListen, sayLine],
+  );
+
+  const rhythmDrill = useCallback(
+    async (seg: RhythmSegment, signal: AbortSignal) => {
+      await sayLine({ id: `${seg.id}.intro`, text: "Ahora con ritmo. Las sílabas fuertes caen en el golpe. Escucha primero.", lang: "es", voice: "guide" }, signal);
+      setLine({ en: seg.chunk, who: "guide" });
+      await beat({ bpm: seg.bpm, beats: 4, strong: [0, 2], signal });
+      await sayLine({ id: seg.id, text: seg.chunk.toLowerCase(), lang: "en", voice: "a" }, signal, 0.95);
+      await sayLine({ id: `${seg.id}.you`, text: "Tú. Cuatro golpes y entras.", lang: "es", voice: "guide" }, signal);
+      await beatSolo(seg, signal);
+    },
+    [beatSolo, sayLine],
+  );
+
+  /**
+   * Shadow and groove, like learning a groove on an instrument: (1) listen, with a pulse on the stressed syllables;
+   * (2) speak along with the London voice at 0.85×, locking jaw and pitch onto theirs; (3) solo drop: the voice goes,
+   * the beat stays, and you deliver it on your own at street speed, timed against the clicks.
+   */
+  const shadowDrill = useCallback(
+    async (seg: ShadowSegment, signal: AbortSignal) => {
+      const plain = seg.chunk.toLowerCase();
+      setLine({ en: seg.chunk, who: "guide" });
+      await sayLine({ id: "shadow.1", text: "Sombra y ritmo. Uno: escucha, con el pulso en las sílabas fuertes.", lang: "es", voice: "guide" }, signal);
+      await Promise.all([beat({ bpm: seg.bpm, beats: 8, strong: [0, 2], signal }), sayLine({ id: seg.id, text: plain, lang: "en", voice: "a" }, signal, 1)]);
+      await sayLine({ id: "shadow.2", text: "Dos: dilo a la vez que ella, más despacio. Pega tu boca a la suya.", lang: "es", voice: "guide" }, signal);
+      for (let k = 0; k < 2; k++) await sayLine({ id: seg.id, text: plain, lang: "en", voice: "a" }, signal, 0.85);
+      await sayLine({ id: "shadow.3", text: "Tres: solo. La voz se va, el ritmo sigue. Cuatro golpes y entras tú, a velocidad de calle.", lang: "es", voice: "guide" }, signal);
+      await beatSolo(seg, signal);
+    },
+    [beatSolo, sayLine],
   );
 
   /** A listening attempt (anchor hunt, contrast pair) saved for the radar: caught or not. */
@@ -503,6 +566,8 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
           return sfx(seg.sound, signal);
         case "rhythm":
           return rhythmDrill(seg, signal);
+        case "shadow":
+          return shadowDrill(seg, signal);
         case "xray":
           await sayLine({ id: `${seg.id}.fast`, text: seg.full, lang: "en", voice: "a" }, signal, 1.15);
           await sayLine({ id: `${seg.id}.intro`, text: "Rayos X. Más despacio: así se juntan las palabras.", lang: "es", voice: "guide" }, signal);
@@ -528,7 +593,7 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
         }
       }
     },
-    [decode, pair, peel, prompt, rhythmDrill, street, subtext, s.flavour, sayLine],
+    [decode, pair, peel, prompt, rhythmDrill, shadowDrill, street, subtext, s.flavour, sayLine],
   );
 
   run.current = async (from: number, list = lesson.segments) => {
@@ -536,7 +601,7 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
     const c = new AbortController();
     ctrl.current = c;
     setStatus("playing");
-    setBed(lesson.bed ?? s.bed);
+    setBed(lesson.bed ?? s.bed, s.bedLevel ?? 0.12);
     if (s.autoListen) audioSession("play-and-record");
     if (!silence.current) {
       silence.current = new Audio(SILENCE);
@@ -547,6 +612,8 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
     weakTag.current = weakestSounds(history, 1)[0]?.tag ?? null;
     try {
       // The warm-up: two or three phrases from earlier lessons with the learner's weakest sound, not said for days.
+      // The story so far: Ana and Diego, episode by episode.
+      if (from === 0 && list === lesson.segments && lesson.episode) await sayLine({ id: "ep.before", text: lesson.episode.beforeEs, lang: "es", voice: "guide" }, c.signal);
       if (from === 0 && list === lesson.segments) {
         const wu = warmUp(history, ALL_LESSONS, lesson);
         if (wu.length) {
@@ -558,8 +625,19 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
       for (let k = from; k < list.length; k++) {
         idx.current = k;
         setI(k);
+        onSegment?.(list[k]!.id);
         await play(list[k]!, c.signal);
+        // A phrase missed a few minutes ago, back inside the same walk.
+        const back = soonQueue.current.find((x) => x.at <= Date.now() && x.times < 2);
+        if (back && list[k]!.kind !== "say") {
+          back.times++;
+          back.at = Date.now() + 4 * 60_000;
+          await sayLine({ id: "soon", text: "Una de hace un rato:", lang: "es", voice: "guide" }, c.signal);
+          await prompt(back.p, c.signal, back.p);
+          soonQueue.current = soonQueue.current.filter((x) => x.times < 2);
+        }
       }
+      if (list === lesson.segments && lesson.episode) await sayLine({ id: "ep.after", text: lesson.episode.afterEs, lang: "es", voice: "guide" }, c.signal);
       // One thing to carry into the day: the sound that cost most in this lesson (or the one it trained most).
       const mine = loadAttempts().filter((a) => a.lessonId === lesson.id);
       const tagCount = new Map<Tag, number>();
@@ -618,18 +696,68 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
 
   return (
     <div className="player">
+      {/* Pocket mode: the whole screen is one control. Tap: play or pause. Swipe right: I'm ready / next. Swipe left: this
+          part again, Spanish first. Swipe down: leave. */}
+      {pocket && (
+        <div
+          className="pocket"
+          role="application"
+          aria-label="Modo bolsillo: toca para pausar, desliza a la derecha para seguir, a la izquierda para repetir, hacia abajo para salir"
+          onPointerDown={(e) => (touch.current = { x: e.clientX, y: e.clientY })}
+          onPointerUp={(e) => {
+            const t0 = touch.current;
+            touch.current = null;
+            if (!t0) return;
+            const dx = e.clientX - t0.x;
+            const dy = e.clientY - t0.y;
+            if (dy > 90 && Math.abs(dy) > Math.abs(dx)) return setPocket(false);
+            if (dx > 60) {
+              if (ready.current) ready.current.abort();
+              else void run.current(Math.min(lesson.segments.length - 1, idx.current + 1));
+              return;
+            }
+            if (dx < -60) return void run.current(idx.current);
+            if (status === "playing") pause();
+            else void run.current(status === "done" ? 0 : idx.current);
+          }}
+        >
+          <div>
+            <strong>{listening ? "🎙️ Te escucho" : status === "playing" ? "▶ Sonando" : "❚❚ En pausa"}</strong>
+            <p>Toca: pausa o sigue · Desliza → ya estoy / siguiente · ← repetir · ↓ salir</p>
+          </div>
+        </div>
+      )}
       <div className="now">
         <div className="bar">
           <div style={{ width: `${status === "done" ? 100 : pct}%` }} />
         </div>
-        {(face || s.face) && <CoachFace listening={listening} shape={mouth} />}
+        {(face || s.face) && (
+          <CoachFace
+            listening={listening}
+            shape={mouth}
+            mood={mood}
+            zoom={zoom}
+            halo={last?.pitch?.model ?? last?.pitch?.take ?? null}
+            onTap={() => {
+              // On an x-ray: zoom in and hear it again at 0.75×.
+              const seg = lesson.segments[idx.current];
+              if (seg?.kind !== "xray" || zoom) return;
+              setZoom(true);
+              void sayLine({ id: `${seg.id}.fast`, text: seg.full, lang: "en", voice: "a" }, new AbortController().signal, 0.75).finally(() => setZoom(false));
+            }}
+          />
+        )}
         <button className={`big ${status === "playing" ? "on" : ""}`} onClick={() => (status === "playing" ? pause() : void run.current(status === "done" ? 0 : idx.current))} aria-label={status === "playing" ? "Pausa" : "Reproducir"}>
           {status === "playing" ? "❚❚" : "▶"}
+        </button>
+        <button className="btn ghost" style={{ marginTop: 12 }} onClick={() => setPocket(true)}>
+          Modo bolsillo
         </button>
         <p className="state">
           {listening ? "🎙️ Te escucho…" : status === "playing" ? "Escuchando · puedes bloquear el móvil" : status === "paused" ? "En pausa" : status === "done" ? "¡Lección terminada!" : "Pulsa play, ponte los auriculares y guarda el móvil"}
         </p>
         {status === "playing" && s.autoListen && <p className="note">¿Te quedaste en blanco? Di «otra vez». Con los auriculares: doble toque = ya estoy listo, triple toque = repetir.</p>}
+        {(shadow || s.shadow) && <p className="note">Modo sombra: lo dices en la pausa, escuchas el modelo y tocas cómo te salió.</p>}
         {!recognises && s.autoListen && <p className="note">Este navegador no reconoce la voz: tendrás el ritmo y las pausas, pero no la comprobación de palabras. Prueba Chrome o Safari.</p>}
         {s.showText && line && (
           <div className="glance">
@@ -676,8 +804,7 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
                     engine: "self",
                     tags: self.p.tags,
                   });
-                  if (k === "again") remember(lesson.id, self.p);
-                  else passed(self.p.id);
+                  review(lesson.id, self.p, v);
                   setSelf(null);
                 }}
               >
@@ -732,6 +859,17 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
               </div>
             </>
           )}
+        </section>
+      )}
+
+      {/* After a street simulation: the same scene, unscripted, with London Mate (when it's switched on). */}
+      {status === "done" && FREE_SCENE[lesson.id] && (
+        <section className="card">
+          <h3>¿Seguimos sin guion?</h3>
+          <p className="note">La misma escena, pero el londinense reacciona a lo que tú digas de verdad.</p>
+          <a className="btn ghost" href={`/mate?scene=${FREE_SCENE[lesson.id]}`}>
+            Escena libre con London Mate
+          </a>
         </section>
       )}
 
@@ -795,8 +933,15 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
             <option value="tube">Andén del metro</option>
           </select>
         </label>
+        <label>
+          Volumen del fondo
+          <input type="range" min={0} max={0.3} step={0.02} value={s.bedLevel ?? 0.12} onChange={(e) => update({ bedLevel: Number(e.target.value) })} />
+        </label>
         <label className="check">
           <input type="checkbox" checked={s.autoListen} onChange={(e) => update({ autoListen: e.target.checked })} /> Escuchar mi respuesta y darme la nota
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={s.shadow} onChange={(e) => update({ shadow: e.target.checked })} /> Modo sombra (sin micro: dilo, escucha el modelo y marca cómo te salió)
         </label>
         <label className="check">
           <input type="checkbox" checked={s.face} onChange={(e) => update({ face: e.target.checked })} /> Mostrar la cara del coach (gasta un poco más de batería)
@@ -822,6 +967,8 @@ export default function Player({ lesson, stems, face = false }: { lesson: Lesson
     </div>
   );
 }
+
+const FREE_SCENE: Record<string, string> = { l04: "cafe", l08: "tube", l12: "pub", "pack-housing": "flat" };
 
 /** Where to start, from the six placement answers. */
 function PlacementResult() {

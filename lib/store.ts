@@ -16,8 +16,12 @@ export type Settings = {
   pace: number;
   /** Show the coach's face on screen (off by default: the course is for the pocket). */
   face: boolean;
+  /** Shadow mode: no mic; the learner says it in the pause, hears the model and taps how it went. */
+  shadow: boolean;
+  /** How loud the background is (0 to 0.3). */
+  bedLevel: number;
 };
-export const DEFAULTS: Settings = { flavour: "neutral", pause: "normal", speed: 1, bed: "studio", autoListen: true, showText: false, keepTake: true, share: false, pace: 1, face: false };
+export const DEFAULTS: Settings = { flavour: "neutral", pause: "normal", speed: 1, bed: "studio", autoListen: true, showText: false, keepTake: true, share: false, pace: 1, face: false, shadow: false, bedLevel: 0.12 };
 export const PAUSE_X: Record<Settings["pause"], number> = { short: 0.6, normal: 1, long: 1.45 };
 
 const get = <T,>(k: string, d: T): T => {
@@ -63,8 +67,10 @@ function db(): Promise<IDBDatabase> {
     r.onerror = () => rej(r.error);
   });
 }
-export type Capsule = { at: string; blob: Blob; scores?: Attempt["scores"] };
-export async function putCapsule(key: "day1" | "latest", c: Capsule) {
+export type Capsule = { at: string; blob: Blob; scores?: Attempt["scores"]; target?: string };
+/** Keys: "day1" and "latest" (the capsule phrase), and "first:<line>" / "last:<line>" for each Lesson 1 phrase. */
+export type CapsuleKey = "day1" | "latest" | `first:${string}` | `last:${string}`;
+export async function putCapsule(key: CapsuleKey, c: Capsule) {
   const d = await db();
   await new Promise<void>((res, rej) => {
     const t = d.transaction("capsule", "readwrite");
@@ -73,11 +79,34 @@ export async function putCapsule(key: "day1" | "latest", c: Capsule) {
     t.onerror = () => rej(t.error);
   });
 }
-export async function getCapsule(key: "day1" | "latest"): Promise<Capsule | null> {
+export async function getCapsule(key: CapsuleKey): Promise<Capsule | null> {
   const d = await db();
   return new Promise((res) => {
     const r = d.transaction("capsule").objectStore("capsule").get(key);
     r.onsuccess = () => res((r.result as Capsule) || null);
     r.onerror = () => res(null);
   });
+}
+
+/** Every recording kept on this phone. */
+export async function capsuleKeys(): Promise<CapsuleKey[]> {
+  const d = await db();
+  return new Promise((res) => {
+    const r = d.transaction("capsule").objectStore("capsule").getAllKeys();
+    r.onsuccess = () => res((r.result as IDBValidKey[]).map(String) as CapsuleKey[]);
+    r.onerror = () => res([]);
+  });
+}
+
+/** Every Lesson 1 phrase with both a first and a latest take: [line id, first, last]. */
+export async function firstAndLast(): Promise<{ id: string; first: Capsule; last: Capsule }[]> {
+  const keys = await capsuleKeys();
+  const out: { id: string; first: Capsule; last: Capsule }[] = [];
+  for (const k of keys.filter((x) => x.startsWith("first:"))) {
+    const id = k.slice(6);
+    const first = await getCapsule(`first:${id}`);
+    const last = await getCapsule(`last:${id}`);
+    if (first && last && last.at !== first.at) out.push({ id, first, last });
+  }
+  return out;
 }

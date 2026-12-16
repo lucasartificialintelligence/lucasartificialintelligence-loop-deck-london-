@@ -174,3 +174,22 @@ export const LAB_SUBTEXT: Lesson = {
 };
 
 export const LABS_2: Lesson[] = [LAB_CUTS, LAB_REDUCTIONS, LAB_H, LAB_L, LAB_CONTRACTIONS, LAB_PAIRS, LAB_STALL, LAB_SUBTEXT];
+
+/** Shadow and groove: London phrases learned like a groove on an instrument. Listen, speak along, then solo. */
+export const LAB_GROOVE: Lesson = {
+  id: "lab-groove",
+  module: 0,
+  track: "lab",
+  title: "Shadow and groove",
+  titleEs: "Sombra y ritmo",
+  goalEs: "Cuatro frases de Londres aprendidas como un ritmo en un instrumento: escuchas con el pulso, hablas a la vez y luego solo.",
+  minutes: 7,
+  segments: [
+    { id: "s01", kind: "say", voice: "guide", lang: "es", text: "Laboratorio de sombra. El inglés de Londres es un ritmo: las sílabas fuertes caen en el golpe. Como aprender un groove: primero escuchas, luego tocas a la vez, luego solo." },
+    { id: "g01", kind: "shadow", chunk: "can i GET a flat WHITE", bpm: 88, tags: ["glottal-t", "stress"] },
+    { id: "g02", kind: "shadow", chunk: "it's NOT WORTH WAITing", bpm: 84, tags: ["glottal-t", "stress"] },
+    { id: "g03", kind: "shadow", chunk: "i'm GONna be LATE", bpm: 90, tags: ["gonna", "stress"] },
+    { id: "g04", kind: "shadow", chunk: "would you MIND CHECKing", bpm: 84, tags: ["polite", "stress"] },
+    { id: "s02", kind: "say", voice: "guide", lang: "es", text: "Una cosa para hoy: tararea una frase de una canción en inglés y fíjate en qué sílabas caen en el golpe." },
+  ],
+};

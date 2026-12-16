@@ -7,7 +7,8 @@ export type BackupFile = {
   v: 1;
   at: string;
   local: Record<string, unknown>;
-  capsules: Partial<Record<"day1" | "latest", { at: string; scores?: unknown; data: string }>>;
+  /** day1, latest, and first:<line> / last:<line> for Lesson 1's phrases. */
+  capsules: Record<string, { at: string; scores?: unknown; target?: string; data: string }>;
 };
 
 type Kept = { at: string; segmentId: string };

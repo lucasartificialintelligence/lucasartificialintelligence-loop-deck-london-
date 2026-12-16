@@ -23,7 +23,11 @@ export default function Mate() {
   const ctrl = useRef<AbortController | null>(null);
   const typedAnswer = useRef<((t: string) => void) | null>(null);
 
+  const [wanted, setWanted] = useState<Scene | null>(null);
   useEffect(() => {
+    // Arriving from a street simulation (/mate?scene=cafe): that scene first.
+    const q = new URLSearchParams(window.location.search).get("scene");
+    if (q && q in SCENES) setWanted(q as Scene);
     setRecognises(canRecognise());
     try {
       setOk(localStorage.getItem(OK_KEY) === "1");
@@ -143,7 +147,7 @@ export default function Mate() {
 
           {ok && state === "idle" && (
             <ul className="links">
-              {(Object.keys(SCENES) as Scene[]).map((k) => (
+              {(Object.keys(SCENES) as Scene[]).sort((a, b) => (a === wanted ? -1 : b === wanted ? 1 : 0)).map((k) => (
                 <li key={k}>
                   <a
                     href="#"
@@ -152,8 +156,11 @@ export default function Mate() {
                       void start(k);
                     }}
                   >
-                    <strong>{SCENES[k].es}</strong>
-                    <small>Pulsa y ponte los auriculares</small>
+                    <strong>
+                      {k === wanted ? "▶ " : ""}
+                      {SCENES[k].es}
+                    </strong>
+                    <small>{k === wanted ? "La escena que acabas de hacer, ahora sin guion" : "Pulsa y ponte los auriculares"}</small>
                   </a>
                 </li>
               ))}
