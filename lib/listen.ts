@@ -1,0 +1,80 @@
+"use client";
+/**
+ * Listening to the learner, on the device: the microphone's loudness 50 times a second (for pace, pauses and rhythm) and,
+ * where the browser has it, its speech recognition in British English (for the words). Nothing is recorded or sent:
+ * when the window closes, only the numbers and the recognised text are kept. A browser without speech recognition
+ * (Firefox) still gets pace and rhythm, and is told the words can't be checked there.
+ */
+import { audioCtx } from "./audio";
+
+type Rec = { lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
+
+export const canRecognise = () => typeof window !== "undefined" && !!((window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition);
+
+export type Heard = { text: string; ms: number; samples: Float32Array; rate: number; recognised: boolean; blob: Blob | null };
+
+/** Open the mic for up to `ms`; stop early after 1.2 s of silence once something has been said. */
+export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: boolean }): Promise<Heard> {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  const c = audioCtx();
+  const src = c.createMediaStreamSource(stream);
+  const an = c.createAnalyser();
+  an.fftSize = 2048;
+  src.connect(an);
+  const frame = new Float32Array(an.fftSize);
+  const levels: number[] = [];
+  const chunks: Blob[] = [];
+  const mr = o.keepAudio && typeof MediaRecorder !== "undefined" ? new MediaRecorder(stream) : null;
+  mr?.addEventListener("dataavailable", (e) => chunks.push(e.data));
+  mr?.start();
+
+  let text = "";
+  const R = ((window as unknown as { SpeechRecognition?: new () => Rec }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: new () => Rec }).webkitSpeechRecognition) as (new () => Rec) | undefined;
+  const rec = R ? new R() : null;
+  if (rec) {
+    rec.lang = "en-GB";
+    rec.interimResults = false;
+    rec.continuous = true;
+    rec.maxAlternatives = 1;
+    rec.onresult = (e) => {
+      text = Array.from(e.results as ArrayLike<ArrayLike<{ transcript: string }>>).map((r) => r[0]!.transcript).join(" ");
+    };
+    rec.onerror = () => {};
+    try {
+      rec.start();
+    } catch {
+      /* already running */
+    }
+  }
+
+  const started = performance.now();
+  let spoke = 0;
+  let quiet = 0;
+  await new Promise<void>((res) => {
+    const tick = () => {
+      if (o.signal.aborted) return res();
+      an.getFloatTimeDomainData(frame);
+      let s = 0;
+      for (const v of frame) s += v * v;
+      const lv = Math.sqrt(s / frame.length);
+      levels.push(lv);
+      if (lv > 0.02) {
+        spoke++;
+        quiet = 0;
+      } else quiet++;
+      const elapsed = performance.now() - started;
+      if (elapsed > o.ms || (spoke > 10 && quiet > 60)) return res();
+      setTimeout(tick, 20);
+    };
+    tick();
+  });
+  rec?.stop();
+  mr?.stop();
+  // Recognition results arrive just after stop.
+  await new Promise((r) => setTimeout(r, 450));
+  stream.getTracks().forEach((t) => t.stop());
+  const samples = new Float32Array(levels.length * 4);
+  // Expand the levels into a small signal envelopeOf can read at 200 "samples" a second.
+  levels.forEach((v, i) => samples.fill(v, i * 4, i * 4 + 4));
+  return { text, ms: performance.now() - started, samples, rate: 200, recognised: !!rec, blob: chunks.length ? new Blob(chunks, { type: chunks[0]!.type }) : null };
+}

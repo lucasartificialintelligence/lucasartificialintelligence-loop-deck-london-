@@ -1,0 +1,177 @@
+/**
+ * Scoring a spoken answer on the device: no paid API, no audio leaves the phone. What it can measure honestly:
+ *
+ *   completeness  how many of the target's words were said
+ *   accuracy      how closely the words heard match the closest accepted answer (word by word, near misses part-credit)
+ *   flow          pace and pauses: words a second against a natural range, and how many long gaps
+ *   rhythm        when the model's recording exists, how closely the loudness shape of the learner's take follows it
+ *
+ * Plus rule checks for the habits Spanish speakers bring (the transcript shows some of them: "I have 25 years", a
+ * missing third-person -s, "espeak"), and a London flow bonus when the street form ("gonna") is used where it's accepted.
+ * A real phoneme score needs a pronunciation API (lib/speechace.ts, off until a key is set): this says so on screen.
+ */
+import type { Attempt, PromptSegment, Tag } from "./types";
+
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[’']/g, "'")
+    .replace(/[^a-z0-9' ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+export const words = (s: string) => norm(s).split(" ").filter(Boolean);
+
+/** Edit distance between two words, for near misses ("coffe" for "coffee"). */
+function lev(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...new Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0]![j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i]![j] = Math.min(d[i - 1]![j]! + 1, d[i]![j - 1]! + 1, d[i - 1]![j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length]![b.length]!;
+}
+
+/** Align the target's words with what was heard: each target word ok, near or missed. */
+export function align(target: string, heard: string): { word: string; status: "ok" | "near" | "missed" }[] {
+  const t = words(target);
+  const h = words(heard);
+  let j = 0;
+  return t.map((w) => {
+    for (let k = j; k < Math.min(h.length, j + 3); k++) {
+      const x = h[k]!;
+      if (x === w) {
+        j = k + 1;
+        return { word: w, status: "ok" as const };
+      }
+      if (w.length > 3 && lev(x, w) <= Math.max(1, Math.floor(w.length / 4))) {
+        j = k + 1;
+        return { word: w, status: "near" as const };
+      }
+    }
+    return { word: w, status: "missed" as const };
+  });
+}
+
+const pct = (x: number) => Math.max(0, Math.min(100, Math.round(x)));
+
+/** The habits a transcript can show. Each comes with the one thing to say about it. */
+export function interference(heard: string, prompt?: Pick<PromptSegment, "tags">): { tag: Tag; note: string }[] {
+  const h = ` ${norm(heard)} `;
+  const out: { tag: Tag; note: string }[] = [];
+  if (/\b(i|you|we|they|he|she) (have|has) \d+ years\b/.test(h)) out.push({ tag: "age", note: "In English you ARE your age: “I'm 25”, not “I have 25 years”." });
+  // Speech recognition often tidies this away, so it is caught only when it shows ("espeak", "estudy").
+  if (/\bes(peak|tudy|top|tation|chool|treet|pecial)\b/.test(h)) out.push({ tag: "e-before-s", note: "No “e” before s: say “speak”, not “espeak”. Start straight on the s." });
+  if (/\b(he|she|it) (want|need|go|like|have|work|live)\b/.test(h)) out.push({ tag: "final-s", note: "He/she/it adds -s: “she wants”, “he goes”, “it works”." });
+  if (prompt?.tags.includes("gonna") && /\bgoing to\b/.test(h)) out.push({ tag: "gonna", note: "Correct! Next time try the London way: “gonna”." });
+  if (prompt?.tags.includes("wanna") && /\bwant to\b/.test(h)) out.push({ tag: "wanna", note: "Correct! Londoners say “wanna” here." });
+  return out;
+}
+
+/** Flow from timing: a natural pace is roughly 2 to 4 words a second; each long gap costs a little. */
+export function flowScore(o: { ms: number; wordCount: number; pauses: number }): number {
+  if (!o.wordCount || o.ms <= 0) return 0;
+  const wps = o.wordCount / (o.ms / 1000);
+  const pace = wps < 1 ? wps * 60 : wps < 2 ? 60 + (wps - 1) * 40 : wps <= 4.5 ? 100 : Math.max(60, 100 - (wps - 4.5) * 20);
+  return pct(pace - o.pauses * 8);
+}
+
+/**
+ * How closely two loudness envelopes follow each other (each a list of 0..1 levels at a fixed rate): both stretched to the
+ * same length, then correlated. Stress-timed speech has big peaks on the stressed words; even, syllable-timed speech
+ * has flat ones, and scores lower against a London model.
+ */
+export function envelopeMatch(model: number[], take: number[]): number | null {
+  if (model.length < 8 || take.length < 8) return null;
+  const n = 64;
+  const stretch = (a: number[]) => Array.from({ length: n }, (_, i) => a[Math.min(a.length - 1, Math.floor((i * a.length) / n))]!);
+  const x = stretch(model), y = stretch(take);
+  const mean = (a: number[]) => a.reduce((s, v) => s + v, 0) / a.length;
+  const mx = mean(x), my = mean(y);
+  let num = 0, dx = 0, dy = 0;
+  for (let i = 0; i < n; i++) {
+    num += (x[i]! - mx) * (y[i]! - my);
+    dx += (x[i]! - mx) ** 2;
+    dy += (y[i]! - my) ** 2;
+  }
+  if (!dx || !dy) return 0;
+  return pct(((num / Math.sqrt(dx * dy) + 1) / 2) * 100);
+}
+
+/** The loudness envelope of a recording, 50 levels a second, from its samples. Pauses are runs below a floor. */
+export function envelopeOf(samples: Float32Array, rate: number): { env: number[]; pauses: number; voicedMs: number } {
+  const hop = Math.max(1, Math.floor(rate / 50));
+  const env: number[] = [];
+  for (let i = 0; i + hop <= samples.length; i += hop) {
+    let s = 0;
+    for (let k = i; k < i + hop; k++) s += samples[k]! * samples[k]!;
+    env.push(Math.sqrt(s / hop));
+  }
+  const peak = Math.max(1e-6, ...env);
+  const norm1 = env.map((v) => v / peak);
+  // Trim the silence either side, count gaps of 350 ms or more inside.
+  let a = 0, b = norm1.length - 1;
+  while (a < b && norm1[a]! < 0.08) a++;
+  while (b > a && norm1[b]! < 0.08) b--;
+  const inner = norm1.slice(a, b + 1);
+  let pauses = 0, run = 0;
+  for (const v of inner) {
+    if (v < 0.06) run++;
+    else {
+      if (run >= 18) pauses++;
+      run = 0;
+    }
+  }
+  return { env: inner, pauses, voicedMs: inner.length * 20 };
+}
+
+/** One attempt, scored against every accepted answer; the closest one counts. */
+export function scoreAttempt(o: { lessonId: string; prompt: PromptSegment; heard: string; ms: number; pauses: number; rhythm: number | null }): Attempt {
+  const best = o.prompt.answers
+    .map((a) => {
+      const al = align(a.text, o.heard);
+      const ok = al.filter((x) => x.status === "ok").length;
+      const near = al.filter((x) => x.status === "near").length;
+      return { a, al, acc: ((ok + near * 0.5) / Math.max(1, al.length)) * 100, comp: ((ok + near) / Math.max(1, al.length)) * 100 };
+    })
+    .sort((x, y) => y.acc - x.acc)[0]!;
+  const wc = words(o.heard).length;
+  const flow = flowScore({ ms: o.ms, wordCount: wc, pauses: o.pauses });
+  const street = !!best.a.street && best.acc >= 70;
+  const parts = [best.acc, best.comp, flow, ...(o.rhythm !== null ? [o.rhythm] : [])];
+  const overall = pct(parts.reduce((s, v) => s + v, 0) / parts.length + (street ? 5 : 0));
+  return {
+    lessonId: o.lessonId,
+    segmentId: o.prompt.id,
+    at: new Date().toISOString(),
+    target: best.a.text,
+    heard: o.heard,
+    matched: best.acc >= 50 ? best.a.text : null,
+    street,
+    scores: { accuracy: pct(best.acc), completeness: pct(best.comp), flow, rhythm: o.rhythm, overall },
+    timing: { ms: Math.round(o.ms), wordsPerSec: o.ms ? Math.round((wc / (o.ms / 1000)) * 10) / 10 : 0, pauses: o.pauses },
+    flags: interference(o.heard, o.prompt),
+    words: best.al,
+    engine: "device",
+  };
+}
+
+/** The one thing to say back, out loud, in the learner's earphones. */
+export function spokenFeedback(a: Attempt): { en: string; es: string } {
+  const missed = a.words.find((w) => w.status === "missed")?.word;
+  const flag = a.flags[0];
+  const headline = a.scores.overall >= 85 ? "Brilliant" : a.scores.overall >= 65 ? "Nice one" : "Good try";
+  const tip = flag ? flag.note : missed ? `Listen again for “${missed}”.` : a.street ? "Proper London. Well done." : "Now try it a bit faster, linked together.";
+  return { en: `${headline}. ${a.scores.overall} percent. ${tip}`, es: `${a.scores.overall} por ciento.` };
+}
+
+/** The sounds dragging the scores down: each attempt's tags, weighted by how far below 75 it scored. */
+export function weakestSounds(attempts: (Attempt & { tags?: Tag[] })[], top = 3): { tag: Tag; weight: number }[] {
+  const w = new Map<Tag, number>();
+  for (const a of attempts) {
+    const gap = Math.max(0, 75 - a.scores.overall);
+    for (const t of [...(a.tags || []), ...a.flags.map((f) => f.tag)]) w.set(t, (w.get(t) || 0) + gap + (a.flags.some((f) => f.tag === t) ? 10 : 0));
+  }
+  return [...w.entries()]
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, top)
+    .map(([tag, weight]) => ({ tag, weight }));
+}

@@ -1,0 +1,17 @@
+import { NextResponse } from "next/server";
+import { admin } from "@/lib/supabase";
+
+/**
+ * A learner who turned on "share my scores" sends the numbers of one attempt: scores, timing and the habits flagged.
+ * Never audio, never the words they said, never a name. Dropped quietly when Supabase isn't set up.
+ */
+export async function POST(req: Request) {
+  const b = (await req.json().catch(() => null)) as { device?: string; lessonId?: string; segmentId?: string; scores?: unknown; timing?: unknown; flags?: { tag: string }[] } | null;
+  const uuid = /^[0-9a-f-]{36}$/i;
+  if (!b || !uuid.test(String(b.device)) || !/^[a-z0-9-]{1,20}$/i.test(String(b.lessonId)) || !/^[a-z0-9.-]{1,30}$/i.test(String(b.segmentId))) return NextResponse.json({ error: "Bad attempt" }, { status: 400 });
+  const db = admin();
+  if (!db) return NextResponse.json({ ok: true, stored: false });
+  const flags = Array.isArray(b.flags) ? b.flags.slice(0, 6).map((f) => ({ tag: String(f.tag).slice(0, 20) })) : [];
+  const { error } = await db.from("attempts").insert({ device_id: b.device, lesson_id: b.lessonId, segment_id: b.segmentId, scores: b.scores, timing: b.timing, flags });
+  return NextResponse.json({ ok: !error, stored: !error });
+}

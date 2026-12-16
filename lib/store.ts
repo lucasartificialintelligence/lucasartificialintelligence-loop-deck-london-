@@ -1,0 +1,79 @@
+"use client";
+/** What the app keeps on the phone: settings and scores (localStorage), the Day 1 recording (IndexedDB). */
+import type { Attempt, Flavour, Tag } from "./types";
+import type { Bed } from "./audio";
+
+export type Settings = {
+  flavour: Flavour;
+  pause: "short" | "normal" | "long";
+  speed: 0.85 | 1 | 1.15;
+  bed: Bed;
+  autoListen: boolean;
+  showText: boolean;
+  keepTake: boolean;
+  share: boolean;
+};
+export const DEFAULTS: Settings = { flavour: "neutral", pause: "normal", speed: 1, bed: "studio", autoListen: true, showText: false, keepTake: true, share: false };
+export const PAUSE_X: Record<Settings["pause"], number> = { short: 0.6, normal: 1, long: 1.45 };
+
+const get = <T,>(k: string, d: T): T => {
+  try {
+    const v = localStorage.getItem(k);
+    return v ? (JSON.parse(v) as T) : d;
+  } catch {
+    return d;
+  }
+};
+const set = (k: string, v: unknown) => {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch {
+    /* full or private: carry on without */
+  }
+};
+
+export const loadSettings = (): Settings => ({ ...DEFAULTS, ...get<Partial<Settings>>("loopdeck.settings", {}) });
+export const saveSettings = (s: Settings) => set("loopdeck.settings", s);
+
+export type Kept = Attempt & { tags: Tag[] };
+export const loadAttempts = (): Kept[] => get<Kept[]>("loopdeck.attempts", []);
+export const saveAttempt = (a: Kept) => set("loopdeck.attempts", [...loadAttempts(), a].slice(-500));
+
+/** A random id for this phone, made once, only used if the learner shares scores. Never linked to a person. */
+export function deviceId(): string {
+  let id = get<string>("loopdeck.device", "");
+  if (!id) {
+    id = crypto.randomUUID();
+    set("loopdeck.device", id);
+  }
+  return id;
+}
+
+/* The time capsule (Day 1 vs today): two recordings, on this phone only. */
+const DB = "loopdeck";
+function db(): Promise<IDBDatabase> {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("capsule");
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+export type Capsule = { at: string; blob: Blob; scores?: Attempt["scores"] };
+export async function putCapsule(key: "day1" | "latest", c: Capsule) {
+  const d = await db();
+  await new Promise<void>((res, rej) => {
+    const t = d.transaction("capsule", "readwrite");
+    t.objectStore("capsule").put(c, key);
+    t.oncomplete = () => res();
+    t.onerror = () => rej(t.error);
+  });
+}
+export async function getCapsule(key: "day1" | "latest"): Promise<Capsule | null> {
+  const d = await db();
+  return new Promise((res) => {
+    const r = d.transaction("capsule").objectStore("capsule").get(key);
+    r.onsuccess = () => res((r.result as Capsule) || null);
+    r.onerror = () => res(null);
+  });
+}

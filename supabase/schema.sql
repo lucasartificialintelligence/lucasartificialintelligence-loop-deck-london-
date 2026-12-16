@@ -1,0 +1,47 @@
+-- Loop Deck: London English. Run once in the Supabase SQL editor.
+
+-- Lessons published from /studio. The built-in lessons live in the code; a published one with the same id replaces it.
+create table if not exists lessons (
+  id text primary key,
+  module int not null,
+  script jsonb not null,
+  published boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+-- Recorded stems: one audio file per segment, in the "stems" storage bucket.
+create table if not exists stems (
+  lesson_id text not null,
+  segment_id text not null,
+  voice text not null,
+  path text not null,
+  created_at timestamptz not null default now(),
+  primary key (lesson_id, segment_id)
+);
+
+-- Pronunciation attempts, only when a learner turns on "share my scores to improve the course".
+-- Numbers and the recognised text only: never audio, never a name. device_id is a random id made on the phone.
+create table if not exists attempts (
+  id bigint generated always as identity primary key,
+  device_id uuid not null,
+  lesson_id text not null,
+  segment_id text not null,
+  scores jsonb not null,
+  timing jsonb not null,
+  flags jsonb not null default '[]',
+  engine text not null default 'device',
+  created_at timestamptz not null default now()
+);
+
+alter table lessons enable row level security;
+alter table stems enable row level security;
+alter table attempts enable row level security;
+
+-- Anyone may read published lessons and stems; only the server (service role, behind the studio PIN) writes them.
+drop policy if exists "lessons: read published" on lessons;
+create policy "lessons: read published" on lessons for select using (published);
+drop policy if exists "stems: read" on stems;
+create policy "stems: read" on stems for select using (true);
+-- Attempts are written by the server only; nobody reads them back through the public key.
+
+insert into storage.buckets (id, name, public) values ('stems', 'stems', true) on conflict (id) do nothing;

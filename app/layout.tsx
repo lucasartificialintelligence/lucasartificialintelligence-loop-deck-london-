@@ -1,0 +1,30 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+import RegisterSW from "@/components/RegisterSW";
+
+export const metadata: Metadata = {
+  title: "Loop Deck · London English",
+  description: "Habla inglés de Londres sin apuntes: solo auriculares, tu voz y el ritmo de la calle.",
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
+};
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#14112b" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="es">
+      <body>
+        <header className="top">
+          <a href="/" className="brand">
+            Loop Deck <span>London English</span>
+          </a>
+          <nav>
+            <a href="/capsule">Mi progreso</a>
+          </nav>
+        </header>
+        <main>{children}</main>
+        <RegisterSW />
+      </body>
+    </html>
+  );
+}

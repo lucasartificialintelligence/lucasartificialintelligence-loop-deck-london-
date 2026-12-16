@@ -1,0 +1,168 @@
+"use client";
+/**
+ * The sound engine, in the browser: the three voices (a recorded stem when there is one, the device's own voices when
+ * there isn't), the chime that opens the speaking window, the beat for rhythm drills, and the background beds that train
+ * the ear for real London noise. Every bed is made here from filtered noise: no recordings of anyone, nothing to license.
+ */
+import type { Flavour, Lang, Voice } from "./types";
+
+let ctx: AudioContext | null = null;
+export function audioCtx(): AudioContext {
+  if (!ctx) ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+  if (ctx.state === "suspended") void ctx.resume();
+  return ctx;
+}
+
+/** Waits, unless the lesson is paused or skipped. */
+export function wait(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((res, rej) => {
+    if (signal.aborted) return rej(new DOMException("stopped", "AbortError"));
+    const t = setTimeout(res, ms);
+    signal.addEventListener("abort", () => (clearTimeout(t), rej(new DOMException("stopped", "AbortError"))), { once: true });
+  });
+}
+
+const ES_LANG: Record<Flavour, string[]> = {
+  neutral: ["es-419", "es-MX", "es-US", "es-CO", "es"],
+  rioplatense: ["es-AR", "es-UY", "es-419", "es"],
+  andean: ["es-CO", "es-PE", "es-EC", "es-419", "es"],
+  caribbean: ["es-VE", "es-DO", "es-PR", "es-CU", "es-419", "es"],
+  spain: ["es-ES", "es"],
+};
+
+/** The device's voices, picked once: en-GB for the English voices (different ones for the Guide, Ana and Diego). */
+export function pickVoice(lang: Lang, who: Voice, flavour: Flavour): SpeechSynthesisVoice | null {
+  const all = typeof speechSynthesis !== "undefined" ? speechSynthesis.getVoices() : [];
+  if (lang === "es") {
+    for (const tag of ES_LANG[flavour]) {
+      const v = all.find((x) => x.lang.toLowerCase().startsWith(tag.toLowerCase()));
+      if (v) return v;
+    }
+    return null;
+  }
+  const gb = all.filter((x) => /^en[-_]GB/i.test(x.lang));
+  const pool = gb.length ? gb : all.filter((x) => /^en/i.test(x.lang));
+  const i = who === "guide" ? 0 : who === "a" ? 1 : 2;
+  return pool[i % Math.max(1, pool.length)] || null;
+}
+
+/** Speak a line with the device's voice. Resolves when it has finished. */
+export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flavour; rate: number; signal: AbortSignal }): Promise<void> {
+  return new Promise((res, rej) => {
+    if (typeof speechSynthesis === "undefined") return res();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = pickVoice(o.lang, o.voice, o.flavour);
+    if (v) u.voice = v;
+    u.lang = v?.lang || (o.lang === "es" ? "es-419" : "en-GB");
+    u.rate = o.rate * (o.voice === "b" ? 0.95 : 1);
+    u.pitch = o.voice === "a" ? 1.1 : o.voice === "b" ? 0.95 : 1;
+    u.onend = () => res();
+    u.onerror = () => res();
+    o.signal.addEventListener("abort", () => (speechSynthesis.cancel(), rej(new DOMException("stopped", "AbortError"))), { once: true });
+    speechSynthesis.speak(u);
+  });
+}
+
+/** Play a recorded stem at the chosen speed. */
+export function playStem(url: string, o: { rate: number; signal: AbortSignal }): Promise<void> {
+  return new Promise((res, rej) => {
+    const a = new Audio(url);
+    a.playbackRate = o.rate;
+    a.preservesPitch = true;
+    a.onended = () => res();
+    a.onerror = () => res();
+    o.signal.addEventListener("abort", () => (a.pause(), rej(new DOMException("stopped", "AbortError"))), { once: true });
+    void a.play().catch(() => res());
+  });
+}
+
+/** Two soft notes: the mic is open, your turn. */
+export function chime(): void {
+  const c = audioCtx();
+  [880, 1320].forEach((f, i) => {
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.frequency.value = f;
+    o.type = "sine";
+    const t = c.currentTime + i * 0.12;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.18, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+    o.connect(g).connect(c.destination);
+    o.start(t);
+    o.stop(t + 0.4);
+  });
+}
+
+/** A soft rim-click on every beat, louder on the stressed ones: the groove the stressed syllables land on. */
+export function beat(o: { bpm: number; beats: number; strong: number[]; signal: AbortSignal }): Promise<void> {
+  const c = audioCtx();
+  const step = 60 / o.bpm;
+  const t0 = c.currentTime + 0.1;
+  for (let k = 0; k < o.beats; k++) {
+    const t = t0 + k * step;
+    const n = c.createBufferSource();
+    const buf = c.createBuffer(1, Math.floor(c.sampleRate * 0.05), c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.008));
+    n.buffer = buf;
+    const f = c.createBiquadFilter();
+    f.type = "bandpass";
+    f.frequency.value = o.strong.includes(k % 4) ? 1800 : 3200;
+    const g = c.createGain();
+    g.gain.value = o.strong.includes(k % 4) ? 0.5 : 0.18;
+    n.connect(f).connect(g).connect(c.destination);
+    n.start(t);
+  }
+  return wait(o.beats * step * 1000 + 150, o.signal);
+}
+
+export type Bed = "studio" | "cafe" | "tube";
+let bed: { stop: () => void } | null = null;
+
+/** The background: none, a café murmur, or a Tube platform rumble. Made from filtered noise with a slow swell. */
+export function setBed(kind: Bed, level = 0.12): void {
+  bed?.stop();
+  bed = null;
+  if (kind === "studio") return;
+  const c = audioCtx();
+  const len = c.sampleRate * 4;
+  const buf = c.createBuffer(1, len, c.sampleRate);
+  const d = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) {
+    // Brown noise: each sample a small step from the last.
+    last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+    d[i] = last * 3.5;
+  }
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  src.loop = true;
+  const f = c.createBiquadFilter();
+  f.type = kind === "cafe" ? "bandpass" : "lowpass";
+  f.frequency.value = kind === "cafe" ? 700 : 220;
+  f.Q.value = kind === "cafe" ? 0.7 : 0.5;
+  const g = c.createGain();
+  g.gain.value = level;
+  // A slow swell: voices rising and falling in a café, a train arriving on a platform.
+  const lfo = c.createOscillator();
+  const lg = c.createGain();
+  lfo.frequency.value = kind === "cafe" ? 0.35 : 0.06;
+  lg.gain.value = level * 0.6;
+  lfo.connect(lg).connect(g.gain);
+  src.connect(f).connect(g).connect(c.destination);
+  src.start();
+  lfo.start();
+  bed = { stop: () => (src.stop(), lfo.stop()) };
+}
+
+/** The loudness envelope of a recorded stem, for comparing the learner's rhythm with it. */
+export async function envelopeOfUrl(url: string): Promise<{ samples: Float32Array; rate: number } | null> {
+  try {
+    const buf = await (await fetch(url)).arrayBuffer();
+    const audio = await audioCtx().decodeAudioData(buf);
+    return { samples: audio.getChannelData(0), rate: audio.sampleRate };
+  } catch {
+    return null;
+  }
+}
