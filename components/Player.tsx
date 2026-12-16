@@ -48,7 +48,12 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
   const idx = useRef(0);
   const run = useRef<(from: number, list?: Segment[]) => Promise<void>>(async () => {});
 
-  useEffect(() => setS(loadSettings()), []);
+  // Read on the phone after it loads, so the server's page and the phone's agree (no flash of the wrong note).
+  const [recognises, setRecognises] = useState(true);
+  useEffect(() => {
+    setS(loadSettings());
+    setRecognises(canRecognise());
+  }, []);
   const update = (p: Partial<Settings>) => {
     const n = { ...s, ...p };
     setS(n);
@@ -227,7 +232,7 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
         <p className="state">
           {listening ? "🎙️ Te escucho…" : status === "playing" ? "Escuchando · puedes bloquear el móvil" : status === "paused" ? "En pausa" : status === "done" ? "¡Lección terminada!" : "Pulsa play, ponte los auriculares y guarda el móvil"}
         </p>
-        {!canRecognise() && s.autoListen && <p className="note">Este navegador no reconoce la voz: tendrás el ritmo y las pausas, pero no la comprobación de palabras. Prueba Chrome o Safari.</p>}
+        {!recognises && s.autoListen && <p className="note">Este navegador no reconoce la voz: tendrás el ritmo y las pausas, pero no la comprobación de palabras. Prueba Chrome o Safari.</p>}
         {s.showText && line && (
           <div className="glance">
             {line.es && <p className="es">{line.es}</p>}
