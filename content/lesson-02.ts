@@ -54,6 +54,7 @@ export const LESSON_02: Lesson = {
     { id: "p10", kind: "prompt", es: "Es una posibilidad. Voy a pensarlo.", answers: [{ text: "It's a possibility I'm going to think about it" }, { text: "It's a possibility I'm gonna think about it", street: true }], think: 5, tags: ["gonna", "cognate", "th"] },
     { id: "s13", kind: "say", voice: "guide", lang: "es", text: "Ojo con 'think': la lengua entre los dientes. No 'tink', no 'sink'. Th." },
     { id: "p11", kind: "prompt", es: "Voy a pensarlo.", answers: [{ text: "I'm going to think about it" }, { text: "I'm gonna think about it", street: true }], think: 3.5, tags: ["th", "gonna"] },
+    { id: "pr1", kind: "pair", a: { en: "I'm going to walk", es: "voy a ir andando" }, b: { en: "I'm going to work", es: "voy a trabajar" }, tags: ["silent-letter", "gonna"] },
     { id: "rc2", kind: "recall", count: 2 },
     { id: "s14", kind: "say", voice: "guide", lang: "es", text: "Muy bien. Hoy has hecho planes en inglés de Londres. Mañana: lo que necesitas y lo que tienes que hacer." },
     { id: "s15", kind: "say", voice: "a", lang: "en", text: "Right, I'm gonna go. See you tomorrow!" },

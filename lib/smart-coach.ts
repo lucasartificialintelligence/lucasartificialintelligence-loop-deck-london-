@@ -86,6 +86,10 @@ export const CARRY_ES: Record<Tag, string> = {
   cognate: "Hoy, busca palabras que se parecen al español (-tion, -ty, -ly) y escucha dónde va la fuerza.",
   tense: "Hoy, escucha «I've been», «I've seen»: algo que pasó sin decir cuándo.",
   polite: "Hoy, escucha cuántas veces un británico dice «just», «could you» o «sorry» al pedir algo.",
+  "false-friend": "Hoy, antes de decir «actually» o «sensible», pregúntate si significa lo que crees.",
+  "silent-letter": "Hoy, fíjate en palabras como «Wednesday» o «island»: hay letras que nadie pronuncia.",
+  "b-v": "Hoy, escucha la v de «very» y «love»: los dientes de arriba tocan el labio de abajo, y vibra.",
+  "weak-form": "Hoy, escucha «to», «for» y «can» en medio de una frase: casi desaparecen.",
 };
 
 /** A body-and-breath reset before a sound, not a spelling rule. */
@@ -98,6 +102,7 @@ export const RESET_ES: Partial<Record<Tag, string>> = {
   schwa: "Antes: relaja toda la cara, como si suspiraras. Las palabras pequeñas suenan así, flojas.",
   "e-before-s": "Antes: sisea una s larga, ssss, y sin parar entra en la palabra. Nada de e delante.",
   stress: "Antes: da tres palmadas suaves con la voz: TA-ta-TA. Las fuertes, en las palmadas.",
+  "b-v": "Antes: muerde suave el labio de abajo con los dientes de arriba y di «vvvv», que vibre. Para la b, junta los dos labios.",
 };
 
 /** Thinking time that fits the learner: the voice coming in late means more time; always instantly, a little less. */

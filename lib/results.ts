@@ -110,7 +110,11 @@ export const LAB_FOR: Partial<Record<Tag, string>> = {
   "final-s": "lab-traps",
   "final-consonant": "lab-glottal",
   tense: "lab-tenses",
-  polite: "lab-subtext",
+  polite: "lab-soft",
+  "false-friend": "lab-false-friends",
+  "silent-letter": "lab-silent",
+  "b-v": "boss-bv",
+  "weak-form": "lab-weak",
 };
 
 const METER_ES = { speaking: "hablar con claridad", rhythm: "ritmo y fluidez de Londres", ear: "entender el inglés rápido", habits: "controlar los hábitos del español" } as const;
@@ -194,7 +198,7 @@ export function spokenBriefing(r: Results, tagEs: (t: Tag) => string, practice: 
  *   grammar and sentences      Spanish structure creeping in (I have 26 years, the -s, the tenses, gonna / have to)
  */
 const PRON: Tag[] = ["glottal-t", "th", "silent-h", "e-before-s", "schwa", "stress", "dark-l", "diphthong", "linking", "final-consonant"];
-const GRAMMAR: Tag[] = ["age", "final-s", "tense", "gonna", "wanna", "polite", "cognate"];
+const GRAMMAR: Tag[] = ["age", "final-s", "tense", "gonna", "wanna", "polite", "cognate", "false-friend"];
 
 export type Bucket = { key: "pron" | "memory" | "grammar"; titleEs: string; items: string[]; tags: Tag[] };
 

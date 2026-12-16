@@ -31,6 +31,9 @@ export default async function Home() {
       <h1>Habla inglés de Londres. Sin apuntes.</h1>
       <p className="note">Auriculares puestos, móvil en el bolsillo. Escuchas, piensas y respondes en voz alta. Tu respuesta se comprueba en tu móvil y te decimos una sola cosa para mejorar.</p>
       <Continue />
+      <p className="note">
+        ¿Primera vez? <a href="/lesson/welcome">Escucha la bienvenida (2 min)</a>: cómo funciona y qué decir si te pierdes.
+      </p>
       <p className="note privacy">🔒 Tu voz nunca sale de tu teléfono. Sin cuentas. Sin rastreo.</p>
       <section className="rescue">
         <h3>¿Lo necesitas ya? Rescate en 3 minutos</h3>

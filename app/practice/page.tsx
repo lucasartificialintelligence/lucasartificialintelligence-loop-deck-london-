@@ -1,4 +1,4 @@
-import { CHECKS, GRAMMAR_LESSONS, LABS, PACKS, RESCUES } from "@/lib/lessons-list";
+import { BOSSES, CHECKS, GRAMMAR_LESSONS, LABS, PACKS, RESCUES } from "@/lib/lessons-list";
 import { GRAMMAR_TRACK } from "@/content/curriculum";
 
 /**
@@ -80,6 +80,21 @@ export default function Practice() {
       <p className="note">De 5 a 8 minutos: un sonido, un hábito o el oído, a fondo. Cuando quieras.</p>
       <ul className="links">
         {LABS.map((l) => (
+          <li key={l.id}>
+            <a href={`/lesson/${l.id}`}>
+              <strong>{l.titleEs}</strong>
+              <small>
+                {l.minutes} min · {l.goalEs}
+              </small>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <h2>Jefes finales</h2>
+      <p className="note">Seis minutos de frases difíciles para un solo hábito. Saca un 80 en todas y ese hábito es tuyo.</p>
+      <ul className="links">
+        {BOSSES.map((l) => (
           <li key={l.id}>
             <a href={`/lesson/${l.id}`}>
               <strong>{l.titleEs}</strong>

@@ -22,7 +22,9 @@ import { LAB_GROOVE, LABS_2 } from "@/content/labs2";
 import { PACKS as PACKS_1 } from "@/content/packs";
 import { OVERHEAR } from "@/content/dialogues";
 import { EPISODES } from "@/content/story";
-import { RESCUES } from "@/content/rescue";
+import { RESCUES as RESCUES_1 } from "@/content/rescue";
+import { BOSSES, LABS_3 } from "@/content/labs3";
+import { PACKS_2, RESCUE_EMERGENCY, WELCOME } from "@/content/packs2";
 import type { Lesson } from "./types";
 
 /** The twelve, each with its episode of the Ana and Diego story (content/story.ts). */
@@ -30,10 +32,11 @@ export const CORE_LESSONS: Lesson[] = [LESSON_01, LESSON_02, LESSON_03, LESSON_0
 export const CHECKS: Lesson[] = [PLACEMENT, CHECKPOINT_1, CHECKPOINT_2, CHECKPOINT_3];
 export const GRAMMAR_LESSONS: Lesson[] = [LESSON_13];
 /** The five-minute ear labs first, then the longer drills. */
-export const LABS: Lesson[] = [LAB_GROOVE, ...LABS_2, ...LABS_1];
-export const PACKS: Lesson[] = [OVERHEAR, ...PACKS_1];
-export { RESCUES };
+export const LABS: Lesson[] = [LAB_GROOVE, ...LABS_2, ...LABS_1, ...LABS_3];
+export { BOSSES, WELCOME };
+export const PACKS: Lesson[] = [OVERHEAR, ...PACKS_1, ...PACKS_2];
+export const RESCUES: Lesson[] = [...RESCUES_1, RESCUE_EMERGENCY];
 
 /** Outside the twelve core modules: what the studio lists after them. */
-export const EXTRA_LESSONS: Lesson[] = [...GRAMMAR_LESSONS, ...CHECKS, ...RESCUES, ...PACKS, ...LABS];
+export const EXTRA_LESSONS: Lesson[] = [WELCOME, ...GRAMMAR_LESSONS, ...CHECKS, ...RESCUES, ...PACKS, ...LABS, ...BOSSES];
 export const ALL_LESSONS: Lesson[] = [...CORE_LESSONS, ...EXTRA_LESSONS];

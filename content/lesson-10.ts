@@ -45,6 +45,7 @@ export const LESSON_10: Lesson = {
     { id: "s09", kind: "say", voice: "b", lang: "en", text: "Tank you for dis opportunity." },
     { id: "s10", kind: "say", voice: "guide", lang: "es", text: "Diego, las dos th: thank, con la lengua y sin voz; this, con la lengua y con voz. Thank you for this opportunity." },
     { id: "p08", kind: "prompt", es: "Gracias por esta oportunidad.", answers: [{ text: "Thank you for this opportunity" }, { text: "Thanks for this opportunity" }], think: 3.5, tags: ["th", "cognate"] },
+    { id: "pr1", kind: "pair", a: { en: "What I mean is", es: "lo que quiero decir es" }, b: { en: "What I meant is", es: "lo que quería decir es" }, tags: ["tense", "final-consonant"] },
     { id: "rc2", kind: "recall", count: 2 },
     { id: "s11", kind: "say", voice: "guide", lang: "es", text: "Muy bien. Ya no te quedas en blanco: ganas tiempo como un londinense. Próximo: contar una historia." },
     { id: "s12", kind: "say", voice: "local", lang: "en", text: "Lovely. We'll be in touch. Thanks for coming in!" },

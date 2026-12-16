@@ -51,6 +51,7 @@ export const LESSON_05: Lesson = {
     { id: "s14", kind: "say", voice: "guide", lang: "es", text: "Diego, en inglés siempre hace falta 'it': but it's very expensive. Nunca 'is' solo." },
     { id: "p10", kind: "prompt", es: "Es cómoda, pero es muy cara.", answers: [{ text: "It's comfortable but it's very expensive" }, { text: "It's comfortable but it's really expensive" }], think: 4.5, tags: ["final-s", "cognate", "schwa"] },
     { id: "p11", kind: "prompt", es: "Es cara, pero vale la pena.", answers: [{ text: "It's expensive but it's worth it" }], think: 4, tags: ["e-before-s", "glottal-t"], mistake: { said: "It's espensive", fix: "Ex-pensive: empieza con 'ex', sin una e extra delante de la s." } },
+    { id: "pr1", kind: "pair", a: { en: "Is it worth it?", es: "¿vale la pena?" }, b: { en: "Is it worse?", es: "¿es peor?" }, tags: ["th"] },
     { id: "rc2", kind: "recall", count: 2 },
     { id: "s15", kind: "say", voice: "guide", lang: "es", text: "Muy bien. Ya sabes decir si algo vale la pena y preguntarlo. Mañana: lo que has hecho alguna vez, en un concierto en Camden." },
     { id: "s16", kind: "say", voice: "a", lang: "en", text: "Right, I'm off. It was worth it!" },

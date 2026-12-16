@@ -19,4 +19,8 @@ export const TAG_ES: Record<Tag, string> = {
   cognate: "las palabras parecidas",
   tense: "los tiempos (I did / I've done)",
   polite: "pedir con educación",
+  "false-friend": "los falsos amigos (actually, embarrassed)",
+  "silent-letter": "las letras mudas y el acento que se mueve",
+  "b-v": "la b y la v",
+  "weak-form": "las formas débiles (to, for, can)",
 };

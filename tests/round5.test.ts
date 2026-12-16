@@ -87,9 +87,9 @@ describe("content", () => {
       expect(recordable(l).map((x) => x.id)).toContain("ep.before");
     }
   });
-  it("has four three-minute rescues and the groove lab", () => {
-    expect(RESCUES.map((r) => r.minutes)).toEqual([3, 3, 3, 3]);
+  it("has five three-minute rescues and the groove lab", () => {
+    expect(RESCUES.map((r) => r.minutes)).toEqual([3, 3, 3, 3, 3]);
     expect(LABS.find((l) => l.id === "lab-groove")!.segments.filter((s) => s.kind === "shadow")).toHaveLength(4);
-    expect(ALL_LESSONS.filter((l) => l.track === "rescue")).toHaveLength(4);
+    expect(ALL_LESSONS.filter((l) => l.track === "rescue")).toHaveLength(5);
   });
 });

@@ -46,6 +46,7 @@ export const LESSON_06: Lesson = {
     { id: "d01", kind: "decode", fast: "'S jus' up the road.", answers: [{ text: "It's just up the road" }], es: "Está aquí al lado, subiendo la calle.", tags: ["glottal-t", "final-consonant"] },
     { id: "p10", kind: "prompt", es: "No, nunca he estado. ¿Vale la pena?", answers: [{ text: "No I've never been is it worth it" }], think: 4.5, tags: ["tense", "glottal-t"], tune: "rise" },
     { id: "p11", kind: "prompt", es: "He estado en muchos conciertos, pero nunca en uno así.", answers: [{ text: "I've been to lots of gigs but never one like this" }, { text: "I've been to a lot of gigs but never one like this" }], think: 5, tags: ["tense", "linking", "th"] },
+    { id: "pr1", kind: "pair", a: { en: "I've been to Paris", es: "he estado en París (alguna vez)" }, b: { en: "I went to Paris", es: "fui a París (un día concreto)" }, tags: ["tense"] },
     { id: "rc2", kind: "recall", count: 2 },
     { id: "s11", kind: "say", voice: "guide", lang: "es", text: "Muy bien. Ya cuentas lo que has hecho y lo que no. Mañana: pedir con educación británica, con la agencia del piso." },
     { id: "s12", kind: "say", voice: "a", lang: "en", text: "Best gig I've ever been to. Night!" },

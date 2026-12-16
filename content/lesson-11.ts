@@ -45,6 +45,7 @@ export const LESSON_11: Lesson = {
     { id: "d01", kind: "decode", fast: "Tha's a nigh'mare, mate.", answers: [{ text: "That's a nightmare mate" }, { text: "That's a nightmare" }], es: "Eso es una pesadilla, tío.", tags: ["glottal-t", "th"] },
     { id: "s11", kind: "say", voice: "guide", lang: "es", text: "Y cuando tu amigo cuenta algo, reacciona. No way! ¡No puede ser! You're joking! ¡Estás de broma!" },
     { id: "p07", kind: "prompt", es: "Reacciona: ¡no puede ser! ¿Y qué hiciste?", answers: [{ text: "No way what did you do" }, { text: "No way so what did you do" }], think: 3, tags: ["linking"], tune: "fall" },
+    { id: "pr1", kind: "pair", a: { en: "I walked home", es: "volví a casa andando" }, b: { en: "I work at home", es: "trabajo en casa" }, tags: ["tense", "silent-letter"] },
     { id: "rc2", kind: "recall", count: 2 },
     { id: "s12", kind: "say", voice: "guide", lang: "es", text: "Muy bien. Ya cuentas historias con ritmo. Próximo: la simulación final, una noche por Brixton." },
   ],

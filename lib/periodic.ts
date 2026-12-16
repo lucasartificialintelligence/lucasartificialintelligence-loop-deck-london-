@@ -3,14 +3,15 @@
  * grammar paper:
  *
  *   weekly   (5–7 min)  this week's lessons (their weakest lines first), 2–3 phrases from recall, a fast London line to
- *                       decode and one street turn
- *   monthly  (10–12 min) one line from every module started, three ear items, three habit traps and two street turns
+ *                       decode, a voicemail and one street turn
+ *   monthly  (10–12 min) one line from every module started, three ear items, a voicemail, three habit traps and two street turns
  *
  * Every line keeps its lesson in its id, so stems and scores never clash with the lesson's own. Passed at 70%,
  * like the checkpoints; the delta against the last test of the same kind is shown at the end.
  */
 import type { Attempt, Lesson, PromptSegment, Segment, Tag } from "./types";
 import { weekOf } from "./results";
+import { VOICEMAILS } from "@/content/labs3";
 
 type A = Attempt & { tags?: Tag[] };
 const DAY = 86_400_000;
@@ -30,6 +31,9 @@ function weakestLines(l: Lesson, attempts: A[], kinds: Segment["kind"][]): Segme
   return l.segments.filter((s) => kinds.includes(s.kind)).sort((x, y) => (last.get(x.id) ?? 101) - (last.get(y.id) ?? 101));
 }
 
+/** Weeks since 1 Jan 2024, for taking turns through a list. */
+const weekIndex = (now: Date) => Math.floor((now.getTime() - Date.UTC(2024, 0, 1)) / (7 * DAY));
+
 const say = (id: string, text: string): Segment => ({ id, kind: "say", voice: "guide", lang: "es", text });
 
 export function weeklyTest(attempts: A[], lessons: Lesson[], due: PromptSegment[], now = new Date()): Lesson {
@@ -43,6 +47,9 @@ export function weeklyTest(attempts: A[], lessons: Lesson[], due: PromptSegment[
   for (const p of due.slice(0, 3)) if (!segs.some((x) => x.id.endsWith(p.id))) segs.push(clean({ ...p, id: `rc.${p.id}`.slice(0, 30) }));
   const ear = [...pool, ...lessons].flatMap((l) => weakestLines(l, attempts, ["decode"]).map((s) => pfx(l, s)))[0];
   if (ear) segs.push(ear);
+  // One voicemail a week, in turn: the phone is where ears fail first.
+  const vm = VOICEMAILS[weekIndex(now) % VOICEMAILS.length];
+  if (vm) segs.push({ ...vm, id: `vm.${vm.id}` });
   const streetFrom = [...pool, ...lessons.filter((l) => l.id === "c1" || l.id === "l04")].find((l) => l.segments.some((s) => s.kind === "street"));
   if (streetFrom) segs.push(pfx(streetFrom, weakestLines(streetFrom, attempts, ["street"])[0]!));
   segs.push(say("i2", "Fin de la prueba de la semana. Tu resultado y cuánto has subido, en la pantalla."));
@@ -61,6 +68,8 @@ export function monthlyTest(attempts: A[], lessons: Lesson[], now = new Date()):
   }
   const ears = lessons.flatMap((l) => weakestLines(l, attempts, ["decode", "pair"]).slice(0, 1).map((s) => pfx(l, s)));
   segs.push(...ears.slice(0, 3));
+  const vm = VOICEMAILS[(now.getMonth() + 1) % VOICEMAILS.length];
+  if (vm) segs.push({ ...vm, id: `vm.${vm.id}` });
   const traps = lessons.find((l) => l.id === "lab-traps");
   if (traps) segs.push(...weakestLines(traps, attempts, ["prompt"]).slice(0, 3).map((s) => clean(pfx(traps, s))));
   const streets = [...pool, ...lessons.filter((l) => /^(c[123]|l0[48]|l12)$/.test(l.id))].filter((l) => l.segments.some((s) => s.kind === "street"));

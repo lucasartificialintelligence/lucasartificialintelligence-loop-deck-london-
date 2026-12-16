@@ -48,6 +48,7 @@ export const LESSON_09: Lesson = {
     { id: "d01", kind: "decode", fast: "Absolu'ly chuckin' i' down.", answers: [{ text: "It's absolutely chucking it down" }, { text: "Absolutely chucking it down" }, { text: "It's raining a lot" }], es: "Está diluviando.", tags: ["glottal-t"] },
     { id: "s09", kind: "say", voice: "guide", lang: "es", text: "«Innit» es «isn't it»: ¿verdad? Muy de Londres, informal. Entiéndelo siempre; úsalo solo con amigos." },
     { id: "p05", kind: "prompt", es: "Dale la razón: hace un tiempo horrible, ¿verdad?", answers: [{ text: "The weather's terrible isn't it" }, { text: "It's awful isn't it" }, { text: "Awful weather innit", street: true }], think: 3.5, tags: ["polite", "linking"], tune: "fall" },
+    { id: "pr1", kind: "pair", a: { en: "It's a bit cold", es: "hace un poco de frío" }, b: { en: "It's a bit old", es: "es un poco viejo" }, tags: ["final-consonant", "dark-l"] },
     { id: "rc2", kind: "recall", count: 2 },
     { id: "s10", kind: "say", voice: "guide", lang: "es", text: "Muy bien. Ya lees entre líneas. Próximo: «lo que quiero decir es…», en una entrevista de trabajo." },
     { id: "s11", kind: "say", voice: "a", lang: "en", text: "Not bad for a Monday. Cheers, everyone!" },

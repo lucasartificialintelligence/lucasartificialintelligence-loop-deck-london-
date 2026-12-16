@@ -42,7 +42,11 @@ export type Tag =
   | "age"
   | "cognate"
   | "tense"
-  | "polite";
+  | "polite"
+  | "false-friend"
+  | "silent-letter"
+  | "b-v"
+  | "weak-form";
 
 /** One answer that counts: the clear British form, or (street) the London form. */
 export type Answer = { text: string; street?: boolean };
@@ -213,7 +217,7 @@ export type Lesson = {
    * core: the twelve modules (Track A). grammar: sentence architecture by ear (Track B). lab: a 6–8 minute drill
    * (Track C). check: a placement check or a spoken checkpoint. Missing means core.
    */
-  track?: "core" | "grammar" | "lab" | "check" | "pack" | "rescue";
+  track?: "core" | "grammar" | "lab" | "check" | "pack" | "rescue" | "intro";
   /** The Ana and Diego story: what happened before this episode, and a hint of what comes next (Spanish, spoken). */
   episode?: { beforeEs: string; afterEs: string };
   /** For grammar lessons, what it builds, in plain words ("because / although / unless"). */

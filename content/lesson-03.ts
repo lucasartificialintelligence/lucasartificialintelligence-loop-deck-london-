@@ -50,6 +50,7 @@ export const LESSON_03: Lesson = {
     { id: "p09", kind: "prompt", es: "Normalmente no tomo nada, pero hoy necesito algo.", answers: [{ text: "Normally I don't take anything but today I need something" }], think: 5, tags: ["cognate", "dark-l", "th"] },
     { id: "r02", kind: "rhythm", chunk: "NORmally i DON'T take ANYthing", bpm: 86, tags: ["stress", "dark-l"] },
     { id: "p10", kind: "prompt", es: "Probablemente tengo que volver mañana.", answers: [{ text: "I probably have to come back tomorrow" }, { text: "I've probably got to come back tomorrow" }, { text: "I probably gotta come back tomorrow", street: true }], think: 5, tags: ["cognate", "schwa"] },
+    { id: "pr1", kind: "pair", a: { en: "I need to go", es: "necesito irme" }, b: { en: "I needed to go", es: "necesitaba irme" }, tags: ["tense", "final-consonant"] },
     { id: "rc2", kind: "recall", count: 2 },
     { id: "s13", kind: "say", voice: "guide", lang: "es", text: "Muy bien. Ya sabes pedir, decir lo que necesitas y lo que tienes que hacer. Mañana: tu primera simulación en la calle, un café a tope." },
     { id: "s14", kind: "say", voice: "a", lang: "en", text: "I've gotta go. Take care!" },

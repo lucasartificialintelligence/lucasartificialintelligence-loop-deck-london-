@@ -15,7 +15,7 @@ Rules:
 - Give Spanish variants where wording differs: "rioplatense" uses vos; "andean" may use usted.
 - Start from cognates and what was learned in earlier modules; build to one long sentence.
 - Mistakes Diego makes must be real Spanish-speaker habits (I have 25 years, espeak, he want, the people is, silent h said, th as d).
-- Tags only from: schwa, gonna, wanna, glottal-t, silent-h, e-before-s, final-s, final-consonant, th, linking, stress, dark-l, diphthong, age, cognate, tense, polite.
+- Tags only from: schwa, gonna, wanna, glottal-t, silent-h, e-before-s, final-s, final-consonant, th, linking, stress, dark-l, diphthong, age, cognate, tense, polite, false-friend, silent-letter, b-v, weak-form.
 - On one or two prompts, add "grow": 2–3 steps that make the same sentence longer ([{"es","answers"}], each step the whole longer sentence).
 - On a few prompts, add "twist": a sibling sentence ({"es","answers"}) asked instead when the phrase comes back in recall.
 - Where the tune matters, add "tune": "fall" (statements), "rise" (yes/no questions), or "fall-rise" (polite requests).

@@ -57,6 +57,7 @@ export const LESSON_07: Lesson = {
     { id: "p07", kind: "prompt", es: "¿Te importa si hago una foto?", answers: [{ text: "Do you mind if I take a photo" }, { text: "Do you mind if I take a picture" }], think: 4, tags: ["polite", "linking"], tune: "fall-rise" },
     { id: "s12", kind: "say", voice: "guide", lang: "es", text: "Y cuando un británico te dice que no, muchas veces suena así: I'm afraid… Me temo que…" },
     { id: "p08", kind: "prompt", es: "Me temo que no puedo el lunes.", answers: [{ text: "I'm afraid I can't do Monday" }, { text: "I'm afraid I can't make Monday" }, { text: "I'm afraid I can't on Monday" }], think: 4, tags: ["polite", "glottal-t"], tune: "fall" },
+    { id: "pr1", kind: "pair", a: { en: "I can come", es: "puedo venir" }, b: { en: "I can't come", es: "no puedo venir" }, tags: ["weak-form", "glottal-t"] },
     { id: "rc2", kind: "recall", count: 2 },
     { id: "s13", kind: "say", voice: "guide", lang: "es", text: "Muy bien. Ya pides como un londinense. Mañana, tu segunda simulación: el metro va con retraso en King's Cross." },
     { id: "s14", kind: "say", voice: "a", lang: "en", text: "Thanks ever so much. Cheers!" },
