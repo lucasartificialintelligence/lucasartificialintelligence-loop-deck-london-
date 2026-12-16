@@ -1,0 +1,89 @@
+import { CHECKS, GRAMMAR_LESSONS, LABS } from "@/lib/lessons-list";
+import { GRAMMAR_TRACK } from "@/content/curriculum";
+
+/**
+ * Práctica: everything beside the twelve core modules. The placement check, the spoken checkpoints, the labs (Track C),
+ * and Track B, sentence architecture by ear (modules 13–24).
+ */
+export default function Practice() {
+  const [placement, ...checkpoints] = CHECKS;
+  const ready = new Map(GRAMMAR_LESSONS.map((l) => [l.module, l]));
+  return (
+    <>
+      <h1>Práctica</h1>
+      <p className="note">Lo que va aparte de los doce módulos: por dónde empezar, pruebas de calle, laboratorios cortos y la segunda parte del curso.</p>
+
+      <section className="card">
+        <h3>¿Por dónde empiezo?</h3>
+        <p className="note">{placement!.goalEs}</p>
+        <a className="btn" href={`/lesson/${placement!.id}`}>
+          ▶ Prueba de nivel ({placement!.minutes} min)
+        </a>
+      </section>
+
+      <h2>Pruebas de calle</h2>
+      <ul className="links">
+        {checkpoints.map((l) => (
+          <li key={l.id}>
+            <a href={`/lesson/${l.id}`}>
+              <strong>{l.titleEs}</strong>
+              <small>{l.goalEs}</small>
+            </a>
+          </li>
+        ))}
+        <li className="soon">
+          <div className="card" style={{ margin: 0, opacity: 0.55 }}>
+            <strong>Prueba de calle 3: Londres de verdad</strong>
+            <small className="note"> · llega con los módulos 9–12</small>
+          </div>
+        </li>
+      </ul>
+
+      <h2>Laboratorios</h2>
+      <p className="note">De 6 a 8 minutos: un sonido, un hábito o el oído, a fondo. Cuando quieras.</p>
+      <ul className="links">
+        {LABS.map((l) => (
+          <li key={l.id}>
+            <a href={`/lesson/${l.id}`}>
+              <strong>{l.titleEs}</strong>
+              <small>
+                {l.minutes} min · {l.goalEs}
+              </small>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <h2>Parte 2: construir frases</h2>
+      <p className="note">Módulos 13–24: cómo se unen las frases en inglés, de oído, sin nombres de gramática.</p>
+      <ol className="modules">
+        {GRAMMAR_TRACK.map((m) => {
+          const l = ready.get(m.n);
+          return l ? (
+            <li key={m.n}>
+              <a href={`/lesson/${l.id}`}>
+                <span className="n">{m.n}</span>
+                <span>
+                  <strong>{l.titleEs}</strong>
+                  <small>{l.title}</small>
+                </span>
+              </a>
+            </li>
+          ) : (
+            <li key={m.n} className="soon">
+              <div>
+                <span className="n">{m.n}</span>
+                <span>
+                  <strong>{m.titleEs}</strong>
+                  <small>
+                    {m.title} · próximamente{m.street ? " · simulación en la calle" : ""}
+                  </small>
+                </span>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </>
+  );
+}

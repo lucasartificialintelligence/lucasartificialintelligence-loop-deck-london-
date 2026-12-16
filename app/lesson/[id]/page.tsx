@@ -10,7 +10,9 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   if (!found) notFound();
   return (
     <>
-      <p className="note">Módulo {found.lesson.module} · {found.lesson.minutes} min</p>
+      <p className="note">
+        {found.lesson.track === "lab" ? "Laboratorio" : found.lesson.track === "check" ? "Prueba" : `Módulo ${found.lesson.module}`} · {found.lesson.minutes} min
+      </p>
       <h1>{found.lesson.titleEs}</h1>
       <p className="note">{found.lesson.goalEs}</p>
       <Player lesson={found.lesson} stems={found.stems} />

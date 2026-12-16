@@ -7,6 +7,8 @@
  *   rhythm  a beat plays and the learner speaks a chunk with the stressed syllables on the beat
  *   xray    a fast London phrase, then slowed down with how the words fuse, then fast again
  *   recall  filled at play time from the learner's recall queue (phrases they found hard 1, 3 and 7 days ago)
+ *   street  a Londoner speaks at street speed; the learner answers in their own words; it branches
+ *   decode  "what did the Londoner just say?": a fast London line, and the learner says it back in plain English
  *
  * A segment plays its recorded stem when there is one (recorded in /studio) and the device's voice when there isn't.
  */
@@ -32,7 +34,14 @@ export type Tag =
   | "dark-l"
   | "diphthong"
   | "age"
-  | "cognate";
+  | "cognate"
+  | "tense"
+  | "polite";
+
+/** One answer that counts: the clear British form, or (street) the London form. */
+export type Answer = { text: string; street?: boolean };
+/** The tune a line should end on: down (decided), up (checking), or down-up (polite, with a "but" in it). */
+export type Tune = "fall" | "rise" | "fall-rise";
 
 export type SaySegment = {
   id: string;
@@ -57,6 +66,25 @@ export type PromptSegment = {
   tags: Tag[];
   /** A Student B mistake to hear corrected after it, if any. */
   mistake?: { said: string; fix: string };
+  /** Grow the sentence: after the model answer, the same sentence made longer, step by step (Spanish cue → English). */
+  grow?: { es: string; answers: Answer[] }[];
+  /** Asked instead of the original when this prompt comes back in recall: a sibling, so it is built, not parroted. */
+  twist?: { es: string; answers: Answer[] };
+  /** The tune the answer should end on, when it matters (questions, polite requests). */
+  tune?: Tune;
+};
+
+/** "What did the Londoner just say?": a fast line (as said), then the learner says it back in plain English. */
+export type DecodeSegment = {
+  id: string;
+  kind: "decode";
+  /** As a Londoner says it, spelled the way it sounds: "Wotcha gonna do?". The Londoner's stem says this. */
+  fast: string;
+  /** Plain English: what counts as understood. */
+  answers: Answer[];
+  /** In Spanish, what it means. */
+  es: string;
+  tags: Tag[];
 };
 
 export type RhythmSegment = {
@@ -108,7 +136,7 @@ export type StreetSegment = {
   tags: Tag[];
 };
 
-export type Segment = SaySegment | PromptSegment | RhythmSegment | XraySegment | RecallSegment | StreetSegment;
+export type Segment = SaySegment | PromptSegment | RhythmSegment | XraySegment | RecallSegment | StreetSegment | DecodeSegment;
 
 export type Lesson = {
   id: string;
@@ -120,6 +148,15 @@ export type Lesson = {
   goalEs: string;
   minutes: number;
   segments: Segment[];
+  /**
+   * core: the twelve modules (Track A). grammar: sentence architecture by ear (Track B). lab: a 6–8 minute drill
+   * (Track C). check: a placement check or a spoken checkpoint. Missing means core.
+   */
+  track?: "core" | "grammar" | "lab" | "check";
+  /** For grammar lessons, what it builds, in plain words ("because / although / unless"). */
+  grammarFocus?: string;
+  /** A background this lesson always plays over (street-noise labs), whatever the learner's setting. */
+  bed?: "studio" | "cafe" | "tube";
 };
 
 /** One spoken attempt's scores and measurements. No audio, no words of the learner's own beyond the recognised text. */
@@ -139,4 +176,10 @@ export type Attempt = {
   engine: "device" | "self" | "speechace";
   /** The voice's rise and fall in semitones (learner, and the recorded model when there is one), for the pitch curve. */
   pitch?: { take: (number | null)[]; model: (number | null)[] | null; movement: number };
+  /** What was being answered, for the readiness radar: a prompt, a street turn (first go or the retry), a decode, a rhythm drill. */
+  kind?: "prompt" | "street" | "street-retry" | "decode" | "rhythm";
+  /** The four parts of pronunciation, estimated on the phone (see lib/pillars.ts). Null where it can't be measured. */
+  pillars?: { sound: number; connected: number; rhythm: number | null; tune: number | null };
+  /** The tune heard at the end of the answer, and the one the line wanted. */
+  tune?: { heard: "fall" | "rise" | "fall-rise" | "flat" | null; wanted: Tune | null };
 };

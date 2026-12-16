@@ -3,11 +3,27 @@
  * The studio, for the course's author: open a lesson, record every line in your own voice (one button per line, in the
  * browser), hear it back, and publish. A recorded line replaces the device's voice for that line everywhere. Behind the
  * studio PIN (STUDIO_PIN), which the server checks on every save.
+ *
+ * Built for long sittings: tabs show one voice's lines only (so a friend recording Ana sees just Ana); a live level
+ * meter flashes when the mic clips; every take is trimmed and levelled before upload, so the voices match; and in
+ * continuous mode the space bar stops a take and starts the next unrecorded line.
  */
 import { useEffect, useRef, useState } from "react";
 import type { Lesson } from "@/lib/types";
 import { recordable } from "@/lib/validate";
-import { CURRICULUM } from "@/content/curriculum";
+import { ALL_OUTLINES } from "@/content/curriculum";
+import { EXTRA_LESSONS } from "@/lib/lessons-list";
+import { processTake } from "@/lib/studio-audio";
+
+type Line = { id: string; voice: string; lang: string; text: string };
+const TABS: { key: string; label: string; keep: (l: Line) => boolean }[] = [
+  { key: "all", label: "Todas", keep: () => true },
+  { key: "guide-es", label: "Guide (es)", keep: (l) => l.voice === "guide" && l.lang === "es" },
+  { key: "guide-en", label: "Guide (en)", keep: (l) => l.voice === "guide" && l.lang === "en" },
+  { key: "a", label: "Ana", keep: (l) => l.voice === "a" },
+  { key: "b", label: "Diego", keep: (l) => l.voice === "b" },
+  { key: "local", label: "Londoner", keep: (l) => l.voice === "local" },
+];
 
 const WHO: Record<string, string> = { guide: "Guide", a: "Ana (Student A)", b: "Diego (Student B)", local: "Londoner (street)" };
 
@@ -20,11 +36,17 @@ export default function Studio() {
   const [stems, setStems] = useState<Record<string, string>>({});
   const [rec, setRec] = useState<string | null>(null);
   const mr = useRef<MediaRecorder | null>(null);
+  const [tab, setTab] = useState("all");
+  const [level, setLevel] = useState(0);
+  const [clip, setClip] = useState(false);
+  const [continuous, setContinuous] = useState(false);
+  const [busy, setBusy] = useState<Record<string, string>>({});
+  const nextAfter = useRef<string | null>(null);
 
   const load = async (id: string) => {
     const r = await fetch(`/api/lessons?id=${encodeURIComponent(id)}`);
     if (!r.ok) {
-      const m = CURRICULUM.find((c) => `l${String(c.n).padStart(2, "0")}` === id);
+      const m = ALL_OUTLINES.find((c) => `l${String(c.n).padStart(2, "0")}` === id);
       const blank: Lesson = { id, module: m?.n || 1, title: m?.title || "", titleEs: m?.titleEs || "", goalEs: m ? `Decir: ${m.canSay.join(", ")}` : "", minutes: 15, segments: [{ id: "s01", kind: "say", voice: "guide", lang: "es", text: "" }] };
       setText(JSON.stringify(blank, null, 2));
       setStems({});
@@ -79,33 +101,103 @@ export default function Studio() {
     setMsg(j.error ? `No se guardó: ${j.error}` : publish ? "Publicada." : "Guardada (sin publicar).");
   };
 
-  const record = async (line: { id: string; voice: string }) => {
+  const record = async (line: Line) => {
     if (rec === line.id) {
       mr.current?.stop();
       return;
     }
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (rec) return;
+    // Studio takes: the raw mic, no phone-call processing (it pumps the level and smears the consonants).
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const ac = new AudioContext();
+    const an = ac.createAnalyser();
+    an.fftSize = 1024;
+    ac.createMediaStreamSource(stream).connect(an);
+    const buf = new Float32Array(an.fftSize);
+    let live = true;
+    setClip(false);
+    const meter = () => {
+      if (!live) return;
+      an.getFloatTimeDomainData(buf);
+      let peak = 0;
+      for (const v of buf) peak = Math.max(peak, Math.abs(v));
+      setLevel(peak);
+      if (peak >= 0.98) setClip(true);
+      requestAnimationFrame(meter);
+    };
+    meter();
     const m = new MediaRecorder(stream);
     const chunks: Blob[] = [];
     m.ondataavailable = (e) => chunks.push(e.data);
     m.onstop = async () => {
+      live = false;
+      setLevel(0);
       stream.getTracks().forEach((t) => t.stop());
+      void ac.close();
       setRec(null);
-      const blob = new Blob(chunks, { type: m.mimeType || "audio/webm" });
+      const raw = new Blob(chunks, { type: m.mimeType || "audio/webm" });
+      setBusy((b) => ({ ...b, [line.id]: "Limpiando…" }));
+      // Trim and level; if the browser can't decode its own recording, the raw take goes up as it is.
+      let file: Blob = raw;
+      let note = "";
+      try {
+        const c = await processTake(raw);
+        file = c.blob;
+        note = `${(c.ms / 1000).toFixed(1)} s · recortado ${c.cutMs} ms · ${c.gainDb >= 0 ? "+" : ""}${c.gainDb} dB${c.clipped ? " · ⚠ saturó: regrábala un poco más lejos" : ""}${c.tooQuiet ? " · ⚠ muy bajo: acércate al micro" : ""}`;
+      } catch {
+        note = "sin limpiar (este navegador no la pudo leer)";
+      }
+      setBusy((b) => ({ ...b, [line.id]: "Subiendo…" }));
       const f = new FormData();
       f.set("lessonId", lessonId);
       f.set("segmentId", line.id);
       f.set("voice", line.voice);
-      f.set("file", blob, `${line.id}.webm`);
+      f.set("file", file, `${line.id}.${file.type.includes("wav") ? "wav" : "webm"}`);
       const r = await fetch("/api/studio/stem", { method: "POST", headers: { "x-studio-pin": pin }, body: f });
       const j = (await r.json()) as { url?: string; error?: string };
-      if (j.url) setStems((s) => ({ ...s, [line.id]: j.url! }));
-      else setMsg(`No se subió: ${j.error}`);
+      if (j.url) {
+        setStems((s) => ({ ...s, [line.id]: j.url! }));
+        setBusy((b) => ({ ...b, [line.id]: note }));
+      } else {
+        setBusy((b) => ({ ...b, [line.id]: "" }));
+        setMsg(`No se subió: ${j.error}`);
+      }
     };
     mr.current = m;
     m.start();
     setRec(line.id);
   };
+
+  // Continuous mode: space stops the take and starts the next unrecorded line in this tab; with nothing recording, it
+  // starts the first unrecorded one. Ignored while typing in the script.
+  const shown = (lesson ? recordable(lesson) : []).filter((TABS.find((t) => t.key === tab) || TABS[0]!).keep);
+  const nextUnrecorded = (after: string | null) => {
+    const from = after ? shown.findIndex((l) => l.id === after) + 1 : 0;
+    return [...shown.slice(from), ...shown.slice(0, from)].find((l) => !stems[l.id] && l.id !== after) || null;
+  };
+  useEffect(() => {
+    if (!continuous) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || /^(TEXTAREA|INPUT|SELECT)$/.test((e.target as HTMLElement).tagName)) return;
+      e.preventDefault();
+      if (rec) {
+        nextAfter.current = rec;
+        mr.current?.stop();
+      } else {
+        const n = nextUnrecorded(null);
+        if (n) void record(n);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+  // After a take stops in continuous mode, the next line starts once the mic is free.
+  useEffect(() => {
+    if (rec || !nextAfter.current) return;
+    const n = nextUnrecorded(nextAfter.current);
+    nextAfter.current = null;
+    if (n) void record(n);
+  }, [rec]);
 
   if (!open)
     return (
@@ -130,9 +222,14 @@ export default function Studio() {
       <label className="row">
         Lección
         <select value={lessonId} onChange={(e) => setLessonId(e.target.value)}>
-          {CURRICULUM.map((c) => (
+          {ALL_OUTLINES.map((c) => (
             <option key={c.n} value={`l${String(c.n).padStart(2, "0")}`}>
               {c.n}. {c.title}
+            </option>
+          ))}
+          {EXTRA_LESSONS.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.titleEs}
             </option>
           ))}
         </select>
@@ -145,14 +242,35 @@ export default function Studio() {
         <h3>
           Grabar tu voz · {done}/{lines.length} líneas
         </h3>
-        <p className="note">Cada línea grabada sustituye la voz del móvil. Graba en un sitio tranquilo, a 20 cm del micro.</p>
-        {lines.map((l) => (
-          <div key={l.id} className="seg">
+        <p className="note">Cada línea grabada sustituye la voz del móvil. Graba en un sitio tranquilo, a 20 cm del micro. Cada toma se recorta y se nivela sola antes de subir.</p>
+        <div className="tabs" role="tablist">
+          {TABS.map((t) => {
+            const n = lines.filter(t.keep);
+            if (t.key !== "all" && !n.length) return null;
+            return (
+              <button key={t.key} role="tab" aria-selected={tab === t.key} className={tab === t.key ? "on" : ""} onClick={() => setTab(t.key)}>
+                {t.label} <small>{n.filter((l) => stems[l.id]).length}/{n.length}</small>
+              </button>
+            );
+          })}
+        </div>
+        <label className="check">
+          <input type="checkbox" checked={continuous} onChange={(e) => setContinuous(e.target.checked)} /> Modo continuo: la barra espaciadora para la toma y empieza la siguiente sin grabar
+        </label>
+        {rec && (
+          <div className={`meter ${clip ? "clip" : ""}`} aria-label="Nivel del micro">
+            <div style={{ width: `${Math.min(100, Math.round(level * 100))}%` }} />
+            <span>{clip ? "¡Satura! Aléjate un poco" : "Nivel"}</span>
+          </div>
+        )}
+        {shown.map((l) => (
+          <div key={l.id} className={`seg ${rec === l.id ? "live" : ""}`}>
             <div>
               <small>
                 {l.id} · {WHO[l.voice]} · {l.lang}
               </small>
               <div>{l.text}</div>
+              {busy[l.id] && <small className="note">{busy[l.id]}</small>}
             </div>
             <div className="row" style={{ marginTop: 0 }}>
               {stems[l.id] && (
@@ -160,7 +278,7 @@ export default function Studio() {
                   ▶
                 </button>
               )}
-              <button className="btn" onClick={() => void record(l)}>
+              <button className="btn" disabled={!!rec && rec !== l.id} onClick={() => void record(l)}>
                 {rec === l.id ? "■ Parar" : stems[l.id] ? "Regrabar" : "● Grabar"}
               </button>
             </div>

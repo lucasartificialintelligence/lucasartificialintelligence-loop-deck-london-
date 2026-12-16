@@ -15,7 +15,11 @@ Rules:
 - Give Spanish variants where wording differs: "rioplatense" uses vos; "andean" may use usted.
 - Start from cognates and what was learned in earlier modules; build to one long sentence.
 - Mistakes Diego makes must be real Spanish-speaker habits (I have 25 years, espeak, he want, the people is, silent h said, th as d).
-- Tags only from: schwa, gonna, wanna, glottal-t, silent-h, e-before-s, final-s, final-consonant, th, linking, stress, dark-l, diphthong, age, cognate.
+- Tags only from: schwa, gonna, wanna, glottal-t, silent-h, e-before-s, final-s, final-consonant, th, linking, stress, dark-l, diphthong, age, cognate, tense, polite.
+- On one or two prompts, add "grow": 2–3 steps that make the same sentence longer ([{"es","answers"}], each step the whole longer sentence).
+- On a few prompts, add "twist": a sibling sentence ({"es","answers"}) asked instead when the phrase comes back in recall.
+- Where the tune matters, add "tune": "fall" (statements), "rise" (yes/no questions), or "fall-rise" (polite requests).
+- Add one or two "decode" segments: {"id","kind":"decode","fast" (as a Londoner says it, spelled as it sounds),"answers" (plain English),"es","tags"}.
 - For a street simulation module, use "street" segments: {"id","kind":"street","line" (what the Londoner says),"hintEs","answers","keys" (groups of words, one from each must be said),"good","retry","think","tags"}.
 - Ids: lowercase, unique, short (s01, p01, r01, x01, st01, rc1).
 - British spelling. No real people, brands are fine only as generic (a café, the Tube).`;
@@ -27,6 +31,7 @@ export function draftUser(m: ModuleOutline, id: string): string {
     `By the end the learner can say: ${m.canSay.join("; ")}.`,
     `London speech it trains: ${m.london.join("; ")}.`,
     `Spanish-speaker habit it fixes: ${m.habit}.`,
+    m.n >= 13 ? `This is Track B (sentence architecture by ear): set "track": "grammar" and "grammarFocus". Teach the structure through contrasts and grow steps; no grammar terms in the audio.` : "",
     m.street ? "This is a STREET SIMULATION: mostly street segments in one continuous scene, with a short Guide introduction and close." : "",
     "",
     "The format, by example (Lesson 1):",

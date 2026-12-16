@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { pinOk } from "@/lib/supabase";
-import { CURRICULUM } from "@/content/curriculum";
+import { ALL_OUTLINES } from "@/content/curriculum";
 import { DRAFT_SYSTEM, draftUser, jsonOf } from "@/lib/draft";
 import { checkLesson } from "@/lib/validate";
 
@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return NextResponse.json({ error: "Add ANTHROPIC_API_KEY in Vercel to draft lessons." }, { status: 503 });
   const body = (await req.json().catch(() => null)) as { module?: number } | null;
-  const m = CURRICULUM.find((c) => c.n === Number(body?.module));
+  const m = ALL_OUTLINES.find((c) => c.n === Number(body?.module));
   if (!m) return NextResponse.json({ error: "Pick a module" }, { status: 400 });
   const id = `l${String(m.n).padStart(2, "0")}`;
   const r = await fetch("https://api.anthropic.com/v1/messages", {

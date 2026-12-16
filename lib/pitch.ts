@@ -52,3 +52,43 @@ export function movement(sh: (number | null)[]): number {
   const m = v.reduce((a, b) => a + b, 0) / v.length;
   return Math.round(Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length) * 10) / 10;
 }
+
+export type HeardTune = "fall" | "rise" | "fall-rise" | "flat";
+
+/**
+ * The tune at the end of a line: falling (decided, a statement), rising (checking, a yes/no question), fall-rise (the
+ * polite British "I hear you, but…"), or flat. Read from the last stretch of voiced speech, in semitones.
+ */
+export function tuneOf(sh: (number | null)[]): HeardTune | null {
+  const v = sh.filter((x): x is number => x !== null);
+  if (v.length < 8) return null;
+  // The last 60% of the voiced line: where the main stress and the final tune live.
+  const tail = v.slice(-Math.max(8, Math.min(25, Math.round(v.length * 0.6))));
+  const third = Math.max(2, Math.floor(tail.length / 3));
+  const avg = (a: number[]) => a.reduce((s, x) => s + x, 0) / a.length;
+  const start = avg(tail.slice(0, third));
+  const end = avg(tail.slice(-third));
+  let peakAt = 0;
+  for (let i = 1; i < tail.length; i++) if (tail[i]! > tail[peakAt]!) peakAt = i;
+  let lowAt = peakAt;
+  for (let i = peakAt + 1; i < tail.length; i++) if (tail[i]! < tail[lowAt]!) lowAt = i;
+  const peak = tail[peakAt]!;
+  const low = tail[lowAt]!;
+  // Down from the stressed peak to a dip, then back up at the very end (but not as high as the peak).
+  if (lowAt > peakAt && lowAt < tail.length - 2 && peak - low >= 1.5 && end - low >= 1.2 && end < peak) return "fall-rise";
+  if (end - start <= -1.5) return "fall";
+  if (end - start >= 1.5) return "rise";
+  return "flat";
+}
+
+const TUNE_TIP: Record<"fall" | "rise" | "fall-rise", { en: string; es: string }> = {
+  fall: { en: "Let it fall at the end: it sounds decided.", es: "Deja caer la voz al final: suena seguro." },
+  rise: { en: "Lift it at the end: you're checking, not telling.", es: "Sube la voz al final: estás preguntando, no afirmando." },
+  "fall-rise": { en: "Down, then a little up at the end: that's the polite London tune.", es: "Baja y luego sube un poco al final: así suena educado en Londres." },
+};
+
+/** The one thing to say about the tune, when the line wanted one and didn't get it. */
+export function tuneTip(heard: HeardTune | null, wanted: "fall" | "rise" | "fall-rise" | null | undefined): { en: string; es: string } | null {
+  if (!wanted || !heard || heard === wanted) return null;
+  return TUNE_TIP[wanted];
+}

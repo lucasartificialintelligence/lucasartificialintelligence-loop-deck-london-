@@ -19,7 +19,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Loop Deck <span>London English</span>
           </a>
           <nav>
+            <a href="/practice">Práctica</a>
             <a href="/capsule">Mi progreso</a>
+            <a href="/mate">London Mate</a>
           </nav>
         </header>
         <main>{children}</main>

@@ -1,11 +1,14 @@
 "use client";
 /**
- * The time capsule: Day 1 against today. Record the same London phrase on your first day and again later; play them back
- * to back and see the scores side by side. Both recordings stay on this phone (IndexedDB) and are never uploaded.
+ * Mi progreso: the London readiness radar (from the learner's own attempts), the time capsule (Day 1 against today:
+ * the same phrase recorded on the first day and later, played back to back), and a backup file to move all of it to a
+ * new phone. Recordings stay on this phone (IndexedDB) and are never uploaded.
  */
 import { useEffect, useRef, useState } from "react";
-import { getCapsule, putCapsule, type Capsule } from "@/lib/store";
-import { canRecognise, listen } from "@/lib/listen";
+import { getCapsule, loadAttempts, putCapsule, type Capsule } from "@/lib/store";
+import { canRecognise, listen, releaseMic } from "@/lib/listen";
+import { readiness, type Readiness } from "@/lib/placement";
+import { isBackup, mergeLocal, type BackupFile } from "@/lib/backup";
 import { envelopeOf, scoreAttempt } from "@/lib/score";
 import type { PromptSegment } from "@/lib/types";
 
@@ -22,10 +25,72 @@ export default function CapsulePage() {
   const [latest, setLatest] = useState<Capsule | null>(null);
   const [busy, setBusy] = useState(false);
   const ctrl = useRef<AbortController | null>(null);
-  useEffect(() => {
+  const [radar, setRadar] = useState<Readiness | null>(null);
+  const [recognises, setRecognises] = useState(true);
+  const [note, setNote] = useState("");
+  const refresh = () => {
     void getCapsule("day1").then(setDay1);
     void getCapsule("latest").then(setLatest);
+    setRadar(readiness(loadAttempts()));
+  };
+  useEffect(() => {
+    refresh();
+    setRecognises(canRecognise());
   }, []);
+
+  /** Everything this app keeps on the phone, in one file. */
+  const exportFile = async () => {
+    const local: Record<string, unknown> = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)!;
+      if (!k.startsWith("loopdeck.")) continue;
+      try {
+        local[k] = JSON.parse(localStorage.getItem(k) || "null");
+      } catch {
+        /* not ours */
+      }
+    }
+    const asData = (b: Blob) => new Promise<string>((res) => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result));
+      r.readAsDataURL(b);
+    });
+    const capsules: BackupFile["capsules"] = {};
+    for (const k of ["day1", "latest"] as const) {
+      const c = await getCapsule(k);
+      if (c) capsules[k] = { at: c.at, scores: c.scores, data: await asData(c.blob) };
+    }
+    const file: BackupFile = { app: "loopdeck-london", v: 1, at: new Date().toISOString(), local, capsules };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/json" }));
+    a.download = `loopdeck-progreso-${file.at.slice(0, 10)}.loopdeck`;
+    a.click();
+    setNote("Copia descargada. Ábrela en el móvil nuevo, en esta misma página.");
+  };
+
+  /** Bring a backup in: scores and recall merged with what's here; recordings only where this phone has none. */
+  const importFile = async (f: File) => {
+    try {
+      const b: unknown = JSON.parse(await f.text());
+      if (!isBackup(b)) return setNote("Ese archivo no es una copia de Loop Deck.");
+      const mine: Record<string, unknown> = {};
+      for (const k of Object.keys(b.local)) {
+        const v = localStorage.getItem(k);
+        if (v !== null) mine[k] = JSON.parse(v);
+      }
+      for (const [k, v] of Object.entries(mergeLocal(mine, b.local))) if (k.startsWith("loopdeck.")) localStorage.setItem(k, JSON.stringify(v));
+      for (const k of ["day1", "latest"] as const) {
+        const c = b.capsules[k];
+        const here = await getCapsule(k);
+        if (!c || (here && (k === "latest" || here.at <= c.at))) continue;
+        await putCapsule(k, { at: c.at, scores: c.scores as Capsule["scores"], blob: await (await fetch(c.data)).blob() });
+      }
+      setNote("Progreso recuperado.");
+      refresh();
+    } catch {
+      setNote("No se pudo leer el archivo.");
+    }
+  };
 
   const take = async () => {
     setBusy(true);
@@ -44,6 +109,7 @@ export default function CapsulePage() {
         setLatest(c);
       }
     } finally {
+      releaseMic();
       setBusy(false);
     }
   };
@@ -67,6 +133,26 @@ export default function CapsulePage() {
   return (
     <>
       <h1>Mi progreso</h1>
+      <section className="card">
+        <h3>¿Listo para Londres?</h3>
+        <div className="radar">
+          {(
+            [
+              ["Entender la calle", radar?.comprehension, "Haz «¿Qué acaba de decir?» en Práctica."],
+              ["Ritmo y fluidez", radar?.rhythmFlow, "Sigue con las lecciones y los ritmos."],
+              ["Control de hábitos del español", radar?.habits, "Haz «Trampas del español» en Práctica."],
+              ["Reaccionar en la calle", radar?.recovery, "Haz una simulación (módulos 4 y 8)."],
+            ] as const
+          ).map(([label, v, how]) => (
+            <div key={label}>
+              <strong>{v === null || v === undefined ? "—" : `${v}%`}</strong>
+              {label}
+              {(v === null || v === undefined) && <small className="note"> · {how}</small>}
+            </div>
+          ))}
+        </div>
+        <p className="note">Calculado en tu móvil con tus propias respuestas (cada número necesita al menos tres).</p>
+      </section>
       <p className="note">Graba esta frase hoy y vuelve en 14 o 30 días. Escucharás tu voz de antes y de ahora, una detrás de otra. Las grabaciones se quedan en tu móvil.</p>
       <section className="card">
         <p>
@@ -78,7 +164,7 @@ export default function CapsulePage() {
             {busy ? "🎙️ Grabando…" : day1 ? "Grabar hoy" : "Grabar mi día 1"}
           </button>
         </div>
-        {!canRecognise() && <p className="note">Este navegador no reconoce la voz: se guarda la grabación, sin nota.</p>}
+        {!recognises && <p className="note">Este navegador no reconoce la voz: se guarda la grabación, sin nota.</p>}
       </section>
       {(day1 || latest) && (
         <section className="card">
@@ -92,6 +178,20 @@ export default function CapsulePage() {
           )}
         </section>
       )}
+      <section className="card">
+        <h3>Cambiar de móvil</h3>
+        <p className="note">Sin cuenta ni contraseña: descarga una copia con tus notas, tu repaso y tu grabación del día 1, y ábrela en el móvil nuevo.</p>
+        <div className="row">
+          <button className="btn ghost" onClick={() => void exportFile()}>
+            Descargar copia
+          </button>
+          <label className="btn ghost">
+            Abrir copia
+            <input type="file" accept=".loopdeck,application/json" hidden onChange={(e) => e.target.files?.[0] && void importFile(e.target.files[0])} />
+          </label>
+        </div>
+        {note && <p className="flag">{note}</p>}
+      </section>
     </>
   );
 }

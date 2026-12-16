@@ -190,6 +190,7 @@ export default function ScoreCard({ a, lessonTitle }: { a: Attempt & { take?: st
         </button>
       </div>
       {a.pitch && a.pitch.take.length > 4 && <PitchCurve take={a.pitch.take} model={a.pitch.model} movement={a.pitch.movement} />}
+      {a.pillars && <Pillars p={a.pillars} tune={a.tune} />}
       {a.scores.rhythm === null && <p className="note">Ritmo: se mide cuando la lección tiene la grabación del modelo.</p>}
       <p className="note">Nota calculada en tu móvil a partir de las palabras, la fluidez y el ritmo. No es un análisis de fonemas.</p>
       {raw && <pre>{JSON.stringify({ ...a, take: undefined, model: undefined }, null, 2)}</pre>}
@@ -239,3 +240,34 @@ function PitchCurve({ take, model, movement }: { take: (number | null)[]; model:
     </div>
   );
 }
+
+const TUNE_ES = { fall: "baja", rise: "sube", "fall-rise": "baja y sube", flat: "plana" } as const;
+
+/** The four parts of pronunciation, as estimated on the phone (lib/pillars.ts). */
+function Pillars({ p, tune }: { p: NonNullable<Attempt["pillars"]>; tune?: Attempt["tune"] }) {
+  const rows: [string, number | null][] = [
+    ["Sonidos", p.sound],
+    ["Unión (London glue)", p.connected],
+    ["Ritmo", p.rhythm],
+    ["Entonación", p.tune],
+  ];
+  return (
+    <div>
+      <div className="pillars">
+        {rows.map(([label, v]) => (
+          <div key={label}>
+            {label} <strong>{v === null ? "—" : `${v}%`}</strong>
+            <i>
+              <b style={{ width: `${v ?? 0}%` }} />
+            </i>
+          </div>
+        ))}
+      </div>
+      <p className="note">
+        Estimado en tu móvil, a partir de las palabras, el tiempo y la voz (no es un análisis de fonemas).
+        {tune?.heard ? ` Tu final: ${TUNE_ES[tune.heard]}${tune.wanted ? `; aquí pedía: ${TUNE_ES[tune.wanted]}` : ""}.` : ""}
+      </p>
+    </div>
+  );
+}
+

@@ -5,7 +5,10 @@ export function checkLesson(x: unknown): { lesson: Lesson } | { error: string } 
   const l = x as Lesson;
   if (!l || typeof l !== "object") return { error: "Not a lesson" };
   if (!/^[a-z0-9-]{1,20}$/.test(String(l.id))) return { error: "id: lowercase letters, numbers and dashes" };
-  if (!Number.isInteger(l.module) || l.module < 1 || l.module > 50) return { error: "module: a number from 1" };
+  // Labs and checks sit outside the numbered modules (module 0).
+  const loose = l.track === "lab" || l.track === "check";
+  if (!Number.isInteger(l.module) || l.module < (loose ? 0 : 1) || l.module > 50) return { error: "module: a number from 1" };
+  if (l.track !== undefined && !["core", "grammar", "lab", "check"].includes(l.track)) return { error: "track: core, grammar, lab or check" };
   for (const k of ["title", "titleEs", "goalEs"] as const) if (typeof l[k] !== "string" || !l[k].trim()) return { error: `${k} is missing` };
   if (!Array.isArray(l.segments) || !l.segments.length || l.segments.length > 200) return { error: "segments: 1 to 200" };
   const ids = new Set<string>();
@@ -19,7 +22,11 @@ export function checkLesson(x: unknown): { lesson: Lesson } | { error: string } 
     if (s.kind === "xray" && (!s.fast || !s.slow || !s.full || !s.es)) return { error: `${at}: xray needs fast, slow, full and es` };
     if (s.kind === "recall" && !(s.count >= 1 && s.count <= 6)) return { error: `${at}: recall count 1–6` };
     if (s.kind === "street" && (!s.line?.trim() || !s.hintEs?.trim() || !s.answers?.length || !Array.isArray(s.keys) || !s.good?.trim() || !s.retry?.trim())) return { error: `${at}: street needs line, hintEs, answers, keys, good and retry` };
-    if (!["say", "prompt", "rhythm", "xray", "recall", "street"].includes(s.kind)) return { error: `${at}: unknown kind` };
+    if (s.kind === "decode" && (!s.fast?.trim() || !Array.isArray(s.answers) || !s.answers.length || !s.es?.trim() || !Array.isArray(s.tags))) return { error: `${at}: decode needs fast, answers, es and tags` };
+    if (s.kind === "prompt" && s.grow && (!Array.isArray(s.grow) || s.grow.some((g) => !g.es?.trim() || !Array.isArray(g.answers) || !g.answers.length))) return { error: `${at}: each grow step needs es and answers` };
+    if (s.kind === "prompt" && s.twist && (!s.twist.es?.trim() || !Array.isArray(s.twist.answers) || !s.twist.answers.length)) return { error: `${at}: twist needs es and answers` };
+    if (s.kind === "prompt" && s.tune && !["fall", "rise", "fall-rise"].includes(s.tune)) return { error: `${at}: tune is fall, rise or fall-rise` };
+    if (!["say", "prompt", "rhythm", "xray", "recall", "street", "decode"].includes(s.kind)) return { error: `${at}: unknown kind` };
   }
   return { lesson: { ...l, minutes: Number(l.minutes) || 15 } };
 }
@@ -36,7 +43,19 @@ export function recordable(l: Lesson): { id: string; voice: string; lang: string
       out.push({ id: s.id, voice: "a", lang: "en", text: clear.text });
       const street = s.answers.find((a) => a.street);
       if (street) out.push({ id: `${s.id}.lon`, voice: "a", lang: "en", text: street.text });
+      for (const [k, g] of (s.grow || []).entries()) {
+        const id = `${s.id}.g${k + 1}`;
+        out.push({ id: `${id}.q`, voice: "guide", lang: "es", text: g.es }, { id, voice: "a", lang: "en", text: g.answers[0]!.text });
+        const lon = g.answers.find((a) => a.street);
+        if (lon) out.push({ id: `${id}.lon`, voice: "a", lang: "en", text: lon.text });
+      }
+      if (s.twist) {
+        out.push({ id: `${s.id}.t.q`, voice: "guide", lang: "es", text: s.twist.es }, { id: `${s.id}.t`, voice: "a", lang: "en", text: s.twist.answers[0]!.text });
+        const lon = s.twist.answers.find((a) => a.street);
+        if (lon) out.push({ id: `${s.id}.t.lon`, voice: "a", lang: "en", text: lon.text });
+      }
     }
+    if (s.kind === "decode") out.push({ id: s.id, voice: "local", lang: "en", text: s.fast }, { id: `${s.id}.plain`, voice: "a", lang: "en", text: s.answers[0]!.text }, { id: `${s.id}.es`, voice: "guide", lang: "es", text: `Quiere decir: ${s.es}` });
     if (s.kind === "rhythm") out.push({ id: s.id, voice: "a", lang: "en", text: s.chunk.toLowerCase() });
     if (s.kind === "xray") out.push({ id: `${s.id}.fast`, voice: "a", lang: "en", text: s.full });
     if (s.kind === "street") out.push({ id: s.id, voice: "local", lang: "en", text: s.line }, { id: `${s.id}.retry`, voice: "local", lang: "en", text: s.retry }, { id: `${s.id}.good`, voice: "local", lang: "en", text: s.good });

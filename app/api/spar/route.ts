@@ -1,0 +1,45 @@
+import { NextResponse } from "next/server";
+import { checkSpar, mateMessages, mateSystem, MAX_TURNS } from "@/lib/mate";
+import { jsonOf } from "@/lib/draft";
+
+export const maxDuration = 60;
+
+// A rough brake per server instance: 120 replies an hour from one address. Not a guarantee; the key's own limits are.
+const seen = new Map<string, number[]>();
+function tooMany(ip: string): boolean {
+  const now = Date.now();
+  const recent = (seen.get(ip) || []).filter((t) => now - t < 3_600_000);
+  recent.push(now);
+  seen.set(ip, recent);
+  if (seen.size > 5000) seen.clear();
+  return recent.length > 120;
+}
+
+/**
+ * One London Mate reply. Receives only the scene and the text of the conversation; stores nothing, logs nothing.
+ * Off unless ANTHROPIC_API_KEY is set and MATE_ON is "1".
+ */
+export async function POST(req: Request) {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key || process.env.MATE_ON !== "1") return NextResponse.json({ error: "London Mate isn't switched on yet." }, { status: 503 });
+  if (tooMany(req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "?")) return NextResponse.json({ error: "Too many in a short time. Try again in a while." }, { status: 429 });
+  const checked = checkSpar(await req.json().catch(() => null));
+  if ("error" in checked) return NextResponse.json({ error: checked.error }, { status: 400 });
+  const mine = checked.turns.filter((t) => t.who === "me").length;
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
+    body: JSON.stringify({ model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5", max_tokens: 400, system: mateSystem(checked.scene) + (mine >= MAX_TURNS ? "\nThis is the last turn: say goodbye and set done to true." : ""), messages: mateMessages(checked.turns) }),
+  });
+  if (!r.ok) return NextResponse.json({ error: `No reply (${r.status}).` }, { status: 502 });
+  const j = (await r.json()) as { content?: { type: string; text?: string }[] };
+  const text = (j.content || []).filter((c) => c.type === "text").map((c) => c.text || "").join("");
+  const out = jsonOf(text) as { reply?: string; tipEs?: string; stage?: string; done?: boolean } | null;
+  const reply = (out?.reply || text).trim().slice(0, 400);
+  return NextResponse.json({ reply, tipEs: (out?.tipEs || "").slice(0, 200), stage: out?.stage || "", done: !!out?.done || mine >= MAX_TURNS });
+}
+
+/** Whether it's switched on, for the page. */
+export async function GET() {
+  return NextResponse.json({ on: !!process.env.ANTHROPIC_API_KEY && process.env.MATE_ON === "1" });
+}

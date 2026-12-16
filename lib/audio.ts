@@ -6,10 +6,21 @@
  */
 import type { Flavour, Lang, Voice } from "./types";
 
+/*
+ * One audio context for the whole visit, never torn down: the chime, the beat, the bed and the mic all share it. iOS
+ * suspends it ("interrupted") for a call, a notification or the lock screen; it is resumed when the page comes back.
+ */
 let ctx: AudioContext | null = null;
 export function audioCtx(): AudioContext {
-  if (!ctx) ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
-  if (ctx.state === "suspended") void ctx.resume();
+  if (!ctx) {
+    ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+    const wake = () => {
+      if (ctx && ctx.state !== "running" && ctx.state !== "closed") void ctx.resume().catch(() => {});
+    };
+    ctx.addEventListener("statechange", wake);
+    document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && wake());
+  }
+  if (ctx.state !== "running") void ctx.resume().catch(() => {});
   return ctx;
 }
 
@@ -94,11 +105,17 @@ export function chime(): void {
   });
 }
 
-/** A soft rim-click on every beat, louder on the stressed ones: the groove the stressed syllables land on. */
-export function beat(o: { bpm: number; beats: number; strong: number[]; signal: AbortSignal }): Promise<void> {
+/**
+ * A soft rim-click on every beat, louder on the stressed ones: the groove the stressed syllables land on. `onTimes` gets
+ * when each beat will be heard, on the performance.now() clock (output latency included), for the beat-grid scorer.
+ */
+export function beat(o: { bpm: number; beats: number; strong: number[]; signal: AbortSignal; onTimes?: (ms: number[]) => void }): Promise<void> {
   const c = audioCtx();
   const step = 60 / o.bpm;
   const t0 = c.currentTime + 0.1;
+  const lat = ((c as AudioContext & { outputLatency?: number }).outputLatency || c.baseLatency || 0) * 1000;
+  const perf0 = performance.now() + (t0 - c.currentTime) * 1000 + lat;
+  o.onTimes?.(Array.from({ length: o.beats }, (_, k) => perf0 + k * step * 1000));
   for (let k = 0; k < o.beats; k++) {
     const t = t0 + k * step;
     const n = c.createBufferSource();
@@ -118,7 +135,15 @@ export function beat(o: { bpm: number; beats: number; strong: number[]; signal: 
 }
 
 export type Bed = "studio" | "cafe" | "tube";
-let bed: { stop: () => void } | null = null;
+let bed: { stop: () => void; gain: GainNode; level: number } | null = null;
+
+/** While the mic is open, the bed drops to a quarter (gently, without stopping it), then comes back. */
+export function duckBed(down: boolean): void {
+  if (!bed || !ctx) return;
+  const t = ctx.currentTime;
+  bed.gain.gain.cancelScheduledValues(t);
+  bed.gain.gain.setTargetAtTime(down ? bed.level * 0.25 : bed.level, t, 0.15);
+}
 
 /** The background: none, a café murmur, or a Tube platform rumble. Made from filtered noise with a slow swell. */
 export function setBed(kind: Bed, level = 0.12): void {
@@ -150,10 +175,13 @@ export function setBed(kind: Bed, level = 0.12): void {
   lfo.frequency.value = kind === "cafe" ? 0.35 : 0.06;
   lg.gain.value = level * 0.6;
   lfo.connect(lg).connect(g.gain);
-  src.connect(f).connect(g).connect(c.destination);
+  // A separate gain for ducking, after the swell, so lowering it never fights the slow swell.
+  const duck = c.createGain();
+  duck.gain.value = 1;
+  src.connect(f).connect(g).connect(duck).connect(c.destination);
   src.start();
   lfo.start();
-  bed = { stop: () => (src.stop(), lfo.stop()) };
+  bed = { stop: () => (src.stop(), lfo.stop()), gain: duck, level: 1 };
 }
 
 /** The loudness envelope of a recorded stem, for comparing the learner's rhythm with it. */

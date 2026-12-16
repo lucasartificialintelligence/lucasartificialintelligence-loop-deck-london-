@@ -31,3 +31,26 @@ export const CURRICULUM: ModuleOutline[] = [
   { n: 11, title: "Telling a story", titleEs: "Contar una historia", canSay: ["So I was…", "and then…", "anyway…"], london: ["'I was like'", "linking chains", "story stress"], habit: "Even rhythm in long sentences", scene: "After the match" },
   { n: 12, title: "Street simulation: a night out", titleEs: "Simulación: una noche por Londres", canSay: ["The whole course, in a real conversation"], london: ["pub round etiquette", "banter", "goodbyes"], habit: "All of it, at street speed", scene: "A pub in Brixton, branching", street: true },
 ];
+
+/**
+ * Track B, sentence architecture by ear (modules 13–24): how English sentences snap together, so learners aren't stuck
+ * with set phrases. No grammar words in the audio: every structure is heard, contrasted and grown out loud. Drafted with
+ * the studio's AI button from these outlines, then checked and recorded.
+ */
+export const GRAMMAR_TRACK: ModuleOutline[] = [
+  { n: 13, title: "Because, so, but", titleEs: "Porque, así que, pero", canSay: ["…because…", "…so…", "…but…", "Three ideas in one breath"], london: ["'cos", "so → s'", "linking across the connector"], habit: "Four-word sentences with long gaps between them", scene: "Explaining why you're late" },
+  { n: 14, title: "Although, even though, unless", titleEs: "Aunque, a menos que", canSay: ["although…", "even though…", "unless…", "while…"], london: ["though → tho", "stress on the surprise", "falling tune on the main idea"], habit: "Using 'but' for everything", scene: "Choosing a flat" },
+  { n: 15, title: "So that, in case, as long as", titleEs: "Para que, por si, mientras", canSay: ["…so that…", "…in case…", "…as long as…"], london: ["in case → incase", "as long as → slongas", "weak 'that'"], habit: "Translating 'para que' word for word", scene: "Packing for a weekend" },
+  { n: 16, title: "Do you…? Did you…? Have you…?", titleEs: "Preguntas que dan la vuelta", canSay: ["Do you…?", "Did you…?", "Have you…?", "Where did you…?"], london: ["d'you", "didja", "'ave you"], habit: "Asking with statement order and a rising voice", scene: "Meeting a flatmate's friends" },
+  { n: 17, title: "Aren't you coming?", titleEs: "¿No vienes?", canSay: ["Aren't you…?", "Didn't you…?", "Don't you…?"], london: ["aren'tcha", "didn'tcha", "surprised rise"], habit: "Answering 'yes' when you mean 'no'", scene: "Friday plans falling apart" },
+  { n: 18, title: "Isn't it? Don't they? Innit?", titleEs: "¿Verdad?", canSay: ["…isn't it?", "…don't they?", "…haven't you?", "…innit"], london: ["falling tag (agreeing)", "rising tag (checking)", "innit"], habit: "Saying 'no?' or 'right?' after everything", scene: "Small talk about the weather" },
+  { n: 19, title: "I work / I'm working", titleEs: "Siempre o ahora mismo", canSay: ["I work…", "I'm working…", "I'm meeting her at six (a plan)"], london: ["'m working", "-ing linking", "stress on the time word"], habit: "Present simple for right now", scene: "Shift work and weekend plans" },
+  { n: 20, title: "I went / I've been", titleEs: "Terminado o todavía importa", canSay: ["I went… (when)", "I've been… (no when)", "I've just…", "I haven't… yet"], london: ["I've → Iv", "just", "yet at the end"], habit: "Past simple with no time, perfect with a time", scene: "Catching up after a holiday" },
+  { n: 21, title: "I used to… / I'm used to…", titleEs: "Antes sí… / Estoy acostumbrado", canSay: ["I used to…", "I didn't use to…", "I'm used to…", "I'm getting used to…"], london: ["used to → yoosta", "getting → ge'in", "schwa in 'to'"], habit: "'I'm used to' for past habits", scene: "Life before and after moving" },
+  { n: 22, title: "Pick up, drop off, turn up", titleEs: "Verbos con partícula en movimiento", canSay: ["pick up", "drop off", "turn up", "get on / get off"], london: ["pick it up → pickitup", "stress on the particle", "glottal t in 'get off'"], habit: "Looking for one long verb instead", scene: "Lifts, parcels and buses" },
+  { n: 23, title: "Sort out, catch up, get on with", titleEs: "Arreglar, ponerse al día, seguir con", canSay: ["sort it out", "catch up", "get on with", "hold on"], london: ["sorted", "hold on → 'old on", "linking consonant to vowel"], habit: "Putting the object in the wrong place", scene: "A busy day at work" },
+  { n: 24, title: "Street simulation: the flat viewing", titleEs: "Simulación: visitando un piso", canSay: ["Everything from 13–23, in a real viewing"], london: ["estate-agent speed", "polite pushing back", "fall-rise"], habit: "Agreeing to everything to avoid a gap", scene: "A flat in Peckham, branching", street: true },
+];
+
+/** Every module the studio can draft: the core twelve and Track B. */
+export const ALL_OUTLINES: ModuleOutline[] = [...CURRICULUM, ...GRAMMAR_TRACK];

@@ -44,11 +44,47 @@ you answer out loud, the phone scores it and says one thing back. No notes, no r
 - **Studio insights** (`/studio/insights`): the hardest lines, from shared scores.
 - **AI drafting in the studio** (needs `ANTHROPIC_API_KEY`): drafts a module's lesson into the editor; never publishes.
 
+## Added from the second round of reviews
+
+- **Lessons 5–8** in full: It's worth it (flatsharing), Have you ever…? (Camden), Could you / Would you mind…? (the
+  letting agent, with the polite fall-rise), and the Tube-delay street simulation at King's Cross, over the platform bed.
+- **Hands-free on phones**: one mic stream and one audio context for the whole lesson (iOS stops dropping to the earpiece
+  or losing Bluetooth after the first answer), the bed ducks while you speak, "otra vez" / "again" or silence replays the
+  prompt once without counting against you, earphone double-tap = I'm ready, triple-tap = this segment again.
+- **Beat-grid rhythm** (`lib/rhythm.ts`): the stressed syllables are timed against the clicks (±120 ms), with "you rushed
+  'call'" / "came in late" feedback. Works on every drill, recorded or not.
+- **Four pronunciation pillars** on the score card (sound, London glue, rhythm, tune), with the end-of-line tune
+  (fall / rise / fall-rise) heard and coached where a line asks for one. Estimates on the phone, labelled as such.
+- **Grow the sentence** (`grow` on a prompt), **recall twists** (a sibling sentence comes back, not the same one), and
+  **decode** segments ("what did the Londoner just say?"). `lib/sentence-builder.ts` builds grow steps, tense contrasts
+  and habit-trap gauntlets from small tables.
+- **Placement check** (six spoken prompts → start at module 1, 5 or 9), **street tests 1 and 2**, and the **readiness
+  radar** in Mi progreso (understanding the street, rhythm and flow, Spanish-habit control, reacting in the street).
+- **Seven labs** (Track C): habit traps, what did you just hear?, street-noise survival, the five times, schwa, the
+  London t, th. **Track B** outlined (modules 13–24), with module 13 (because / so / but) written. All on `/practice`.
+- **Studio**: voice tabs (record only Ana's lines, say), a live level meter that flashes on clipping, every take trimmed
+  and levelled to −20 dBFS as a 24 kHz WAV before upload, and continuous mode (space bar = next unrecorded line).
+- **Backup file** in Mi progreso: scores, recall and the Day 1 recording in one `.loopdeck` file to open on a new phone.
+- **London Mate** (`/mate`): free conversation with an AI Londoner in four scenes, with a Spanish tip per answer. Only the
+  text heard is sent, after the learner agrees; nothing stored. Off until `ANTHROPIC_API_KEY` and `MATE_ON=1` are set.
+
+## Before sharing a lesson publicly: the phone test
+
+Run once on mobile data (not Wi-Fi), with Bluetooth earphones, in Chrome on Android and Safari on iOS:
+
+1. Start Lesson 1, lock the screen, answer three prompts hands-free. The voice stays in the earphones; the lock-screen
+   controls stay; double-tap skips the thinking pause.
+2. Halfway through, switch on airplane mode: lessons and recorded lines already played keep going from the cache.
+3. Score 85% or more and share the card and the video to WhatsApp: the text is readable and the video plays.
+4. Say "otra vez" during a prompt: the prompt repeats and nothing is added to the recall queue.
+
 ## Not in this version (on purpose)
 
 - Payments (Stripe) and paid pronunciation scoring (Speechace): off. `/api/score` returns 501 until a key is set and the
   integration is written against their current documentation.
 - Voice cloning, WhatsApp bot.
+- Checkpoint 3 and modules 9–12, 14–24: outlined; drafted with the studio's AI button, then checked and recorded.
+- A 6-word recovery phrase for progress: it would need a server copy. The backup file does the same with nothing stored.
 
 ## Run it
 

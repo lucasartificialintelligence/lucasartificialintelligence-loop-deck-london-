@@ -12,11 +12,53 @@ type Rec = { lang: string; interimResults: boolean; continuous: boolean; maxAlte
 
 export const canRecognise = () => typeof window !== "undefined" && !!((window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition);
 
-export type Heard = { text: string; ms: number; samples: Float32Array; rate: number; recognised: boolean; blob: Blob | null; pitch: number[] };
+export type Heard = {
+  text: string;
+  ms: number;
+  samples: Float32Array;
+  rate: number;
+  recognised: boolean;
+  blob: Blob | null;
+  pitch: number[];
+  /** Loudness 50 times a second from the moment the window opened (performance.now() = startedAt), for beat timing. */
+  levels: number[];
+  startedAt: number;
+  /** How many of those frames had a voice in them: almost none means the learner said nothing. */
+  voiced: number;
+};
 
-/** Open the mic for up to `ms`; stop early after 1.2 s of silence once something has been said. */
-export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: boolean }): Promise<Heard> {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+/*
+ * One mic stream for the whole lesson. Opening and closing the mic on every prompt makes iOS switch its audio session
+ * back and forth, which drops the volume, moves the sound to the earpiece, or loses Bluetooth earphones and the
+ * lock-screen controls after the first answer. Kept open while the lesson plays; released on pause and at the end.
+ */
+let mic: MediaStream | null = null;
+async function micStream(): Promise<MediaStream> {
+  if (mic && mic.getAudioTracks().some((t) => t.readyState === "live")) return mic;
+  mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  return mic;
+}
+export function releaseMic(): void {
+  mic?.getTracks().forEach((t) => t.stop());
+  mic = null;
+}
+
+/** Tell iOS (Safari 16.4+) this is a play-and-record app while a lesson runs, and plain playback otherwise. */
+export function audioSession(kind: "play-and-record" | "playback"): void {
+  const n = navigator as unknown as { audioSession?: { type: string } };
+  try {
+    if (n.audioSession) n.audioSession.type = kind;
+  } catch {
+    /* older browsers: nothing to set */
+  }
+}
+
+/**
+ * Open the mic for up to `ms`. It stops early after 1.2 s of silence once something has been said (unless `hold`), or
+ * at once when `done` fires (the earphone "I'm ready" button).
+ */
+export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: boolean; done?: AbortSignal; hold?: boolean }): Promise<Heard> {
+  const stream = await micStream();
   const c = audioCtx();
   const src = c.createMediaStreamSource(stream);
   const an = c.createAnalyser();
@@ -55,7 +97,7 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
   let quiet = 0;
   await new Promise<void>((res) => {
     const tick = () => {
-      if (o.signal.aborted) return res();
+      if (o.signal.aborted || o.done?.aborted) return res();
       an.getFloatTimeDomainData(frame);
       let s = 0;
       for (const v of frame) s += v * v;
@@ -68,7 +110,7 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
         quiet = 0;
       } else quiet++;
       const elapsed = performance.now() - started;
-      if (elapsed > o.ms || (spoke > 10 && quiet > 60)) return res();
+      if (elapsed > o.ms || (!o.hold && spoke > 10 && quiet > 60)) return res();
       setTimeout(tick, 20);
     };
     tick();
@@ -77,9 +119,9 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
   mr?.stop();
   // Recognition results arrive just after stop.
   await new Promise((r) => setTimeout(r, 450));
-  stream.getTracks().forEach((t) => t.stop());
+  src.disconnect();
   const samples = new Float32Array(levels.length * 4);
   // Expand the levels into a small signal envelopeOf can read at 200 "samples" a second.
   levels.forEach((v, i) => samples.fill(v, i * 4, i * 4 + 4));
-  return { text, ms: performance.now() - started, samples, rate: 200, recognised: !!rec, pitch, blob: chunks.length ? new Blob(chunks, { type: chunks[0]!.type }) : null };
+  return { text, ms: performance.now() - started, samples, rate: 200, recognised: !!rec, pitch, levels, startedAt: started, voiced: spoke, blob: chunks.length ? new Blob(chunks, { type: chunks[0]!.type }) : null };
 }
