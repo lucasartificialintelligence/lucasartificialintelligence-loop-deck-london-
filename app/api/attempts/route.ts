@@ -13,8 +13,9 @@ export async function POST(req: Request) {
   if (!db) return NextResponse.json({ ok: true, stored: false });
   const flags = Array.isArray(b.flags) ? b.flags.slice(0, 6).map((f) => ({ tag: String(f.tag).slice(0, 20) })) : [];
   const kind = typeof b.kind === "string" && /^[a-z-]{1,20}$/.test(b.kind) ? b.kind : null;
-  let { error } = await db.from("attempts").insert({ device_id: b.device, lesson_id: b.lessonId, segment_id: b.segmentId, scores: b.scores, timing: b.timing, flags, kind });
+  const row = { device_id: b.device, lesson_id: b.lessonId, segment_id: b.segmentId, scores: b.scores, timing: b.timing, flags };
+  const first = await db.from("attempts").insert({ ...row, kind });
   // A database from before the kind column: store without it.
-  if (error && /kind/.test(error.message)) ({ error } = await db.from("attempts").insert({ device_id: b.device, lesson_id: b.lessonId, segment_id: b.segmentId, scores: b.scores, timing: b.timing, flags }));
+  const { error } = first.error && /kind/.test(first.error.message) ? await db.from("attempts").insert(row) : first;
   return NextResponse.json({ ok: !error, stored: !error });
 }
