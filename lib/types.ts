@@ -72,6 +72,8 @@ export type PromptSegment = {
   tags: Tag[];
   /** A Student B mistake to hear corrected after it, if any. */
   mistake?: { said: string; fix: string };
+  /** More mistakes Diego can make here, one picked each time (the one matching the learner's weakest sound first). */
+  mistakes?: { said: string; fix: string; tag?: Tag }[];
   /** Grow the sentence: after the model answer, the same sentence made longer, step by step (Spanish cue → English). */
   grow?: { es: string; answers: Answer[] }[];
   /** Asked instead of the original when this prompt comes back in recall: a sibling, so it is built, not parroted. */
@@ -243,6 +245,8 @@ export type Attempt = {
   latencyMs?: number;
   /** A thinking-out-loud phrase the learner opened with ("let me think"), set aside before scoring. */
   staller?: string;
+  /** How sure the phone's recogniser was (0–1): low means the words shown may not be what was said. */
+  confidence?: number;
   /** The four parts of pronunciation, estimated on the phone (see lib/pillars.ts). Null where it can't be measured. */
   pillars?: { sound: number; connected: number; rhythm: number | null; tune: number | null };
   /** The tune heard at the end of the answer, and the one the line wanted. */

@@ -5,13 +5,16 @@
  *   again (under 60)   comes back in this same session, a few minutes later, and again tomorrow morning
  *   hard (60–74)       comes back in this session too, then in about a day
  *   good (75–89)       its gap grows (from 3 days)
- *   easy (90+)         its gap grows fast (from 7 days); a phrase that holds for two months leaves the queue
+ *   easy (90+)         its gap grows fast (from 7 days)
+ *
+ * A phrase graduates (leaves the queue) only when it holds for two months AND has been said at 80%+ on two different
+ * days: one lucky answer never retires it.
  *
  * Kept on the device (localStorage); nothing about the learner leaves it. Recall segments ask whatever is due.
  */
 import type { PromptSegment } from "./types";
 
-export type Due = { lessonId: string; prompt: PromptSegment; step?: 0 | 1 | 2; due: string; s?: number; d?: number; reps?: number; lapses?: number };
+export type Due = { lessonId: string; prompt: PromptSegment; step?: 0 | 1 | 2; due: string; s?: number; d?: number; reps?: number; lapses?: number; strongDays?: string[] };
 export type Grade = "again" | "hard" | "good" | "easy";
 const KEY = "loopdeck.recall.v1";
 const DAY = 86_400_000;
@@ -58,8 +61,10 @@ export function review(lessonId: string, prompt: PromptSegment, score: number, n
   const prev = q.find((x) => x.prompt.id === prompt.id) ?? null;
   const m = nextMemory(prev, g);
   const rest = q.filter((x) => x.prompt.id !== prompt.id);
-  const keep = m.s < MASTERED_DAYS;
-  const item: Due = { lessonId: prev?.lessonId ?? lessonId, prompt: prev?.prompt ?? prompt, due: addDays(now, m.s).toISOString(), s: m.s, d: m.d, reps: (prev?.reps ?? 0) + 1, lapses: (prev?.lapses ?? 0) + (g === "again" ? 1 : 0) };
+  const day = now.toISOString().slice(0, 10);
+  const strongDays = score >= 80 ? Array.from(new Set([...(prev?.strongDays ?? []), day])).slice(-5) : (prev?.strongDays ?? []);
+  const keep = m.s < MASTERED_DAYS || strongDays.length < 2;
+  const item: Due = { lessonId: prev?.lessonId ?? lessonId, prompt: prev?.prompt ?? prompt, due: addDays(now, Math.min(m.s, MASTERED_DAYS)).toISOString(), s: m.s, d: m.d, reps: (prev?.reps ?? 0) + 1, lapses: (prev?.lapses ?? 0) + (g === "again" ? 1 : 0), strongDays };
   const queue = keep ? [...rest, item] : rest;
   if (typeof localStorage !== "undefined") write(queue);
   return { queue, soon: g === "again" || g === "hard" };

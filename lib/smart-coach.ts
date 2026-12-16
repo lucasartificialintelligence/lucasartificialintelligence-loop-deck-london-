@@ -108,3 +108,66 @@ export function adaptPace(latencies: number[], windows: number[], factor: number
   const next = avg > 0.75 ? factor * 1.15 : avg < 0.25 ? factor * 0.92 : factor;
   return Math.round(Math.max(0.8, Math.min(1.6, next)) * 100) / 100;
 }
+
+/** The 60-second ear primer: three London reductions, full form then as said, a different three each day. */
+export const PRIMER: [string, string][] = [
+  ["want to", "wanna"],
+  ["going to", "gonna"],
+  ["got to", "gotta"],
+  ["what are you", "whatcha"],
+  ["do you want to", "d'you wanna"],
+  ["give me", "gimme"],
+  ["let me", "lemme"],
+  ["I don't know", "dunno"],
+  ["isn't it", "innit"],
+  ["did you", "didja"],
+];
+export function primerFor(day: Date): [string, string][] {
+  const d = Math.floor(day.getTime() / 86_400_000);
+  return [0, 1, 2].map((k) => PRIMER[(d * 3 + k) % PRIMER.length]!);
+}
+
+/** Back after five days or more away: time for a rust-shaker before new material. */
+export function daysAway(attempts: { at: string }[], now = new Date()): number {
+  if (!attempts.length) return 0;
+  const last = attempts.reduce((m, a) => (a.at > m ? a.at : m), attempts[0]!.at);
+  return Math.floor((now.getTime() - new Date(last).getTime()) / 86_400_000);
+}
+
+/**
+ * Before a street simulation (modules 4, 8, 12): the lines from the three modules before it whose latest score is under
+ * 75%, up to four, for a two-minute tune-up.
+ */
+export function tuneUp(attempts: (Attempt & { tags?: Tag[] })[], lessons: Lesson[], sim: Lesson, n = 4): PromptSegment[] {
+  if (![4, 8, 12].includes(sim.module) || (sim.track && sim.track !== "core")) return [];
+  const before = lessons.filter((l) => (!l.track || l.track === "core") && l.module < sim.module && l.module >= sim.module - 3);
+  const last = new Map<string, number>();
+  for (const a of attempts) last.set(`${a.lessonId}.${a.segmentId}`, a.scores.overall);
+  return before
+    .flatMap((l) => l.segments.filter((s): s is PromptSegment => s.kind === "prompt" && (last.get(`${l.id}.${s.id}`) ?? 100) < 75).map((s) => ({ ...s, id: `${l.id}.${s.id}`, grow: undefined, mistake: undefined, mistakes: undefined })))
+    .slice(0, n);
+}
+
+/** Every line, across the modules opened so far, that trains one sound: the 90-second drill for that habit. */
+export function drillAcross(tag: Tag, lessons: Lesson[], upTo: number, n = 8): PromptSegment[] {
+  return lessons
+    .filter((l) => (!l.track || l.track === "core") && l.module <= upTo)
+    .flatMap((l) => l.segments.filter((s): s is PromptSegment => s.kind === "prompt" && s.tags.includes(tag)).map((s) => ({ ...s, id: `${l.id}.${s.id}`, grow: undefined, mistakes: undefined })))
+    .slice(0, n);
+}
+
+/** Habits each Spanish to watch for from the start, before there is any history (the interference predictor). */
+export const DIALECT_WATCH: Record<"neutral" | "rioplatense" | "andean" | "caribbean" | "spain", Tag> = {
+  neutral: "e-before-s",
+  rioplatense: "diphthong",
+  andean: "e-before-s",
+  caribbean: "final-s",
+  spain: "schwa",
+};
+
+/** Tired: after 18 minutes, the last four answers average 15 points under the first four. */
+export function tired(scores: { at: number; score: number }[], startedAt: number, now = Date.now()): boolean {
+  if (now - startedAt < 18 * 60_000 || scores.length < 8) return false;
+  const avg = (xs: { score: number }[]) => xs.reduce((s, x) => s + x.score, 0) / xs.length;
+  return avg(scores.slice(0, 4)) - avg(scores.slice(-4)) >= 15;
+}

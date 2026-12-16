@@ -77,9 +77,14 @@ describe("smart spacing", () => {
     expect(review("l01", p, 50, t0, []).soon).toBe(true);
     let q = review("l01", p, 80, t0, []).queue;
     const gaps: number[] = [];
-    for (let k = 0; k < 8 && q.length; k++) {
+    // All on one day: it never graduates, however well it goes.
+    for (let k = 0; k < 8; k++) q = review("l01", p, 92, t0, q).queue;
+    expect(q).toHaveLength(1);
+    // On different days: the gap grows, and after two strong days and a long gap, it leaves.
+    q = review("l01", p, 80, t0, []).queue;
+    for (let k = 1; k < 10 && q.length; k++) {
       gaps.push(q[0]!.s!);
-      q = review("l01", p, 92, t0, q).queue;
+      q = review("l01", p, 92, new Date(t0.getTime() + k * 86_400_000), q).queue;
     }
     expect(gaps[1]!).toBeGreaterThan(gaps[0]!);
     expect(q).toEqual([]);

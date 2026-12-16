@@ -44,6 +44,10 @@ export const LESSON_01: Lesson = {
       think: 3.5,
       tags: ["wanna", "e-before-s"],
       mistake: { said: "I want to espeak", fix: "Speak. Sin la e delante. Empieza directamente con la s: sss-peak." },
+      mistakes: [
+        { said: "I want speak English", fix: "Falta el «to»: I want to speak. En Londres, rápido: I wanna speak.", tag: "wanna" },
+        { said: "I want to speak Spanish… no, English", fix: "¡Pasa! Pero fíjate: Spanish y English, la fuerza al principio: SPAN-ish, ENG-lish.", tag: "stress" },
+      ],
     },
     { id: "s07", kind: "say", voice: "guide", lang: "es", text: "En Londres, 'want to' casi siempre suena 'wanna'. Escucha a Ana." },
     { id: "s08", kind: "say", voice: "a", lang: "en", text: "I wanna speak. I wanna practise." },

@@ -92,3 +92,36 @@ export function tuneTip(heard: HeardTune | null, wanted: "fall" | "rise" | "fall
   if (!wanted || !heard || heard === wanted) return null;
   return TUNE_TIP[wanted];
 }
+
+/**
+ * Dynamic time warping: the learner's pitch curve stretched onto the model's timeline, point by point, so a slower or
+ * faster delivery still lines up rise for rise. Gaps (unvoiced) are carried through. Returns a curve the model's length.
+ */
+export function dtwAlign(model: (number | null)[], take: (number | null)[]): (number | null)[] {
+  const n = model.length;
+  const m = take.length;
+  if (n < 2 || m < 2) return take;
+  const v = (x: number | null) => (x === null ? 0 : x);
+  const cost = (i: number, j: number) => (model[i] === null || take[j] === null ? 1 : Math.abs(v(model[i]!) - v(take[j]!)));
+  const D: number[][] = Array.from({ length: n }, () => new Array<number>(m).fill(Infinity));
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < m; j++) {
+      const best = i === 0 && j === 0 ? 0 : Math.min(i ? D[i - 1]![j]! : Infinity, j ? D[i]![j - 1]! : Infinity, i && j ? D[i - 1]![j - 1]! : Infinity);
+      D[i]![j] = cost(i, j) + best;
+    }
+  // Walk back: for each model point, the take point it matched.
+  const out: (number | null)[] = new Array(n).fill(null);
+  let i = n - 1, j = m - 1;
+  while (i >= 0 && j >= 0) {
+    if (out[i] === null) out[i] = take[j]!;
+    if (i === 0) j--;
+    else if (j === 0) i--;
+    else {
+      const a = D[i - 1]![j - 1]!, b = D[i - 1]![j]!, c = D[i]![j - 1]!;
+      if (a <= b && a <= c) (i--, j--);
+      else if (b <= c) i--;
+      else j--;
+    }
+  }
+  return out;
+}

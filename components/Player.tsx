@@ -10,7 +10,7 @@ import { beat, chime, duckBed, envelopeOfUrl, playStem, setBed, sfx, speak, wait
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
 import { acousticFlags } from "@/lib/acoustic";
 import { SELF_GRADE, closer, envelopeMatch, envelopeOf, hasKeys, scoreAttempt, spokenFeedback, weakestSounds, words } from "@/lib/score";
-import { CARRY_ES, MISS_ES, RESET_ES, adaptPace, missSummary, warmUp } from "@/lib/smart-coach";
+import { CARRY_ES, DIALECT_WATCH, MISS_ES, RESET_ES, adaptPace, daysAway, drillAcross, missSummary, primerFor, tired, tuneUp, warmUp } from "@/lib/smart-coach";
 import { ALL_LESSONS } from "@/lib/lessons-list";
 import { contour, movement, shape, tuneOf, tuneTip } from "@/lib/pitch";
 import { beatFeedback, beatScore, stressContrast, stressedWords } from "@/lib/rhythm";
@@ -71,7 +71,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
       setLine(seg.lang === "es" ? { es: seg.text, who: seg.voice } : { en: seg.text, who: seg.voice });
       const stem = stems[seg.id];
       if (stem) await playStem(stem, { rate, signal, who: seg.voice });
-      else await speak(seg.text, { lang: seg.lang, voice: seg.voice, flavour: s.flavour, rate, signal });
+      // Breath groups marked "|" in a script become a short pause in the device voice.
+      else await speak(seg.text.replace(/\s*\|\s*/g, ", "), { lang: seg.lang, voice: seg.voice, flavour: s.flavour, rate, signal });
       await wait(250, signal);
     },
     [s.flavour, s.speed, stems],
@@ -82,9 +83,11 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   /** What hearing an answer came to: a scored attempt; null (nothing to score, or the self-grade card is up); or
    * "again" (the learner asked for the prompt again, or said nothing at all), which is never held against them. */
   /** again: say it again; slower: again, slowly; lost: "I don't know" / "what does that mean?", so build a bridge. */
-  type Cmd = "again" | "slower" | "lost";
+  type Cmd = "again" | "slower" | "lost" | "skip" | "save";
   type Heard = Scored | null | Cmd;
-  const isCmd = (x: Heard): x is Cmd => x === "again" || x === "slower" || x === "lost";
+  const isCmd = (x: Heard): x is Cmd => typeof x === "string";
+  const SKIP = /^(skip|next|salta|s[aá]ltala|siguiente|paso)\b/i;
+  const SAVE = /^(save this|save it|gu[aá]rda(la)?( esta)?|gu[aá]rdala)\b/i;
   const AGAIN = /^(again|repeat|one more time|sorry|pardon|what|otra vez|repite|rep[ií]telo|de nuevo|otra)\b/i;
   const SLOWER = /^(slower|slowly|more slowly|slow down|m[aá]s despacio|despacio|m[aá]s lento)\b/i;
   const LOST = /^(i don'?t know|dunno|no s[eé]|what does (that|it) mean|what does that mean|meaning|qu[eé] significa|no entiendo|no lo s[eé]|help|ayuda)\b/i;
@@ -95,6 +98,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   // Phrases missed in this session, asked again about three minutes later (once more, at most twice).
   const soonQueue = useRef<{ p: PromptSegment; at: number; times: number }[]>([]);
   const misses = useRef(0);
+  // This session: when it started, each score (for the mid-lesson review and the fatigue check), the run of 90s.
+  const session = useRef<{ start: number; scores: { at: number; score: number; id: string }[]; run90: number; sped: boolean; tiredSaid: boolean }>({ start: Date.now(), scores: [], run90: 0, sped: false, tiredSaid: false });
   const [shadow, setShadow] = useState(false);
 
   /** The thinking pause, which the earphones' "next" button ends early (I'm ready). */
@@ -144,6 +149,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         const said = h.text.trim();
         const n = said ? words(said).length : 0;
         if (said && n <= 5 && LOST.test(said)) return "lost";
+        if (said && n <= 3 && SKIP.test(said)) return "skip";
+        if (said && n <= 4 && SAVE.test(said)) return "save";
         if (said && n <= 3 && SLOWER.test(said)) return "slower";
         if (h.voiced < 10 || (said && n <= 3 && AGAIN.test(said))) return "again";
         // Pacing: how far into the thinking time the voice came in.
@@ -176,7 +183,12 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         misses.current = 0;
         const takeShape = shape(h.pitch);
         const heardTune = tuneOf(takeShape);
-        const scored = scoreAttempt({ lessonId: lesson.id, prompt: asPrompt, heard: said, ms: take.voicedMs || h.ms, pauses: take.pauses, rhythm });
+        // Every reading the recogniser offered (up to five), scored: the closest counts, so an accent isn't penalised
+        // for the recogniser's first guess.
+        const readings = h.alts.length ? h.alts : [said];
+        const scored = readings
+          .map((t) => scoreAttempt({ lessonId: lesson.id, prompt: asPrompt, heard: t, ms: take.voicedMs || h.ms, pauses: take.pauses, rhythm, speed: s.speed }))
+          .sort((x, y) => y.scores.overall - x.scores.overall)[0]!;
         // What the sound itself shows (espeak, a dropped -s), which the transcript may have tidied away.
         const heardFlags = acousticFlags({ target: scored.target, heard: said, levels: h.levels, zcr: h.zcr }).filter((f) => !scored.flags.some((x) => x.tag === f.tag));
         const base = { ...scored, flags: [...scored.flags, ...heardFlags] };
@@ -185,6 +197,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
           ...base,
           kind,
           ...(h.firstVoiceMs !== null ? { latencyMs: Math.round(h.firstVoiceMs) } : {}),
+          ...(h.confidence !== null ? { confidence: Math.round(h.confidence * 100) / 100 } : {}),
           pitch: { take: takeShape, model: modelShape, movement: mv },
           tune: { heard: heardTune, wanted: p.tune ?? null },
           pillars: pillars(base, { contrast: stressContrast(h.levels), heardTune, wanted: p.tune ?? null, movement: mv }),
@@ -206,6 +219,14 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         }
         setLast(a);
         setSelf(null);
+        session.current.scores.push({ at: Date.now(), score: a.scores.overall, id: p.id });
+        session.current.run90 = a.scores.overall >= 90 ? session.current.run90 + 1 : 0;
+        // Three 90s in a row: up to street speed, with a little less thinking time (undo in Ajustes).
+        if (session.current.run90 >= 3 && !session.current.sped && s.speed === 1) {
+          session.current.sped = true;
+          update({ speed: 1.15, pace: Math.max(0.8, Math.round((s.pace || 1) * 0.85 * 100) / 100) });
+          void sayLine({ id: "speedup", text: "Vas muy bien: subo a velocidad de calle. Si es mucho, vuelve a 1× en Ajustes.", lang: "es", voice: "guide" }, signal).catch(() => {});
+        }
         // The face smiles and lifts its brows when you nail one.
         if (a.scores.overall >= 85) {
           setMood("happy");
@@ -245,6 +266,15 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
       await sayLine({ id: `${p.id}.q`, text: p.es, lang: "es", voice: "guide" }, signal);
       chime();
       let got = await hear(p, signal, modelId, kind, queueAs);
+      // "Salta": straight to the model answer, no score.
+      if (got === "skip") return null;
+      // "Guarda esta": the phrase goes into the recall queue, then asked again.
+      if (got === "save") {
+        review(lesson.id, queueAs ?? { id: p.id, kind: "prompt", es: p.es, answers: p.answers, tags: p.tags, think: p.think }, 40);
+        await sayLine({ id: "saved", text: "Guardada para repasar. Venga, dila:", lang: "es", voice: "guide" }, signal);
+        chime();
+        got = await hear(p, signal, modelId, kind, queueAs);
+      }
       // Never left stranded: asked again, slower, or with the first words as a bridge. Once; then the model answer.
       if (isCmd(got)) {
         if (got === "lost") await bridge(p.answers[0]!.text, signal);
@@ -287,10 +317,14 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         await sayLine({ id: `reset.${weak}`, text: RESET_ES[weak]!, lang: "es", voice: "guide" }, signal).finally(() => setMouth(null));
       }
       const attempt = await ask({ ...p, es }, signal, p.id, "prompt", queueAs);
-      // Diego's mistake, and the Guide's correction.
-      if (p.mistake) {
-        await sayLine({ id: `${p.id}.b`, text: p.mistake.said, lang: "en", voice: "b" }, signal);
-        await sayLine({ id: `${p.id}.fix`, text: p.mistake.fix, lang: "es", voice: "guide" }, signal);
+      // Diego's mistake, and the Guide's correction. With several, the one matching the learner's weakest sound first,
+      // otherwise a different one each time. Off when the learner has turned Diego down (Ajustes).
+      const pool = [...(p.mistake ? [{ ...p.mistake, k: 0 }] : []), ...(p.mistakes || []).map((m, i) => ({ ...m, k: i + 1 }))];
+      if (pool.length && s.diego !== "solo") {
+        const pick = pool.find((m) => "tag" in m && m.tag && m.tag === weak) ?? pool[Math.floor(Math.random() * pool.length)]!;
+        const sfx = pick.k ? String(pick.k + 1) : "";
+        if (s.diego !== "quick") await sayLine({ id: `${p.id}.b${sfx}`, text: pick.said, lang: "en", voice: "b" }, signal);
+        await sayLine({ id: `${p.id}.fix${sfx}`, text: pick.fix, lang: "es", voice: "guide" }, signal);
       }
       // The model answer, then the London form if there is one.
       const clear = p.answers.find((a) => !a.street) || p.answers[0]!;
@@ -301,6 +335,31 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         await sayLine({ id: `${p.id}.lon`, text: street.text, lang: "en", voice: "a" }, signal);
       }
       await feedback(attempt, signal);
+      const target = clear.text;
+      const n = words(target).length;
+      // Backchaining: a long sentence that didn't come out is rebuilt from the end (…in a conversation → …more confidence
+      // in a conversation → the whole thing), each piece heard then said.
+      if (attempt && attempt.scores.overall < 60 && n >= 8) {
+        const w = target.replace(/[.?!]$/, "").split(/\s+/);
+        await sayLine({ id: "back.intro", text: "Vamos por el final, a trozos.", lang: "es", voice: "guide" }, signal);
+        for (const len of [3, Math.min(w.length - 1, 6), w.length]) {
+          const piece = w.slice(-len).join(" ");
+          const id = `${p.id}.k${len}`;
+          await sayLine({ id, text: piece, lang: "en", voice: "a" }, signal, 0.9);
+          chime();
+          await hear({ id, answers: [{ text: piece }], tags: p.tags, think: 1.5 + len * 0.3 }, signal, id, "rhythm");
+        }
+      }
+      // The struggle breaker: three misses in a row on this line (across sessions) gets one tip, the model slowed, and
+      // one more go.
+      const mine = loadAttempts().filter((x) => x.segmentId === p.id).slice(-3);
+      if (attempt && mine.length === 3 && mine.every((x) => x.scores.overall < 50)) {
+        const tip = attempt.flags[0]?.note ? null : p.tags.map((t) => RESET_ES[t]).find(Boolean);
+        await sayLine({ id: "struggle", text: tip ?? "Esta se te resiste. Escúchala despacio, y otra vez tú.", lang: "es", voice: "guide" }, signal);
+        await sayLine({ id: p.id, text: target, lang: "en", voice: "a" }, signal, 0.75);
+        chime();
+        await hear({ ...p, id: `${p.id}.s2` }, signal, p.id, "prompt", queueAs ?? p);
+      }
       // Grow the sentence: the same idea, longer, one step at a time.
       if (p.grow?.length) {
         await sayLine({ id: "grow.intro", text: "Ahora la hacemos crecer.", lang: "es", voice: "guide" }, signal);
@@ -314,7 +373,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         }
       }
     },
-    [ask, feedback, s.flavour, sayLine],
+    [ask, feedback, hear, s.diego, s.flavour, sayLine],
   );
 
   /** A street turn: the Londoner speaks, the learner answers in their own words, and it branches. */
@@ -336,6 +395,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         chime();
         first = await hear(g, signal, `${g.id}.good`, "street");
       }
+      if (first === "skip") return void (await sayLine({ id: `${g.id}.good`, text: g.good, lang: "en", voice: "local" }, signal));
       const got = isCmd(first) ? null : first;
       const ok = !isCmd(first) && (!got || (got.scores.overall >= 70 && hasKeys(got.heard, g.keys)));
       if (!ok) {
@@ -569,11 +629,13 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         case "shadow":
           return shadowDrill(seg, signal);
         case "xray":
+          // The speed ladder: street (1.15×), clear London (1×), peeled apart (0.75×), then street again.
           await sayLine({ id: `${seg.id}.fast`, text: seg.full, lang: "en", voice: "a" }, signal, 1.15);
+          await sayLine({ id: `${seg.id}.fast`, text: seg.full, lang: "en", voice: "a" }, signal, 1);
           await sayLine({ id: `${seg.id}.intro`, text: "Rayos X. Más despacio: así se juntan las palabras.", lang: "es", voice: "guide" }, signal);
           for (const [k, part] of seg.slow.split(/\s*–\s*/).entries()) {
             setLine({ en: seg.fast, es: seg.es });
-            await sayLine({ id: `${seg.id}.slow${k}`, text: part, lang: "en", voice: "a" }, signal, 0.8);
+            await sayLine({ id: `${seg.id}.slow${k}`, text: part, lang: "en", voice: "a" }, signal, 0.75);
             await wait(300, signal);
           }
           await sayLine({ id: `${seg.id}.means`, text: `Quiere decir: ${seg.es}`, lang: "es", voice: "guide" }, signal);
@@ -609,12 +671,38 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
     }
     void silence.current.play().catch(() => {});
     const history = loadAttempts();
-    weakTag.current = weakestSounds(history, 1)[0]?.tag ?? null;
+    // With no history yet, the habit this learner's Spanish most often brings (the interference predictor).
+    weakTag.current = weakestSounds(history, 1)[0]?.tag ?? DIALECT_WATCH[s.flavour];
+    if (from === 0) session.current = { start: Date.now(), scores: [], run90: 0, sped: false, tiredSaid: false };
+    const core = !lesson.track || lesson.track === "core";
     try {
       // The warm-up: two or three phrases from earlier lessons with the learner's weakest sound, not said for days.
       // The story so far: Ana and Diego, episode by episode.
       if (from === 0 && list === lesson.segments && lesson.episode) await sayLine({ id: "ep.before", text: lesson.episode.beforeEs, lang: "es", voice: "guide" }, c.signal);
       if (from === 0 && list === lesson.segments) {
+        // Back after five days or more: a rust-shaker from the recall queue before anything new.
+        if (daysAway(history) >= 5) {
+          const rust = dueNow(6).map((d) => d.prompt);
+          if (rust.length) {
+            await sayLine({ id: "rust", text: "Hace unos días que no practicas. Primero sacudimos el óxido: unas frases de antes.", lang: "es", voice: "guide" }, c.signal);
+            for (const p of rust) await prompt(p, c.signal, p);
+          }
+        }
+        // The 60-second ear primer: three London reductions, the full form then as it's said.
+        if (core && lesson.module >= 2) {
+          await sayLine({ id: "primer", text: "Calienta el oído: así se encogen las palabras en Londres.", lang: "es", voice: "guide" }, c.signal);
+          for (const [full, said] of primerFor(new Date())) {
+            setLine({ en: `${full} → ${said}` });
+            await sayLine({ id: `primer.${said}`, text: full, lang: "en", voice: "a" }, c.signal, 1);
+            await sayLine({ id: `primer.${said}.lon`, text: said, lang: "en", voice: "local" }, c.signal, 1.15);
+          }
+        }
+        // Before a street simulation: the weak lines from the three modules before it.
+        const tune = tuneUp(history, ALL_LESSONS, lesson);
+        if (tune.length) {
+          await sayLine({ id: "tuneup", text: "Antes de salir a la calle, afinamos lo que más te costó.", lang: "es", voice: "guide" }, c.signal);
+          for (const p of tune) await prompt(p, c.signal, p);
+        }
         const wu = warmUp(history, ALL_LESSONS, lesson);
         if (wu.length) {
           await sayLine({ id: "warmup", text: "Calentamiento: unas frases de antes, para despertar la boca.", lang: "es", voice: "guide" }, c.signal);
@@ -627,6 +715,20 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         setI(k);
         onSegment?.(list[k]!.id);
         await play(list[k]!, c.signal);
+        // Halfway: the lines from the first half that didn't land, once more, before new blocks go on top.
+        if (list === lesson.segments && k === Math.floor(list.length / 2)) {
+          const weakIds = new Set(session.current.scores.filter((x) => x.score < 75).map((x) => x.id));
+          const again = list.slice(0, k).filter((x): x is PromptSegment => x.kind === "prompt" && weakIds.has(x.id)).slice(0, 2);
+          if (again.length) {
+            await sayLine({ id: "midreview", text: "Mitad de la lección. Repasamos lo que no salió.", lang: "es", voice: "guide" }, c.signal);
+            for (const p of again) await prompt({ ...p, grow: undefined }, c.signal, p);
+          }
+        }
+        // Tiredness: after 18 minutes, if the scores have dropped, offer to stop (it's all saved).
+        if (!session.current.tiredSaid && tired(session.current.scores, session.current.start)) {
+          session.current.tiredSaid = true;
+          await sayLine({ id: "tired", text: "Llevas un buen rato y se nota el cansancio. Puedes parar aquí cuando quieras: está todo guardado.", lang: "es", voice: "guide" }, c.signal);
+        }
         // A phrase missed a few minutes ago, back inside the same walk.
         const back = soonQueue.current.find((x) => x.at <= Date.now() && x.times < 2);
         if (back && list[k]!.kind !== "say") {
@@ -691,7 +793,11 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   useEffect(() => () => ctrl.current?.abort(), []);
 
   const weakest = status === "done" ? weakestSounds(loadAttempts().filter((a) => a.lessonId === lesson.id)) : [];
-  const drillList = (t: Tag): Segment[] => lesson.segments.filter((x): x is PromptSegment => x.kind === "prompt" && x.tags.includes(t)).slice(0, 5);
+  // The 90-second drill for a sound: every line that trains it across the modules opened so far (or this lesson's).
+  const drillList = (t: Tag): Segment[] => {
+    const across = !lesson.track || lesson.track === "core" ? drillAcross(t, ALL_LESSONS, lesson.module) : [];
+    return across.length ? across : lesson.segments.filter((x): x is PromptSegment => x.kind === "prompt" && x.tags.includes(t)).slice(0, 5);
+  };
   const pct = Math.round((i / Math.max(1, lesson.segments.length - 1)) * 100);
 
   return (

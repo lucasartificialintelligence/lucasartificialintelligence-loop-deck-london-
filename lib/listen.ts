@@ -8,7 +8,8 @@
 import { audioCtx, emitMic } from "./audio";
 import { pitchOf } from "./pitch";
 
-type Rec = { lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
+type Alt = { transcript: string; confidence?: number };
+type Rec = { lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<Alt>> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error?: string }) => void) | null };
 
 export const canRecognise = () => typeof window !== "undefined" && !!((window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition);
 
@@ -29,6 +30,12 @@ export type Heard = {
   firstVoiceMs: number | null;
   /** How often the signal crosses zero in each frame (0–1), beside `levels`: hissy sounds (s, sh, f) are high, vowels low. */
   zcr: number[];
+  /** Up to five readings of what was said (the recogniser's alternatives), best first; scoring takes the closest. */
+  alts: string[];
+  /** How sure the recogniser was of the first reading (0–1), when it says. */
+  confidence: number | null;
+  /** The recogniser's error, if any ("no-speech", "not-allowed", "audio-capture", "network"…), for help and diagnosis. */
+  error: string | null;
 };
 
 /*
@@ -79,17 +86,26 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
   mr?.start();
 
   let text = "";
+  let alts: string[] = [];
+  let confidence: number | null = null;
+  let recError: string | null = null;
   const R = ((window as unknown as { SpeechRecognition?: new () => Rec }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: new () => Rec }).webkitSpeechRecognition) as (new () => Rec) | undefined;
   const rec = R ? new R() : null;
   if (rec) {
     rec.lang = "en-GB";
     rec.interimResults = false;
     rec.continuous = true;
-    rec.maxAlternatives = 1;
+    rec.maxAlternatives = 5;
     rec.onresult = (e) => {
-      text = Array.from(e.results as ArrayLike<ArrayLike<{ transcript: string }>>).map((r) => r[0]!.transcript).join(" ");
+      const results = Array.from(e.results as ArrayLike<ArrayLike<Alt>>);
+      text = results.map((r) => r[0]!.transcript).join(" ");
+      confidence = results.length ? (results[results.length - 1]![0]!.confidence ?? null) : null;
+      // The k-th reading of the whole answer: each part's k-th alternative (or its best, when it has fewer).
+      alts = [0, 1, 2, 3, 4].map((k) => results.map((r) => (r[Math.min(k, r.length - 1)] ?? r[0]!).transcript).join(" ")).filter((x, i, xs) => x.trim() && xs.indexOf(x) === i);
     };
-    rec.onerror = () => {};
+    rec.onerror = (e) => {
+      recError = e?.error || "error";
+    };
     try {
       rec.start();
     } catch {
@@ -101,6 +117,7 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
   let spoke = 0;
   let quiet = 0;
   let first: number | null = null;
+  let floor = 0;
   await new Promise<void>((res) => {
     const tick = () => {
       if (o.signal.aborted || o.done?.aborted) return res();
@@ -115,13 +132,16 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
       zcr.push(z / frame.length);
       // Pitch every other frame (every 40 ms), enough for the shape of a sentence.
       if (k++ % 2 === 0) pitch.push(pitchOf(frame, c.sampleRate));
-      if (lv > 0.02) {
+      // The room's own noise, from the first 160 ms (before anyone speaks): a noisy bus raises the bar for "voice".
+      if (k <= 8) floor = Math.max(floor, lv);
+      if (lv > Math.max(0.02, floor * 2.5)) {
         if (first === null) first = performance.now() - started;
         spoke++;
         quiet = 0;
       } else quiet++;
       const elapsed = performance.now() - started;
-      if (elapsed > o.ms || (!o.hold && spoke > 10 && quiet > 60)) return res();
+      // Done 0.9 s after the voice stops (not a fixed timer).
+      if (elapsed > o.ms || (!o.hold && spoke > 10 && quiet > 45)) return res();
       setTimeout(tick, 20);
     };
     tick();
@@ -135,5 +155,5 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
   const samples = new Float32Array(levels.length * 4);
   // Expand the levels into a small signal envelopeOf can read at 200 "samples" a second.
   levels.forEach((v, i) => samples.fill(v, i * 4, i * 4 + 4));
-  return { text, ms: performance.now() - started, samples, rate: 200, recognised: !!rec, pitch, levels, startedAt: started, voiced: spoke, firstVoiceMs: first, zcr, blob: chunks.length ? new Blob(chunks, { type: chunks[0]!.type }) : null };
+  return { text, ms: performance.now() - started, samples, rate: 200, recognised: !!rec, pitch, levels, startedAt: started, voiced: spoke, firstVoiceMs: first, zcr, alts: alts.length ? alts : text ? [text] : [], confidence, error: recError, blob: chunks.length ? new Blob(chunks, { type: chunks[0]!.type }) : null };
 }

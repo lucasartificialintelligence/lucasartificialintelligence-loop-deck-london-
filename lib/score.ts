@@ -11,6 +11,7 @@
  * A real phoneme score needs a pronunciation API (lib/speechace.ts, off until a key is set): this says so on screen.
  */
 import type { Attempt, PromptSegment, Tag } from "./types";
+import { canonical } from "./normalize";
 
 const norm = (s: string) =>
   s
@@ -19,7 +20,10 @@ const norm = (s: string) =>
     .replace(/[^a-z0-9' ]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-export const words = (s: string) => norm(s).split(" ").filter(Boolean);
+/** Words for comparing: normalised (lib/normalize.ts), so I'm = I am, gonna = going to, 25 = twenty five. */
+export const words = (s: string) => canonical(s).split(" ").filter(Boolean);
+/** The words as heard, only tidied: for deciding whether the London form was really used. */
+export const rawWords = (s: string) => norm(s).split(" ").filter(Boolean);
 
 /** Edit distance between two words, for near misses ("coffe" for "coffee"). */
 function lev(a: string, b: string): number {
@@ -30,9 +34,9 @@ function lev(a: string, b: string): number {
 }
 
 /** Align the target's words with what was heard: each target word ok, near or missed. */
-export function align(target: string, heard: string): { word: string; status: "ok" | "near" | "missed" }[] {
-  const t = words(target);
-  const h = words(heard);
+export function align(target: string, heard: string, tok: (s: string) => string[] = words): { word: string; status: "ok" | "near" | "missed" }[] {
+  const t = tok(target);
+  const h = tok(heard);
   let j = 0;
   return t.map((w) => {
     for (let k = j; k < Math.min(h.length, j + 3); k++) {
@@ -56,7 +60,7 @@ const pct = (x: number) => Math.max(0, Math.min(100, Math.round(x)));
 export function interference(heard: string, prompt?: Pick<PromptSegment, "tags">): { tag: Tag; note: string }[] {
   const h = ` ${norm(heard)} `;
   const out: { tag: Tag; note: string }[] = [];
-  if (/\b(i|you|we|they|he|she) (have|has) \d+ years\b/.test(h)) out.push({ tag: "age", note: "In English you ARE your age: “I'm 25”, not “I have 25 years”." });
+  if (/\b(i|you|we|they|he|she) (have|has) (\d+|twenty|thirty|forty|fifty|sixty|eighteen|nineteen|seventeen|sixteen)( \w+)? years\b/.test(h)) out.push({ tag: "age", note: "In English you ARE your age: “I'm 25”, not “I have 25 years”." });
   // Speech recognition often tidies this away, so it is caught only when it shows ("espeak", "estudy").
   if (/\bes(peak|tudy|top|tation|chool|treet|pecial)\b/.test(h)) out.push({ tag: "e-before-s", note: "No “e” before s: say “speak”, not “espeak”. Start straight on the s." });
   if (/\b(he|she|it) (want|need|go|like|have|work|live)\b/.test(h)) out.push({ tag: "final-s", note: "He/she/it adds -s: “she wants”, “he goes”, “it works”." });
@@ -66,9 +70,10 @@ export function interference(heard: string, prompt?: Pick<PromptSegment, "tags">
 }
 
 /** Flow from timing: a natural pace is roughly 2 to 4 words a second; each long gap costs a little. */
-export function flowScore(o: { ms: number; wordCount: number; pauses: number }): number {
+export function flowScore(o: { ms: number; wordCount: number; pauses: number; speed?: number }): number {
   if (!o.wordCount || o.ms <= 0) return 0;
-  const wps = o.wordCount / (o.ms / 1000);
+  // The natural band scales with the player's speed: slower practice, slower target (0.85× → 1.7–3.8 words a second).
+  const wps = o.wordCount / (o.ms / 1000) / (o.speed || 1);
   const pace = wps < 1 ? wps * 60 : wps < 2 ? 60 + (wps - 1) * 40 : wps <= 4.5 ? 100 : Math.max(60, 100 - (wps - 4.5) * 20);
   return pct(pace - o.pauses * 8);
 }
@@ -126,7 +131,7 @@ export function envelopeOf(samples: Float32Array, rate: number): { env: number[]
  * Buying time out loud is a real London skill, not a mistake: "let me think", "hold on, how do you say…", "the thing
  * is…". A staller at the start is set aside before scoring (and noticed, for the feedback).
  */
-const STALLERS = ["let me think", "let me see", "hold on how do you say", "hang on how do you say", "how do you say", "hold on", "hang on", "what i mean is", "the thing is", "you know", "um", "erm", "er", "uh", "well", "so"];
+const STALLERS = ["let me think", "let me see", "hold on how do you say", "hang on how do you say", "how do you say", "hold on", "hang on", "what i mean is", "the thing is", "you know", "um", "erm", "er", "uh", "eh", "ah", "mm", "hmm", "well", "so"];
 export function stripStaller(heard: string): { rest: string; staller: string | null } {
   let w = words(heard).join(" ");
   let found: string | null = null;
@@ -140,7 +145,12 @@ export function stripStaller(heard: string): { rest: string; staller: string | n
 }
 
 /** One attempt, scored against every accepted answer; the closest one counts (with or without a staller in front). */
-export function scoreAttempt(o: { lessonId: string; prompt: PromptSegment; heard: string; ms: number; pauses: number; rhythm: number | null }): Attempt {
+export function scoreAttempt(o: { lessonId: string; prompt: PromptSegment; heard: string; ms: number; pauses: number; rhythm: number | null; speed?: number }): Attempt {
+  // How closely the raw words match (London form vs full form), for the tie-break and the London bonus.
+  const rawAcc = (t: string) => {
+    const al = align(t, o.heard, rawWords);
+    return (al.filter((x) => x.status === "ok").length / Math.max(1, al.length)) * 100;
+  };
   const st = stripStaller(o.heard);
   const heards = st.staller ? [o.heard, st.rest] : [o.heard];
   const best = o.prompt.answers
@@ -151,11 +161,13 @@ export function scoreAttempt(o: { lessonId: string; prompt: PromptSegment; heard
       const near = al.filter((x) => x.status === "near").length;
       return { a, h, al, acc: ((ok + near * 0.5) / Math.max(1, al.length)) * 100, comp: ((ok + near) / Math.max(1, al.length)) * 100 };
     })
-    .sort((x, y) => y.acc - x.acc)[0]!;
+    .sort((x, y) => y.acc - x.acc || rawAcc(y.a.text) - rawAcc(x.a.text))[0]!;
   const usedStaller = st.staller && best.h === st.rest ? st.staller : null;
   const wc = words(o.heard).length;
-  const flow = flowScore({ ms: o.ms, wordCount: wc, pauses: o.pauses });
-  const street = !!best.a.street && best.acc >= 70;
+  const flow = flowScore({ ms: o.ms, wordCount: wc, pauses: o.pauses, speed: o.speed });
+  // The London bonus: only when the raw words match a London answer better than any clear one ("going to" ≠ "gonna").
+  const clearBest = Math.max(0, ...o.prompt.answers.filter((a) => !a.street).map((a) => rawAcc(a.text)));
+  const street = best.acc >= 70 && o.prompt.answers.some((a) => a.street && rawAcc(a.text) >= 70 && rawAcc(a.text) > clearBest);
   const parts = [best.acc, best.comp, flow, ...(o.rhythm !== null ? [o.rhythm] : [])];
   const overall = pct(parts.reduce((s, v) => s + v, 0) / parts.length + (street ? 5 : 0));
   return {

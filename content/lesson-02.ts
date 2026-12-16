@@ -30,6 +30,7 @@ export const LESSON_02: Lesson = {
       think: 4,
       tags: ["gonna", "e-before-s", "cognate"],
       mistake: { said: "I'm gonna estudy at university", fix: "Study, sin e delante. Sss-tudy. Como ayer con speak." },
+      mistakes: [{ said: "I go to study at university", fix: "«I go» es costumbre. Para un plan: I'm going to, o en Londres, I'm gonna.", tag: "gonna" }],
     },
     { id: "s08", kind: "say", voice: "guide", lang: "es", text: "Para decir que no vas a hacer algo: I'm not going to, o en Londres, I'm not gonna." },
     { id: "p06", kind: "prompt", es: "No voy a ir.", answers: [{ text: "I'm not going to go" }, { text: "I'm not gonna go", street: true }], think: 3.5, tags: ["gonna", "linking"] },

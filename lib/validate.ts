@@ -26,6 +26,7 @@ export function checkLesson(x: unknown): { lesson: Lesson } | { error: string } 
     if (s.kind === "decode" && (!s.fast?.trim() || !Array.isArray(s.answers) || !s.answers.length || !s.es?.trim() || !Array.isArray(s.tags))) return { error: `${at}: decode needs fast, answers, es and tags` };
     if (s.kind === "prompt" && s.grow && (!Array.isArray(s.grow) || s.grow.some((g) => !g.es?.trim() || !Array.isArray(g.answers) || !g.answers.length))) return { error: `${at}: each grow step needs es and answers` };
     if (s.kind === "prompt" && s.twist && (!s.twist.es?.trim() || !Array.isArray(s.twist.answers) || !s.twist.answers.length)) return { error: `${at}: twist needs es and answers` };
+    if (s.kind === "prompt" && s.mistakes && (!Array.isArray(s.mistakes) || s.mistakes.some((m) => !m.said?.trim() || !m.fix?.trim()))) return { error: `${at}: each mistake needs said and fix` };
     if (s.kind === "prompt" && s.tune && !["fall", "rise", "fall-rise"].includes(s.tune)) return { error: `${at}: tune is fall, rise or fall-rise` };
     if (s.kind === "peel" && (!s.fast?.trim() || !s.full?.trim() || !s.slow?.trim() || !s.es?.trim() || !s.askEs?.trim() || !Array.isArray(s.anchors) || !s.anchors.length)) return { error: `${at}: peel needs fast, full, slow, es, askEs and anchors` };
     if (s.kind === "pair" && (!s.a?.en?.trim() || !s.b?.en?.trim() || !s.a.es || !s.b.es)) return { error: `${at}: pair needs a and b, each with en and es` };
@@ -47,6 +48,7 @@ export function recordable(l: Lesson): { id: string; voice: string; lang: string
       if (s.reset) out.push({ id: `${s.id}.reset`, voice: "guide", lang: "es", text: s.reset });
       out.push({ id: `${s.id}.q`, voice: "guide", lang: "es", text: s.es });
       if (s.mistake) out.push({ id: `${s.id}.b`, voice: "b", lang: "en", text: s.mistake.said }, { id: `${s.id}.fix`, voice: "guide", lang: "es", text: s.mistake.fix });
+      for (const [k, m] of (s.mistakes || []).entries()) out.push({ id: `${s.id}.b${k + 2}`, voice: "b", lang: "en", text: m.said }, { id: `${s.id}.fix${k + 2}`, voice: "guide", lang: "es", text: m.fix });
       const clear = s.answers.find((a) => !a.street) || s.answers[0]!;
       out.push({ id: s.id, voice: "a", lang: "en", text: clear.text });
       const street = s.answers.find((a) => a.street);

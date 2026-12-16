@@ -6,6 +6,7 @@
 import { useState } from "react";
 import type { Attempt } from "@/lib/types";
 import { MISS_ES, whyMissed } from "@/lib/smart-coach";
+import { dtwAlign } from "@/lib/pitch";
 import { makeClip, wrap, type ClipPart } from "@/lib/clip";
 
 const RING = (label: string, v: number | null) => (
@@ -153,7 +154,8 @@ function PitchCurve({ take, model, movement }: { take: (number | null)[]; model:
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: 90, background: "#0e0c20", borderRadius: 10 }} role="img" aria-label="Curva de entonación">
         <line x1="0" y1={H / 2} x2={W} y2={H / 2} stroke="#332c63" strokeDasharray="4 4" />
         {model && <path d={path(model)} fill="none" stroke="#8d7bff" strokeWidth="3" />}
-        <path d={path(take)} fill="none" stroke="#fbbf24" strokeWidth="3" />
+        {/* The learner's curve, time-warped onto the model's so a slower delivery still lines up. */}
+        <path d={path(model ? dtwAlign(model, take) : take)} fill="none" stroke="#fbbf24" strokeWidth="3" />
       </svg>
       <p className="note">
         Entonación: {model ? "morado Londres, amarillo tú. " : ""}

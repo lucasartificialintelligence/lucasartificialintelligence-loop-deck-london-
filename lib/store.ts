@@ -20,8 +20,10 @@ export type Settings = {
   shadow: boolean;
   /** How loud the background is (0 to 0.3). */
   bedLevel: number;
+  /** Diego: full (his mistake and the fix), quick (just the fix), solo (no Diego, once past the nerves). */
+  diego: "full" | "quick" | "solo";
 };
-export const DEFAULTS: Settings = { flavour: "neutral", pause: "normal", speed: 1, bed: "studio", autoListen: true, showText: false, keepTake: true, share: false, pace: 1, face: false, shadow: false, bedLevel: 0.12 };
+export const DEFAULTS: Settings = { flavour: "neutral", pause: "normal", speed: 1, bed: "studio", autoListen: true, showText: false, keepTake: true, share: false, pace: 1, face: false, shadow: false, bedLevel: 0.12, diego: "full" };
 export const PAUSE_X: Record<Settings["pause"], number> = { short: 0.6, normal: 1, long: 1.45 };
 
 const get = <T,>(k: string, d: T): T => {
