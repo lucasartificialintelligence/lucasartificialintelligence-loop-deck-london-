@@ -135,6 +135,17 @@ you answer out loud, the phone scores it and says one thing back. No notes, no r
 - Run `supabase/schema.sql` again (adds the attempts `kind` column).
 - Not built: photorealistic avatars and neural viseme models (paid services or large downloads).
 
+## Added from the 300-point list (six batches)
+
+1. **Scoring and memory**: contractions, London forms, prices, times and UK spellings normalised before scoring; five recognition alternatives; a noise floor; one mic stream per lesson; FSRS-style spacing (a phrase graduates at 60+ days and 80%+ on two different days); backchaining, a struggle breaker, a mid-lesson review and a fatigue check.
+2. **The player**: text off / key words / full; rapid feedback; separate voice and effects volume; haptics; session length; sunlight and readable modes; resume per lesson; a transport bar and keyboard shortcuts; "Save for the Underground"; colour-blind marks; "why did I lose points?"; a sound check page.
+3. **Offline, security, privacy and CI**: a send-later outbox, byte-range audio offline, a PIN brute-force brake, a 1.5 s database fallback, CSP and security headers, `/api/health`, error codes and "report a problem", passphrase-encrypted backups, a PIN lock, a new random ID, delete everything, and GitHub CI (real `tsc`, vitest, `npm audit`).
+4. **Studio**: teleprompter with 3-2-1, ghost reference, A/B takes, R and Enter shortcuts, 80 ms / 120 ms pads with fades, low-level and room-tone warnings, a loudness report, live validation, a runtime estimate, a duplicate finder, a pre-publish gate for x-ray and rhythm lines, phone preview (`/preview/[id]`), compare with published, version history and rollback, orphan clean-up, ZIP and JSON export, Diego variants with AI, guest links for voice actors, and impact-sorted insights with habit heatmaps.
+5. **Content**: 15 new labs, six boss battles, three new London Life packs with cultural notes, an emergency rescue, a two-minute welcome, four new habits (false friends, silent letters, b/v, weak forms), voicemails in the weekly and monthly tests, and a minimal pair inside eight core lessons.
+6. **Growth and coaching**: WhatsApp challenges (`/reto`), country pages (`/para/[pais]`), an embeddable ear quiz (`/embed/oido`), phrase requests, a six-axis accent profile, stamps, counters, the best phrase and change since day one, goal presets and a trip countdown, one cue a day on the home page, London Mate street polish, articulation tips, "Mis frases", and a 5 / 15 / 30-minute playlist.
+
+After deploying: rerun `supabase/schema.sql` (new tables `errors`, `reports`, `lesson_versions` and `phrase_requests`, plus indexes and the retention function), then run `supabase/checks.sql`. Every row should say "ok".
+
 ## Before sharing a lesson publicly: the phone test
 
 Run once on mobile data (not Wi-Fi), with Bluetooth earphones, in Chrome on Android and Safari on iOS:
