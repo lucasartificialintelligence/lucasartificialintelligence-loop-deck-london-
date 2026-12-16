@@ -12,13 +12,32 @@ import { visemesOf, wordAt, type Viseme } from "./visemes";
  * suspends it ("interrupted") for a call, a notification or the lock screen; it is resumed when the page comes back.
  */
 let ctx: AudioContext | null = null;
+
+/** Volumes the learner sets: voices, and the chime and beat (the bed has its own). */
+const vol = { voice: 1, fx: 1, haptics: false };
+export function setVolumes(v: { voice?: number; fx?: number; haptics?: boolean }): void {
+  Object.assign(vol, v);
+}
+
+/** Told when iOS interrupts the audio (a call, Siri) and when it comes back. */
+const interruptListeners = new Set<(on: boolean) => void>();
+export function onInterrupt(f: (on: boolean) => void): () => void {
+  interruptListeners.add(f);
+  return () => interruptListeners.delete(f);
+}
 export function audioCtx(): AudioContext {
   if (!ctx) {
     ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
     const wake = () => {
       if (ctx && ctx.state !== "running" && ctx.state !== "closed") void ctx.resume().catch(() => {});
     };
-    ctx.addEventListener("statechange", wake);
+    ctx.addEventListener("statechange", () => {
+      // iOS reports "interrupted" for a phone call: the player pauses cleanly, then welcomes the learner back.
+      const st = ctx!.state as string;
+      if (st === "interrupted") interruptListeners.forEach((f) => f(true));
+      else if (st === "running") interruptListeners.forEach((f) => f(false));
+      wake();
+    });
     document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && wake());
   }
   if (ctx.state !== "running") void ctx.resume().catch(() => {});
@@ -89,6 +108,7 @@ export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flav
     if (v) u.voice = v;
     u.lang = v?.lang || (o.lang === "es" ? "es-419" : "en-GB");
     u.rate = o.rate * (o.voice === "b" ? 0.95 : 1);
+    u.volume = vol.voice;
     u.pitch = o.voice === "a" ? 1.1 : o.voice === "b" ? 0.95 : o.voice === "local" ? 0.9 : 1;
     u.onstart = () => emitVoice(0.7, o.voice);
     u.onboundary = (e) => emitVoice(1, o.voice, visemesOf(wordAt(text, e.charIndex)));
@@ -105,6 +125,7 @@ export function playStem(url: string, o: { rate: number; signal: AbortSignal; wh
     const a = new Audio(url);
     a.playbackRate = o.rate;
     a.preservesPitch = true;
+    a.volume = vol.voice;
     let k = 0;
     const flap = setInterval(() => emitVoice(k++ % 3 === 2 ? 0.25 : 0.6 + Math.random() * 0.4, o.who ?? null), 110);
     const stop = () => (clearInterval(flap), emitVoice(0, null));
@@ -125,7 +146,7 @@ export function chime(): void {
     o.type = "sine";
     const t = c.currentTime + i * 0.12;
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.18, t + 0.02);
+    g.gain.linearRampToValueAtTime(0.18 * vol.fx, t + 0.02);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
     o.connect(g).connect(c.destination);
     o.start(t);
@@ -155,7 +176,9 @@ export function beat(o: { bpm: number; beats: number; strong: number[]; signal: 
     f.type = "bandpass";
     f.frequency.value = o.strong.includes(k % 4) ? 1800 : 3200;
     const g = c.createGain();
-    g.gain.value = o.strong.includes(k % 4) ? 0.5 : 0.18;
+    g.gain.value = (o.strong.includes(k % 4) ? 0.5 : 0.18) * vol.fx;
+    // A short buzz on the strong beats when the phone is in hand.
+    if (vol.haptics && o.strong.includes(k % 4) && typeof navigator !== "undefined" && navigator.vibrate) setTimeout(() => navigator.vibrate?.(40), (t - c.currentTime) * 1000);
     n.connect(f).connect(g).connect(c.destination);
     n.start(t);
   }

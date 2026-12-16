@@ -36,7 +36,9 @@ export async function makeClip(o: { parts: ClipPart[]; quote: string; big: strin
     const bufs: (ClipPart & { buf: AudioBuffer })[] = [];
     for (const p of o.parts) bufs.push({ ...p, buf: await load(p.src) });
     const stream = new MediaStream([...c.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
-    const rec = new MediaRecorder(stream);
+    // MP4 where the phone can (iPhone, newer Chrome): plays everywhere, WhatsApp included; WebM otherwise.
+    const mime = ["video/mp4;codecs=avc1,mp4a", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"].find((t) => typeof MediaRecorder.isTypeSupported === "function" && MediaRecorder.isTypeSupported(t));
+    const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
     const chunks: Blob[] = [];
     rec.ondataavailable = (e) => chunks.push(e.data);
     const done = new Promise<void>((r) => (rec.onstop = () => r()));

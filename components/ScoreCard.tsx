@@ -20,7 +20,7 @@ const RING = (label: string, v: number | null) => (
   </div>
 );
 
-export default function ScoreCard({ a, lessonTitle }: { a: Attempt & { take?: string | null; model?: string | null }; lessonTitle: string }) {
+export default function ScoreCard({ a, lessonTitle, onStar, starred }: { a: Attempt & { take?: string | null; model?: string | null }; lessonTitle: string; onStar?: () => void; starred?: boolean }) {
   const [raw, setRaw] = useState(false);
   const [clip, setClip] = useState<"" | "busy">("");
   /** A short vertical video (Phase 2): the London model then the learner's take, with a moving waveform. */
@@ -79,13 +79,23 @@ export default function ScoreCard({ a, lessonTitle }: { a: Attempt & { take?: st
       </div>
       <p className="words">
         {a.words.map((w, k) => (
-          <span key={k} className={w.status}>
-            {w.word}{" "}
+          // A mark as well as a colour, for colour-blind learners: ✓ said, ~ nearly, × missed.
+          <span key={k} className={w.status} title={w.status === "ok" ? "bien" : w.status === "near" ? "casi" : "no se oyó"}>
+            {w.word}
+            <sup aria-hidden="true">{w.status === "ok" ? "✓" : w.status === "near" ? "~" : "×"}</sup>{" "}
           </span>
         ))}
         {a.street && <em className="bonus">🏅 London Flow Bonus</em>}
       </p>
-      <p className="note">Oí: “{a.heard}”</p>
+      <p className="note">
+        Oí: “{a.heard}”{a.confidence !== undefined && a.confidence < 0.5 ? " (el móvil no estaba muy seguro: puede que dijeras otra cosa)" : ""}
+      </p>
+      <Deductions a={a} />
+      {onStar && (
+        <button className="btn ghost" onClick={onStar} disabled={starred}>
+          {starred ? "★ Guardada para repasar" : "☆ Guardar para repasar"}
+        </button>
+      )}
       {a.flags.map((f) => (
         <p key={f.tag} className="flag">
           {f.note}
@@ -105,6 +115,12 @@ export default function ScoreCard({ a, lessonTitle }: { a: Attempt & { take?: st
         {a.scores.overall >= 85 && (
           <button className="btn" onClick={() => void share()}>
             Compartir mi nota
+          </button>
+        )}
+        {/* Share without your own voice: just the London model and your score. */}
+        {a.scores.overall >= 85 && a.model && (
+          <button className="btn ghost" disabled={clip === "busy"} onClick={() => void makeClip({ parts: [{ label: "Londres", src: a.model! }], quote: a.target, big: `${a.scores.overall}%`, file: "loop-deck-london", text: "Mi nota de Londres · Loop Deck" })}>
+            Compartir sin mi voz
           </button>
         )}
         {a.scores.overall >= 85 && a.take && (
@@ -192,6 +208,30 @@ function Pillars({ p, tune }: { p: NonNullable<Attempt["pillars"]>; tune?: Attem
         {tune?.heard ? ` Tu final: ${TUNE_ES[tune.heard]}${tune.wanted ? `; aquí pedía: ${TUNE_ES[tune.wanted]}` : ""}.` : ""}
       </p>
     </div>
+  );
+}
+
+/** Why points went: every deduction named, so the score never feels arbitrary. */
+function Deductions({ a }: { a: Attempt }) {
+  const missed = a.words.filter((w) => w.status === "missed").map((w) => w.word);
+  const near = a.words.filter((w) => w.status === "near").map((w) => w.word);
+  const rows: string[] = [];
+  if (missed.length) rows.push(`No se oyó: ${missed.slice(0, 4).map((w) => `«${w}»`).join(", ")}`);
+  if (near.length) rows.push(`Casi: ${near.slice(0, 3).map((w) => `«${w}»`).join(", ")}`);
+  if (a.timing.pauses) rows.push(`${a.timing.pauses} pausa${a.timing.pauses > 1 ? "s" : ""} larga${a.timing.pauses > 1 ? "s" : ""} (−8 cada una en fluidez)`);
+  if (a.timing.wordsPerSec && a.timing.wordsPerSec < 1.5) rows.push(`Muy despacio: ${a.timing.wordsPerSec} palabras por segundo (lo natural, de 2 a 4)`);
+  if (a.scores.rhythm !== null && a.scores.rhythm < 60) rows.push(`El ritmo no siguió al modelo (${a.scores.rhythm}%)`);
+  for (const f of a.flags.slice(0, 2)) rows.push(f.note);
+  if (!rows.length) return null;
+  return (
+    <details className="deductions">
+      <summary>¿Por qué perdí puntos?</summary>
+      <ul>
+        {rows.map((r) => (
+          <li key={r}>{r}</li>
+        ))}
+      </ul>
+    </details>
   );
 }
 

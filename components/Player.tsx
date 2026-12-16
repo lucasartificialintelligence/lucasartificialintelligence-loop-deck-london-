@@ -6,8 +6,10 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Attempt, DecodeSegment, Lesson, PairSegment, PeelSegment, PromptSegment, RhythmSegment, Segment, ShadowSegment, StreetSegment, SubtextSegment, Tag, Voice } from "@/lib/types";
-import { beat, chime, duckBed, envelopeOfUrl, playStem, setBed, sfx, speak, wait } from "@/lib/audio";
+import { beat, chime, duckBed, envelopeOfUrl, onInterrupt, onMic, playStem, setBed, setVolumes, sfx, speak, wait } from "@/lib/audio";
+import { browserKind, listenNote, micHelp, type BrowserKind } from "@/lib/browser";
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
+import { isSavedOffline, prefetch, saveForOffline } from "@/lib/offline";
 import { acousticFlags } from "@/lib/acoustic";
 import { SELF_GRADE, closer, envelopeMatch, envelopeOf, hasKeys, scoreAttempt, spokenFeedback, weakestSounds, words } from "@/lib/score";
 import { CARRY_ES, DIALECT_WATCH, MISS_ES, RESET_ES, adaptPace, daysAway, drillAcross, missSummary, primerFor, tired, tuneUp, warmUp } from "@/lib/smart-coach";
@@ -19,7 +21,9 @@ import { PLACEMENT_ID, checkpoint, placement } from "@/lib/placement";
 import { history, isPeriodic } from "@/lib/periodic";
 import { dueNow, review } from "@/lib/recall";
 import { DEFAULTS, PAUSE_X, deviceId, getCapsule, loadAttempts, loadSettings, putCapsule, saveAttempt, saveSettings, type Settings } from "@/lib/store";
-import ScoreCard from "./ScoreCard";
+import dynamic from "next/dynamic";
+// The score card (with its pitch curve and video maker) loads only once there is a score to show.
+const ScoreCard = dynamic(() => import("./ScoreCard"), { ssr: false });
 import { TAG_ES } from "@/lib/tags-es";
 import CoachFace, { type Mood, type MouthShape } from "./CoachFace";
 
@@ -37,6 +41,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   const [last, setLast] = useState<(Attempt & { take?: string | null; model?: string | null }) | null>(null);
   const [drill, setDrill] = useState<Tag | null>(null);
   const [carry, setCarry] = useState<string | null>(null);
+  const carryTagRef = useRef<Tag | null>(null);
   const [mouth, setMouth] = useState<MouthShape>(null);
   const [mood, setMood] = useState<Mood>("neutral");
   const [zoom, setZoom] = useState(false);
@@ -55,14 +60,58 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
 
   // Read on the phone after it loads, so the server's page and the phone's agree (no flash of the wrong note).
   const [recognises, setRecognises] = useState(true);
+  const [browser, setBrowser] = useState<BrowserKind>("other");
+  // Where this lesson was left last time (segment index), to carry on from there.
+  const RESUME = `loopdeck.resume.${lesson.id}`;
+  const [resumeAt, setResumeAt] = useState(0);
+  const [peek, setPeek] = useState(false);
+  const [micBlocked, setMicBlocked] = useState(false);
+  const [micLevel, setMicLevel] = useState(0);
+  const [battery, setBattery] = useState<number | null>(null);
+  const [poll, setPoll] = useState<"" | "asked" | "done">("");
+  const [welcome, setWelcome] = useState(false);
+  const [offline, setOffline] = useState<"" | "saving" | "saved" | "failed">("");
+  const [starred, setStarred] = useState(false);
+  const statusRef = useRef(status);
+  statusRef.current = status;
+  const welcomeRef = useRef(welcome);
+  welcomeRef.current = welcome;
+  const lastPrompt = useRef<PromptSegment | null>(null);
   useEffect(() => {
-    setS(loadSettings());
+    const st = loadSettings();
+    setS(st);
+    setVolumes({ voice: st.voiceVol, fx: st.fxVol, haptics: st.haptics });
     setRecognises(canRecognise());
+    setBrowser(browserKind(navigator.userAgent));
+    try {
+      setResumeAt(Number(localStorage.getItem(RESUME) || 0));
+    } catch {
+      /* private mode */
+    }
+    const offMic = onMic((lv) => setMicLevel((m) => (Math.abs(m - lv) > 0.01 ? lv : m)));
+    // A phone call (iOS "interrupted"): pause cleanly; when it ends, a short welcome back.
+    const offInt = onInterrupt((on) => {
+      if (on && statusRef.current === "playing") {
+        pause();
+        setWelcome(true);
+      } else if (!on && welcomeRef.current) {
+        chime();
+        setWelcome(false);
+      }
+    });
+    // Battery low: a nudge to save this module for offline before the signal goes.
+    const nav = navigator as Navigator & { getBattery?: () => Promise<{ level: number; charging: boolean }> };
+    void nav.getBattery?.().then((b) => !b.charging && setBattery(b.level)).catch(() => {});
+    return () => (offMic(), offInt());
   }, []);
   const update = (p: Partial<Settings>) => {
     const n = { ...s, ...p };
     setS(n);
     saveSettings(n);
+    setVolumes({ voice: n.voiceVol, fx: n.fxVol, haptics: n.haptics });
+    // Settings in the look: sunlight contrast and the readable font, on the whole page.
+    document.documentElement.classList.toggle("sunlight", !!n.sunlight);
+    document.documentElement.classList.toggle("readable", !!n.readable);
     if ((p.bed || p.bedLevel !== undefined) && status === "playing") setBed(lesson.bed ?? n.bed, n.bedLevel ?? 0.12);
   };
 
@@ -135,6 +184,15 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         await think(thinkMs, signal);
         setSelf({ p: asPrompt, take: null });
         return null;
+      }
+      // The first time ever: why the mic, in Spanish, before the browser asks.
+      try {
+        if (!localStorage.getItem("loopdeck.micExplained")) {
+          localStorage.setItem("loopdeck.micExplained", "1");
+          await sayLine({ id: "mic.why", text: "Ahora te voy a escuchar. El móvil te pedirá el micrófono: tu voz se comprueba en el teléfono y no se envía a ningún sitio.", lang: "es", voice: "guide" }, signal);
+        }
+      } catch (e) {
+        if ((e as Error).name === "AbortError") throw e;
       }
       setListening(true);
       duckBed(true);
@@ -240,6 +298,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         duckBed(false);
         ready.current = null;
         if ((e as Error).name === "AbortError") throw e;
+        // Blocked by mistake: show how to turn it back on, for this browser.
+        if ((e as Error).name === "NotAllowedError") setMicBlocked(true);
         // No mic (refused or none): the thinking pause instead, and the self-grade for this one.
         setSelf({ p: asPrompt, take: null });
         await think(thinkMs, signal);
@@ -294,11 +354,13 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
     async (a: Scored | null, signal: AbortSignal) => {
       if (!a) return;
       const fb = spokenFeedback(a);
-      await sayLine({ id: "feedback", text: fb.en, lang: "en", voice: "guide" }, signal, 1.05);
+      // Rapid fire: just the score.
+      await sayLine({ id: "feedback", text: s.feedback === "rapid" ? `${a.scores.overall}.` : fb.en, lang: "en", voice: "guide" }, signal, 1.05);
+      if (s.feedback === "rapid") return;
       const t = tuneTip(a.tune?.heard ?? null, a.tune?.wanted);
       if (t && a.scores.overall >= 60) await sayLine({ id: "tune", text: t.en, lang: "en", voice: "guide" }, signal, 1.05);
     },
-    [sayLine],
+    [s.feedback, sayLine],
   );
 
   const prompt = useCallback(
@@ -316,6 +378,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         setMouth(weak);
         await sayLine({ id: `reset.${weak}`, text: RESET_ES[weak]!, lang: "es", voice: "guide" }, signal).finally(() => setMouth(null));
       }
+      lastPrompt.current = queueAs ?? p;
+      setStarred(false);
       const attempt = await ask({ ...p, es }, signal, p.id, "prompt", queueAs);
       // Diego's mistake, and the Guide's correction. With several, the one matching the learner's weakest sound first,
       // otherwise a different one each time. Off when the learner has turned Diego down (Ajustes).
@@ -448,6 +512,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
       const ms = (12 * 60000) / seg.bpm + 300;
       let h: Awaited<ReturnType<typeof listen>> | null = null;
       setListening(true);
+      // The screen stays on through a beat drill (the phone is usually in hand for these).
+      const wl = await (navigator as Navigator & { wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } }).wakeLock?.request("screen").catch(() => null);
       try {
         [h] = await Promise.all([listen({ ms, signal, hold: true }), clicks]);
       } catch (e) {
@@ -455,6 +521,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         await clicks.catch(() => {});
       } finally {
         setListening(false);
+        void wl?.release().catch(() => {});
       }
       if (!h) return;
       // Only the eight beats after the count-in count.
@@ -714,7 +781,30 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         idx.current = k;
         setI(k);
         onSegment?.(list[k]!.id);
+        if (list === lesson.segments) {
+          try {
+            localStorage.setItem(RESUME, String(k));
+          } catch {
+            /* private mode */
+          }
+        }
+        // The next two parts' recordings, fetched now so there's no gap between voices.
+        const next = list.slice(k + 1, k + 3).map((x) => x.id);
+        prefetch(Object.entries(stems).filter(([id]) => next.some((n) => id === n || id.startsWith(`${n}.`))).map(([, u]) => u));
+        if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${lesson.titleEs} · ${k + 1}/${list.length}`, artist: last ? `Loop Deck · última: ${last.scores.overall}%` : "Loop Deck · London English", album: `Módulo ${lesson.module}` });
         await play(list[k]!, c.signal);
+        // The commute timer: time's up, so stop at this natural break; next time carries on from here.
+        if (s.sessionMin > 0 && Date.now() - session.current.start >= s.sessionMin * 60_000 && k < list.length - 1) {
+          await sayLine({ id: "timeup", text: "Tiempo cumplido. Lo dejamos aquí y la próxima vez seguimos justo desde este punto.", lang: "es", voice: "guide" }, c.signal);
+          try {
+            localStorage.setItem(RESUME, String(k + 1));
+          } catch {
+            /* private mode */
+          }
+          setResumeAt(k + 1);
+          pause();
+          return;
+        }
         // Halfway: the lines from the first half that didn't land, once more, before new blocks go on top.
         if (list === lesson.segments && k === Math.floor(list.length / 2)) {
           const weakIds = new Set(session.current.scores.filter((x) => x.score < 75).map((x) => x.id));
@@ -747,9 +837,16 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
       const carryTag = weakestSounds(mine, 1)[0]?.tag ?? [...tagCount.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
       if (carryTag && list === lesson.segments) {
         setCarry(CARRY_ES[carryTag]);
+        carryTagRef.current = carryTag;
         await sayLine({ id: `carry.${carryTag}`, text: CARRY_ES[carryTag], lang: "es", voice: "guide" }, c.signal);
       }
       setStatus("done");
+      try {
+        localStorage.removeItem(RESUME);
+      } catch {
+        /* private mode */
+      }
+      setResumeAt(0);
       setBed("studio");
       silence.current.pause();
       releaseMic();
@@ -791,6 +888,31 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   });
 
   useEffect(() => () => ctrl.current?.abort(), []);
+  // While a lesson plays, the menus hide so a stray tap never leaves it.
+  useEffect(() => {
+    document.body.classList.toggle("playing", status === "playing");
+    return () => document.body.classList.remove("playing");
+  }, [status]);
+  useEffect(() => {
+    document.documentElement.classList.toggle("sunlight", !!s.sunlight);
+    document.documentElement.classList.toggle("readable", !!s.readable);
+  }, [s.sunlight, s.readable]);
+  // Keyboard, for laptops: space play/pause, R this part again, T peek at the text, S slow, 1/2/3 self-grade.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName)) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (status === "playing") pause();
+        else void run.current(status === "done" ? 0 : idx.current);
+      } else if (e.key === "r" || e.key === "R") void run.current(idx.current);
+      else if (e.key === "t" || e.key === "T") setPeek((x) => !x);
+      else if (e.key === "s" || e.key === "S") update({ speed: s.speed === 0.85 ? 1 : 0.85 });
+      else if (self && ["1", "2", "3"].includes(e.key)) document.querySelectorAll<HTMLButtonElement>(".selfgrade button")[Number(e.key) - 1 + (self.take ? 1 : 0)]?.click();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   const weakest = status === "done" ? weakestSounds(loadAttempts().filter((a) => a.lessonId === lesson.id)) : [];
   // The 90-second drill for a sound: every line that trains it across the modules opened so far (or this lesson's).
@@ -834,8 +956,31 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         </div>
       )}
       <div className="now">
+        {/* Progress, with a tick for each part that asks something of you (speaking, rhythm, x-ray, street). */}
         <div className="bar">
           <div style={{ width: `${status === "done" ? 100 : pct}%` }} />
+          {lesson.segments.map((x, k) =>
+            x.kind === "say" || x.kind === "sfx" ? null : <span key={x.id} className={`tick ${x.kind}`} style={{ left: `${(k / Math.max(1, lesson.segments.length - 1)) * 100}%` }} />,
+          )}
+        </div>
+        <div className="row playerhead">
+          <select aria-label="Tu español" value={s.flavour} onChange={(e) => update({ flavour: e.target.value as Settings["flavour"] })}>
+            <option value="neutral">Español neutro</option>
+            <option value="rioplatense">Rioplatense</option>
+            <option value="andean">Colombia / Andes</option>
+            <option value="caribbean">Caribe</option>
+            <option value="spain">España</option>
+          </select>
+          <button
+            className="btn ghost"
+            disabled={offline === "saving" || offline === "saved"}
+            onClick={async () => {
+              setOffline("saving");
+              setOffline((await saveForOffline(lesson.id, Object.values(stems))) ? "saved" : "failed");
+            }}
+          >
+            {offline === "saved" || (offline === "" && isSavedOffline(lesson.id)) ? "✓ Listo para el metro (sin conexión)" : offline === "saving" ? "Guardando…" : offline === "failed" ? "No se pudo guardar todo" : "⬇ Guardar para el metro"}
+          </button>
         </div>
         {(face || s.face) && (
           <CoachFace
@@ -853,31 +998,74 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
             }}
           />
         )}
-        <button className={`big ${status === "playing" ? "on" : ""}`} onClick={() => (status === "playing" ? pause() : void run.current(status === "done" ? 0 : idx.current))} aria-label={status === "playing" ? "Pausa" : "Reproducir"}>
+        <button
+          className={`big ${status === "playing" ? "on" : ""}`}
+          // While it listens, a ring that breathes with your voice: a glance tells you the mic is on.
+          style={listening ? { boxShadow: `0 0 0 ${10 + Math.min(30, micLevel * 300)}px #4ade8044` } : undefined}
+          onClick={() => (status === "playing" ? pause() : void run.current(status === "done" ? 0 : status === "idle" ? resumeAt : idx.current))}
+          aria-label={status === "playing" ? "Pausa" : "Reproducir"}
+        >
           {status === "playing" ? "❚❚" : "▶"}
         </button>
         <button className="btn ghost" style={{ marginTop: 12 }} onClick={() => setPocket(true)}>
           Modo bolsillo
         </button>
+        {status === "idle" && resumeAt > 0 && resumeAt < lesson.segments.length && (
+          <p className="note">
+            Sigues donde lo dejaste (parte {resumeAt + 1}).{" "}
+            <a href="#" onClick={(e) => (e.preventDefault(), setResumeAt(0))}>
+              Empezar desde el principio
+            </a>
+          </p>
+        )}
         <p className="state">
           {listening ? "🎙️ Te escucho…" : status === "playing" ? "Escuchando · puedes bloquear el móvil" : status === "paused" ? "En pausa" : status === "done" ? "¡Lección terminada!" : "Pulsa play, ponte los auriculares y guarda el móvil"}
         </p>
         {status === "playing" && s.autoListen && <p className="note">¿Te quedaste en blanco? Di «otra vez». Con los auriculares: doble toque = ya estoy listo, triple toque = repetir.</p>}
         {(shadow || s.shadow) && <p className="note">Modo sombra: lo dices en la pausa, escuchas el modelo y tocas cómo te salió.</p>}
-        {!recognises && s.autoListen && <p className="note">Este navegador no reconoce la voz: tendrás el ritmo y las pausas, pero no la comprobación de palabras. Prueba Chrome o Safari.</p>}
-        {s.showText && line && (
+        {s.autoListen && listenNote(browser, recognises) && <p className="note">{listenNote(browser, recognises)}</p>}
+        {micBlocked && (
+          <div className="flag">
+            <strong>El micrófono está bloqueado.</strong> Para volver a activarlo:
+            <ol>
+              {micHelp(browser).map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ol>
+          </div>
+        )}
+        {battery !== null && battery < 0.15 && offline !== "saved" && <p className="flag">Batería baja: guarda este módulo para el metro ahora, por si te quedas sin señal.</p>}
+        {welcome && <p className="flag">Pausado por una llamada. Pulsa play cuando quieras seguir.</p>}
+        {/* The text: off by default (no notes); key words only; or everything. Hold the peek button to glance. */}
+        {(s.textMode !== "off" || peek) && line && (
           <div className="glance">
             {line.es && <p className="es">{line.es}</p>}
-            {line.en && <p className="en">{line.en}</p>}
+            {line.en && <p className="en">{s.textMode === "keys" && !peek ? keyWords(line.en) : line.en}</p>}
           </div>
         )}
       </div>
+
+      {/* The thumb bar: play/pause, this part again, slow, and hold to peek at the text. */}
+      <nav className="transport" aria-label="Controles">
+        <button onClick={() => (status === "playing" ? pause() : void run.current(status === "done" ? 0 : status === "idle" ? resumeAt : idx.current))} aria-label={status === "playing" ? "Pausa" : "Reproducir"}>
+          {status === "playing" ? "❚❚" : "▶"}
+        </button>
+        <button onClick={() => void run.current(idx.current)} aria-label="Repetir esta parte">
+          ↺
+        </button>
+        <button className={s.speed === 0.85 ? "on" : ""} onClick={() => update({ speed: s.speed === 0.85 ? 1 : 0.85 })} aria-label="Más despacio">
+          0.85×
+        </button>
+        <button onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)} aria-label="Mantén pulsado para ver el texto">
+          👁
+        </button>
+      </nav>
 
       {self && (
         <section className="card">
           <h3>¿Cómo te salió?</h3>
           <p className="note">Este navegador no puede comprobar las palabras. Escucha el modelo y dinos tú qué tal: lo que marques como “otra vez” vuelve en el repaso.</p>
-          <div className="row">
+          <div className="row selfgrade">
             {self.take && (
               <button className="btn ghost" onClick={() => void new Audio(self.take!).play()}>
                 ▶ Mi versión
@@ -921,12 +1109,73 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         </section>
       )}
 
-      {last && <ScoreCard a={last} lessonTitle={lesson.title} />}
+      {last && (
+        <ScoreCard
+          a={last}
+          lessonTitle={lesson.title}
+          starred={starred}
+          onStar={
+            lastPrompt.current
+              ? () => {
+                  review(lesson.id, lastPrompt.current!, 40);
+                  setStarred(true);
+                }
+              : undefined
+          }
+        />
+      )}
+
+      {/* Paused partway: one tap to say why, so the friction gets fixed (sent only with score sharing on). */}
+      {status === "paused" && poll === "" && idx.current > 0 && idx.current < lesson.segments.length - 1 && (
+        <section className="card">
+          <h3>¿Por qué paras?</h3>
+          <div className="row">
+            {(
+              [
+                ["rapido", "Va muy rápido"],
+                ["auriculares", "No tengo auriculares ahora"],
+                ["micro", "El micrófono falló"],
+                ["otro", "Otra cosa"],
+              ] as const
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                className="btn ghost"
+                onClick={() => {
+                  setPoll("done");
+                  if (s.share) void fetch("/api/lost", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ device: deviceId(), lessonId: lesson.id, segmentId: `poll.${k}` }) }).catch(() => {});
+                  if (k === "rapido") update({ speed: 0.85, pause: "long" });
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {status === "done" && carry && (
         <section className="card">
           <h3>Para hoy</h3>
           <p>{carry}</p>
+          {(() => {
+            const ex = lesson.segments.find((x): x is PromptSegment => x.kind === "prompt" && !!carryTagRef.current && x.tags.includes(carryTagRef.current));
+            return ex ? (
+              <button className="btn ghost" onClick={() => void sayLine({ id: ex.id, text: (ex.answers.find((a) => !a.street) || ex.answers[0]!).text, lang: "en", voice: "a" }, new AbortController().signal, 0.9)}>
+                ▶ Escuchar un ejemplo
+              </button>
+            ) : null;
+          })()}
+        </section>
+      )}
+
+      {status === "done" && (
+        <section className="card">
+          <h3>Repaso pasivo (1 minuto)</h3>
+          <p className="note">Solo las frases modelo de Ana, una detrás de otra, para que el ritmo se quede solo.</p>
+          <button className="btn ghost" onClick={() => void run.current(0, coolDown(lesson))}>
+            ▶ Escuchar los modelos
+          </button>
         </section>
       )}
 
@@ -1052,9 +1301,58 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         <label className="check">
           <input type="checkbox" checked={s.face} onChange={(e) => update({ face: e.target.checked })} /> Mostrar la cara del coach (gasta un poco más de batería)
         </label>
-        <label className="check">
-          <input type="checkbox" checked={s.showText} onChange={(e) => update({ showText: e.target.checked })} /> Mostrar el texto (por defecto, solo audio)
+        <label>
+          Texto en pantalla
+          <select value={s.textMode} onChange={(e) => update({ textMode: e.target.value as Settings["textMode"], showText: e.target.value !== "off" })}>
+            <option value="off">Nada (sin apuntes)</option>
+            <option value="keys">Solo las palabras clave</option>
+            <option value="full">Todo el texto</option>
+          </select>
         </label>
+        <label>
+          Diego
+          <select value={s.diego} onChange={(e) => update({ diego: e.target.value as Settings["diego"] })}>
+            <option value="full">Con sus errores y la corrección</option>
+            <option value="quick">Solo la corrección</option>
+            <option value="solo">Sin Diego</option>
+          </select>
+        </label>
+        <label>
+          Lo que te digo después
+          <select value={s.feedback} onChange={(e) => update({ feedback: e.target.value as Settings["feedback"] })}>
+            <option value="full">La nota y un consejo</option>
+            <option value="rapid">Solo la nota (rápido)</option>
+          </select>
+        </label>
+        <label>
+          Sesión
+          <select value={s.sessionMin} onChange={(e) => update({ sessionMin: Number(e.target.value) })}>
+            <option value={0}>Sin límite</option>
+            <option value={10}>10 minutos (trayecto corto)</option>
+            <option value={15}>15 minutos</option>
+            <option value={20}>20 minutos</option>
+          </select>
+        </label>
+        <label>
+          Volumen de las voces
+          <input type="range" min={0.2} max={1} step={0.05} value={s.voiceVol} onChange={(e) => update({ voiceVol: Number(e.target.value) })} />
+        </label>
+        <label>
+          Volumen del aviso y el ritmo
+          <input type="range" min={0} max={1} step={0.05} value={s.fxVol} onChange={(e) => update({ fxVol: Number(e.target.value) })} />
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={s.haptics} onChange={(e) => update({ haptics: e.target.checked })} /> Vibrar en los golpes fuertes del ritmo
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={s.sunlight} onChange={(e) => update({ sunlight: e.target.checked })} /> Alto contraste (para la calle con sol)
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={s.readable} onChange={(e) => update({ readable: e.target.checked })} /> Letra más fácil de leer
+        </label>
+        <p className="note">
+          <a href="/sound-check">Probar auriculares y micrófono →</a>
+        </p>
         <label className="check">
           <input type="checkbox" checked={s.keepTake} onChange={(e) => update({ keepTake: e.target.checked })} /> Guardar mi última respuesta para escucharla (solo en este móvil)
         </label>
@@ -1072,6 +1370,25 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
       </details>
     </div>
   );
+}
+
+/** Key words only: the words that carry the meaning (four letters or more, or capitals), the small ones as dots. */
+function keyWords(en: string): string {
+  return en
+    .split(/\s+/)
+    .map((w) => (w.replace(/[^a-zA-Z']/g, "").length >= 4 || /[A-Z]{2,}/.test(w) ? w : "·"))
+    .join(" ")
+    .replace(/(· )+·/g, "…");
+}
+
+/** The cool-down: every model line Ana says in the lesson, one after another, nothing to answer. */
+function coolDown(l: Lesson): Segment[] {
+  const out: Segment[] = [];
+  for (const x of l.segments) {
+    if (x.kind === "say" && x.voice === "a") out.push(x);
+    if (x.kind === "prompt") out.push({ id: x.id, kind: "say", voice: "a", lang: "en", text: (x.answers.find((a) => !a.street) || x.answers[0]!).text });
+  }
+  return out;
 }
 
 const FREE_SCENE: Record<string, string> = { l04: "cafe", l08: "tube", l12: "pub", "pack-housing": "flat" };

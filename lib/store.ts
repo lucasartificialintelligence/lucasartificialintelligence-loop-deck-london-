@@ -22,8 +22,22 @@ export type Settings = {
   bedLevel: number;
   /** Diego: full (his mistake and the fix), quick (just the fix), solo (no Diego, once past the nerves). */
   diego: "full" | "quick" | "solo";
+  /** On screen while listening: nothing (the default), the key words only, or everything. */
+  textMode: "off" | "keys" | "full";
+  /** Spoken feedback: the score and one tip, or just the score (fast drills). */
+  feedback: "full" | "rapid";
+  /** Voices and the chime/beat, each 0–1. */
+  voiceVol: number;
+  fxVol: number;
+  /** A gentle vibration on the strong beats (phone in hand). */
+  haptics: boolean;
+  /** Stop cleanly after this many minutes (0: no limit), at the next natural break. */
+  sessionMin: number;
+  /** Look: the usual dark, high contrast for sunlight, and an easier-to-read font. */
+  sunlight: boolean;
+  readable: boolean;
 };
-export const DEFAULTS: Settings = { flavour: "neutral", pause: "normal", speed: 1, bed: "studio", autoListen: true, showText: false, keepTake: true, share: false, pace: 1, face: false, shadow: false, bedLevel: 0.12, diego: "full" };
+export const DEFAULTS: Settings = { flavour: "neutral", pause: "normal", speed: 1, bed: "studio", autoListen: true, showText: false, keepTake: true, share: false, pace: 1, face: false, shadow: false, bedLevel: 0.12, diego: "full", textMode: "off", feedback: "full", voiceVol: 1, fxVol: 1, haptics: false, sessionMin: 0, sunlight: false, readable: false };
 export const PAUSE_X: Record<Settings["pause"], number> = { short: 0.6, normal: 1, long: 1.45 };
 
 const get = <T,>(k: string, d: T): T => {
@@ -42,7 +56,12 @@ const set = (k: string, v: unknown) => {
   }
 };
 
-export const loadSettings = (): Settings => ({ ...DEFAULTS, ...get<Partial<Settings>>("loopdeck.settings", {}) });
+export const loadSettings = (): Settings => {
+  const s = { ...DEFAULTS, ...get<Partial<Settings>>("loopdeck.settings", {}) };
+  // Older settings had a single "show the text" switch.
+  if (s.showText && s.textMode === "off") s.textMode = "full";
+  return s;
+};
 export const saveSettings = (s: Settings) => set("loopdeck.settings", s);
 
 export type Kept = Attempt & { tags: Tag[] };

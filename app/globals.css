@@ -65,3 +65,14 @@ input[type=range]{width:100%}
 .pocket{position:fixed;inset:0;z-index:50;background:#0b0920;color:var(--ink);display:grid;place-items:center;text-align:center;touch-action:none;user-select:none;padding:24px}
 .pocket strong{font-size:28px;display:block;margin-bottom:10px}.pocket p{color:var(--soft)}
 @media print{body{background:#fff;color:#111}.top,.switch,.noprint,.player,nav{display:none!important}.deck{display:block;overflow:visible}.slide{break-after:page;background:#fff;color:#111;border:2px solid #333;min-height:0;margin:0 0 12px}.bigstat{color:#3b2fb3}.card{background:#fff;color:#111;border-color:#999}.note{color:#444}.pillars i{background:#ddd}.pillars i b{background:#3b2fb3}}
+.bar{position:relative}.bar .tick{position:absolute;top:0;width:2px;height:100%;background:#ffffff55}.bar .tick.street{background:var(--near)}.bar .tick.rhythm,.bar .tick.shadow{background:var(--ok)}
+.playerhead{justify-content:center;margin:-12px 0 14px}.playerhead select{background:#0e0c20;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px}
+.transport{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#0b0920ee;border-top:1px solid var(--line)}
+.transport button{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;font-weight:800}.transport button.on{background:var(--acc);color:#120f2a}
+.words sup{font-size:.6em;opacity:.8}
+.deductions{margin:8px 0}.deductions ul{margin:6px 0 0;padding-left:18px}
+body.playing .top,body.playing .switch{display:none}
+.sunlight{--bg:#ffffff;--ink:#000000;--soft:#222222;--card:#f2f2f2;--line:#000000;--acc:#3b1fd6;color-scheme:light}.sunlight .btn{color:#fff}.sunlight .btn.ghost{color:#000}
+.readable body{font-family:Verdana,"Atkinson Hyperlegible",Tahoma,sans-serif;letter-spacing:.03em;word-spacing:.12em;line-height:1.7}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{padding-bottom:120px}
