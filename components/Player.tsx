@@ -5,7 +5,7 @@
  * thing back. The lock screen's play, pause, next and back control it. Everything on screen is optional to look at.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Attempt, Lesson, PromptSegment, Segment, StreetSegment, Tag } from "@/lib/types";
+import type { Attempt, Lesson, PromptSegment, Segment, StreetSegment, Tag, Voice } from "@/lib/types";
 import { beat, chime, envelopeOfUrl, playStem, setBed, speak, wait } from "@/lib/audio";
 import { canRecognise, listen } from "@/lib/listen";
 import { SELF_GRADE, envelopeMatch, envelopeOf, hasKeys, scoreAttempt, spokenFeedback, weakestSounds } from "@/lib/score";
@@ -65,7 +65,7 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
   };
 
   const sayLine = useCallback(
-    async (seg: { id: string; text: string; lang: "en" | "es"; voice: "guide" | "a" | "b" }, signal: AbortSignal, rate: number = s.speed) => {
+    async (seg: { id: string; text: string; lang: "en" | "es"; voice: Voice }, signal: AbortSignal, rate: number = s.speed) => {
       setLine(seg.lang === "es" ? { es: seg.text, who: seg.voice } : { en: seg.text, who: seg.voice });
       const stem = stems[seg.id];
       if (stem) await playStem(stem, { rate, signal });
