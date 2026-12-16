@@ -62,7 +62,7 @@ export default function Player({ lesson, stems }: { lesson: Lesson; stems: Stems
   };
 
   const sayLine = useCallback(
-    async (seg: { id: string; text: string; lang: "en" | "es"; voice: "guide" | "a" | "b" }, signal: AbortSignal, rate = s.speed) => {
+    async (seg: { id: string; text: string; lang: "en" | "es"; voice: "guide" | "a" | "b" }, signal: AbortSignal, rate: number = s.speed) => {
       setLine(seg.lang === "es" ? { es: seg.text, who: seg.voice } : { en: seg.text, who: seg.voice });
       const stem = stems[seg.id];
       if (stem) await playStem(stem, { rate, signal });
