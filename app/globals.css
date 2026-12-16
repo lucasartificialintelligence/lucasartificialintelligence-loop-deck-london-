@@ -48,3 +48,4 @@ textarea,input[type=password],input[type=text]{width:100%;background:#0e0c20;col
 .links{list-style:none;padding:0;display:grid;gap:8px}.links a{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none}.links small{display:block;color:var(--soft)}
 h2{font-size:22px;margin:22px 0 8px}
 .top nav{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.switch{background:#0f1b3d;display:flex;justify-content:center;padding:6px 8px}.switch div{display:inline-flex;gap:4px;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}.switch a{padding:6px 16px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none;color:#fff;white-space:nowrap}.switch a.on{background:#fff;color:#0f1b3d}
