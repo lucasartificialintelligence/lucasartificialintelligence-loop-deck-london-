@@ -8,6 +8,7 @@ import LessonPlan from "@/components/LessonPlan";
 import EarCheck from "@/components/EarCheck";
 import WordBuilder from "@/components/WordBuilder";
 import { tipLook } from "@/lib/tip-look";
+import { sceneFor } from "@/content/roleplays";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +53,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
         ) : (
           <NextCard href="/#trucos" label="Has llegado al final" title="Volver a los trucos" icon="🏁" />
         ))}
+      {sceneFor(l.id) && <NextCard href={`/roleplay/${sceneFor(l.id)!.id}`} label="Opcional · 🎬 escena" title={`Practícalo en escena: ${sceneFor(l.id)!.title.replace(/^En escena: /, "")}`} icon="🎬" color="#f472b6" />}
       <p className="resumen-links">
         <a className="btn ghost" href={`/resumen/${l.id}`}>
           📄 Mi resumen

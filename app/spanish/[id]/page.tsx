@@ -11,6 +11,7 @@ import LessonPlan from "@/components/LessonPlan";
 import EarCheck from "@/components/EarCheck";
 import WordBuilder from "@/components/WordBuilder";
 import { tipLook } from "@/lib/tip-look";
+import { sceneFor } from "@/content/roleplays";
 
 export function generateStaticParams() {
   return ES_ALL.map((l) => ({ id: l.id }));
@@ -75,6 +76,7 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
         </div>
       </div>
       {next && <NextCard href={next.href} label={tip && tipNext ? "Next hack" : "Next"} title={next.title} icon={nextLook?.icon} color={nextLook?.color} />}
+      {sceneFor(l.id) && <NextCard href={`/roleplay/${sceneFor(l.id)!.id}`} label="Optional · 🎬 scene" title={`Practise it in a scene: ${sceneFor(l.id)!.title.replace(/^In scene: /, "")}`} icon="🎬" color="#f472b6" />}
       <p className="resumen-links">
         <a className="btn ghost" href={`/resumen/${l.id}`}>
           📄 My summary

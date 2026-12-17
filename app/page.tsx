@@ -4,6 +4,7 @@ import Continue from "@/components/Continue";
 import DirectionSwitch from "@/components/DirectionSwitch";
 import FoundationPath from "@/components/FoundationPath";
 import { EN_TIPS, EN_TIP_CHAPTERS } from "@/content/english-tips";
+import { sceneFor } from "@/content/roleplays";
 import TipList from "@/components/TipList";
 import Horizon from "@/components/Horizon";
 import TroubleCard from "@/components/TroubleCard";
@@ -95,7 +96,7 @@ export default async function Home() {
           color: c.color,
           items: c.ids.map((n) => {
             const l = EN_TIPS[n - 1]!;
-            return { id: l.id, n, href: `/lesson/${l.id}`, title: l.titleEs, summary: l.goalEs, minutes: l.minutes };
+            return { id: l.id, n, href: `/lesson/${l.id}`, title: l.titleEs, summary: l.goalEs, minutes: l.minutes, scene: !!sceneFor(l.id) };
           }),
         }))}
       />

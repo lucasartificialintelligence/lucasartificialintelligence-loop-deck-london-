@@ -265,3 +265,21 @@ describe("the illustrated dinner scene (17 Dec)", () => {
   });
 });
 
+describe("opt-in scene extensions for single hacks (17 Dec)", () => {
+  it("has a short scene for the past, commands, para/por (for/to) and que, on both courses, each with a curveball", async () => {
+    const { EXTENSIONS, sceneFor, rolePlay } = await import("../content/roleplays");
+    expect(EXTENSIONS.map((r) => r.hack).sort()).toEqual(["enh26", "enh35", "enh36", "enh6", "esh1", "esh10", "esh6", "esh7"].sort());
+    for (const r of EXTENSIONS) {
+      expect(r.turns.some((t) => t.curve)).toBe(true);
+      expect(r.turns.some((t) => t.by === "companion")).toBe(true);
+      expect(rolePlay(r.id)).toBe(r);
+    }
+    expect(sceneFor("esh1")?.id).toBe("scene-esh1");
+    expect(sceneFor("esh2")).toBeUndefined();
+  });
+  it("never starts from the main card: a 🎬 badge on the grid, and an optional card after the drill", () => {
+    expect(readFileSync("components/TipList.tsx", "utf8")).toContain('className="tipscene"');
+    for (const f of ["app/lesson/[id]/page.tsx", "app/spanish/[id]/page.tsx"]) expect(readFileSync(f, "utf8"), f).toContain("sceneFor(l.id) && <NextCard");
+  });
+});
+

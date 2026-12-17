@@ -6,6 +6,7 @@ import TroubleCard from "@/components/TroubleCard";
 import { ES_LESSONS } from "@/content/spanish";
 import { ES_SPEECH } from "@/content/spanish-conversations";
 import { ES_TIPS, ES_TIP_CHAPTERS } from "@/content/spanish-tips";
+import { sceneFor } from "@/content/roleplays";
 import TipList from "@/components/TipList";
 
 export const metadata: Metadata = { title: "Loop Deck: Spanish", description: "Speak real Spanish out loud: audio lessons for English speakers, checked on your phone. Sounds first, then the alphabet, then the building blocks, then real conversations. Free, no account." };
@@ -86,7 +87,7 @@ export default function SpanishHome() {
           color: c.color,
           items: c.ids.map((id) => {
             const l = ES_TIPS.find((x) => x.id === id)!;
-            return { id, n: ES_TIPS.indexOf(l) + 1, href: `/spanish/${id}`, title: l.title, summary: l.goal, minutes: l.minutes };
+            return { id, n: ES_TIPS.indexOf(l) + 1, href: `/spanish/${id}`, title: l.title, summary: l.goal, minutes: l.minutes, scene: !!sceneFor(id) };
           }),
         }))}
       />

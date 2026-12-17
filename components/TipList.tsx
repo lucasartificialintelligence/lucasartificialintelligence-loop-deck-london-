@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { readProgress } from "./FoundationPath";
 import { TIP_ICONS } from "@/lib/tip-icons";
 
-export type TipItem = { id: string; n: number; href: string; title: string; summary: string; minutes: number };
+export type TipItem = { id: string; n: number; href: string; title: string; summary: string; minutes: number; scene?: boolean };
 export type TipChapter = { title: string; tag: string; icon: string; color: string; items: TipItem[] };
 
 const W = {
@@ -65,7 +65,14 @@ export default function TipList({ chapters, order, ui }: { chapters: TipChapter[
                         {TIP_ICONS[i.id] ?? c.icon}
                         {state === "done" && <span className="tipcheck">✓</span>}
                       </span>
-                      {state === "next" ? <span className="tipnext">{w.next}</span> : <span className="tipnum">#{i.n}</span>}
+                      <span className="tipcard2-right">
+                        {i.scene && (
+                          <span className="tipscene" title={ui === "es" ? "Tiene escena para practicar" : "Has a scene to practise in"}>
+                            🎬
+                          </span>
+                        )}
+                        {state === "next" ? <span className="tipnext">{w.next}</span> : <span className="tipnum">#{i.n}</span>}
+                      </span>
                     </div>
                     <strong>{i.title}</strong>
                     <small>{i.summary}</small>

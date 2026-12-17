@@ -598,3 +598,5 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .rp-chip.on { background: color-mix(in srgb, #f472b6 40%, transparent); border-color: #f472b6; }
 .rp-ref { margin: 4px 0 0 !important; font-size: 15px !important; font-weight: 500 !important; color: var(--soft); }
 .rp-ref::before { content: "↳ "; }
+.tipcard2-right { display: flex; align-items: center; gap: 6px; }
+.tipscene { font-size: 15px; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, #f472b6 22%, transparent); border: 1px solid color-mix(in srgb, #f472b6 45%, transparent); }

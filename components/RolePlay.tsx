@@ -15,11 +15,11 @@ import { rpKey, type RpKept } from "@/lib/deck";
 import DinnerScene, { type Mood } from "./DinnerScene";
 
 const T = {
-  es: { cheer: "¡Muy bien!", encourage: "¡Tú puedes!", with: "Cenas con:", woman: "👩 una mujer", man: "👨 un hombre", kit: "Tu kit", kitHint: "Toca una frase para oírla.", start: "▶ Empezar la escena", speak: "🎙️ Hablar", listening: "Te escucho…", again: "🔊 Otra vez", slow: "🐢 Más despacio", means: "¿Qué significa?", you: "Tú", them: "Camarero", ok: "✓ ¡Bien!", miss: "Casi.", tryAgain: "↺ Prueba otra vez", go: "Seguir →", goAnyway: "Seguir igual →", none: "No te he oído.", end: "Escena terminada", well: "Lo que hiciste bien", upgrade: "Para sonar más natural", yours: "Tú:", natural: "Natural:", save: "★ Guardar para repasar", saved: "✓ Guardada", replay: "↺ Repetir la escena", allGood: "Todo natural. ¡Muy bien!", turnsOk: (a: number, b: number) => `${a} de ${b} respuestas a la primera.`, curve: "Imprevisto", noRec: "Este navegador no puede oírte. Abre la página en Chrome o Safari." },
-  en: { cheer: "¡Muy bien!", encourage: "You've got this!", with: "Dining with:", woman: "👩 a woman", man: "👨 a man", kit: "Your toolkit", kitHint: "Tap a phrase to hear it.", start: "▶ Start the scene", speak: "🎙️ Speak", listening: "Listening…", again: "🔊 Again", slow: "🐢 Slower", means: "What does it mean?", you: "You", them: "Waiter", ok: "✓ Nice!", miss: "Nearly.", tryAgain: "↺ Try again", go: "Carry on →", goAnyway: "Carry on anyway →", none: "I didn't hear you.", end: "Scene done", well: "What you did well", upgrade: "To sound more natural", yours: "You:", natural: "Natural:", save: "★ Save for review", saved: "✓ Saved", replay: "↺ Play the scene again", allGood: "All natural. Well done!", turnsOk: (a: number, b: number) => `${a} of ${b} answers first time.`, curve: "Curveball", noRec: "This browser can't hear you. Open the page in Chrome or Safari." },
+  es: { pal: "Tu acompañante", cheer: "¡Muy bien!", encourage: "¡Tú puedes!", with: "Cenas con:", woman: "👩 una mujer", man: "👨 un hombre", kit: "Tu kit", kitHint: "Toca una frase para oírla.", start: "▶ Empezar la escena", speak: "🎙️ Hablar", listening: "Te escucho…", again: "🔊 Otra vez", slow: "🐢 Más despacio", means: "¿Qué significa?", you: "Tú", them: "Camarero", ok: "✓ ¡Bien!", miss: "Casi.", tryAgain: "↺ Prueba otra vez", go: "Seguir →", goAnyway: "Seguir igual →", none: "No te he oído.", end: "Escena terminada", well: "Lo que hiciste bien", upgrade: "Para sonar más natural", yours: "Tú:", natural: "Natural:", save: "★ Guardar para repasar", saved: "✓ Guardada", replay: "↺ Repetir la escena", allGood: "Todo natural. ¡Muy bien!", turnsOk: (a: number, b: number) => `${a} de ${b} respuestas a la primera.`, curve: "Imprevisto", noRec: "Este navegador no puede oírte. Abre la página en Chrome o Safari." },
+  en: { pal: "Your companion", cheer: "¡Muy bien!", encourage: "You've got this!", with: "Dining with:", woman: "👩 a woman", man: "👨 a man", kit: "Your toolkit", kitHint: "Tap a phrase to hear it.", start: "▶ Start the scene", speak: "🎙️ Speak", listening: "Listening…", again: "🔊 Again", slow: "🐢 Slower", means: "What does it mean?", you: "You", them: "Waiter", ok: "✓ Nice!", miss: "Nearly.", tryAgain: "↺ Try again", go: "Carry on →", goAnyway: "Carry on anyway →", none: "I didn't hear you.", end: "Scene done", well: "What you did well", upgrade: "To sound more natural", yours: "You:", natural: "Natural:", save: "★ Save for review", saved: "✓ Saved", replay: "↺ Play the scene again", allGood: "All natural. Well done!", turnsOk: (a: number, b: number) => `${a} of ${b} answers first time.`, curve: "Curveball", noRec: "This browser can't hear you. Open the page in Chrome or Safari." },
 };
 
-type Line = { who: "them" | "me"; text: string; note?: string; means?: string };
+type Line = { who: "them" | "me"; text: string; note?: string; means?: string; by?: "companion" };
 type Res = { heard: string; score: number; best: string; first: boolean };
 
 export default function RolePlay({ play }: { play: Play }) {
@@ -77,13 +77,15 @@ export default function RolePlay({ play }: { play: Play }) {
     setBubble(null);
     if (i >= play.turns.length) {
       setCompMood("happy");
-      setLines((l) => [...l, { who: "them", text: play.bye }]);
-      await voice(play.bye);
+      // The goodbye comes from whoever spoke last (the companion in most scene extensions).
+      const byPal = play.turns[play.turns.length - 1]?.by === "companion";
+      setLines((l) => [...l, { who: "them", text: play.bye, by: byPal ? "companion" : undefined }]);
+      await voice(play.bye, 0.9, byPal ? "companion" : "waiter");
       return;
     }
     const tu = play.turns[i]!;
-    setLines((l) => [...l, { who: "them", text: tu.say, note: tu.curve ? t.curve : undefined, means: tu.means }]);
-    await voice(tu.say);
+    setLines((l) => [...l, { who: "them", text: tu.say, note: tu.curve ? t.curve : undefined, means: tu.means, by: tu.by }]);
+    await voice(tu.say, 0.9, tu.by === "companion" ? "companion" : "waiter");
     // The companion's gentle aside (at the curveballs and over the food), then it's your turn. Nothing moves on alone.
     if (tu.aside) {
       setBubble(tu.aside);
@@ -99,7 +101,7 @@ export default function RolePlay({ play }: { play: Play }) {
     if (heard && asksAgain(heard)) {
       // "Sorry?" / "más despacio": they say it again, slowly. Not scored.
       setState("wait");
-      await voice(turn.say, 0.75);
+      await voice(turn.say, 0.75, turn.by === "companion" ? "companion" : "waiter");
       return;
     }
     const j = heard ? judge(turn, heard) : { score: 0, best: turn.answers[0]! };
@@ -142,7 +144,8 @@ export default function RolePlay({ play }: { play: Play }) {
       /* private mode */
     }
   }, [done, results, play]);
-  const stage = k <= 3 ? 0 : k === 4 ? 2 : k <= 6 ? 3 : 4;
+  // The full dinner fills the table as it goes; a hack's short scene happens over the food.
+  const stage = play.hack ? 2 : k <= 3 ? 0 : k === 4 ? 2 : k <= 6 ? 3 : 4;
   const sceneEl = (
     <DinnerScene
       waiterVoice={waiterVoice}
@@ -151,7 +154,7 @@ export default function RolePlay({ play }: { play: Play }) {
       waiterMood={waiterMood}
       companionMood={compMood}
       bubble={bubble}
-      stage={k >= play.turns.length ? 4 : Math.max(0, stage)}
+      stage={play.hack ? 2 : k >= play.turns.length ? 4 : Math.max(0, stage)}
       place={play.lang === "en" ? "london" : "spain"}
     />
   );
@@ -207,7 +210,7 @@ export default function RolePlay({ play }: { play: Play }) {
         {lines.map((l, i) => (
           <div key={i} className={`rp-msg ${l.who}`}>
             <small>
-              {l.who === "them" ? t.them : t.you}
+              {l.who === "them" ? (l.by === "companion" ? t.pal : t.them) : t.you}
               {l.note && <em> · ⚡ {l.note}</em>}
             </small>
             <p>{l.text}</p>
@@ -222,10 +225,10 @@ export default function RolePlay({ play }: { play: Play }) {
       {!done && turn && (
         <div className="rp-turn">
           <div className="rp-helps">
-            <button className="btn ghost" onClick={() => void voice(turn.say)}>
+            <button className="btn ghost" onClick={() => void voice(turn.say, 0.9, turn.by === "companion" ? "companion" : "waiter")}>
               {t.again}
             </button>
-            <button className="btn ghost" onClick={() => void voice(turn.say, 0.7)}>
+            <button className="btn ghost" onClick={() => void voice(turn.say, 0.7, turn.by === "companion" ? "companion" : "waiter")}>
               {t.slow}
             </button>
           </div>

@@ -5,9 +5,11 @@
  * `means` is it in the learner's language; `answers` are what counts (best match wins), `keys` any one of which also
  * counts (the curveball's beef / fish); `whisper` is the rescue in the learner's language.
  */
-export type RoleTurn = { say: string; means: string; answers: string[]; keys?: string[]; whisper: string; curve?: boolean; /** The companion's gentle aside after the waiter's line (the language learnt). */ aside?: string };
+export type RoleTurn = { /** Who says it: the waiter (default) or your companion. */ by?: "companion"; say: string; means: string; answers: string[]; keys?: string[]; whisper: string; curve?: boolean; /** The companion's gentle aside after the waiter's line (the language learnt). */ aside?: string };
 export type RolePlay = {
   id: string;
+  /** A scene extension of one hack: its toolkit comes from the hack's formula card. */
+  hack?: string;
   lang: "en" | "es";
   ui: "en" | "es";
   title: string;
@@ -77,4 +79,75 @@ export const ROLEPLAYS: RolePlay[] = [
   },
 ];
 
-export const rolePlay = (id: string) => ROLEPLAYS.find((r) => r.id === id);
+/** Short scene extensions of single hacks, at the same dinner table (the owner, 17 Dec: opt-in, scoped to the hack). */
+const ext = (id: string, hack: string, lang: "en" | "es", title: string, goal: string, turns: RoleTurn[], bye: string): RolePlay => ({
+  id,
+  hack,
+  lang,
+  ui: lang === "en" ? "es" : "en",
+  title,
+  goal,
+  where: lang === "en" ? "Cenando en Londres" : "Dinner in Spain",
+  minutes: 3,
+  icon: "🎬",
+  toolkit: [],
+  turns,
+  bye,
+});
+const C = "companion" as const;
+
+export const EXTENSIONS: RolePlay[] = [
+  ext("scene-esh1", "esh1", "es", "In scene: talking about yesterday", "Use fui a, estaba and iba a in a real chat over dinner.", [
+    { by: C, say: "¿Qué hiciste ayer?", means: "What did you do yesterday?", answers: ["Fui al cine", "Fui a la playa", "Fui a trabajar", "Fui al parque"], keys: ["fui"], whisper: "Say where you went with «Fui a…»: «Fui al cine.»" },
+    { by: C, say: "¿Y qué estabas haciendo cuando te llamé?", means: "And what were you doing when I called you?", answers: ["Estaba comiendo", "Estaba trabajando", "Estaba caminando", "Estaba hablando con mi amigo"], keys: ["estaba"], whisper: "What you were doing: «Estaba» + -ando / -iendo: «Estaba comiendo.»" },
+    { by: C, say: "¿Y por qué no viniste a la fiesta?", means: "And why didn't you come to the party?", answers: ["Iba a ir, pero estaba cansado", "Iba a ir, pero estaba cansada", "Iba a ir"], keys: ["iba"], whisper: "«Iba a…» is I was going to: «Iba a ir, pero estaba cansado.»", curve: true },
+    { say: "¿Todo bien por aquí?", means: "Everything alright here?", answers: ["Sí, todo muy bien, gracias", "Muy bien, gracias"], keys: ["bien"], whisper: "Tell the waiter all's well: «Muy bien, gracias.»" },
+  ], "¡Perfecto! Que aproveche."),
+  ext("scene-esh7", "esh7", "es", "In scene: quick commands at the table", "Tell your companion what to do: mira, come, abre, habla.", [
+    { by: C, say: "No encuentro la carta. ¿Dónde está?", means: "I can't find the menu. Where is it?", answers: ["Mira, está ahí", "Mira, ahí", "Mira"], keys: ["mira"], whisper: "Tell them to look: «Mira, está ahí.»" },
+    { by: C, say: "¿Y qué hago con este pan?", means: "And what do I do with this bread?", answers: ["Cómelo", "Come", "Pruébalo"], keys: ["come", "cómelo", "pruébalo"], whisper: "Tell them to eat it: «Cómelo.»" },
+    { by: C, say: "¡Uf, qué calor hace aquí!", means: "Phew, it's so hot in here!", answers: ["Abre la ventana", "Abre la puerta"], keys: ["abre"], whisper: "Tell them to open the window: «Abre la ventana.»", curve: true },
+    { by: C, say: "Oye, te voy a contar un secreto…", means: "Hey, I'm going to tell you a secret…", answers: ["Habla, te escucho", "Habla", "Cuéntamelo"], keys: ["habla", "escucho", "cuéntamelo"], whisper: "Tell them to go on: «Habla, te escucho.»" },
+  ], "¡Jaja! Vale, escucha…"),
+  ext("scene-esh6", "esh6", "es", "In scene: para or por", "Para by default; por for how long and how much, in a real chat.", [
+    { say: "¡Hola! ¿Una mesa para cuántos?", means: "Hi! A table for how many?", answers: ["Para dos, por favor", "Una mesa para dos, por favor"], keys: ["dos"], whisper: "A table for two: «Para dos, por favor.»" },
+    { by: C, say: "¿Y este regalo? ¿Para quién es?", means: "And this present? Who's it for?", answers: ["Es para ti", "Es para mi madre", "Es para mi padre", "Es para mi amigo"], keys: ["para"], whisper: "Who it's for takes para: «Es para ti.»" },
+    { by: C, say: "¿Cuánto pagaste por el regalo?", means: "How much did you pay for the present?", answers: ["Lo compré por veinte euros", "Pagué veinte euros", "Por veinte euros"], keys: ["por", "euros"], whisper: "A price takes por: «Lo compré por veinte euros.»", curve: true },
+    { by: C, say: "¿Y cuánto tiempo caminaste hoy?", means: "And how long did you walk today?", answers: ["Caminé por dos horas", "Caminé por una hora", "Por dos horas"], keys: ["por", "horas", "hora"], whisper: "How long takes por: «Caminé por dos horas.»" },
+  ], "¡Normal que tengas hambre!"),
+  ext("scene-esh10", "esh10", "es", "In scene: the four ques", "What, than, that and so!, over dinner.", [
+    { by: C, say: "¿Qué quieres beber?", means: "What do you want to drink?", answers: ["Quiero agua", "Quiero un vino", "Una cerveza, por favor"], keys: ["quiero", "agua", "vino", "cerveza"], whisper: "Say what you want: «Quiero agua.»" },
+    { by: C, say: "¿Te gusta este restaurante?", means: "Do you like this restaurant?", answers: ["Creo que es muy bueno", "Sí, creo que es muy bueno", "Creo que es mejor que el otro"], keys: ["creo"], whisper: "Give your opinion with «Creo que…»: «Creo que es muy bueno.»" },
+    { say: "¡Aquí tenéis la paella para dos!", means: "Here's the paella for two!", answers: ["¡Qué grande!", "¡Qué rica!", "¡Qué bien!"], keys: ["qué"], whisper: "React with ¡Qué…!: «¡Qué grande!»", curve: true },
+    { by: C, say: "¿Es mejor que la paella de tu madre?", means: "Is it better than your mum's paella?", answers: ["Es mejor que la de mi madre", "No, la de mi madre es mejor", "Sí, es mejor que la de mi madre"], keys: ["mejor"], whisper: "Compare with «mejor que»: «Es mejor que la de mi madre.»" },
+  ], "¡Jaja, no se lo digas!"),
+  ext("scene-enh26", "enh26", "en", "En escena: hablar de ayer", "Usar I went, I was …ing e I was going to en una charla de verdad durante la cena.", [
+    { by: C, say: "So what did you do yesterday?", means: "¿Y qué hiciste ayer?", answers: ["I went to the cinema", "I went to the park", "I went to work"], keys: ["went"], whisper: "Di adónde fuiste: «I went to the cinema.»" },
+    { by: C, say: "And what were you doing when I called?", means: "¿Y qué estabas haciendo cuando te llamé?", answers: ["I was eating", "I was working", "I was walking"], keys: ["was"], whisper: "«I was» + -ing: «I was eating.»" },
+    { by: C, say: "Why didn't you come to the party?", means: "¿Por qué no viniste a la fiesta?", answers: ["I was going to come but I was tired", "I was going to but I was tired", "I was tired"], keys: ["tired", "going"], whisper: "«I was going to…, but…»: «I was going to come, but I was tired.»", curve: true },
+    { say: "Everything alright here?", means: "¿Todo bien por aquí?", answers: ["Yes, lovely, thanks", "Yes thanks", "It's lovely thanks"], keys: ["thanks", "lovely", "yes"], whisper: "Dile al camarero que todo bien: «Yes, lovely, thanks.»" },
+  ], "Lovely. Enjoy the rest of your evening!"),
+  ext("scene-enh35", "enh35", "en", "En escena: órdenes en la mesa", "Decirle a tu acompañante qué hacer: look, eat, open, tell me.", [
+    { by: C, say: "I can't find the menu anywhere.", means: "No encuentro la carta por ningún sitio.", answers: ["Look, it's there", "Look, it's over there", "Look"], keys: ["look"], whisper: "Dile que mire: «Look, it's there.»" },
+    { by: C, say: "What do I do with this bread?", means: "¿Qué hago con este pan?", answers: ["Eat it", "Try it"], keys: ["eat", "try"], whisper: "Dile que se lo coma: «Eat it.»" },
+    { by: C, say: "Phew, it's so hot in here!", means: "¡Uf, qué calor hace aquí!", answers: ["Open the window", "Open the door"], keys: ["open"], whisper: "Dile que abra la ventana: «Open the window.»", curve: true },
+    { by: C, say: "Can I tell you a secret?", means: "¿Te cuento un secreto?", answers: ["Go on, tell me", "Tell me", "Go on"], keys: ["tell", "go"], whisper: "Dile que lo cuente: «Go on, tell me.»" },
+  ], "Okay, okay! Listen…"),
+  ext("scene-enh6", "enh6", "en", "En escena: for y to", "For para alguien, cuánto tiempo y cuánto cuesta; to para una acción.", [
+    { say: "Hi there! Table for how many?", means: "¡Hola! ¿Mesa para cuántos?", answers: ["A table for two please", "For two please"], keys: ["two"], whisper: "Una mesa para dos: «A table for two, please.»" },
+    { by: C, say: "Ooh, a present! Who's it for?", means: "¡Uy, un regalo! ¿Para quién es?", answers: ["It's for you", "It's for my mum", "It's for my friend"], keys: ["for"], whisper: "Para alguien, for: «It's for you.»" },
+    { by: C, say: "So why did you come to London?", means: "¿Y por qué viniste a Londres?", answers: ["I came to learn English", "I came to work", "I came to study"], keys: ["came"], whisper: "Para + acción es to, nunca for: «I came to learn English.»", curve: true },
+    { by: C, say: "How long did you walk today?", means: "¿Cuánto tiempo caminaste hoy?", answers: ["I walked for two hours", "For two hours", "I walked for an hour"], keys: ["for", "hours", "hour"], whisper: "Cuánto tiempo, for: «I walked for two hours.»" },
+  ], "Wow, no wonder you're hungry!"),
+  ext("scene-enh36", "enh36", "en", "En escena: los cuatro «que»", "What, than, that y so, durante la cena.", [
+    { by: C, say: "What do you want to drink?", means: "¿Qué quieres beber?", answers: ["I'd like some water", "Water please", "I'd like a Coke"], keys: ["water", "coke", "wine", "beer"], whisper: "Di qué quieres: «I'd like some water.»" },
+    { by: C, say: "Do you like this place?", means: "¿Te gusta este sitio?", answers: ["I think it's really good", "Yes, I think it's great", "I think it's better than the other one"], keys: ["think"], whisper: "Opina con I think: «I think it's really good.»" },
+    { say: "Here's your fish and chips!", means: "¡Aquí tiene su pescado con patatas!", answers: ["That's so big!", "So big!", "How big!", "Wow, that's so big"], keys: ["big"], whisper: "Reacciona: «That's so big!» (nunca «What big!»)", curve: true },
+    { by: C, say: "Is it better than your mum's cooking?", means: "¿Está mejor que lo que cocina tu madre?", answers: ["It's better than my mum's", "No, my mum's is better", "Yes, it's better than my mum's"], keys: ["better"], whisper: "Compara con than: «It's better than my mum's.»" },
+  ], "Ha! Don't tell her!"),
+];
+
+/** The scene extension for a hack, if it has one. */
+export const sceneFor = (hack: string) => EXTENSIONS.find((r) => r.hack === hack);
+
+export const rolePlay = (id: string) => ROLEPLAYS.find((r) => r.id === id) ?? EXTENSIONS.find((r) => r.id === id);
