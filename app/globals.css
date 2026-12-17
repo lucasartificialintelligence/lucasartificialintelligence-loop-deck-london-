@@ -525,3 +525,5 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .rp-take li { display: grid; gap: 4px; }
 .rp-take li span { color: var(--soft); }
 .rp-take li b { color: var(--ink); }
+/* The roleplay page uses the screen on computers too. */
+@media (min-width: 1000px) { main:has(.rp) { max-width: 1100px; padding-left: 32px; padding-right: 32px; } .rp { max-width: none; } }
