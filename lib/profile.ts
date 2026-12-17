@@ -7,7 +7,7 @@
  * Kept on the phone only (localStorage), like everything else.
  */
 import type { AlphaLang } from "./alphabet";
-import { FOUNDATION_STEPS } from "@/content/spanish-foundation";
+import { FOUNDATION } from "./foundation";
 
 export type Level = "beginner" | "intermediate" | "advanced";
 export type Goal = "conversation" | "fluent" | "travel" | "work" | "pronunciation";
@@ -36,11 +36,8 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
   const steps: Step[] = [];
   if (p.learn === "en") {
     if (p.level === "beginner") {
-      // Sounds first, then the letters as a reading key, then building blocks, then the first conversation.
-      steps.push({ title: "Los sonidos del inglés", href: "/sounds/en/1", note: "Cuatro sesiones: vocales cortas y largas, la schwa, th, h, v, y los finales." });
-      steps.push({ title: "El alfabeto y la ortografía", href: "/alphabet/en/1", note: "Cuatro sesiones: cada letra y cómo suena, para leer y deletrear." });
-      steps.push({ title: "Bloques básicos", href: "/lesson/chunks", note: "Hola, me llamo, quisiera, necesito, ¿dónde está?, los números, gracias." });
-      steps.push({ title: "Módulo 1: tu primera conversación", href: "/lesson/l01", note: "Pedir en un café, frase a frase." });
+      // The eight-step foundation: sounds and letters, building blocks, then the first conversation.
+      for (const f of FOUNDATION.en) steps.push({ title: f.title, href: f.href, note: f.note });
     } else if (p.level === "intermediate") {
       steps.push({ title: "Prueba de nivel (1 minuto)", href: "/lesson/placement", note: "Para saber por qué módulo empezar." });
       steps.push({ title: "Módulo 1: pedir en un café", href: "/lesson/l01", note: "Rápido para ti, pero con el ritmo de Londres." });
@@ -61,7 +58,7 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
   } else {
     if (p.level === "beginner") {
       // The eight-step foundation: sounds, letters, building blocks, then the first conversation.
-      for (const f of FOUNDATION_STEPS) steps.push({ title: f.title, href: f.href, note: f.note });
+      for (const f of FOUNDATION.es) steps.push({ title: f.title, href: f.href, note: f.note });
     } else if (p.level === "intermediate") {
       steps.push({ title: "Replies and repair phrases", href: "/spanish/esf7", note: "A quick warm-up: más despacio, otra vez, no entiendo." });
       steps.push({ title: "Lesson 1: a coffee near the station", href: "/spanish/es01", note: "Clean Spanish vowels, in a real exchange." });

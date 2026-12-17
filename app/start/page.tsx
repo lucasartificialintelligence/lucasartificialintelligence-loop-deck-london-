@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { GOALS, LEVELS, PROFILE_KEY, pathFor, type Goal, type Level, type Profile } from "@/lib/profile";
 import { DIRECTION_KEY } from "@/lib/spanish";
 import type { AlphaLang } from "@/lib/alphabet";
+import FoundationPath from "@/components/FoundationPath";
 
 export default function Start() {
   const [learn, setLearn] = useState<AlphaLang | null>(null);
@@ -98,26 +99,39 @@ export default function Start() {
       <p className="note">
         {es ? `${LEVELS[level].es} (${LEVELS[level].cefr}) · ${GOALS[goal].es}. Paso a paso: empieza por el primero.` : `${LEVELS[level].en} (${LEVELS[level].cefr}) · ${GOALS[goal].en}. Step by step: start with the first.`}
       </p>
-      <ol className="links">
-        {steps.map((s, i) => (
-          <li key={s.href + s.title}>
-            <a href={s.href}>
-              <strong>
-                {i + 1}. {s.title}
-              </strong>
-              <small>{s.note}</small>
-            </a>
-          </li>
-        ))}
-      </ol>
-      <p className="row">
-        <a className="btn" href={steps[0]!.href}>
-          ▶ {es ? "Empezar" : "Start"}
-        </a>
-        <button className="btn ghost" onClick={() => (setLearn(null), setLevel(null), setGoal(null))}>
-          {es ? "Cambiar" : "Change"}
-        </button>
-      </p>
+      {level === "beginner" ? (
+        <FoundationPath lang={learn} after={steps.slice(8)} />
+      ) : (
+        <>
+        <ol className="links">
+          {steps.map((s, i) => (
+            <li key={s.href + s.title}>
+              <a href={s.href}>
+                <strong>
+                  {i + 1}. {s.title}
+                </strong>
+                <small>{s.note}</small>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <p className="row">
+          <a className="btn" href={steps[0]!.href}>
+            ▶ {es ? "Empezar" : "Start"}
+          </a>
+          <button className="btn ghost" onClick={() => (setLearn(null), setLevel(null), setGoal(null))}>
+            {es ? "Cambiar" : "Change"}
+          </button>
+        </p>
+        </>
+      )}
+      {level === "beginner" && (
+        <p className="row">
+          <button className="btn ghost" onClick={() => (setLearn(null), setLevel(null), setGoal(null))}>
+            {es ? "Cambiar" : "Change"}
+          </button>
+        </p>
+      )}
       <p className="note">{es ? "Se guarda solo en este móvil." : "Saved on this phone only."}</p>
     </section>
   );

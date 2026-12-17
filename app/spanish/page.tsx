@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import DirectionSwitch from "@/components/DirectionSwitch";
 import { ES_LESSONS } from "@/content/spanish";
-import { FOUNDATION_STEPS } from "@/content/spanish-foundation";
+import FoundationPath from "@/components/FoundationPath";
 import { DIRECTIONS } from "@/lib/spanish";
 
 export const metadata: Metadata = { title: "Loop Deck: Spanish", description: "Speak real Spanish out loud: audio lessons for English speakers, checked on your phone. Sounds first, then the alphabet, then the building blocks, then conversation. Free, no account." };
@@ -23,18 +23,7 @@ export default function SpanishHome() {
       </a>
       <h2>The foundation: 8 steps</h2>
       <p className="note">From zero to your first conversation, one small step at a time.</p>
-      <ol className="links">
-        {FOUNDATION_STEPS.map((s) => (
-          <li key={s.n}>
-            <a href={s.href}>
-              <strong>
-                {s.n}. {s.title}
-              </strong>
-              <small>{s.note}</small>
-            </a>
-          </li>
-        ))}
-      </ol>
+      <FoundationPath lang="es" />
       <h2>Conversations</h2>
       <ul className="links">
         {ES_LESSONS.map((l) => (

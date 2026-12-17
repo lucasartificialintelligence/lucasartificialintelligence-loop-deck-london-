@@ -26,6 +26,7 @@ import { RESCUES as RESCUES_1 } from "@/content/rescue";
 import { BOSSES, LABS_3 } from "@/content/labs3";
 import { PACKS_2, RESCUE_EMERGENCY, WELCOME } from "@/content/packs2";
 import { CHUNKS } from "@/content/chunks";
+import { ENGLISH_FOUNDATION } from "@/content/english-foundation";
 import type { Lesson } from "./types";
 
 /** The twelve, each with its episode of the Ana and Diego story (content/story.ts). */
@@ -39,5 +40,5 @@ export const PACKS: Lesson[] = [OVERHEAR, ...PACKS_1, ...PACKS_2];
 export const RESCUES: Lesson[] = [...RESCUES_1, RESCUE_EMERGENCY];
 
 /** Outside the twelve core modules: what the studio lists after them. */
-export const EXTRA_LESSONS: Lesson[] = [WELCOME, CHUNKS, ...GRAMMAR_LESSONS, ...CHECKS, ...RESCUES, ...PACKS, ...LABS, ...BOSSES];
+export const EXTRA_LESSONS: Lesson[] = [WELCOME, CHUNKS, ...ENGLISH_FOUNDATION, ...GRAMMAR_LESSONS, ...CHECKS, ...RESCUES, ...PACKS, ...LABS, ...BOSSES];
 export const ALL_LESSONS: Lesson[] = [...CORE_LESSONS, ...EXTRA_LESSONS];

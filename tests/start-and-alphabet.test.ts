@@ -122,3 +122,25 @@ describe("the top bar matches the course", () => {
     for (const p of ["/", "/lesson/l01", "/sounds/en/1", "/alphabet/en", "/practice"]) expect(spanishTrack(p, null), p).toBe(false);
   });
 });
+
+describe("the same foundation both ways", () => {
+  it("has eight steps in the same three stages for English and for Spanish, each with a time cue", async () => {
+    const { FOUNDATION } = await import("../lib/foundation");
+    const shape = (lang: "en" | "es") => FOUNDATION[lang].map((s) => `${s.n}${s.stage}`);
+    expect(shape("en")).toEqual(shape("es"));
+    for (const lang of ["en", "es"] as const) for (const s of FOUNDATION[lang]) expect(s.meta, `${lang} ${s.n}`).toMatch(/min/);
+  });
+  it("every step is a real page, and knows when it's done", async () => {
+    const { FOUNDATION, stepsDone } = await import("../lib/foundation");
+    for (const lang of ["en", "es"] as const)
+      for (const s of FOUNDATION[lang]) {
+        const l = /^\/lesson\/(.+)$/.exec(s.href)?.[1];
+        const e = /^\/spanish\/(.+)$/.exec(s.href)?.[1];
+        if (l) expect(ALL_LESSONS.some((x) => x.id === l), s.href).toBe(true);
+        else if (e) expect(ES_ALL.some((x) => x.id === e), s.href).toBe(true);
+        else expect(s.href).toMatch(/^\/(sounds|alphabet)\/(en|es)\/\d$/);
+      }
+    const d = stepsDone("en", { "sounds:en1": "x", "sounds:en2": "x", "sounds:en3": "x" }, { enf4: 5, enf5: 1 });
+    expect([...d].sort()).toEqual([1, 4]);
+  });
+});

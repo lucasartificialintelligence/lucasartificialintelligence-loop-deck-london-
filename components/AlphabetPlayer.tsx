@@ -166,7 +166,7 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
       try {
         const key = "loopdeck.alpha";
         const all = JSON.parse(localStorage.getItem(key) || "{}") as Record<string, string>;
-        all[`${lang}${g.n}`] = new Date().toISOString();
+        all[`${set}:${lang}${g.n}`] = new Date().toISOString();
         localStorage.setItem(key, JSON.stringify(all));
       } catch {
         /* private mode */

@@ -135,3 +135,22 @@ table.alpha-table { width: 100%; border-collapse: collapse; margin: 12px 0; font
 table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
 .alpha-ex { font-size: 30px; font-weight: 700; margin: 8px 0 0; color: var(--acc); }
 .alpha-ch.word { font-size: clamp(48px, 11vw, 96px); letter-spacing: 0; }
+
+/* The foundation path: stages, done / next / later */
+.fpath { margin: 10px 0 18px; }
+.fstage { margin: 18px 0 6px; }
+.fstage h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--soft); margin: 0 0 8px; }
+.fstep { display: flex; gap: 14px; align-items: flex-start; text-decoration: none; color: var(--ink); padding: 14px 16px; margin: 0 0 10px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 70%, transparent); transition: transform .15s, border-color .15s; }
+.fstep:hover { transform: translateY(-1px); border-color: var(--acc); }
+.fstep .fnum { flex: none; width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; font-weight: 800; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.fstep .fbody { display: grid; gap: 3px; }
+.fstep strong { font-size: 17px; }
+.fstep small { color: var(--soft); }
+.fstep .fmeta { font-size: 12px; opacity: .85; }
+.fstep .fbadge { justify-self: start; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #fff; background: var(--acc); padding: 2px 8px; border-radius: 999px; }
+.fstep.next { border: 2px solid var(--acc); background: color-mix(in srgb, var(--acc) 18%, var(--card)); box-shadow: 0 10px 30px color-mix(in srgb, var(--acc) 25%, transparent); }
+.fstep.next .fnum { background: var(--acc); color: #fff; }
+.fstep.done .fnum { background: color-mix(in srgb, var(--ok) 30%, transparent); color: var(--ok); }
+.fstep.done strong { opacity: .8; }
+.fstep.later { opacity: .72; }
+.btn.fgo { font-size: 18px; padding: 14px 24px; }

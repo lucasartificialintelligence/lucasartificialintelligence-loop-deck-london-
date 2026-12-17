@@ -1,4 +1,5 @@
 import type { EsLesson, EsSegment } from "@/lib/spanish";
+import { FOUNDATION } from "@/lib/foundation";
 
 /**
  * The Spanish foundation, steps 4 to 7 (Gemini's review, 17 Dec: build "Lego blocks" before full conversations).
@@ -99,14 +100,5 @@ export const FOUNDATION_7: EsLesson = {
 
 export const FOUNDATION_LESSONS: EsLesson[] = [FOUNDATION_4, FOUNDATION_5, FOUNDATION_6, FOUNDATION_7];
 
-/** The eight steps, in order, for the Spanish home page and the beginner path. */
-export const FOUNDATION_STEPS: { n: number; title: string; href: string; note: string }[] = [
-  { n: 1, title: "Vowels and rhythm", href: "/sounds/es/1", note: "The five pure vowels, then stress and the accent mark (two short sessions)." },
-  { n: 2, title: "Tricky consonants", href: "/sounds/es/3", note: "r and rr, j, silent h, ll, ñ, c, qu and gu; soft b, v and d, and linking (three sessions)." },
-  { n: 3, title: "The alphabet and accent marks", href: "/alphabet/es/1", note: "Every letter, how it maps to sound, so you can read any word out loud." },
-  { n: 4, title: "Want, need and have", href: "/spanish/esf4", note: "Quiero, necesito, tengo." },
-  { n: 5, title: "Being and going", href: "/spanish/esf5", note: "Soy, estoy, voy." },
-  { n: 6, title: "Questions, pointers and numbers", href: "/spanish/esf6", note: "Dónde, qué, cuánto; aquí, allí; one to ten." },
-  { n: 7, title: "Replies and repair phrases", href: "/spanish/esf7", note: "Sí, no, gracias; más despacio, otra vez, no entiendo." },
-  { n: 8, title: "First conversation: a coffee near the station", href: "/spanish/es01", note: "Everything together, in one guided exchange." },
-];
+/** The eight steps (lib/foundation.ts holds both directions). */
+export const FOUNDATION_STEPS = FOUNDATION.es;
