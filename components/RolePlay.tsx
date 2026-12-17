@@ -39,6 +39,7 @@ export default function RolePlay({ play }: { play: Play }) {
   const [companion, setCompanion] = useState<"woman" | "man">("woman");
   const [waiterMood, setWaiterMood] = useState<Mood>("idle");
   const [compMood, setCompMood] = useState<Mood>("idle");
+  const [you, setYou] = useState<string | null>(null);
   const [bubble, setBubble] = useState<{ text: string; who: "waiter" | "companion" } | null>(null);
   const say = (text: string, who: "waiter" | "companion" = "companion") => setBubble({ text, who });
   // Meanings under the example answers: on unless you turn them off (remembered on this phone).
@@ -104,6 +105,7 @@ export default function RolePlay({ play }: { play: Play }) {
     setWaiterMood("idle");
     setCompMood("idle");
     setBubble(null);
+    setYou(null);
     if (i >= play.turns.length) {
       setCompMood("happy");
       // The goodbye comes from whoever spoke last (the companion in most scene extensions).
@@ -116,6 +118,8 @@ export default function RolePlay({ play }: { play: Play }) {
     const tu = play.turns[i]!;
     setLines((l) => [...l, { who: "them", text: tu.say, note: tu.curve ? t.curve : undefined, means: tu.means, by: tu.by }]);
     say(tu.say, tu.by === "companion" ? "companion" : "waiter");
+    // A curveball: your companion's brows go up.
+    if (tu.curve) setCompMood("surprised");
     await voice(tu.say, 0.9, tu.by === "companion" ? "companion" : "waiter");
     // The companion's gentle aside (at the curveballs and over the food), then it's your turn. Nothing moves on alone.
     if (tu.aside) {
@@ -123,29 +127,48 @@ export default function RolePlay({ play }: { play: Play }) {
       await voice(tu.aside, 0.95, "companion");
     }
   };
+  // Again / Slower: the speaker leans in and says it again, with the bubble back up.
+  const again = async (rate: number) => {
+    if (!turn) return;
+    const who = turn.by === "companion" ? "companion" : "waiter";
+    if (who === "companion") setCompMood("lean");
+    else setWaiterMood("lean");
+    say(turn.say, who);
+    await voice(turn.say, rate, who);
+    if (who === "companion") setCompMood("idle");
+    else setWaiterMood("idle");
+  };
   const hear = async () => {
     if (!turn) return;
     setState("listening");
+    // While you speak, they lean an ear in.
+    setCompMood("listen");
+    if (turn.by !== "companion") setWaiterMood("listen");
     chime();
     const h = await listen({ ms: 8000, signal: new AbortController().signal, lang: play.lang === "en" ? "en-GB" : "es-ES" }).catch(() => null);
     const heard = h?.text.trim() || "";
     if (heard && asksAgain(heard)) {
       // "Sorry?" / "más despacio": they say it again, slowly. Not scored.
       setState("wait");
-      await voice(turn.say, 0.75, turn.by === "companion" ? "companion" : "waiter");
+      await again(0.75);
       return;
     }
     const j = heard ? judge(turn, heard) : { score: 0, best: turn.answers[0]! };
     setLast({ score: j.score, heard, reason: h?.error ?? null });
     if (heard) setLines((l) => [...l, { who: "me", text: heard }]);
+    setYou(heard || null);
     if (j.score >= OK) {
       ding();
       setWaiterMood("nod");
       setCompMood("happy");
       say(play.lang === "es" ? "¡Muy bien!" : "Nice one!");
     } else {
-      setWaiterMood("puzzled");
-      setCompMood("idle");
+      // Whoever asked tilts their head; your companion leans in to encourage you.
+      if (turn.by === "companion") setCompMood("puzzled");
+      else {
+        setWaiterMood("puzzled");
+        setCompMood("lean");
+      }
       say(t.encourage);
     }
     // One result per turn, at the turn's index; "first" only counts the first try.
@@ -185,10 +208,11 @@ export default function RolePlay({ play }: { play: Play }) {
       waiterMood={waiterMood}
       companionMood={compMood}
       bubble={bubble}
-      stage={play.hack ? 2 : k >= play.turns.length ? 4 : Math.max(0, stage)}
+      stage={k >= play.turns.length ? 4 : play.hack ? Math.min(k + 1, (play.setting ?? "restaurant") === "restaurant" ? 2 : 3) : Math.max(0, stage)}
       place={play.lang === "en" ? "london" : "spain"}
       setting={play.setting ?? "restaurant"}
-      third={(play.setting ?? "restaurant") === "restaurant" || play.turns.some((x) => !x.by)}
+      third={["restaurant", "cafe", "pub"].includes(play.setting ?? "restaurant") || play.turns.some((x) => !x.by)}
+      you={you}
     />
   );
   const picker = (
@@ -294,10 +318,10 @@ export default function RolePlay({ play }: { play: Play }) {
       {!done && turn && (
         <div className="rp-turn">
           <div className="rp-helps">
-            <button className="btn ghost" onClick={() => void voice(turn.say, 0.9, turn.by === "companion" ? "companion" : "waiter")}>
+            <button className="btn ghost" onClick={() => void again(0.9)}>
               {t.again}
             </button>
-            <button className="btn ghost" onClick={() => void voice(turn.say, 0.7, turn.by === "companion" ? "companion" : "waiter")}>
+            <button className="btn ghost" onClick={() => void again(0.7)}>
               {t.slow}
             </button>
           </div>

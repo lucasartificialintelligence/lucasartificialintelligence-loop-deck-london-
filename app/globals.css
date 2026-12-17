@@ -694,3 +694,33 @@ body.rp-playing .rp-intro { display: none; }
 @media (max-width: 999px) {
   .rp-live .rp-turn { position: sticky; bottom: 0; z-index: 3; padding: 14px 0 calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--card) 85%, transparent); }
 }
+
+/* Scene life (17 Dec): idle motion, reactions and light ambient movement. CSS only, paused for reduced motion. */
+.dscene .ds-sway { transform-box: view-box; animation: ds-sway 5s infinite ease-in-out; }
+.dscene .ds-steam { transform-box: fill-box; animation: ds-steam 2.6s infinite ease-out; opacity: 0; }
+.dscene .ds-drift { animation: ds-drift 24s infinite alternate ease-in-out; }
+.dscene .ds-ball { animation: ds-ballmove 7s infinite alternate ease-in-out; }
+.dscene .ds-tail { transform-box: fill-box; transform-origin: 0% 100%; animation: ds-tail 1.6s infinite alternate ease-in-out; }
+.dscene .ds-tail.fast { animation-duration: .45s; }
+.dscene .ds-pant { animation: ds-talk .3s infinite alternate; transform-box: fill-box; transform-origin: top; }
+.dscene .ds-dance { transform-box: fill-box; transform-origin: bottom center; animation: ds-dance .7s infinite alternate ease-in-out; }
+.dscene .ds-disco { animation: ds-disco 3s infinite ease-in-out; }
+.dscene .ds-warm { transition: opacity 1.2s ease; }
+.dscene .ds-cheers { transform-box: fill-box; transform-origin: center; transition: transform .45s cubic-bezier(.3, 1.5, .5, 1); }
+.dscene .ds-cheers.up { transform: translate(-10px, -46px) rotate(-14deg); }
+.dscene .ds-comp.puzzled .ds-head { transform: rotate(-8deg); transition: transform .3s; }
+.dscene .ds-comp.listen .ds-head { transform: rotate(7deg); transition: transform .4s; }
+.dscene .ds-comp.surprised .ds-head { transform: translateY(-4px); transition: transform .25s; }
+.dscene .ds-comp.lean .ds-head, .dscene .ds-waiter.lean .ds-head { transform: scale(1.07) translateY(5px); transition: transform .35s; }
+.dscene .ds-waiter.listen .ds-head { transform: rotate(-6deg); transition: transform .4s; }
+.dscene .ds-comp.happy .ds-head { animation: ds-bob .6s 3 ease-in-out; }
+@keyframes ds-sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+@keyframes ds-steam { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: .7; } 100% { opacity: 0; transform: translateY(-14px); } }
+@keyframes ds-drift { from { transform: translateX(-20px); } to { transform: translateX(40px); } }
+@keyframes ds-ballmove { 0% { transform: translate(0, 0); } 33% { transform: translate(40px, 18px); } 66% { transform: translate(70px, -10px); } 100% { transform: translate(-30px, 30px); } }
+@keyframes ds-tail { from { transform: rotate(-10deg); } to { transform: rotate(12deg); } }
+@keyframes ds-dance { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-8px) rotate(4deg); } }
+@keyframes ds-disco { 0%, 100% { opacity: 0; } 50% { opacity: .22; } }
+/* The scene fills its frame edge to edge */
+.rp-stagecol .dscene { border: 0; border-radius: 18px; display: block; }
+@media (min-width: 1000px) { .rp-stagecol .dscene { aspect-ratio: 4 / 3; } }

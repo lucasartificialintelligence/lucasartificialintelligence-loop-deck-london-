@@ -61,3 +61,22 @@ describe("scene polish (17 Dec, later)", () => {
     expect(readFileSync("app/globals.css", "utf8")).toContain("body.rp-playing .rp-intro { display: none; }");
   });
 });
+
+describe("scene life (17 Dec, night)", () => {
+  it("characters react, the room moves gently, and both sides of the table have life", () => {
+    const d = readFileSync("components/DinnerScene.tsx", "utf8");
+    const r = readFileSync("components/RolePlay.tsx", "utf8");
+    const css = readFileSync("app/globals.css", "utf8");
+    for (const m of ['"listen"', '"lean"', '"surprised"']) expect(d).toContain(m);
+    for (const c of ["ds-sway", "ds-steam", "ds-cheers", "ds-tail", "ds-dance", "ds-drift"]) {
+      expect(d).toContain(c);
+      expect(css).toContain(`.${c}`);
+    }
+    expect(r).toContain('setCompMood("listen")');
+    expect(r).toContain('if (tu.curve) setCompMood("surprised")');
+    expect(r).toContain("const again = async");
+    expect(r).toContain("you={you}");
+    // Motion stays off for people who ask their phone for less of it.
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.dscene \* \{ animation: none !important; \} \}/);
+  });
+});
