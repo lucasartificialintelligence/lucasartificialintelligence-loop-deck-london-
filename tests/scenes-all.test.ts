@@ -51,7 +51,7 @@ describe("scene polish (17 Dec, later)", () => {
   });
   it("wraps the speech bubble onto at most three lines", async () => {
     const { wrap } = await import("../lib/roleplay");
-    expect(wrap("Pareces cansado. ¿Qué pasa?", 24, 3)).toEqual(["Pareces cansado. ¿Qué", "pasa?"]);
+    expect(wrap("Pareces cansado. ¿Qué pasa?", 22, 3)).toEqual(["Pareces cansado. ¿Qué", "pasa?"]);
     const long = wrap("Oh, I'm so sorry, we're out of chicken today. Would you like the beef or the fish?", 24, 3);
     expect(long).toHaveLength(3);
     expect(long[2]!.endsWith("…")).toBe(true);

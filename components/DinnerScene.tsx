@@ -340,11 +340,11 @@ export default function DinnerScene({
 
       {/* What's being said, by the speaker's head */}
       {bubble && (() => {
-        const lines = wrap(bubble.text, 24, 3);
+        const lines = wrap(bubble.text, 22, 3);
         const w = Math.max(...lines.map((l) => l.length)) * 8.4 + 30;
         const h = lines.length * 20 + 16;
         const byWaiter = bubble.who === "waiter" && third;
-        const cx = byWaiter ? 225 : 440;
+        const cx = byWaiter ? 225 : 462;
         const bottom = byWaiter ? 92 : 114;
         const tipX = byWaiter ? 170 : 470;
         return (
