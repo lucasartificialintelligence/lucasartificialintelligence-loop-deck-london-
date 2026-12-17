@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_SHOULD, TIP_WAS, TIP_FIVE2, TIP_CRASH, TIP_PAIRS5, TIP_IT, TIP_OPINION, TIP_AL, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
+import { ES_TIPS, TIP_STORY, TIP_SHOULD, TIP_WAS, TIP_FIVE2, TIP_CRASH, TIP_PAIRS5, TIP_IT, TIP_OPINION, TIP_AL, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -681,7 +681,7 @@ describe("hints & tips: I should have, I could have", () => {
   const all = TIP_SHOULD.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes after I was, with the formula card and its notes", () => {
-    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh25"]);
+    expect(ES_TIPS.map((l) => l.id)[24]).toBe("esh25");
     expect(TIP_SHOULD.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "deberia-haber", "podria-haber", "ado-ido", "1-minute-hack"]));
     expect(TIP_SHOULD.card?.rows.map((r) => r.say)).toEqual(["debería haber…", "podría haber…", "-ar → -ado", "-er / -ir → -ido"]);
     const rules = TIP_SHOULD.card!.rules!.join(" ");
@@ -697,5 +697,31 @@ describe("hints & tips: I should have, I could have", () => {
     expect(gradeEs(q("p03"), ["debería haber ganar"]).traps.map((t) => t.tag)).toContain("ado");
     const text = JSON.stringify({ ...TIP_SHOULD, tags: [] }).toLowerCase();
     for (const w of ["participle", "conditional perfect", "auxiliary", "tense"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: tell a story and share gossip", () => {
+  const q = (id: string) => TIP_STORY.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_STORY.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes after should / could have, with the 3-part formula card", () => {
+    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh26"]);
+    expect(TIP_STORY.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "storytelling", "past-tense", "me-dijo-le-dije", "1-minute-hack"]));
+    expect(TIP_STORY.card?.rows.map((r) => r.say)).toEqual(["primero · después · al final", "fui a · estaba · iba a", "me dijo · le dije"]);
+    expect(TIP_STORY.card!.rules!.join(" ")).toContain("¡Qué locura!");
+  });
+
+  it("drills every block, the story line by line with ¡qué locura!, then the whole story", () => {
+    for (const a of ["Primero", "Después", "Al final", "Fui a una fiesta", "Estaba hablando con mi amigo", "Iba a bailar", "Me dijo", "Le dije", "Me dijo que Natalia tiene novio", "Le dije: ¡qué locura!", "Pero estaba cansado", "Al final, fui a casa"]) expect(all).toContain(a);
+    expect(all.some((a) => a.startsWith("Primero, fui a una fiesta. Y estaba"))).toBe(true);
+    const last = TIP_STORY.segments[TIP_STORY.segments.length - 1] as { text: string };
+    expect(last.text).toMatch(/jump into the next tip/);
+  });
+
+  it("names dijo / dije swaps, and stays jargon-free", () => {
+    expect(gradeEs(q("p08"), ["le dijo"]).traps.map((t) => t.tag)).toContain("dijo");
+    expect(gradeEs(q("p07"), ["me dije"]).traps.map((t) => t.tag)).toContain("dijo");
+    const text = JSON.stringify({ ...TIP_STORY, tags: [] }).toLowerCase();
+    for (const w of ["preterite", "imperfect", "indirect", "tense"]) expect(text).not.toContain(w);
   });
 });

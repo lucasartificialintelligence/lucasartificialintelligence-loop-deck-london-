@@ -85,6 +85,7 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       steps.push({ title: "Hints & tips: 5 more rules (words running together, and I will)", href: "/spanish/esh23", note: "Dondestá, mijo, caminaré." });
       steps.push({ title: "Hints & tips: 4 ways to say I was", href: "/spanish/esh24", note: "Era, fui, estaba, estuve: one simple grid." });
       steps.push({ title: "Hints & tips: I should have, I could have", href: "/spanish/esh25", note: "Debería haber ganado, podría haber respondido." });
+      steps.push({ title: "Hints & tips: tell a story and share gossip", href: "/spanish/esh26", note: "Primero, fui a, me dijo, le dije…" });
     } else if (p.level === "intermediate") {
       steps.push({ title: "Replies and repair phrases", href: "/spanish/esf7", note: "A quick warm-up: más despacio, otra vez, no entiendo." });
       steps.push({ title: "Your first conversation: a coffee near the station", href: "/spanish/es01", note: "Clean Spanish vowels, in a real exchange." });

@@ -1490,4 +1490,69 @@ export const TIP_SHOULD: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD];
+/** Tell a story and share gossip: story words, three past starters, me dijo / le dije. One party story. */
+const dijo = (said: string, fix: string) => ({ said, tag: "dijo" as const, fix });
+export const TIP_STORY: EsLesson = {
+  id: "esh26",
+  module: 0,
+  title: "Tell a story and share gossip in Spanish in under 1 minute",
+  goal: "Primero, después, al final; fui a, estaba, iba a; and me dijo, le dije. Enough to tell a real story tonight.",
+  trains: "primero, después, al final, fui a, estaba, iba a, me dijo, le dije",
+  minutes: 8,
+  tags: ["beginner", "hints-and-tips", "storytelling", "past-tense", "me-dijo-le-dije", "1-minute-hack"],
+  card: {
+    title: "The story and gossip formula",
+    rows: [
+      { say: "primero · después · al final", means: "story words: first · afterwards · in the end" },
+      { say: "fui a · estaba · iba a", means: "past starters: I went to · I was · I was going to", then: "fui a una fiesta · estaba hablando con mi amigo · iba a bailar" },
+      { say: "me dijo · le dije", means: "gossip: he or she told me · I told him or her", then: "me dijo que Natalia tiene novio · le dije: ¡qué locura!" },
+    ],
+    rules: [
+      "Every past starter is from an earlier hack: fui a and iba a from the past in 1 minute, estaba from the I was grid.",
+      "Me dijo and le dije use the little words from who it's done for: me is to me, le is to him or her. Dijo is he or she; dije is I.",
+      "¡Qué locura!: what madness! It's the ¡qué…! from the 4 meanings of que.",
+    ],
+  },
+  segments: [
+    g("s01", "How to tell a story, and share some gossip, in Spanish in under a minute. Three building blocks."),
+
+    g("s02", "First, your story words. Primero, first. Después, afterwards. Al final, in the end."),
+    { id: "p01", kind: "prompt", cue: "First.", answers: ["Primero"], think: 2 },
+    { id: "p02", kind: "prompt", cue: "Afterwards.", answers: ["Después"], think: 2 },
+    { id: "p03", kind: "prompt", cue: "In the end.", answers: ["Al final"], think: 2 },
+
+    g("s03", "Next, three past starters. Fui a, I went to. Estaba, I was. Iba a, I was going to."),
+    { id: "p04", kind: "prompt", cue: "I went to a party.", answers: ["Fui a una fiesta"], think: 3 },
+    { id: "p05", kind: "prompt", cue: "I was speaking with my friend.", tip: "Hablar → hablando.", answers: ["Estaba hablando con mi amigo", "Estaba hablando con mi amiga"], think: 4, watch: [{ said: "estaba hablar", tag: "ing", fix: "After estaba, the -ando word: estaba hablando." }] },
+    { id: "p06", kind: "prompt", cue: "I was going to dance.", tip: "To dance: bailar.", answers: ["Iba a bailar"], think: 3 },
+
+    g("s04", "And what's a good story without gossip? Me dijo: he or she told me. Le dije: I told him or her."),
+    { id: "p07", kind: "prompt", cue: "He told me.", answers: ["Me dijo"], think: 2, watch: [dijo("me dije", "He told me: me dijo. Dije is I.")] },
+    { id: "p08", kind: "prompt", cue: "I told him.", answers: ["Le dije"], think: 2, watch: [dijo("le dijo", "I told him: le dije. Dijo is he or she.")] },
+
+    g("s05", "Now the whole story, line by line. Listen first."),
+    es("s06", "Primero, fui a una fiesta. Y estaba hablando con mi amigo. Me dijo que Natalia tiene novio. Le dije: ¡qué locura! Después, iba a bailar. Pero estaba cansado. Al final, fui a casa."),
+    { id: "p09", kind: "prompt", cue: "First, I went to a party.", answers: ["Primero, fui a una fiesta"], think: 3 },
+    { id: "p10", kind: "prompt", cue: "And I was speaking with my friend.", answers: ["Y estaba hablando con mi amigo", "Y estaba hablando con mi amiga"], think: 3 },
+    { id: "p11", kind: "prompt", cue: "He told me that Natalia has a boyfriend.", tip: "Boyfriend: novio. Keep que.", answers: ["Me dijo que Natalia tiene novio"], think: 4, watch: [dijo("me dije", "He told me: me dijo.")] },
+    { id: "p12", kind: "prompt", cue: "I told him: what madness!", answers: ["Le dije: ¡qué locura!", "Le dije que qué locura"], think: 3, watch: [dijo("le dijo", "I told him: le dije.")] },
+    { id: "p13", kind: "prompt", cue: "Afterwards, I was going to dance.", answers: ["Después, iba a bailar"], think: 3 },
+    { id: "p14", kind: "prompt", cue: "But I was tired.", answers: ["Pero estaba cansado", "Pero estaba cansada"], think: 3 },
+    { id: "p15", kind: "prompt", cue: "In the end, I went home.", tip: "Home: a casa.", answers: ["Al final, fui a casa", "Al final, me fui a casa"], think: 3 },
+
+    g("s07", "Now the whole story, from memory. Take your time."),
+    {
+      id: "p16",
+      kind: "prompt",
+      cue: "The party story: the party, your friend, Natalia's boyfriend, what madness, dancing, tired, home.",
+      answers: [
+        "Primero, fui a una fiesta. Y estaba hablando con mi amigo. Me dijo que Natalia tiene novio. Le dije: ¡qué locura! Después, iba a bailar. Pero estaba cansado. Al final, fui a casa",
+        "Primero, fui a una fiesta. Y estaba hablando con mi amiga. Me dijo que Natalia tiene novio. Le dije: ¡qué locura! Después, iba a bailar. Pero estaba cansada. Al final, fui a casa",
+      ],
+      think: 25,
+    },
+    g("s08", "And it's that simple. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_STORY];
