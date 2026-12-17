@@ -223,3 +223,25 @@ describe("end-of-level roleplay: going out for dinner (17 Dec)", () => {
   });
 });
 
+describe("summary decks: the learner's own and the teacher's (17 Dec)", () => {
+  it("builds deck content from lessons and roleplays, with practice, slips and pair work", async () => {
+    const { deckFromRolePlay, deckFromEsLesson, deckFromEnLesson } = await import("../lib/deck");
+    const { ROLEPLAYS } = await import("../content/roleplays");
+    const { ES_TIPS } = await import("../content/spanish-tips");
+    const { EN_TIPS } = await import("../content/english-tips");
+    const r = deckFromRolePlay(ROLEPLAYS[0]!);
+    expect(r.roleplay?.turns.some((t) => t.curve)).toBe(true);
+    const es = deckFromEsLesson(ES_TIPS.find((l) => l.id === "esh28")!, null);
+    expect(es.prompts.some((p) => p.answer === "Quiero intentar nadar")).toBe(true);
+    expect(es.slips.length).toBeGreaterThan(0);
+    const en = deckFromEnLesson(EN_TIPS.find((l) => l.id === "enh31")!, null);
+    expect(en.ui).toBe("es");
+    expect(en.slips.some((x) => /try drive/.test(x.said))).toBe(true);
+  });
+  it("is one click from every lesson and roleplay, prints one slide per page, and keeps learners' data out of the teacher's", () => {
+    for (const f of ["app/lesson/[id]/page.tsx", "app/spanish/[id]/page.tsx", "components/RolePlay.tsx"]) expect(readFileSync(f, "utf8"), f).toContain("/resumen/");
+    expect(readFileSync("app/globals.css", "utf8")).toContain("break-after: page");
+    expect(readFileSync("components/ResumenDeck.tsx", "utf8")).toContain("useEffect(() => setMine(teacher ? null : readMine(d)), [d, teacher]);");
+  });
+});
+

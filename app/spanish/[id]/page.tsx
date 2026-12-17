@@ -75,6 +75,14 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
         </div>
       </div>
       {next && <NextCard href={next.href} label={tip && tipNext ? "Next hack" : "Next"} title={next.title} icon={nextLook?.icon} color={nextLook?.color} />}
+      <p className="resumen-links">
+        <a className="btn ghost" href={`/resumen/${l.id}`}>
+          📄 My summary
+        </a>
+        <a className="btn ghost" href={`/resumen/${l.id}?para=profes`}>
+          👩‍🏫 Teacher&apos;s version
+        </a>
+      </p>
     </div>
   );
 }

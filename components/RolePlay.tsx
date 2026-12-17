@@ -11,6 +11,7 @@ import { canRecognise, listen, micReason } from "@/lib/listen";
 import { asksAgain, judge, OK } from "@/lib/roleplay";
 import { review } from "@/lib/recall";
 import type { RolePlay as Play } from "@/content/roleplays";
+import { rpKey, type RpKept } from "@/lib/deck";
 
 const T = {
   es: { kit: "Tu kit", kitHint: "Toca una frase para oírla.", start: "▶ Empezar la escena", speak: "🎙️ Hablar", listening: "Te escucho…", again: "🔊 Otra vez", slow: "🐢 Más despacio", means: "¿Qué significa?", you: "Tú", them: "Camarero", ok: "✓ ¡Bien!", miss: "Casi.", tryAgain: "↺ Prueba otra vez", go: "Seguir →", goAnyway: "Seguir igual →", none: "No te he oído.", end: "Escena terminada", well: "Lo que hiciste bien", upgrade: "Para sonar más natural", yours: "Tú:", natural: "Natural:", save: "★ Guardar para repasar", saved: "✓ Guardada", replay: "↺ Repetir la escena", allGood: "Todo natural. ¡Muy bien!", turnsOk: (a: number, b: number) => `${a} de ${b} respuestas a la primera.`, curve: "Imprevisto", noRec: "Este navegador no puede oírte. Abre la página en Chrome o Safari." },
@@ -86,6 +87,22 @@ export default function RolePlay({ play }: { play: Play }) {
     setState("result");
   };
 
+  const done = k >= play.turns.length;
+  // The scene's results, kept on this phone for the summary deck (the learner's own words never leave it).
+  useEffect(() => {
+    if (!done || !results.length) return;
+    const kept: RpKept = {
+      at: new Date().toISOString(),
+      firstOk: results.filter((r) => r?.first).length,
+      of: play.turns.length,
+      upgrades: results.map((r, i) => (r && !r.first ? { heard: r.heard, natural: play.turns[i]!.answers[0]! } : null)).filter((x): x is { heard: string; natural: string } => !!x).slice(0, 3),
+    };
+    try {
+      localStorage.setItem(rpKey(play.id), JSON.stringify(kept));
+    } catch {
+      /* private mode */
+    }
+  }, [done, results, play]);
   if (k === -1)
     return (
       <section className="rp card">
@@ -110,7 +127,6 @@ export default function RolePlay({ play }: { play: Play }) {
       </section>
     );
 
-  const done = k >= play.turns.length;
   const firstOk = results.filter((r) => r?.first).length;
   const upgrades = results.map((r, i) => ({ r, i })).filter(({ r }) => r && !r.first);
   return (
@@ -227,6 +243,14 @@ export default function RolePlay({ play }: { play: Play }) {
               </ul>
             )}
           </div>
+          <p className="resumen-links">
+            <a className="btn" href={`/resumen/${play.id}`}>
+              📄 {play.ui === "es" ? "Mi resumen" : "My summary"}
+            </a>
+            <a className="btn ghost" href={`/resumen/${play.id}?para=profes`}>
+              👩‍🏫 {play.ui === "es" ? "Versión para profes" : "Teacher's version"}
+            </a>
+          </p>
           <button
             className="earcheck-bar"
             onClick={() => {

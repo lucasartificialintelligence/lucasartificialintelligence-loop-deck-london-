@@ -527,3 +527,48 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .rp-take li b { color: var(--ink); }
 /* The roleplay page uses the screen on computers too. */
 @media (min-width: 1000px) { main:has(.rp) { max-width: 1100px; padding-left: 32px; padding-right: 32px; } .rp { max-width: none; } }
+
+/* The summary deck (17 Dec): slides on screen, one per page in a PDF. */
+.resumen-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 0; background: var(--bg); }
+.resumen-tabs { display: flex; gap: 6px; }
+.resumen-tabs a { padding: 6px 12px; border-radius: 999px; text-decoration: none; color: var(--soft); border: 1px solid var(--line); font-weight: 700; font-size: 14px; }
+.resumen-tabs a[aria-current="page"] { color: var(--ink); background: color-mix(in srgb, var(--acc) 25%, transparent); border-color: var(--acc); }
+.slides { display: grid; gap: 22px; padding: 8px 0 40px; }
+.slide { --c: var(--acc); aspect-ratio: 16 / 9; display: grid; grid-template-rows: auto 1fr; border-radius: 22px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--c) 45%, var(--line)); background: radial-gradient(600px 260px at 100% 0%, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%), var(--card); box-shadow: 0 16px 40px rgba(0,0,0,.25); }
+.slide > header { display: flex; justify-content: space-between; align-items: center; padding: 14px 22px; border-bottom: 1px solid color-mix(in srgb, var(--c) 35%, var(--line)); }
+.slide > header strong { font-size: clamp(16px, 2.4vw, 22px); }
+.slide > header span { color: var(--soft); font-weight: 800; }
+.slide-body { padding: clamp(14px, 3vw, 30px); overflow: hidden; display: grid; align-content: center; gap: 10px; font-size: clamp(14px, 2vw, 20px); }
+.slide-cover { display: grid; justify-items: start; gap: 8px; }
+.slide-cover h2 { margin: 0; font-size: clamp(24px, 4vw, 44px); line-height: 1.1; }
+.slide-cover p { margin: 0; color: var(--soft); max-width: 900px; }
+.slide-icon { width: clamp(52px, 7vw, 84px); height: clamp(52px, 7vw, 84px); border-radius: 22px; display: grid; place-items: center; font-size: clamp(28px, 4vw, 46px); background: color-mix(in srgb, var(--c) 35%, transparent); }
+.slide-score { display: flex; align-items: baseline; gap: 12px; }
+.slide-score b { font-size: clamp(32px, 5vw, 56px); color: var(--ok); }
+.slide-rows, .slide-list, .slide-slips { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; }
+.slide-rows { list-style: none; padding: 0; }
+.slide-rows li { display: grid; gap: 2px; padding: 8px 14px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.slide-rows b { font-size: 1.25em; color: color-mix(in srgb, var(--c) 45%, #fff); }
+.slide-rows span, .slide-rows em { color: var(--soft); }
+.slide-list.big { font-size: 1.2em; }
+.slide-slips { list-style: none; padding: 0; }
+.slide-slips li { display: grid; gap: 2px; padding: 8px 14px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.slide-slips s { color: var(--bad); }
+.slide-slips b { color: var(--ok); }
+.slide-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.slide-pair > div { padding: 12px 16px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.slide-pair ol { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.slide-cards { display: flex; flex-wrap: wrap; gap: 10px; }
+.slide-cards span { padding: 12px 16px; border-radius: 14px; font-weight: 700; background: color-mix(in srgb, var(--c) 18%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
+.slide-hint { margin: 0; color: var(--soft); }
+.slide-hint.big { font-size: 1.4em; color: var(--ink); text-align: center; }
+@media (min-width: 1000px) { main:has(.resumen) { max-width: 1100px; } }
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  body { background: #fff !important; }
+  header, nav, footer, .resumen-bar, .transport { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  .slides { gap: 0; padding: 0; }
+  .slide { break-after: page; page-break-after: always; box-shadow: none; aspect-ratio: auto; height: 180mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.resumen-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }

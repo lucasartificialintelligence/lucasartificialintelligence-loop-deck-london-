@@ -52,6 +52,14 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
         ) : (
           <NextCard href="/#trucos" label="Has llegado al final" title="Volver a los trucos" icon="🏁" />
         ))}
+      <p className="resumen-links">
+        <a className="btn ghost" href={`/resumen/${l.id}`}>
+          📄 Mi resumen
+        </a>
+        <a className="btn ghost" href={`/resumen/${l.id}?para=profes`}>
+          👩‍🏫 Versión para profes
+        </a>
+      </p>
     </>
   );
 }
