@@ -92,7 +92,8 @@ export const ENH4 = T(4, "Better and the best", "Mejor y el mejor: better y the 
     { say: "better", means: "mejor", then: "this coffee is better" },
     { say: "the best", means: "el mejor, la mejor, lo mejor", then: "the best car · the best beer · it's the best" },
     { say: "worse · the worst", means: "peor · el peor", then: "it's worse · the worst car" },
-  ], rules: ["Nunca more good ni the most good.", "En inglés no hay el, la, lo: siempre the best."] },
+    { say: "the worst", means: "el peor, la peor, lo peor", then: "the worst car · the worst beer · it's the worst" },
+  ], rules: ["Nunca more good ni the most good.", "En inglés no hay el, la, lo: siempre the best y the worst, con una cosa o sin ella."] },
   [
     g("s01", "Mejor es better. El mejor, la mejor y lo mejor: siempre the best. Nunca more good."),
     P("p01", "Mejor.", ["Better"], ["glottal-t"], 2),
@@ -102,7 +103,16 @@ export const ENH4 = T(4, "Better and the best", "Mejor y el mejor: better y the 
     P("p05", "Es lo mejor.", ["It's the best"], ["th"], 3),
     P("p06", "Es peor.", ["It's worse"], ["schwa"], 3, slip("It's more bad.", "Nunca more bad: worse.")),
     P("p07", "El peor coche.", ["The worst car"], ["schwa"], 3),
-    g("s02", "Better, the best, worse, the worst. " + CLOSE),
+    P("p08", "La peor cerveza.", ["The worst beer"], ["schwa"], 3, slip("The most bad beer.", "Nunca most bad: the worst beer.")),
+    P("p09", "Es lo peor.", ["It's the worst"], ["schwa"], 3, slip("It's the more bad.", "Lo peor: it's the worst.")),
+    g("s03", "Ahora rellena el hueco: ¿the best o the worst? Di la frase entera."),
+    P("p10", "The, hueco, car. El mejor coche.", ["The best car"], ["th"], 3),
+    P("p11", "The, hueco, beer. La peor cerveza.", ["The worst beer"], ["schwa"], 3),
+    P("p12", "It's the, hueco. Es lo mejor.", ["It's the best"], ["th"], 3),
+    P("p13", "The, hueco, car. El peor coche.", ["The worst car"], ["schwa"], 3),
+    P("p14", "The, hueco, beer. La mejor cerveza.", ["The best beer"], ["th"], 3),
+    P("p15", "It's the, hueco. Es lo peor.", ["It's the worst"], ["schwa"], 3),
+    g("s02", "Better, the best, worse, the worst. Sin el, la ni lo. " + CLOSE),
   ]);
 
 export const ENH5 = T(5, "Good or well", "Good o well: bueno o bien", "Good para cómo es una cosa o persona; well para cómo se hace algo.", 5,

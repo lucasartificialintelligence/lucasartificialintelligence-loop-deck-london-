@@ -65,3 +65,12 @@ describe("module 34: bait and payoff (already hack 3; the spec's routine added t
   });
 });
 
+describe("module 35: the best and the worst (already hack 4; English completed)", () => {
+  it("has all six phrases and a fill-the-gap round", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh4")!;
+    const ans = l.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["The best car", "The best beer", "It's the best", "The worst car", "The worst beer", "It's the worst"]) expect(ans).toContain(a);
+    expect(l.segments.filter((s) => s.kind === "prompt" && /hueco/.test(s.es ?? "")).length).toBe(6);
+  });
+});
+

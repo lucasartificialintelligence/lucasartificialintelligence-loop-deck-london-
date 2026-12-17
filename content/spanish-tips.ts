@@ -284,7 +284,7 @@ export const TIP_BEST: EsLesson = {
   goal: "El mejor, la mejor, lo mejor, and the same three with peor: pick by the word you're talking about, or by none.",
   trains: "el / la / lo with mejor and peor, mejor and peor before the word",
   minutes: 6,
-  tags: ["beginner", "hints-and-tips", "mejor", "peor", "articles", "1-minute-hack"],
+  tags: ["beginner", "hints-and-tips", "mejor", "peor", "articles", "el-mejor-la-mejor-lo-mejor", "el-peor-la-peor-lo-peor", "the-best-the-worst", "1-minute-hack"],
   card: {
     title: "The 3-way mirror",
     rows: [
