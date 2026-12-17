@@ -17,6 +17,7 @@ import { PHRASE, count, cue, fresh, locked, tierOf, wrapPick, type Mastery, type
 import Pips from "./Pips";
 import VoicePicker from "./VoicePicker";
 import { noteTrouble } from "@/lib/trouble";
+import { keepAwake } from "@/lib/awake";
 
 const KEY = "loopdeck.es.attempts";
 type Row = { id: string; cue: string; result: EsResult | null; self?: number };
@@ -152,6 +153,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     ctl.current = c;
     setRunning(true);
     setDone(false);
+    const wake = keepAwake();
     setRows([]);
     mRef.current = {};
     bestRef.current = {};
@@ -179,6 +181,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     } catch {
       /* stopped */
     } finally {
+      wake();
       releaseMic();
       setRunning(false);
       setStatus("");

@@ -68,8 +68,109 @@ export function audioSession(kind: "play-and-record" | "playback"): void {
  * Open the mic for up to `ms`. It stops early after 1.2 s of silence once something has been said (unless `hold`), or
  * at once when `done` fires (the earphone "I'm ready" button).
  */
+/**
+ * Android (the owner, 17 Dec: "it's not working on the mobiles… it keeps saying I don't understand"). On Android Chrome
+ * the speech recogniser and our own open mic stream fight over the one microphone, and the recogniser loses: it hears
+ * nothing. So on Android the recogniser gets the mic to itself: no loudness meter, no recording, no rhythm reading,
+ * just the words, which is what scoring needs. iPhone and computers keep everything as before.
+ */
+export const speechOnly = (): boolean => typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent || "") && canRecognise();
+
+type Opts = { ms: number; signal: AbortSignal; keepAudio?: boolean; done?: AbortSignal; hold?: boolean; lang?: string };
+
+/** The recogniser alone, for the whole window: restarted if Android ends it early on silence (thinking time). */
+async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
+  releaseMic();
+  const started = performance.now();
+  let text = "";
+  let alts: string[] = [];
+  let confidence: number | null = null;
+  let recError: string | null = null;
+  let first: number | null = null;
+  let stop = false;
+  let live: Rec | null = null;
+  const end = () => {
+    stop = true;
+    try {
+      live?.stop();
+    } catch {
+      /* not running */
+    }
+  };
+  const timer = setTimeout(end, o.ms);
+  o.signal.addEventListener("abort", end, { once: true });
+  o.done?.addEventListener("abort", end, { once: true });
+  // A gentle pulse on the mic meter, so the learner can see it's listening.
+  const pulse = setInterval(() => emitMic(0.04 + Math.random() * 0.03), 120);
+  try {
+    while (!stop && !text && performance.now() - started < o.ms) {
+      const rec = new R();
+      live = rec;
+      rec.lang = o.lang || "en-GB";
+      rec.interimResults = false;
+      // Android's continuous mode repeats and drops words; one utterance at a time is reliable.
+      rec.continuous = false;
+      rec.maxAlternatives = 5;
+      await new Promise<void>((res) => {
+        const safety = setTimeout(res, Math.max(1500, o.ms - (performance.now() - started)) + 4000);
+        rec.onresult = (e) => {
+          const results = Array.from(e.results as ArrayLike<ArrayLike<Alt>>);
+          text = results.map((r) => r[0]!.transcript).join(" ").trim();
+          confidence = results.length ? (results[results.length - 1]![0]!.confidence ?? null) : null;
+          alts = [0, 1, 2, 3, 4].map((k) => results.map((r) => (r[Math.min(k, r.length - 1)] ?? r[0]!).transcript).join(" ")).filter((x, i, xs) => x.trim() && xs.indexOf(x) === i);
+          if (first === null && text) first = performance.now() - started;
+        };
+        rec.onerror = (e) => {
+          recError = e?.error || "error";
+          // Mic refused or missing: no point restarting.
+          if (recError === "not-allowed" || recError === "service-not-allowed" || recError === "audio-capture") stop = true;
+        };
+        rec.onend = () => {
+          clearTimeout(safety);
+          res();
+        };
+        try {
+          rec.start();
+        } catch {
+          clearTimeout(safety);
+          res();
+        }
+      });
+      // "no-speech" just means silence so far (thinking): go round again until the window closes.
+      if (!text && recError === "no-speech") recError = null;
+    }
+  } finally {
+    clearTimeout(timer);
+    clearInterval(pulse);
+    emitMic(0);
+  }
+  const n = text ? text.split(/\s+/).length : 0;
+  return {
+    text,
+    ms: performance.now() - started,
+    samples: new Float32Array(0),
+    rate: 200,
+    recognised: true,
+    blob: null,
+    pitch: [],
+    levels: [],
+    startedAt: started,
+    // No meter here: count words as voice, so "said nothing" still means nothing was said.
+    voiced: n ? Math.max(12, n * 10) : 0,
+    firstVoiceMs: first,
+    zcr: [],
+    alts: alts.length ? alts : text ? [text] : [],
+    confidence,
+    error: recError,
+  };
+}
+
 /** `lang`: the recogniser's language, en-GB unless the Spanish track asks for es-ES. */
-export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: boolean; done?: AbortSignal; hold?: boolean; lang?: string }): Promise<Heard> {
+export async function listen(o: Opts): Promise<Heard> {
+  if (speechOnly()) {
+    const R = ((window as unknown as { SpeechRecognition?: new () => Rec }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: new () => Rec }).webkitSpeechRecognition)!;
+    return listenWords(o, R);
+  }
   const stream = await micStream();
   const c = audioCtx();
   const src = c.createMediaStreamSource(stream);

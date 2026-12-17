@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+
+/** A pretend Android recogniser: the first time it hears nothing (the learner is thinking), the second time the words. */
+function fakeAndroid(script: ({ text: string } | { error: string })[]) {
+  let n = 0;
+  const starts: boolean[] = [];
+  class Rec {
+    lang = "";
+    interimResults = true;
+    continuous = true;
+    maxAlternatives = 1;
+    onresult: ((e: unknown) => void) | null = null;
+    onerror: ((e: { error: string }) => void) | null = null;
+    onend: (() => void) | null = null;
+    start() {
+      starts.push(this.continuous);
+      const step = script[Math.min(n++, script.length - 1)]!;
+      setTimeout(() => {
+        if ("text" in step) this.onresult?.({ results: [[{ transcript: step.text, confidence: 0.9 }]] });
+        else this.onerror?.({ error: step.error });
+        this.onend?.();
+      }, 20);
+    }
+    stop() {}
+  }
+  const g = globalThis as unknown as Record<string, unknown>;
+  g.window = { webkitSpeechRecognition: Rec };
+  Object.defineProperty(globalThis, "navigator", { value: { userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/131 Mobile" }, configurable: true });
+  return starts;
+}
+
+describe("listening on Android phones (17 Dec: 'it keeps saying I don't understand')", () => {
+  it("gives the recogniser the mic alone, waits through the thinking silence, and returns the words", async () => {
+    const starts = fakeAndroid([{ error: "no-speech" }, { text: "can I have a tea with milk please" }]);
+    const { listen, speechOnly } = await import("../lib/listen");
+    expect(speechOnly()).toBe(true);
+    const h = await listen({ ms: 3000, signal: new AbortController().signal, lang: "en-GB" });
+    expect(h.text).toBe("can I have a tea with milk please");
+    expect(h.voiced).toBeGreaterThanOrEqual(10);
+    expect(h.error).toBeNull();
+    expect(starts).toEqual([false, false]);
+  });
+
+  it("stops at once if the mic is refused, and says so", async () => {
+    fakeAndroid([{ error: "not-allowed" }]);
+    const { listen } = await import("../lib/listen");
+    const h = await listen({ ms: 3000, signal: new AbortController().signal });
+    expect(h.text).toBe("");
+    expect(h.voiced).toBe(0);
+    expect(h.error).toBe("not-allowed");
+  });
+
+  it("keeps the screen on in every player, and doesn't tell Android users to lock the phone", () => {
+    for (const f of ["components/Player.tsx", "components/AlphabetPlayer.tsx", "components/SpanishPlayer.tsx"]) expect(readFileSync(f, "utf8"), f).toContain("keepAwake(");
+    expect(readFileSync("components/Player.tsx", "utf8")).toContain('android ? "Escuchando · deja la pantalla encendida"');
+  });
+});

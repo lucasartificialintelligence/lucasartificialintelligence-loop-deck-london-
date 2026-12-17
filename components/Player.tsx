@@ -23,6 +23,7 @@ import { pillars } from "@/lib/pillars";
 import { PLACEMENT_ID, checkpoint, placement } from "@/lib/placement";
 import { history, isPeriodic } from "@/lib/periodic";
 import { dueNow, review } from "@/lib/recall";
+import { keepAwake } from "@/lib/awake";
 import { DEFAULTS, PAUSE_X, deviceId, getCapsule, loadAttempts, loadSettings, putCapsule, saveAttempt, saveSettings, type Settings } from "@/lib/store";
 import dynamic from "next/dynamic";
 import { tierOf } from "@/lib/drill";
@@ -76,6 +77,10 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   const [welcome, setWelcome] = useState(false);
   const [offline, setOffline] = useState<"" | "saving" | "saved" | "failed">("");
   const [starred, setStarred] = useState(false);
+  // The screen stays on while the lesson plays (a locked screen stops the mic on Android).
+  useEffect(() => (status === "playing" ? keepAwake() : undefined), [status]);
+  const [android, setAndroid] = useState(false);
+  useEffect(() => setAndroid(/Android/i.test(navigator.userAgent)), []);
   const statusRef = useRef(status);
   statusRef.current = status;
   const welcomeRef = useRef(welcome);
@@ -1044,7 +1049,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
           </p>
         )}
         <p className="state">
-          {listening ? "🎙️ Te escucho…" : status === "playing" ? "Escuchando · puedes bloquear el móvil" : status === "paused" ? "En pausa" : status === "done" ? "¡Lección terminada!" : "Pulsa play, ponte los auriculares y guarda el móvil"}
+          {listening ? "🎙️ Te escucho…" : status === "playing" ? (android ? "Escuchando · deja la pantalla encendida" : "Escuchando · puedes bloquear el móvil") : status === "paused" ? "En pausa" : status === "done" ? "¡Lección terminada!" : "Pulsa play, ponte los auriculares y guarda el móvil"}
         </p>
         {status === "playing" && s.autoListen && <p className="note">¿Te quedaste en blanco? Di «otra vez». Con los auriculares: doble toque = ya estoy listo, triple toque = repetir.</p>}
         {(shadow || s.shadow) && <p className="note">Modo sombra: lo dices en la pausa, escuchas el modelo y tocas cómo te salió.</p>}
