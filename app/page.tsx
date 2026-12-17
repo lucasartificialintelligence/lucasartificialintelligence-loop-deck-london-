@@ -100,6 +100,24 @@ export default async function Home() {
           }),
         }))}
       />
+      <div className="dailypair">
+        <a className="lnext" href="/calentamiento" style={{ ["--c" as string]: "#fb923c" }}>
+          <span className="lnext-icon" aria-hidden="true">🔥</span>
+          <span className="lnext-body">
+            <small>Cada día · 5 min</small>
+            <strong>Tus trampas: solo las frases que más se te resisten</strong>
+          </span>
+          <span className="lnext-go" aria-hidden="true">→</span>
+        </a>
+        <a className="lnext" href="/playlist?min=20" style={{ ["--c" as string]: "#38bdf8" }}>
+          <span className="lnext-icon" aria-hidden="true">🎧</span>
+          <span className="lnext-body">
+            <small>Manos libres · 10–30 min</small>
+            <strong>Sesión de trayecto: con cascos, sin mirar la pantalla</strong>
+          </span>
+          <span className="lnext-go" aria-hidden="true">→</span>
+        </a>
+      </div>
       <a className="lnext rpcard" href="/roleplay/dinner-en" style={{ ["--c" as string]: "#f472b6" }}>
         <span className="lnext-icon" aria-hidden="true">🎭</span>
         <span className="lnext-body">
@@ -115,7 +133,7 @@ export default async function Home() {
       <p className="note">
         ¿Primera vez? <a href="/lesson/welcome">Escucha la bienvenida (2 min)</a>: cómo funciona y qué decir si te pierdes.
       </p>
-      <p className="note privacy">🔒 Tu voz nunca sale de tu teléfono. Sin cuentas. Sin rastreo.</p>
+      <p className="note privacy">🔒 Loop Deck no guarda grabaciones de tu voz. Sin cuentas. Sin rastreo.</p>
       <section className="rescue">
         <h3>¿Lo necesitas ya? Rescate en 3 minutos</h3>
         <div className="row">

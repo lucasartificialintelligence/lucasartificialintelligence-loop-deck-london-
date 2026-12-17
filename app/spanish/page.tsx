@@ -91,6 +91,24 @@ export default function SpanishHome() {
           }),
         }))}
       />
+      <div className="dailypair">
+        <a className="lnext" href="/calentamiento?c=es" style={{ ["--c" as string]: "#fb923c" }}>
+          <span className="lnext-icon" aria-hidden="true">🔥</span>
+          <span className="lnext-body">
+            <small>Every day · 5 min</small>
+            <strong>Your traps: only the sentences you keep missing</strong>
+          </span>
+          <span className="lnext-go" aria-hidden="true">→</span>
+        </a>
+        <a className="lnext" href="/spanish/trayecto" style={{ ["--c" as string]: "#38bdf8" }}>
+          <span className="lnext-icon" aria-hidden="true">🎧</span>
+          <span className="lnext-body">
+            <small>Hands-free · 10–30 min</small>
+            <strong>Commute session: earphones in, eyes off the screen</strong>
+          </span>
+          <span className="lnext-go" aria-hidden="true">→</span>
+        </a>
+      </div>
       <a className="lnext rpcard" href="/roleplay/dinner-es" style={{ ["--c" as string]: "#f472b6" }}>
         <span className="lnext-icon" aria-hidden="true">🎭</span>
         <span className="lnext-body">

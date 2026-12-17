@@ -600,3 +600,23 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .rp-ref::before { content: "↳ "; }
 .tipcard2-right { display: flex; align-items: center; gap: 6px; }
 .tipscene { font-size: 15px; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, #f472b6 22%, transparent); border: 1px solid color-mix(in srgb, #f472b6 45%, transparent); }
+
+/* From memory in 3 steps (17 Dec). */
+.fade { margin-top: 16px; padding: 16px; border-radius: 20px; border: 2px solid color-mix(in srgb, #38bdf8 55%, var(--line)); background: linear-gradient(170deg, color-mix(in srgb, #38bdf8 7%, var(--card)), var(--card)); display: grid; gap: 10px; }
+.fade-head { display: flex; gap: 10px; align-items: center; padding: 8px 12px; margin: -4px -4px 0; border-radius: 14px; background: color-mix(in srgb, #38bdf8 14%, transparent); border: 1px solid color-mix(in srgb, #38bdf8 35%, transparent); }
+.fade-head strong { flex: 1; font-size: 16px; color: #7dd3fc; }
+.fade-badge { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; background: color-mix(in srgb, #38bdf8 25%, transparent); }
+.fade-count { font-size: 13px; font-weight: 800; color: var(--soft); }
+.fade-brief { margin: 0; font-size: 14px; color: var(--soft); }
+.fade-steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+.fade-steps li { flex: 1; text-align: center; font-size: 12px; font-weight: 800; padding: 5px 6px; border-radius: 999px; color: var(--soft); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.fade-steps li.done { background: color-mix(in srgb, var(--ok) 25%, transparent); color: var(--ok); }
+.fade-steps li.now { background: #38bdf8; color: #0b1a2a; }
+.fade-answer { min-height: 46px; display: grid; place-items: center; padding: 10px; border-radius: 14px; font-size: 20px; font-weight: 800; border: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
+.fade-answer.step2 { color: var(--soft); letter-spacing: .3em; }
+.fade-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.fade-done { display: grid; gap: 6px; justify-items: start; }
+.fade-done p { margin: 0; }
+.dailypair { display: grid; gap: 10px; margin: 14px 0 0; }
+.dailypair .lnext { margin: 0; }
+@media (min-width: 760px) { .dailypair { grid-template-columns: 1fr 1fr; } }
