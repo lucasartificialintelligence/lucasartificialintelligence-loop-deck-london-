@@ -233,3 +233,57 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .tipcard2.next .tipgo b { color: #fff; background: var(--acc); padding: 4px 12px; border-radius: 999px; }
 .tipcard2.done { opacity: .72; }
 .tipcard2.done .tipnum { background: color-mix(in srgb, var(--ok) 30%, transparent); color: var(--ok); }
+
+/* ── The course pages, modernised (the owner, 17 Dec: "it looks all the same… not eye-catching"). ── */
+/* A bold hero, section heads with icon tiles, a coloured stage timeline, and chapter rows you swipe sideways. */
+.homehero { position: relative; overflow: hidden; margin: 8px 0 18px; padding: 26px 22px 22px; border-radius: 26px; color: #fff;
+  background: radial-gradient(420px 260px at 100% 0%, rgba(245,180,0,.35), transparent 60%), radial-gradient(420px 300px at 0% 100%, rgba(59,130,246,.45), transparent 60%), linear-gradient(150deg, #2a1660 0%, #3b1a5a 50%, #5a1a3c 100%);
+  box-shadow: 0 18px 50px rgba(0,0,0,.35); }
+.homehero.es { background: radial-gradient(420px 260px at 100% 0%, rgba(228,71,60,.4), transparent 60%), radial-gradient(420px 300px at 0% 100%, rgba(245,158,11,.4), transparent 60%), linear-gradient(150deg, #3a1530 0%, #4a1a2a 50%, #2a1660 100%); }
+.homehero h1 { font-size: clamp(30px, 7vw, 44px); line-height: 1.04; margin: 12px 0 10px; letter-spacing: -.02em; }
+.homehero .grad { background: linear-gradient(90deg, #ffd36b, #ff8a6b 55%, #9cc2ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.homehero p { margin: 0 0 16px; opacity: .92; font-size: 17px; max-width: 520px; }
+.homehero-pill { display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); font-weight: 700; font-size: 13px; }
+.homehero-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+.homehero-cta .btn.big { font-size: 18px; padding: 14px 22px; background: #fff; color: #2a1660; border-color: #fff; }
+.homehero-cta .btn.ghost { color: #fff; border-color: rgba(255,255,255,.4); }
+.homehero-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.homehero-chips span { padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.12); font-weight: 700; font-size: 13px; }
+
+.sechead { display: flex; gap: 14px; align-items: center; margin: 34px 0 12px; scroll-margin-top: 70px; }
+.sechead h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
+.sechead p { margin: 2px 0 0; color: var(--soft); }
+.sechead-icon { flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 24px; background: linear-gradient(135deg, var(--acc), #ff8a6b); box-shadow: 0 8px 22px rgba(141,123,255,.35); }
+
+/* The foundation as a coloured timeline: amber for sounds and letters, teal for blocks, violet for the first talk. */
+.fpath .fstage[data-stage="letters"] { --sc: #f59e0b; }
+.fpath .fstage[data-stage="blocks"] { --sc: #14b8a6; }
+.fpath .fstage[data-stage="talk"] { --sc: #8b7bff; }
+.fpath .fstage { position: relative; padding-left: 22px; }
+.fpath .fstage::before { content: ""; position: absolute; left: 6px; top: 30px; bottom: 10px; width: 3px; border-radius: 3px; background: color-mix(in srgb, var(--sc) 45%, transparent); }
+.fpath .fstage h3 { color: var(--sc); margin-left: -22px; display: flex; align-items: center; gap: 8px; }
+.fpath .fstage h3::before { content: ""; width: 14px; height: 14px; border-radius: 999px; background: var(--sc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sc) 25%, transparent); }
+.fpath .fstep { border-left: 4px solid var(--sc); background: color-mix(in srgb, var(--sc) 7%, transparent); }
+.fpath .fstep .fnum { background: color-mix(in srgb, var(--sc) 25%, transparent); color: var(--sc); }
+.fpath .fstep.next { background: linear-gradient(135deg, color-mix(in srgb, var(--sc) 40%, transparent), color-mix(in srgb, var(--sc) 12%, transparent)); border-color: var(--sc); box-shadow: 0 10px 30px color-mix(in srgb, var(--sc) 30%, transparent); }
+.fpath .fstep.next .fnum { background: var(--sc); color: #14112b; }
+.fpath .fstep.done { opacity: .75; }
+
+/* Hints & tips: a chapter is a colour, an icon and a row you swipe. */
+.tipprog { padding: 14px 16px; border-radius: 18px; background: linear-gradient(135deg, color-mix(in srgb, var(--ok) 16%, transparent), color-mix(in srgb, var(--acc) 12%, transparent)); border: 1px solid var(--line); }
+.tipch { margin: 0 0 20px; --c: var(--acc); }
+.tipch-head { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.tipch-icon { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; background: color-mix(in srgb, var(--c) 25%, transparent); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); }
+.tipch-title { flex: 1; font-weight: 800; font-size: 17px; color: var(--ink); }
+.tipch-count { font-weight: 800; font-size: 13px; color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); padding: 3px 10px; border-radius: 999px; }
+.tiprow { display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 12px; scrollbar-width: thin; }
+@media (min-width: 640px) { .tiprow { grid-auto-columns: 280px; } }
+.tiprow > .tipcard2 { scroll-snap-align: start; }
+.tipcard2 { position: relative; overflow: hidden; min-height: 176px; border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line)); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 12%, transparent), transparent 70%); }
+.tipcard2::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); }
+.tipcard2 .tiptag { color: var(--c); border-color: color-mix(in srgb, var(--c) 45%, transparent); }
+.tipcard2 .tipnum { background: color-mix(in srgb, var(--c) 25%, transparent); color: var(--c); }
+.tipcard2.next { border: 2px solid var(--c); background: linear-gradient(160deg, color-mix(in srgb, var(--c) 42%, transparent), color-mix(in srgb, var(--c) 10%, transparent)); box-shadow: 0 12px 32px color-mix(in srgb, var(--c) 35%, transparent); }
+.tipcard2.next .tipnext { background: var(--c); color: #14112b; }
+.tipcard2.next .tipgo b { background: var(--c); color: #14112b; }
+.tipcard2.done { opacity: .65; }

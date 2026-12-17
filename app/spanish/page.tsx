@@ -7,7 +7,6 @@ import { ES_LESSONS } from "@/content/spanish";
 import { ES_SPEECH } from "@/content/spanish-conversations";
 import { ES_TIPS, ES_TIP_CHAPTERS } from "@/content/spanish-tips";
 import TipList from "@/components/TipList";
-import { DIRECTIONS } from "@/lib/spanish";
 
 export const metadata: Metadata = { title: "Loop Deck: Spanish", description: "Speak real Spanish out loud: audio lessons for English speakers, checked on your phone. Sounds first, then the alphabet, then the building blocks, then real conversations. Free, no account." };
 
@@ -17,7 +16,6 @@ export const metadata: Metadata = { title: "Loop Deck: Spanish", description: "S
  * and where it all leads. English on the page, Spanish in your ears and your mouth.
  */
 export default function SpanishHome() {
-  const d = DIRECTIONS.en_to_es;
   const scene = (l: typeof ES_SPEECH, i?: number) => (
     <a key={l.id} href={`/spanish/${l.id}`} className="fstep">
       <span className="fnum">{i ?? "⚡"}</span>
@@ -32,24 +30,46 @@ export default function SpanishHome() {
   return (
     <div lang="en">
       <DirectionSwitch current="en_to_es" />
-      <h1>Speak Spanish. Out loud.</h1>
-      <p className="note">{d.tagline} Headphones on: you hear it in English, say it in Spanish, and your phone checks it. Spanish from Spain.</p>
+      <section className="homehero es">
+        <span className="homehero-pill">🎧 Just speak · Spanish from Spain</span>
+        <h1>
+          Speak Spanish. <span className="grad">Out loud.</span>
+        </h1>
+        <p>You hear it, you say it, your phone tells you how you did. Ten minutes a day, on the way to work.</p>
+        <div className="homehero-chips">
+          <span>8 steps</span>
+          <span>{ES_TIPS.length} hacks</span>
+          <span>Free, no account</span>
+        </div>
+      </section>
       <a className="card startcard" href="/start?learn=es">
         <strong>New here? Start here →</strong>
         <small>Pick your level and what you want out of it. From zero, we go step by step: sounds first, then letters, then small building blocks.</small>
       </a>
       <TroubleCard lang="es" />
-      <h2 id="foundation">The foundation: 8 steps</h2>
-      <p className="note">From zero to your first conversation, one small step at a time.</p>
+      <div className="sechead" id="foundation">
+        <span className="sechead-icon">🗺️</span>
+        <div>
+          <h2>The foundation</h2>
+          <p>From zero to your first conversation, in 8 steps.</p>
+        </div>
+      </div>
       <FoundationPath lang="es" />
-      <h2 id="tips">Hints &amp; tips for beginners</h2>
-      <p className="note">Quick hacks that unlock a lot with a little. Best once you've done step 5, Being and going.</p>
+      <div className="sechead" id="tips">
+        <span className="sechead-icon">⚡</span>
+        <div>
+          <h2>Hints &amp; tips for beginners</h2>
+          <p>One-minute shortcuts. Swipe each row.</p>
+        </div>
+      </div>
       <TipList
         ui="en"
         order={ES_TIPS.map((l) => l.id)}
         chapters={ES_TIP_CHAPTERS.map((c) => ({
           title: c.title,
           tag: c.tag,
+          icon: c.icon,
+          color: c.color,
           items: c.ids.map((id) => {
             const l = ES_TIPS.find((x) => x.id === id)!;
             return { id, n: ES_TIPS.indexOf(l) + 1, href: `/spanish/${id}`, title: l.title, summary: l.goal, minutes: l.minutes };

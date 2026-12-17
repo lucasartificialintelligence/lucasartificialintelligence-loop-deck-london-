@@ -14,9 +14,22 @@ describe("hints & tips as a learning map (17 Dec)", () => {
   });
   it("shows progress, foldable chapters, the next one lit up, and a grid, on both tracks", () => {
     const list = readFileSync("components/TipList.tsx", "utf8");
-    for (const s of ["tipprog-bar", "<details", "nextId", 'className={`tipcard2 ${state}`}', "repeat", "start"]) expect(list).toContain(s);
-    expect(readFileSync("app/globals.css", "utf8")).toMatch(/\.tipgrid \{ grid-template-columns: 1fr 1fr; \}/);
+    for (const s of ["tipprog-bar", "tiprow", "nextId", 'className={`tipcard2 ${state}`}', "repeat", "start"]) expect(list).toContain(s);
+    expect(readFileSync("app/globals.css", "utf8")).toMatch(/\.tiprow \{[^}]*overflow-x: auto/);
     expect(readFileSync("app/page.tsx", "utf8")).toContain("<TipList");
     expect(readFileSync("app/spanish/page.tsx", "utf8")).toContain("<TipList");
+  });
+});
+
+describe("the course pages look alive (17 Dec: 'not eye-catching')", () => {
+  it("has a hero, section heads with icons, coloured chapters and a coloured timeline", () => {
+    for (const f of ["app/page.tsx", "app/spanish/page.tsx"]) {
+      const s = readFileSync(f, "utf8");
+      expect(s, f).toContain('className="homehero');
+      expect(s, f).toContain('className="sechead"');
+    }
+    for (const c of [...EN_TIP_CHAPTERS, ...ES_TIP_CHAPTERS]) expect(c.color).toMatch(/^#[0-9a-f]{6}$/);
+    expect(readFileSync("components/FoundationPath.tsx", "utf8")).toContain("data-stage={stage}");
+    expect(readFileSync("app/globals.css", "utf8")).toContain('.fpath .fstage[data-stage="blocks"]');
   });
 });

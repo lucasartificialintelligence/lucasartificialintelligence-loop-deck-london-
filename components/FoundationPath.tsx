@@ -50,7 +50,7 @@ export default function FoundationPath({ lang, after }: { lang: AlphaLang; after
   return (
     <div className="fpath" lang={lang === "es" ? "en" : "es"}>
       {stages.map((stage) => (
-        <section key={stage} className="fstage">
+        <section key={stage} className="fstage" data-stage={stage}>
           <h3>{STAGES[lang][stage]}</h3>
           {steps
             .filter((s) => s.stage === stage)

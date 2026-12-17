@@ -1,6 +1,8 @@
 "use client";
 /**
- * The hints & tips as a learning map (the owner's Gemini review, 17 Dec: "a vertical wall of identical blue cards").
+ * The hints & tips as a learning map (the owner's Gemini review, 17 Dec: "a vertical wall of identical blue cards";
+ * then "it's not eye-catching enough"). Each chapter has its own colour and icon and is a row you swipe sideways, so
+ * the page is short and every chapter looks different.
  * A progress bar; chapters you can fold; your next one lit up with a Start button; done ones ticked and quieter, with
  * Repeat; a two-column grid on wide screens. Progress is read from this phone (3 answers in a lesson = done), as the
  * start path does. Both tracks: `ui` is the learner's language (en on the Spanish track, es on the English one).
@@ -9,7 +11,7 @@ import { useEffect, useState } from "react";
 import { readProgress } from "./FoundationPath";
 
 export type TipItem = { id: string; n: number; href: string; title: string; summary: string; minutes: number };
-export type TipChapter = { title: string; tag: string; items: TipItem[] };
+export type TipChapter = { title: string; tag: string; icon: string; color: string; items: TipItem[] };
 
 const W = {
   en: { done: "done", of: "of", left: "min left", next: "Next up", start: "Start", repeat: "Repeat", open: "Open", all: "All done. Pick any to repeat.", progress: "Your hints & tips" },
@@ -41,20 +43,22 @@ export default function TipList({ chapters, order, ui }: { chapters: TipChapter[
       </div>
       {chapters.map((c) => {
         const cDone = c.items.filter((i) => isDone(i.id)).length;
-        const hasNext = c.items.some((i) => i.id === nextId);
         return (
-          <details key={c.title} className="tipch" open={hasNext || cDone < c.items.length}>
-            <summary>
+          <section key={c.title} className="tipch" style={{ ["--c" as string]: c.color }}>
+            <div className="tipch-head">
+              <span className="tipch-icon" aria-hidden="true">
+                {c.icon}
+              </span>
               <span className="tipch-title">{c.title}</span>
               <span className="tipch-count">
                 {cDone}/{c.items.length}
               </span>
-            </summary>
-            <div className="tipgrid">
+            </div>
+            <div className="tiprow" role="list">
               {c.items.map((i) => {
                 const state = isDone(i.id) ? "done" : i.id === nextId ? "next" : "later";
                 return (
-                  <a key={i.id} href={i.href} className={`tipcard2 ${state}`} aria-current={state === "next" ? "step" : undefined}>
+                  <a key={i.id} role="listitem" href={i.href} className={`tipcard2 ${state}`} aria-current={state === "next" ? "step" : undefined}>
                     <div className="tipcard2-top">
                       <span className="tipnum">{state === "done" ? "✓" : i.n}</span>
                       <span className="tiptag">{c.tag}</span>
@@ -70,7 +74,7 @@ export default function TipList({ chapters, order, ui }: { chapters: TipChapter[
                 );
               })}
             </div>
-          </details>
+          </section>
         );
       })}
     </div>

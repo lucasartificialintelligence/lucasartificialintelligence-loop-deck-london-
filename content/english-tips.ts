@@ -518,10 +518,10 @@ export const ENH30 = T(30, "Tell a story and share gossip", "Cuenta una historia
 export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30];
 
 /** The 30, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall of cards). */
-export const EN_TIP_CHAPTERS: { title: string; tag: string; ids: number[] }[] = [
-  { title: "Lo básico que lo cambia todo", tag: "Palabras clave", ids: [4, 5, 7, 13, 14, 19, 21, 25] },
-  { title: "Acciones y tiempos", tag: "Tiempos", ids: [1, 9, 11, 12, 26, 27, 29] },
-  { title: "Preguntas y cómo se monta la frase", tag: "Atajos", ids: [6, 10, 15, 16, 17, 18, 22] },
-  { title: "Sonidos y pronunciación", tag: "Pronunciación", ids: [2, 24, 28] },
-  { title: "Conversación", tag: "Hablar", ids: [3, 8, 20, 23, 30] },
+export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: number[] }[] = [
+  { title: "Lo básico que lo cambia todo", tag: "Palabras clave", icon: "🔑", color: "#f59e0b", ids: [4, 5, 7, 13, 14, 19, 21, 25] },
+  { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29] },
+  { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22] },
+  { title: "Sonidos y pronunciación", tag: "Pronunciación", icon: "👄", color: "#f472b6", ids: [2, 24, 28] },
+  { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30] },
 ];

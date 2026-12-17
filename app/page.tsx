@@ -35,23 +35,50 @@ export default async function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }) }} />
       <DirectionSwitch current="es_to_en" follow />
-      <h1>Habla inglés de Londres. Sin apuntes.</h1>
-      <a className="card startcard" href="/start?learn=en">
-        <strong>¿Primera vez? Empieza por aquí →</strong>
-        <small>Elige tu nivel y lo que quieres conseguir. Si empiezas de cero, vamos paso a paso: primero los sonidos, luego las letras y los bloques básicos.</small>
-      </a>
+      <section className="homehero">
+        <span className="homehero-pill">🎧 Solo habla · inglés de Londres</span>
+        <h1>
+          Habla inglés de Londres. <span className="grad">Sin apuntes.</span>
+        </h1>
+        <p>Lo oyes, lo dices en voz alta y tu móvil te dice qué tal. Diez minutos al día, de camino al trabajo.</p>
+        <div className="homehero-cta">
+          <a className="btn big" href="/start?learn=en">
+            ▶ Empieza por aquí
+          </a>
+          <a className="btn ghost" href="#base">
+            Ver el camino ↓
+          </a>
+        </div>
+        <div className="homehero-chips">
+          <span>8 pasos</span>
+          <span>30 trucos</span>
+          <span>Gratis, sin cuenta</span>
+        </div>
+      </section>
       <TroubleCard lang="en" />
-      <h2 id="base">Los primeros pasos: 8 pasos</h2>
-      <p className="note">De cero a tu primera conversación, sin prisas.</p>
+      <div className="sechead" id="base">
+        <span className="sechead-icon">🗺️</span>
+        <div>
+          <h2>Los primeros pasos</h2>
+          <p>De cero a tu primera conversación, en 8 pasos.</p>
+        </div>
+      </div>
       <FoundationPath lang="en" />
-      <h2 id="trucos">Trucos y consejos para principiantes</h2>
-      <p className="note">Atajos de un minuto que te desbloquean mucho con poco. Mejor después del paso 5, ser, estar e ir.</p>
+      <div className="sechead" id="trucos">
+        <span className="sechead-icon">⚡</span>
+        <div>
+          <h2>Trucos y consejos para principiantes</h2>
+          <p>Atajos de un minuto. Desliza cada fila. Mejor después del paso 5.</p>
+        </div>
+      </div>
       <TipList
         ui="es"
         order={EN_TIPS.map((l) => l.id)}
         chapters={EN_TIP_CHAPTERS.map((c) => ({
           title: c.title,
           tag: c.tag,
+          icon: c.icon,
+          color: c.color,
           items: c.ids.map((n) => {
             const l = EN_TIPS[n - 1]!;
             return { id: l.id, n, href: `/lesson/${l.id}`, title: l.titleEs, summary: l.goalEs, minutes: l.minutes };
