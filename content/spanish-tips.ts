@@ -336,6 +336,12 @@ export const TIP_BEST: EsLesson = {
       think: 3,
       watch: [{ said: "cerveza peor", tag: "before", fix: "Peor before the word: la peor cerveza." }],
     },
+    g("s10", "New words, same trick. Pick el, la or lo."),
+    { id: "p20", kind: "prompt", cue: "The best dog. Perro doesn't end in -a.", answers: ["El mejor perro"], think: 3, watch: [elLa("la mejor perro", "Perro is an el word: el mejor perro."), elLa("lo mejor perro", "A word is named, perro, so el: el mejor perro.")] },
+    { id: "p21", kind: "prompt", cue: "The best table. Mesa ends in -a.", answers: ["La mejor mesa"], think: 3, watch: [elLa("el mejor mesa", "Mesa is a la word: la mejor mesa.")] },
+    { id: "p22", kind: "prompt", cue: "Gap, mejor perro. The best dog.", answers: ["El mejor perro"], think: 3 },
+    { id: "p23", kind: "prompt", cue: "Gap, mejor mesa. The best table.", answers: ["La mejor mesa"], think: 3 },
+    { id: "p24", kind: "prompt", cue: "Es, gap, mejor. It's the best.", answers: ["Es lo mejor"], think: 3, watch: [elLa("es el mejor", "Nothing is named, so lo: es lo mejor.")] },
     g("s09", "That's the mirror: el, la or lo, with mejor or peor. Six phrases from one idea."),
   ],
 };

@@ -112,6 +112,8 @@ export const ENH4 = T(4, "Better and the best", "Mejor y el mejor: better y the 
     P("p13", "The, hueco, car. El peor coche.", ["The worst car"], ["schwa"], 3),
     P("p14", "The, hueco, beer. La mejor cerveza.", ["The best beer"], ["th"], 3),
     P("p15", "It's the, hueco. Es lo peor.", ["It's the worst"], ["schwa"], 3),
+    P("p16", "El mejor perro.", ["The best dog"], ["th"], 3, slip("The better dog.", "El mejor, con una cosa: the best dog.")),
+    P("p17", "La mejor mesa.", ["The best table"], ["th"], 3),
     g("s02", "Better, the best, worse, the worst. Sin el, la ni lo. " + CLOSE),
   ]);
 
