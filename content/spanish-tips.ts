@@ -335,4 +335,74 @@ export const TIP_BEST: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST];
+/** The fifth hack: four pairs where English has one word (time, take, leave, any). Practised by choosing in context. */
+const pair = (said: string, fix: string) => ({ said, tag: "pair" as const, fix });
+export const TIP_PAIRS: EsLesson = {
+  id: "esh5",
+  module: 0,
+  title: "Stop confusing these 4 pairs of Spanish words",
+  goal: "Time, take, leave and any are one word in English and two in Spanish. Learn which one by what you mean.",
+  trains: "tiempo or vez, tomar or llevar, salir or dejar, cualquier or cualquiera",
+  minutes: 8,
+  tags: ["beginner", "hints-and-tips", "word-pairs", "vocabulary", "1-minute-hack"],
+  card: {
+    title: "The 4 pairs",
+    rows: [
+      { say: "tiempo · vez", means: "time: how much of it · time: one occasion", then: "no tengo tiempo · la próxima vez" },
+      { say: "tomar · llevar", means: "take: a taxi, medicine, a drink · take something from A to B", then: "tomar un taxi · llevar la cerveza a la fiesta" },
+      { say: "salir · dejar", means: "leave a place · leave something behind", then: "salir de la fiesta · dejar mi maleta" },
+      { say: "cualquier · cualquiera", means: "any, with the thing named after it · any, on its own", then: "cualquier cerveza · ¿Qué cerveza? Cualquiera." },
+    ],
+    rules: [
+      "Cualquier and cualquiera work like el mejor and lo mejor: name the thing and it's cualquier (cualquier cerveza); nothing named and it's cualquiera.",
+      "Salir and llevar team up in stories: salir de casa, then llevar algo a casa de un amigo.",
+      "In Spain you'll hear coger un taxi as often as tomar un taxi. Both are fine.",
+    ],
+  },
+  segments: [
+    g("s01", "Four words that are one word in English and two in Spanish: time, take, leave and any. The trick is to ask what you mean."),
+
+    g("s02", "Time. Tiempo is how much time. Vez is one occasion: next time, this time."),
+    es("s03", "No tengo tiempo. Necesito más tiempo. Iré la próxima vez."),
+    { id: "p01", kind: "prompt", cue: "I don't have time.", answers: ["No tengo tiempo"], think: 3, watch: [pair("tengo vez", "How much time, so tiempo: no tengo tiempo.")] },
+    { id: "p02", kind: "prompt", cue: "I need more time.", answers: ["Necesito más tiempo"], think: 3 },
+    { id: "p03", kind: "prompt", cue: "I'll go next time.", tip: "I'll go: iré. Next: próxima.", answers: ["Iré la próxima vez"], think: 4, watch: [pair("proximo tiempo", "One occasion, so vez: la próxima vez.")] },
+
+    g("s04", "Take. Tomar is your everyday take: a taxi, medicine, a drink. Llevar is taking something from one place to another."),
+    es("s05", "Voy a tomar un taxi. Voy a tomar mi medicina. Voy a llevar la cerveza a la fiesta."),
+    { id: "p04", kind: "prompt", cue: "I'm going to take a taxi.", answers: ["Voy a tomar un taxi", "Voy a coger un taxi"], think: 4 },
+    { id: "p05", kind: "prompt", cue: "I'm going to take my medicine.", tip: "Medicine: medicina, or medicamento.", answers: ["Voy a tomar mi medicina", "Voy a tomar mi medicamento"], think: 4 },
+    { id: "p06", kind: "prompt", cue: "I'm going to take the beer to the party.", tip: "From here to the party: llevar.", answers: ["Voy a llevar la cerveza a la fiesta"], think: 5, watch: [pair("tomar la cerveza a la fiesta", "From A to B, so llevar: voy a llevar la cerveza a la fiesta.")] },
+
+    g("s06", "Leave. Salir is leaving a place. Dejar is leaving something behind."),
+    es("s07", "Quiero salir de la fiesta. Voy a dejar mi maleta."),
+    { id: "p07", kind: "prompt", cue: "I want to leave the party.", answers: ["Quiero salir de la fiesta", "Quiero irme de la fiesta"], think: 4, watch: [pair("dejar la fiesta", "Leaving a place, so salir: quiero salir de la fiesta.")] },
+    { id: "p08", kind: "prompt", cue: "I'm going to leave my suitcase.", tip: "Suitcase: maleta.", answers: ["Voy a dejar mi maleta"], think: 4, watch: [pair("salir mi maleta", "Leaving something behind, so dejar: voy a dejar mi maleta.")] },
+
+    g("s08", "Any. Cualquier when you name the thing straight after: any beer, any man, any woman. Cualquiera when it stands alone."),
+    es("s09", "Cualquier cerveza. Cualquier hombre. Cualquier mujer. ¿Qué cerveza quieres? Cualquiera."),
+    { id: "p09", kind: "prompt", cue: "Any beer.", answers: ["Cualquier cerveza"], think: 3, watch: [pair("cualquiera cerveza", "The thing is named, so cualquier: cualquier cerveza.")] },
+    { id: "p10", kind: "prompt", cue: "Any woman.", answers: ["Cualquier mujer"], think: 3, watch: [pair("cualquiera mujer", "The person is named, so cualquier: cualquier mujer.")] },
+    es("s10", "¿Qué cerveza quieres?"),
+    { id: "p11", kind: "prompt", cue: "Answer: any. Nothing named.", answers: ["Cualquiera"], think: 3 },
+
+    g("s11", "Now choose. I give you the meaning; you pick the right word."),
+    { id: "p12", kind: "prompt", cue: "This time I'll go. One occasion.", tip: "This time: esta vez.", answers: ["Esta vez iré", "Iré esta vez"], think: 4, watch: [pair("este tiempo", "One occasion, so vez: esta vez.")] },
+    { id: "p13", kind: "prompt", cue: "I'm going to take a coffee to my friend.", tip: "To my friend: a mi amigo, or a mi amiga.", answers: ["Voy a llevar un café a mi amigo", "Voy a llevar un café a mi amiga"], think: 5, watch: [pair("tomar un cafe a mi", "From you to your friend, so llevar.")] },
+    { id: "p14", kind: "prompt", cue: "I want to leave my bag here.", tip: "My bag: mi bolsa. Here: aquí.", answers: ["Quiero dejar mi bolsa aquí"], think: 4, watch: [pair("salir mi bolsa", "Leaving something behind, so dejar.")] },
+    { id: "p15", kind: "prompt", cue: "Any taxi.", answers: ["Cualquier taxi"], think: 3, watch: [pair("cualquiera taxi", "The thing is named, so cualquier: cualquier taxi.")] },
+
+    g("s12", "And a little story with two of them: leave the house, then take something to a friend's."),
+    {
+      id: "p16",
+      kind: "prompt",
+      cue: "I'm going to leave the house, and take a drink to a friend's place.",
+      tip: "Leave the house: salir de casa. A drink: una bebida. To a friend's place: a casa de un amigo.",
+      answers: ["Voy a salir de casa y llevar una bebida a casa de un amigo", "Voy a salir de casa y voy a llevar una bebida a casa de un amigo"],
+      think: 8,
+    },
+    g("s13", "That's the four pairs. Before you pick a word, ask what you mean: how much or which occasion, take or carry, a place or a thing, named or alone."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS];

@@ -64,6 +64,7 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       steps.push({ title: "Hints & tips: 4 words beginners overlook", href: "/spanish/esh2", note: "Había, hay, habrá, habría: one word for one or many." });
       steps.push({ title: "Hints & tips: sound fluent before you are", href: "/spanish/esh3", note: "Greet, hook, then your rehearsed answer: primero, también, y otra cosa." });
       steps.push({ title: "Hints & tips: the best and the worst", href: "/spanish/esh4", note: "El, la or lo with mejor and peor: six phrases from one idea." });
+      steps.push({ title: "Hints & tips: 4 pairs of words not to confuse", href: "/spanish/esh5", note: "Tiempo or vez, tomar or llevar, salir or dejar, cualquier or cualquiera." });
     } else if (p.level === "intermediate") {
       steps.push({ title: "Replies and repair phrases", href: "/spanish/esf7", note: "A quick warm-up: más despacio, otra vez, no entiendo." });
       steps.push({ title: "Your first conversation: a coffee near the station", href: "/spanish/es01", note: "Clean Spanish vowels, in a real exchange." });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_BEST, TIP_HABER, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
+import { ES_TIPS, TIP_BEST, TIP_HABER, TIP_PAIRS, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -97,7 +97,7 @@ describe("hints & tips: the best and the worst (el / la / lo)", () => {
   const answers = TIP_BEST.segments.filter((s): s is EsPrompt => s.kind === "prompt").map((s) => s.answers[0]!);
 
   it("comes fourth, with the mirror card, the rule of thumb and its exceptions", () => {
-    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4"]);
+    expect(ES_TIPS.map((l) => l.id).slice(0, 4)).toEqual(["esh1", "esh2", "esh3", "esh4"]);
     expect(TIP_BEST.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "mejor", "peor", "articles", "1-minute-hack"]));
     expect(TIP_BEST.card?.rows.map((r) => r.say)).toEqual(["el mejor · el peor", "la mejor · la peor", "lo mejor · lo peor"]);
     const rules = TIP_BEST.card!.rules!.join(" ");
@@ -119,5 +119,35 @@ describe("hints & tips: the best and the worst (el / la / lo)", () => {
     // What learners see and hear (the tags, e.g. "articles", are for filing only).
     const text = JSON.stringify({ ...TIP_BEST, tags: [] }).toLowerCase();
     for (const w of ["article", "adjective", "neuter", "superlative"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: 4 pairs not to confuse", () => {
+  const q = (id: string) => TIP_PAIRS.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_PAIRS.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes fifth, with the 4-pair card first", () => {
+    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5"]);
+    expect(TIP_PAIRS.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "word-pairs", "vocabulary", "1-minute-hack"]));
+    expect(TIP_PAIRS.card?.rows.map((r) => r.say)).toEqual(["tiempo · vez", "tomar · llevar", "salir · dejar", "cualquier · cualquiera"]);
+  });
+
+  it("uses medicina or medicamento, never 'medicamenta'", () => {
+    expect(JSON.stringify(TIP_PAIRS)).not.toContain("medicamenta");
+    expect(all).toEqual(expect.arrayContaining(["Voy a tomar mi medicina", "Voy a tomar mi medicamento"]));
+  });
+
+  it("practises every example and choosing in context", () => {
+    for (const a of ["No tengo tiempo", "Necesito más tiempo", "Iré la próxima vez", "Voy a tomar un taxi", "Voy a llevar la cerveza a la fiesta", "Quiero salir de la fiesta", "Voy a dejar mi maleta", "Cualquier cerveza", "Cualquier mujer", "Cualquiera"]) expect(all).toContain(a);
+    expect(TIP_PAIRS.segments.findIndex((s) => s.id === "s11")).toBeGreaterThan(0);
+  });
+
+  it("names the wrong word of a pair", () => {
+    expect(gradeEs(q("p06"), ["voy a tomar la cerveza a la fiesta"]).traps.map((t) => t.tag)).toContain("pair");
+    expect(gradeEs(q("p09"), ["cualquiera cerveza"]).traps.map((t) => t.tag)).toContain("pair");
+    expect(gradeEs(q("p07"), ["quiero dejar la fiesta"]).traps.map((t) => t.tag)).toContain("pair");
+    expect(gradeEs(q("p04"), ["voy a coger un taxi"]).score).toBeGreaterThanOrEqual(85);
+    const text = JSON.stringify({ ...TIP_PAIRS, tags: [] }).toLowerCase();
+    for (const w of ["noun", "adjective", "apocop", "verb"]) expect(text).not.toContain(w);
   });
 });
