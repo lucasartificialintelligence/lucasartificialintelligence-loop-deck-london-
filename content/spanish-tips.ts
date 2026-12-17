@@ -1599,3 +1599,11 @@ export const TIP_ING3: EsLesson = {
 };
 
 export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY];
+
+/** The hints & tips, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall). */
+export const ES_TIP_CHAPTERS: { title: string; tag: string; ids: string[] }[] = [
+  { title: "Doing words and time", tag: "Verbs", ids: ["esh1", "esh7", "esh9", "esh11", "esh14", "esh15", "esh22", "esh23", "esh24", "esh25", "esh27"] },
+  { title: "The small words that matter", tag: "Key words", ids: ["esh2", "esh4", "esh6", "esh10", "esh12", "esh13", "esh17", "esh18", "esh20"] },
+  { title: "Word pairs not to confuse", tag: "Word pairs", ids: ["esh5", "esh21"] },
+  { title: "Conversation", tag: "Speaking", ids: ["esh3", "esh8", "esh16", "esh19", "esh26"] },
+];

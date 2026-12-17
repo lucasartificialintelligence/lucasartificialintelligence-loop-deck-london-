@@ -3,7 +3,8 @@ import { listLessons } from "@/lib/lessons";
 import Continue from "@/components/Continue";
 import DirectionSwitch from "@/components/DirectionSwitch";
 import FoundationPath from "@/components/FoundationPath";
-import { EN_TIPS } from "@/content/english-tips";
+import { EN_TIPS, EN_TIP_CHAPTERS } from "@/content/english-tips";
+import TipList from "@/components/TipList";
 import Horizon from "@/components/Horizon";
 import TroubleCard from "@/components/TroubleCard";
 import { RESCUES } from "@/lib/lessons-list";
@@ -45,18 +46,18 @@ export default async function Home() {
       <FoundationPath lang="en" />
       <h2 id="trucos">Trucos y consejos para principiantes</h2>
       <p className="note">Atajos de un minuto que te desbloquean mucho con poco. Mejor después del paso 5, ser, estar e ir.</p>
-      <div className="fstage">
-        {EN_TIPS.map((l, i) => (
-          <a key={l.id} href={`/lesson/${l.id}`} className="fstep">
-            <span className="fnum">{i + 1}</span>
-            <span className="fbody">
-              <strong>{l.titleEs}</strong>
-              <small>{l.goalEs}</small>
-              <small className="fmeta">~{l.minutes} min</small>
-            </span>
-          </a>
-        ))}
-      </div>
+      <TipList
+        ui="es"
+        order={EN_TIPS.map((l) => l.id)}
+        chapters={EN_TIP_CHAPTERS.map((c) => ({
+          title: c.title,
+          tag: c.tag,
+          items: c.ids.map((n) => {
+            const l = EN_TIPS[n - 1]!;
+            return { id: l.id, n, href: `/lesson/${l.id}`, title: l.titleEs, summary: l.goalEs, minutes: l.minutes };
+          }),
+        }))}
+      />
       <Horizon lang="en" />
       <p className="note">Auriculares puestos, móvil en el bolsillo. Escuchas, piensas y respondes en voz alta. Tu respuesta se comprueba en tu móvil y te decimos una sola cosa para mejorar.</p>
       <Continue />

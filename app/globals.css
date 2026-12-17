@@ -204,3 +204,32 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .langswitch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin: 0 8px; }
 .langswitch a { padding: 4px 12px; font-size: 14px; font-weight: 700; color: var(--soft); text-decoration: none; }
 .langswitch a.on { background: var(--acc); color: #fff; }
+/* Hints & tips as a learning map (components/TipList.tsx): progress, foldable chapters, one lit-up next card, a grid. */
+.tipprog { margin: 6px 0 14px; }
+.tipprog-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.tipprog-top small { color: var(--soft); }
+.tipprog-bar { height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; margin-top: 6px; }
+.tipprog-bar span { display: block; height: 100%; background: var(--ok); border-radius: 999px; transition: width .4s; }
+.tipch { margin: 0 0 14px; }
+.tipch summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; padding: 8px 2px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--soft); font-weight: 800; }
+.tipch summary::-webkit-details-marker { display: none; }
+.tipch summary::before { content: "▸"; margin-right: 8px; transition: transform .15s; }
+.tipch[open] summary::before { transform: rotate(90deg); }
+.tipch-title { flex: 1; }
+.tipch-count { font-variant-numeric: tabular-nums; }
+.tipgrid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 760px) { .tipgrid { grid-template-columns: 1fr 1fr; } }
+.tipcard2 { display: grid; gap: 4px; align-content: start; text-decoration: none; color: var(--ink); padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: transparent; transition: border-color .15s, transform .15s; }
+.tipcard2:hover { border-color: var(--acc); transform: translateY(-1px); }
+.tipcard2 strong { font-size: 16px; line-height: 1.3; }
+.tipcard2 small { color: var(--soft); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tipcard2-top { display: flex; align-items: center; gap: 8px; }
+.tipnum { width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.tiptag { font-size: 11px; font-weight: 700; color: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+.tipnext { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #fff; background: var(--acc); padding: 2px 8px; border-radius: 999px; }
+.tipgo { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 13px; color: var(--soft); }
+.tipgo b { color: var(--ink); font-weight: 800; }
+.tipcard2.next { border: 2px solid var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 12%, transparent); }
+.tipcard2.next .tipgo b { color: #fff; background: var(--acc); padding: 4px 12px; border-radius: 999px; }
+.tipcard2.done { opacity: .72; }
+.tipcard2.done .tipnum { background: color-mix(in srgb, var(--ok) 30%, transparent); color: var(--ok); }

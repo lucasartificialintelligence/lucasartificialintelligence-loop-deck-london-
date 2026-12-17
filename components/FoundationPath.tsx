@@ -13,7 +13,7 @@ const T = {
   en: { next: "Lo siguiente", start: "Empezar", resume: "Seguir", done: "Hecho", step: "Paso", all: "Base completa. ¡A las conversaciones!" },
 };
 
-function readProgress(): { sessions: Record<string, string>; answers: Record<string, number> } {
+export function readProgress(): { sessions: Record<string, string>; answers: Record<string, number> } {
   const answers: Record<string, number> = {};
   let sessions: Record<string, string> = {};
   try {

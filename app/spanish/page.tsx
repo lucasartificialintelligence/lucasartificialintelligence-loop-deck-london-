@@ -5,7 +5,8 @@ import Horizon from "@/components/Horizon";
 import TroubleCard from "@/components/TroubleCard";
 import { ES_LESSONS } from "@/content/spanish";
 import { ES_SPEECH } from "@/content/spanish-conversations";
-import { ES_TIPS } from "@/content/spanish-tips";
+import { ES_TIPS, ES_TIP_CHAPTERS } from "@/content/spanish-tips";
+import TipList from "@/components/TipList";
 import { DIRECTIONS } from "@/lib/spanish";
 
 export const metadata: Metadata = { title: "Loop Deck: Spanish", description: "Speak real Spanish out loud: audio lessons for English speakers, checked on your phone. Sounds first, then the alphabet, then the building blocks, then real conversations. Free, no account." };
@@ -43,7 +44,18 @@ export default function SpanishHome() {
       <FoundationPath lang="es" />
       <h2 id="tips">Hints &amp; tips for beginners</h2>
       <p className="note">Quick hacks that unlock a lot with a little. Best once you've done step 5, Being and going.</p>
-      <div className="fstage">{ES_TIPS.map((l) => scene(l))}</div>
+      <TipList
+        ui="en"
+        order={ES_TIPS.map((l) => l.id)}
+        chapters={ES_TIP_CHAPTERS.map((c) => ({
+          title: c.title,
+          tag: c.tag,
+          items: c.ids.map((id) => {
+            const l = ES_TIPS.find((x) => x.id === id)!;
+            return { id, n: ES_TIPS.indexOf(l) + 1, href: `/spanish/${id}`, title: l.title, summary: l.goal, minutes: l.minutes };
+          }),
+        }))}
+      />
       <h2>The bridge: real speech</h2>
       <p className="note">Native speakers link words and talk fast. Learn to catch the key words and slow people down.</p>
       <div className="fstage">{scene(ES_SPEECH)}</div>
