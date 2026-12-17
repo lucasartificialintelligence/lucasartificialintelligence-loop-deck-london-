@@ -1166,4 +1166,52 @@ export const TIP_OPINION: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION];
+/** "It" for things: -lo for an el thing, -la for a la thing, glued onto the unchanged doing word. */
+const lola = (said: string, fix: string) => ({ said, tag: "lo-la" as const, fix });
+export const TIP_IT: EsLesson = {
+  id: "esh20",
+  module: 0,
+  title: "Two ways to say \"it\" for things (lo or la)",
+  goal: "Quiero comprarlo, quiero comprarla: drop the thing and glue -lo or -la onto the doing word. El thing, -lo; la thing, -la.",
+  trains: "-lo for an el thing, -la for a la thing, glued onto the unchanged doing word; lo / la in front with one doing word",
+  minutes: 6,
+  tags: ["beginner", "hints-and-tips", "lo-la", "pronouns", "gender", "1-minute-hack"],
+  card: {
+    title: "Two ways to say \"it\"",
+    rows: [
+      { say: "-lo", means: "it, for an el thing (usually not ending in -a)", then: "quiero comprar el apartamento → quiero comprarlo" },
+      { say: "-la", means: "it, for a la thing (usually ending in -a)", then: "quiero comprar la casa → quiero comprarla" },
+    ],
+    rules: [
+      "With two doing words (quiero comprar), glue it onto the end of the second one, unchanged: comprarlo, comprarla. Lo quiero comprar is fine too.",
+      "With only one doing word, it steps in front instead: lo compro, la compro. Same place as le compré la cerveza.",
+      "El or la is the rule from the best and the worst, and from al: el apartamento, la casa. In Spain a flat is often el piso: still -lo.",
+      "With la cosa from the la cosa hack: quiero comprar la cosa → quiero comprarla.",
+    ],
+  },
+  segments: [
+    g("s01", "Two ways to say it, for things. If the thing is an el word, it's lo. If it's a la word, it's la. And you glue it onto the end of the doing word."),
+    es("s02", "Quiero comprar el apartamento. Quiero comprarlo."),
+    es("s03", "Quiero comprar la casa. Quiero comprarla."),
+
+    g("s04", "El apartamento first. Say the full sentence, then swap the apartment for lo."),
+    { id: "p01", kind: "prompt", cue: "I want to buy the apartment.", answers: ["Quiero comprar el apartamento", "Quiero comprar el piso"], think: 4 },
+    { id: "p02", kind: "prompt", cue: "I want to buy it. The apartment.", answers: ["Quiero comprarlo", "Lo quiero comprar"], think: 3, watch: [lola("comprarla", "Apartamento is an el word, so -lo: quiero comprarlo.")] },
+    g("s05", "Now la casa: a la word, so -la."),
+    { id: "p03", kind: "prompt", cue: "I want to buy the house.", answers: ["Quiero comprar la casa"], think: 4 },
+    { id: "p04", kind: "prompt", cue: "I want to buy it. The house.", answers: ["Quiero comprarla", "La quiero comprar"], think: 3, watch: [lola("comprarlo", "Casa is a la word, so -la: quiero comprarla.")] },
+
+    g("s06", "Quick swaps. I tell you the thing; you say I want to buy it, with -lo or -la."),
+    { id: "p05", kind: "prompt", cue: "The car. El coche. I want to buy it.", answers: ["Quiero comprarlo", "Lo quiero comprar"], think: 3, watch: [lola("comprarla", "El coche: -lo. Quiero comprarlo.")] },
+    { id: "p06", kind: "prompt", cue: "The beer. La cerveza. I want to buy it.", answers: ["Quiero comprarla", "La quiero comprar"], think: 3, watch: [lola("comprarlo", "La cerveza: -la. Quiero comprarla.")] },
+    { id: "p07", kind: "prompt", cue: "The coffee. El café. I want to drink it. Drink: beber.", answers: ["Quiero beberlo", "Lo quiero beber"], think: 3, watch: [lola("beberla", "El café: -lo. Quiero beberlo.")] },
+    { id: "p08", kind: "prompt", cue: "The door. La puerta. I want to open it. Open: abrir.", answers: ["Quiero abrirla", "La quiero abrir"], think: 3, watch: [lola("abrirlo", "La puerta: -la. Quiero abrirla.")] },
+
+    g("s07", "And with just one doing word, it steps in front: lo compro, la compro."),
+    { id: "p09", kind: "prompt", cue: "I'll buy it. The apartment. I buy: compro.", answers: ["Lo compro"], think: 3, watch: [lola("la compro", "Apartamento: lo. Lo compro.")] },
+    { id: "p10", kind: "prompt", cue: "I'll buy it. The house.", answers: ["La compro"], think: 3, watch: [lola("lo compro", "Casa: la. La compro.")] },
+    g("s08", "That's it: -lo for el things, -la for la things, glued on the end, or in front when there's only one doing word."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT];

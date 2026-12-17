@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_OPINION, TIP_AL, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
+import { ES_TIPS, TIP_IT, TIP_OPINION, TIP_AL, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -499,7 +499,7 @@ describe("hints & tips: how to give an opinion", () => {
   const all = TIP_OPINION.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes after al, with the 2-step card and the keep-the-de warning", () => {
-    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh19"]);
+    expect(ES_TIPS.map((l) => l.id)[18]).toBe("esh19");
     expect(TIP_OPINION.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "opinions", "conversation-hacks", "agree-disagree", "1-minute-hack"]));
     expect(TIP_OPINION.card?.rows).toHaveLength(2);
     const rules = TIP_OPINION.card!.rules!.join(" ");
@@ -518,5 +518,30 @@ describe("hints & tips: how to give an opinion", () => {
     expect(gradeEs(q("p01"), ["soy de acuerdo"]).traps.map((t) => t.tag)).toContain("ser-estar");
     const text = JSON.stringify({ ...TIP_OPINION, tags: [] }).toLowerCase();
     for (const w of ["subjunctive", "conjunction", "clause", "verb phrase"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: two ways to say it (lo or la)", () => {
+  const q = (id: string) => TIP_IT.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_IT.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes after the opinion builder, with the 2-way card and its notes", () => {
+    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh20"]);
+    expect(TIP_IT.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "lo-la", "pronouns", "gender", "1-minute-hack"]));
+    expect(TIP_IT.card?.rows.map((r) => r.say)).toEqual(["-lo", "-la"]);
+    const rules = TIP_IT.card!.rules!.join(" ");
+    for (const w of ["lo compro", "the best and the worst", "el piso", "la cosa"]) expect(rules).toContain(w);
+  });
+
+  it("converts both full phrases, then quick swaps and the one-word case", () => {
+    for (const a of ["Quiero comprar el apartamento", "Quiero comprarlo", "Quiero comprar la casa", "Quiero comprarla", "Quiero beberlo", "Quiero abrirla", "Lo compro", "La compro"]) expect(all).toContain(a);
+  });
+
+  it("names the wrong one, accepts lo quiero comprar, and stays jargon-free", () => {
+    expect(gradeEs(q("p02"), ["quiero comprarla"]).traps.map((t) => t.tag)).toContain("lo-la");
+    expect(gradeEs(q("p04"), ["quiero comprarlo"]).traps.map((t) => t.tag)).toContain("lo-la");
+    expect(gradeEs(q("p02"), ["lo quiero comprar"]).score).toBeGreaterThanOrEqual(85);
+    const text = JSON.stringify({ ...TIP_IT, tags: [] }).toLowerCase();
+    for (const w of ["clitic", "infinitive", "direct object", "masculine", "feminine"]) expect(text).not.toContain(w);
   });
 });
