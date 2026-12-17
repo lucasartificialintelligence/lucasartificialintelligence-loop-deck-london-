@@ -1056,4 +1056,53 @@ export const TIP_FOR: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR];
+/** The al hack: a + el = al (and de + el = del), because "a el" is too stoppity-starty. A la stays. */
+const al = (said: string, fix: string) => ({ said, tag: "al" as const, fix });
+export const TIP_AL: EsLesson = {
+  id: "esh18",
+  module: 0,
+  title: "What al means in Spanish (a + el = al)",
+  goal: "Fui al parque, not fui a el parque: a and el melt into al. A la stays as it is. And de + el is del.",
+  trains: "a + el = al, a la stays, de + el = del",
+  minutes: 5,
+  tags: ["beginner", "hints-and-tips", "al", "contractions", "articles", "1-minute-hack"],
+  card: {
+    title: "The melt rule",
+    rows: [
+      { say: "a + el = al", means: "to the, before an el word", then: "fui al parque · voy al estadio" },
+      { say: "a la", means: "to the, before a la word: stays two words", then: "fui a la playa · fui a la fiesta" },
+      { say: "de + el = del", means: "from the, of the: the same melt", then: "salgo del parque" },
+    ],
+    rules: [
+      "Why: a el is too stoppity-starty, two vowels crashing. So Spanish melts them into al. A la already flows, so it stays.",
+      "Refresher from the best and the worst: el before words not ending in -a (el parque), la before words ending in -a (la playa).",
+      "Fui a is from the past-tense hack: fui al parque, I went to the park.",
+    ],
+  },
+  segments: [
+    g("s01", "What does al mean? It's just a and el, to the, melted together. Fui a el parque is too stoppity-starty, too blocky. So: fui al parque."),
+    es("s02", "Fui a la playa. Fui al parque."),
+
+    g("s03", "La words first. A la flows fine, so it stays as two words."),
+    { id: "p01", kind: "prompt", cue: "I went to the beach.", tip: "The beach: la playa.", answers: ["Fui a la playa"], think: 3 },
+    { id: "p02", kind: "prompt", cue: "I went to the party.", tip: "The party: la fiesta.", answers: ["Fui a la fiesta"], think: 3 },
+
+    g("s04", "Now el words. A and el melt: al."),
+    { id: "p03", kind: "prompt", cue: "I went to the park.", tip: "The park: el parque. A + el: al.", answers: ["Fui al parque"], think: 3, watch: [al("a el parque", "A + el melts: fui al parque.")] },
+    { id: "p04", kind: "prompt", cue: "I'm going to the stadium.", tip: "I'm going: voy. The stadium: el estadio.", answers: ["Voy al estadio"], think: 3, watch: [al("a el estadio", "A + el melts: voy al estadio.")] },
+
+    g("s05", "Now choose: al, or a la? Listen for el or la."),
+    { id: "p05", kind: "prompt", cue: "I'm going to the cinema.", tip: "The cinema: el cine.", answers: ["Voy al cine"], think: 3, watch: [al("a el cine", "A + el melts: voy al cine.")] },
+    { id: "p06", kind: "prompt", cue: "I'm going to the shop.", tip: "The shop: la tienda.", answers: ["Voy a la tienda"], think: 3 },
+    { id: "p07", kind: "prompt", cue: "I went to the bar.", tip: "The bar: el bar.", answers: ["Fui al bar"], think: 3, watch: [al("a el bar", "A + el melts: fui al bar.")] },
+    { id: "p08", kind: "prompt", cue: "I went to the station.", tip: "The station: la estación.", answers: ["Fui a la estación"], think: 3 },
+
+    g("s06", "Bonus: the twin. De and el, from the, melt the same way: del."),
+    es("s07", "Salgo del parque."),
+    { id: "p09", kind: "prompt", cue: "I'm leaving the park. I'm leaving: salgo de.", answers: ["Salgo del parque"], think: 4, watch: [al("de el parque", "De + el melts: salgo del parque.")] },
+    { id: "p10", kind: "prompt", cue: "I'm coming from the stadium. I'm coming: vengo de.", answers: ["Vengo del estadio"], think: 4, watch: [al("de el estadio", "De + el melts: vengo del estadio.")] },
+    g("s07b", "That's it: a and el make al, de and el make del, and a la stays as it is."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL];

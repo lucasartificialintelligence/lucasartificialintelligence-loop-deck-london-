@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
+import { ES_TIPS, TIP_AL, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -449,7 +449,7 @@ describe("hints & tips: who it's done for (me, te, le, nos, les)", () => {
   const all = TIP_FOR.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes seventeenth, with the word-order card and its notes", () => {
-    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh17"]);
+    expect(ES_TIPS.map((l) => l.id)[16]).toBe("esh17");
     expect(TIP_FOR.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "me-te-le-nos-les", "word-order", "1-minute-hack"]));
     expect(TIP_FOR.card?.rows.map((r) => r.say)).toEqual(["me", "te", "le", "nos", "les"]);
     const rules = TIP_FOR.card!.rules!.join(" ");
@@ -466,5 +466,30 @@ describe("hints & tips: who it's done for (me, te, le, nos, les)", () => {
     expect(gradeEs(q("p04"), ["le di los dulces"]).traps.length).toBeGreaterThan(0);
     const text = JSON.stringify({ ...TIP_FOR, tags: [] }).toLowerCase();
     for (const w of ["indirect", "object", "pronoun"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: what al means", () => {
+  const q = (id: string) => TIP_AL.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_AL.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes after who it's done for, with the melt card, a la, del and the refresher", () => {
+    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh18"]);
+    expect(TIP_AL.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "al", "contractions", "articles", "1-minute-hack"]));
+    expect(TIP_AL.card?.rows.map((r) => r.say)).toEqual(["a + el = al", "a la", "de + el = del"]);
+    const rules = TIP_AL.card!.rules!.join(" ");
+    for (const w of ["stoppity-starty", "el parque", "la playa", "Fui a"]) expect(rules).toContain(w);
+  });
+
+  it("contrasts la places and el places, then del", () => {
+    for (const a of ["Fui a la playa", "Fui a la fiesta", "Fui al parque", "Voy al estadio", "Salgo del parque"]) expect(all).toContain(a);
+  });
+
+  it("names 'a el' and 'de el', and stays jargon-free", () => {
+    expect(gradeEs(q("p03"), ["fui a el parque"]).traps.map((t) => t.tag)).toContain("al");
+    expect(gradeEs(q("p09"), ["salgo de el parque"]).traps.map((t) => t.tag)).toContain("al");
+    expect(gradeEs(q("p03"), ["fui al parque"]).score).toBeGreaterThanOrEqual(85);
+    const text = JSON.stringify({ ...TIP_AL, tags: [] }).toLowerCase();
+    for (const w of ["contraction", "definite article", "masculine", "feminine"]) expect(text).not.toContain(w);
   });
 });
