@@ -184,3 +184,32 @@ describe("B1–B2 polish (17 Dec, night)", () => {
     expect(start).not.toContain("Gossip from the party");
   });
 });
+
+describe("beyond drills (17 Dec): curveball tones, clutch phrases, repairs", () => {
+  it("each B1–B2 scene's curveball offers polite, firm and casual ways, each with its own reaction, and all count", async () => {
+    const { judge, toneOf, OK } = await import("../lib/roleplay");
+    for (const id of ["esh34", "esh35", "esh36", "esh37", "enh40", "enh41", "enh42", "enh43"]) {
+      const c = sceneFor(id)!.turns.find((t) => t.curve)!;
+      expect(c.tones?.map((x) => x.tone), id).toEqual(["polite", "firm", "casual"]);
+      for (const x of c.tones!) {
+        expect(judge(c, x.say).score, `${id}: ${x.say}`).toBeGreaterThanOrEqual(OK);
+        expect(toneOf(c, x.say)?.tone).toBe(x.tone);
+        expect(new Set(c.tones!.map((y) => y.reply)).size).toBe(3);
+      }
+    }
+  });
+  it("clutch phrases pin and unpin, and the scene praises a repair instead of scoring it", async () => {
+    const mem = new Map<string, string>();
+    (globalThis as unknown as { localStorage: Storage }).localStorage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) } as Storage;
+    const { toggleClutch, loadClutch, isPinned } = await import("../lib/clutch");
+    toggleClutch({ lang: "es", say: "Me ha surgido algo", means: "Something's come up" });
+    expect(isPinned(loadClutch(), "es", "Me ha surgido algo")).toBe(true);
+    toggleClutch({ lang: "es", say: "Me ha surgido algo", means: "Something's come up" });
+    expect(loadClutch()).toEqual([]);
+    const rp = readFileSync("components/RolePlay.tsx", "utf8");
+    expect(rp).toContain("setRepairs((n) => n + 1)");
+    expect(rp).toContain("t.repairs(repairs)");
+    expect(readFileSync("app/page.tsx", "utf8")).toContain('href="/frases"');
+    expect(readFileSync("app/spanish/page.tsx", "utf8")).toContain('href="/frases?c=es"');
+  });
+});

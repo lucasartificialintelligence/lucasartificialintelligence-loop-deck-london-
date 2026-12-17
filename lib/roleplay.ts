@@ -7,12 +7,23 @@ const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u
 /** "Sorry?", "slower", "again", "más despacio", "¿cómo?": the learner asking to hear it again. */
 export const asksAgain = (heard: string) => /\b(sorry|pardon|slower|again|repeat|what)\b|m[aá]s despacio|otra vez|c[oó]mo\b|perd[oó]n/i.test(heard) && heard.trim().split(/\s+/).length <= 6;
 
+/** The tone you used, if what was heard matches one of a curveball's three ways (best match, at least OK). */
+export function toneOf(turn: RoleTurn, heard: string): NonNullable<RoleTurn["tones"]>[number] | null {
+  let best: NonNullable<RoleTurn["tones"]>[number] | null = null;
+  let score = 0;
+  for (const x of turn.tones ?? []) {
+    const m = spokenMatch(heard, x.say);
+    if (m > score) (score = m), (best = x);
+  }
+  return score >= OK ? best : null;
+}
+
 /** 0–1: the best match against the answers; a key word (the dish, the drink, card or cash) is enough on its own. */
 export function judge(turn: RoleTurn, heard: string): { score: number; best: string } {
   const h = norm(heard);
   let best = turn.answers[0]!;
   let score = 0;
-  for (const a of turn.answers) {
+  for (const a of [...turn.answers, ...(turn.tones ?? []).map((x) => x.say)]) {
     const m = spokenMatch(heard, a);
     if (m > score) (score = m), (best = a);
   }

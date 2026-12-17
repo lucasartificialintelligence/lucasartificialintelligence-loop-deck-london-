@@ -126,6 +126,14 @@ export default async function Home() {
           </span>
           <span className="lnext-go" aria-hidden="true">→</span>
         </a>
+        <a className="lnext" href="/frases" style={{ ["--c" as string]: "#fbbf24" }}>
+          <span className="lnext-icon" aria-hidden="true">⭐</span>
+          <span className="lnext-body">
+            <small>Tu guía de bolsillo</small>
+            <strong>Mis frases clave: las que guardaste en las escenas</strong>
+          </span>
+          <span className="lnext-go" aria-hidden="true">→</span>
+        </a>
       </div>
       <a className="lnext rpcard" href="/roleplay/dinner-en" style={{ ["--c" as string]: "#f472b6" }}>
         <span className="lnext-icon" aria-hidden="true">🎭</span>

@@ -620,6 +620,7 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .dailypair { display: grid; gap: 10px; margin: 14px 0 0; }
 .dailypair .lnext { margin: 0; }
 @media (min-width: 760px) { .dailypair { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .dailypair { grid-template-columns: 1fr 1fr 1fr; } }
 
 /* The scene and your answer stay on screen together (17 Dec): no chat log growing down the page. */
 .rp-live { align-items: start; }
@@ -738,3 +739,17 @@ body.rp-playing .rp-intro { display: none; }
 .recap li.ojo { background: color-mix(in srgb, #f472b6 12%, transparent); }
 .recap li.ojo b { color: #f9a8d4; }
 .links .stepmeta { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--soft); }
+
+/* Clutch phrases and curveball tones (17 Dec) */
+.rp-idearow { display: flex; gap: 6px; align-items: stretch; }
+.rp-idearow .rp-idea { flex: 1; }
+.rp-pin { flex: none; width: 40px; border-radius: 12px; font-size: 20px; cursor: pointer; color: var(--soft); background: color-mix(in srgb, var(--ink) 6%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+.rp-pin.on { color: #fbbf24; border-color: #fbbf24; background: color-mix(in srgb, #fbbf24 14%, transparent); }
+.rp-tones-head { color: var(--soft); font-size: 13px; }
+.rp-tone-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #fcd34d; }
+.tone-firm .rp-tone-label { color: #fca5a5; }
+.tone-casual .rp-tone-label { color: #86efac; }
+.clutch { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.clutch li { display: flex; gap: 6px; align-items: stretch; }
+.clutch li .rp-idea { flex: 1; display: grid; gap: 2px; text-align: left; }
+.clutch-from { font-size: 11px; color: var(--soft); opacity: .8; }

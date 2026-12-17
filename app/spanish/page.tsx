@@ -117,6 +117,14 @@ export default function SpanishHome() {
           </span>
           <span className="lnext-go" aria-hidden="true">→</span>
         </a>
+        <a className="lnext" href="/frases?c=es" style={{ ["--c" as string]: "#fbbf24" }}>
+          <span className="lnext-icon" aria-hidden="true">⭐</span>
+          <span className="lnext-body">
+            <small>Your field guide</small>
+            <strong>My clutch phrases: the ones you saved in the scenes</strong>
+          </span>
+          <span className="lnext-go" aria-hidden="true">→</span>
+        </a>
       </div>
       <a className="lnext rpcard" href="/roleplay/dinner-es" style={{ ["--c" as string]: "#f472b6" }}>
         <span className="lnext-icon" aria-hidden="true">🎭</span>
