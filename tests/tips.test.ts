@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
+import { ES_TIPS, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -264,7 +264,7 @@ describe("hints & tips: the 4 meanings of que", () => {
   const all = TIP_QUE.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes tenth, with the 4-job card, the accent note and the link to qué tan", () => {
-    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8", "esh9", "esh10"]);
+    expect(ES_TIPS.map((l) => l.id).slice(0, 10)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8", "esh9", "esh10"]);
     expect(TIP_QUE.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "que", "high-frequency", "comparisons", "1-minute-hack"]));
     expect(TIP_QUE.card?.rows).toHaveLength(4);
     const rules = TIP_QUE.card!.rules!.join(" ");
@@ -283,5 +283,31 @@ describe("hints & tips: the 4 meanings of que", () => {
     expect(gradeEs(q("p04"), ["creo que tengo razón"]).score).toBeGreaterThanOrEqual(85);
     const text = JSON.stringify({ ...TIP_QUE, tags: [] }).toLowerCase();
     for (const w of ["conjunction", "relative pronoun", "clause", "adjective", "comparative"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: he sido or he estado", () => {
+  const q = (id: string) => TIP_BEEN.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_BEEN.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes eleventh, with the two-way card, the silent h and the links back", () => {
+    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8", "esh9", "esh10", "esh11"]);
+    expect(TIP_BEEN.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "he-sido", "he-estado", "present-perfect", "1-minute-hack"]));
+    expect(TIP_BEEN.card?.rows.map((r) => r.say)).toEqual(["He sido", "He estado"]);
+    const rules = TIP_BEEN.card!.rules!.join(" ");
+    for (const w of ["silent", "soy and estoy", "estudiando", "profesora"]) expect(rules).toContain(w);
+  });
+
+  it("drills all six examples, then a choosing round", () => {
+    for (const a of ["He sido profesor", "He sido piloto", "He sido cantante", "He estado feliz", "He estado en Colombia", "He estado estudiando español", "He sido profesora"]) expect(all).toContain(a);
+    expect(all).toEqual(expect.arrayContaining(["He estado cansado", "He sido estudiante", "He estado en Madrid"]));
+  });
+
+  it("names the wrong one, and stays jargon-free", () => {
+    expect(gradeEs(q("p04"), ["he sido feliz"]).traps.map((t) => t.tag)).toContain("ser-estar");
+    expect(gradeEs(q("p01"), ["he estado profesor"]).traps.map((t) => t.tag)).toContain("ser-estar");
+    expect(gradeEs(q("p01"), ["he sido profesora"]).score).toBeGreaterThanOrEqual(85);
+    const text = JSON.stringify({ ...TIP_BEEN, tags: [] }).toLowerCase();
+    for (const w of ["present perfect", "participle", "auxiliary", "ser vs"]) expect(text).not.toContain(w);
   });
 });

@@ -711,4 +711,51 @@ export const TIP_QUE: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE];
+/** The eleventh hack: he sido or he estado. The same split as soy and estoy, from foundation step 5. */
+const se = (said: string, fix: string) => ({ said, tag: "ser-estar" as const, fix });
+export const TIP_BEEN: EsLesson = {
+  id: "esh11",
+  module: 0,
+  title: "Two ways to say \"I have been\" (he sido or he estado)",
+  goal: "He sido for who or what you've been; he estado for how you've been, where you've been, and what you've been doing.",
+  trains: "he sido for jobs and who you are, he estado for how, where and what you've been doing",
+  minutes: 6,
+  tags: ["beginner", "hints-and-tips", "he-sido", "he-estado", "present-perfect", "1-minute-hack"],
+  card: {
+    title: "Two ways to say \"I have been\"",
+    rows: [
+      { say: "He sido", means: "who or what you've been: a job, a role", then: "he sido profesor · he sido piloto · he sido cantante" },
+      { say: "He estado", means: "how, where, or what you've been doing", then: "he estado feliz · he estado en Colombia · he estado estudiando español" },
+    ],
+    rules: [
+      "The h is silent: he sido is \"eh SEE-doh\", he estado is \"eh ehs-TAH-doh\".",
+      "It's the same split as soy and estoy from step 5 of the foundation: who you are, or how and where you are.",
+      "What you've been doing uses the -ando / -iendo word from the past-tense hack: estudiando.",
+      "Cantante and piloto are the same for a man or a woman. A woman teacher is profesora.",
+    ],
+  },
+  segments: [
+    g("s01", "Two ways to say I have been. He sido for who or what you've been. He estado for how, where, or what you've been doing. The h is silent: eh."),
+    es("s02", "He sido profesor. He estado feliz."),
+
+    g("s03", "He sido: jobs and roles. Who or what you've been."),
+    { id: "p01", kind: "prompt", cue: "I have been a teacher.", tip: "Teacher: profesor, or profesora. No word for a.", answers: ["He sido profesor", "He sido profesora"], think: 3, watch: [se("he estado profesor", "A job, so he sido: he sido profesor.")] },
+    { id: "p02", kind: "prompt", cue: "I have been a pilot.", tip: "Pilot: piloto.", answers: ["He sido piloto"], think: 3, watch: [se("he estado piloto", "A job, so he sido: he sido piloto.")] },
+    { id: "p03", kind: "prompt", cue: "I have been a singer.", tip: "Singer: cantante.", answers: ["He sido cantante"], think: 3, watch: [se("he estado cantante", "A job, so he sido: he sido cantante.")] },
+
+    g("s04", "He estado: how you've been, where you've been, or what you've been doing."),
+    { id: "p04", kind: "prompt", cue: "I have been happy.", tip: "Happy: feliz.", answers: ["He estado feliz"], think: 3, watch: [se("he sido feliz", "How you've been, so he estado: he estado feliz.")] },
+    { id: "p05", kind: "prompt", cue: "I have been in Colombia.", answers: ["He estado en Colombia"], think: 3, watch: [se("he sido en", "Where you've been, so he estado: he estado en Colombia.")] },
+    { id: "p06", kind: "prompt", cue: "I have been studying Spanish.", tip: "Estudiar → estudiando.", answers: ["He estado estudiando español"], think: 4, watch: [se("he sido estudiando", "What you've been doing, so he estado: he estado estudiando español.")] },
+
+    g("s05", "Now choose. Is it who or what? He sido. How, where, or doing? He estado."),
+    { id: "p07", kind: "prompt", cue: "I have been tired.", tip: "Tired: cansado, or cansada.", answers: ["He estado cansado", "He estado cansada"], think: 3, watch: [se("he sido cansad", "How you've been, so he estado.")] },
+    { id: "p08", kind: "prompt", cue: "I have been a student.", tip: "Student: estudiante.", answers: ["He sido estudiante"], think: 3, watch: [se("he estado estudiante", "Who you've been, so he sido.")] },
+    { id: "p09", kind: "prompt", cue: "I have been in Madrid.", answers: ["He estado en Madrid"], think: 3, watch: [se("he sido en", "Where you've been, so he estado.")] },
+    { id: "p10", kind: "prompt", cue: "I have been working a lot.", tip: "Trabajar → trabajando. A lot: mucho.", answers: ["He estado trabajando mucho"], think: 4, watch: [se("he sido trabajando", "What you've been doing, so he estado.")] },
+    { id: "p11", kind: "prompt", cue: "I've been a teacher, and I've been in Spain.", answers: ["He sido profesor y he estado en España", "He sido profesora y he estado en España"], think: 6 },
+    g("s06", "That's it. He sido: who or what. He estado: how, where, or what you've been doing."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN];
