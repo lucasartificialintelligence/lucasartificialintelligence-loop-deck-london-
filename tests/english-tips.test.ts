@@ -225,3 +225,12 @@ describe("module 52: 5 pairs (English hack 22 completed)", () => {
   });
 });
 
+describe("module 53: a year of English in 90 seconds (English hack 23 completed)", () => {
+  it("has all of the spec's lines", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh23")!;
+    const ans = l.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["Do you want to go out", "Pablo is a man", "The house is big", "Natalia is okay", "The bathroom is there", "The dog is eating", "Listen", "Eat", "Buy it"]) expect(ans).toContain(a);
+    expect(new Set(l.segments.map((s) => s.id)).size).toBe(l.segments.length);
+  });
+});
+

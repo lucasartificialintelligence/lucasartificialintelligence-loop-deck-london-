@@ -523,9 +523,11 @@ export const ENH23 = T(23, "A year of English in 90 seconds", "Un año de inglé
   [
     g("s01", "Un año de inglés en noventa segundos. Uno: un solo you, para todo el mundo."),
     g("s02", "Dos: para preguntar, do delante."),
-    P("p01", "¿Quieres salir?", ["Do you want to go out"], ["wanna"], 3, { tune: "rise" }),
+    P("p01", "¿Quieres salir?", ["Do you want to go out", "Do you wanna go out"], ["wanna"], 3, { tune: "rise", ...slip("You want to go out?", "Subir la voz no basta: do you want to go out?") }),
     g("s03", "Tres: es y está son lo mismo: is."),
     P("p02", "Pablo es un hombre.", ["Pablo is a man"], ["schwa"], 3),
+    P("p09", "La casa es grande.", ["The house is big"], ["silent-h"], 3, slip("The house is grande.", "Grande es big: the house is big.")),
+    P("p10", "Natalia está bien.", ["Natalia is okay", "Natalia is fine", "Natalia is well", "Natalia's okay"], ["schwa"], 3, slip("Natalia is good.", "Se entiende, pero para cómo está: Natalia is okay, o fine.")),
     P("p03", "El baño está ahí.", ["The bathroom is there", "The toilet is there", "The loo is over there"], ["th"], 3),
     P("p04", "El perro está comiendo.", ["The dog is eating"], ["th"], 3),
     g("s04", "Cuatro: para dar una orden, la palabra tal cual."),
@@ -533,6 +535,7 @@ export const ENH23 = T(23, "A year of English in 90 seconds", "Un año de inglé
     P("p06", "¡Come!", ["Eat"], ["glottal-t"], 2),
     g("s05", "Cinco: orden más it, detrás."),
     P("p07", "¡Cómpralo!", ["Buy it"], ["linking"], 2),
+    P("p11", "¡Cómprala! La camiseta.", ["Buy it"], ["linking"], 2, slip("Buy her!", "Una cosa, nunca her: buy it.")),
     P("p08", "¡Ábrela! La puerta.", ["Open it"], ["linking"], 2),
     g("s06", "Cinco reglas en noventa segundos. " + CLOSE),
   ]);

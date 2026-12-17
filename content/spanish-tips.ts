@@ -1292,7 +1292,7 @@ export const TIP_CRASH: EsLesson = {
   goal: "Tú first, questions by tone, es or está, quick commands, and command + it: cómpralo, cómprala.",
   trains: "tú first, ¿…? by tone, es / está, -ar → -a and -er / -ir → -e, command + -lo / -la",
   minutes: 7,
-  tags: ["beginner", "hints-and-tips", "commands", "es-esta", "questions", "lo-la", "90-second-hack"],
+  tags: ["beginner", "hints-and-tips", "commands", "es-esta", "questions", "lo-la", "mega-recap", "es-vs-esta", "commands-plus-it", "90-second-hack"],
   card: {
     title: "5 rules in 90 seconds",
     rows: [
