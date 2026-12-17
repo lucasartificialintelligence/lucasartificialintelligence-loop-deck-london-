@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
+import { ES_TIPS, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -424,7 +424,7 @@ describe("hints & tips: why ¿, and how to ask questions", () => {
   const all = TIP_ASK.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes sixteenth, with the why-¿ card and an honest note on what the phone can hear", () => {
-    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh16"]);
+    expect(ES_TIPS.map((l) => l.id)[15]).toBe("esh16");
     expect(TIP_ASK.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "questions", "punctuation", "intonation", "1-minute-hack"]));
     const rules = TIP_ASK.card!.rules!.join(" ");
     for (const w of ["warns you at the start", "long questions", "texts", "can't hear the rise"]) expect(rules).toContain(w);
@@ -441,5 +441,30 @@ describe("hints & tips: why ¿, and how to ask questions", () => {
     const fp = readFileSync("components/FoundationPath.tsx", "utf8");
     expect(fp).toContain("nextTip");
     expect(fp).toContain('href="/spanish#tips"');
+  });
+});
+
+describe("hints & tips: who it's done for (me, te, le, nos, les)", () => {
+  const q = (id: string) => TIP_FOR.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_FOR.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes seventeenth, with the word-order card and its notes", () => {
+    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh17"]);
+    expect(TIP_FOR.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "me-te-le-nos-les", "word-order", "1-minute-hack"]));
+    expect(TIP_FOR.card?.rows.map((r) => r.say)).toEqual(["me", "te", "le", "nos", "les"]);
+    const rules = TIP_FOR.card!.rules!.join(" ");
+    for (const w of ["him and her", "him I bought the beer", "te compré la pizza", "caramelos"]) expect(rules).toContain(w);
+  });
+
+  it("drills both examples from the base phrase, then le or les", () => {
+    for (const a of ["Compré la cerveza", "Le compré la cerveza", "Di los dulces", "Les di los dulces", "Le di los dulces", "Les compré la cerveza", "Te compré la pizza"]) expect(all).toContain(a);
+    expect(gradeEs(q("p04"), ["les di los caramelos"]).score).toBeGreaterThanOrEqual(85);
+  });
+
+  it("names the little word after the doing word, and le for les", () => {
+    expect(gradeEs(q("p02"), ["compré le la cerveza"]).traps.map((t) => t.tag)).toContain("in-front");
+    expect(gradeEs(q("p04"), ["le di los dulces"]).traps.length).toBeGreaterThan(0);
+    const text = JSON.stringify({ ...TIP_FOR, tags: [] }).toLowerCase();
+    for (const w of ["indirect", "object", "pronoun"]) expect(text).not.toContain(w);
   });
 });

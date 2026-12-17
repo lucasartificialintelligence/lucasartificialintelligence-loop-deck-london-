@@ -1003,4 +1003,57 @@ export const TIP_ASK: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK];
+/** The seventeenth hack: who it's done for. Me, te, le, nos, les, in front of the doing word. */
+const front = (said: string, fix: string) => ({ said, tag: "in-front" as const, fix });
+const lesFix = (said: string, fix: string) => ({ said, tag: "tu-te-ti" as const, fix });
+const SWEETS = ["dulces", "caramelos", "chuches"];
+export const TIP_FOR: EsLesson = {
+  id: "esh17",
+  module: 0,
+  title: "Say who it's done for in 1 minute (me, te, le, nos, les)",
+  goal: "I bought him the beer, I gave them the sweets: pick the person's little word and put it in front of the doing word.",
+  trains: "me, te, le, nos, les in front of the doing word; le for him or her; le or les",
+  minutes: 6,
+  tags: ["beginner", "hints-and-tips", "me-te-le-nos-les", "word-order", "1-minute-hack"],
+  card: {
+    title: "Who it's for: the little word goes in front",
+    rows: [
+      { say: "me", means: "me", then: "me compró la cerveza: he bought me the beer" },
+      { say: "te", means: "you", then: "te compré la pizza: I bought you the pizza" },
+      { say: "le", means: "him or her", then: "le compré la cerveza: I bought him the beer" },
+      { say: "nos", means: "us", then: "nos dio los dulces: she gave us the sweets" },
+      { say: "les", means: "them", then: "les di los dulces: I gave them the sweets" },
+    ],
+    rules: [
+      "Six English words, five Spanish ones: le does the work of him and her.",
+      "It feels backwards at first: le compré la cerveza is literally \"him I bought the beer\". Say it that way in your head and it sticks.",
+      "Same place as te compré la pizza from the tú, te, ti hack, and me afeité from the reflexive hack: right in front.",
+      "In Spain, sweets are often caramelos or chuches. All three count here.",
+    ],
+  },
+  segments: [
+    g("s01", "Here's how to say who something's for. Pick the person's little word, and put it in front of the doing word."),
+    g("s02", "Me: me. Te: you. Le: him or her. Nos: us. Les: them."),
+    es("s03", "Compré la cerveza. Le compré la cerveza."),
+    g("s04", "I bought the beer: compré la cerveza. For him? Le, in front: le compré la cerveza. Literally, him I bought the beer."),
+    { id: "p01", kind: "prompt", cue: "I bought the beer.", answers: ["Compré la cerveza"], think: 3 },
+    { id: "p02", kind: "prompt", cue: "I bought him the beer.", answers: ["Le compré la cerveza"], think: 4, watch: [front("compre le", "Le goes in front: le compré la cerveza.")] },
+    es("s05", "Di los dulces. Les di los dulces."),
+    g("s06", "I gave the sweets: di los dulces. To them? Les, in front: les di los dulces."),
+    { id: "p03", kind: "prompt", cue: "I gave the sweets.", answers: SWEETS.map((w) => `Di los ${w}`), think: 3 },
+    { id: "p04", kind: "prompt", cue: "I gave them the sweets.", answers: SWEETS.map((w) => `Les di los ${w}`), think: 4, watch: [front("di les", "Les goes in front: les di los dulces."), lesFix("le di los", "Them is les, with an s: les di los dulces.")] },
+
+    g("s07", "Le covers him and her. So: I bought her the beer is the same, le compré la cerveza."),
+    { id: "p05", kind: "prompt", cue: "I bought her the beer.", answers: ["Le compré la cerveza"], think: 3 },
+
+    g("s08", "Now le or les. One person, le. More than one, les."),
+    { id: "p06", kind: "prompt", cue: "I gave him the sweets.", answers: SWEETS.map((w) => `Le di los ${w}`), think: 3, watch: [lesFix("les di", "One person, so le: le di los dulces.")] },
+    { id: "p07", kind: "prompt", cue: "I bought them the beer.", answers: ["Les compré la cerveza"], think: 3, watch: [lesFix("le compre", "Them is les: les compré la cerveza.")] },
+    { id: "p08", kind: "prompt", cue: "I bought you the pizza. From the tú, te, ti hack.", answers: ["Te compré la pizza"], think: 3 },
+    { id: "p09", kind: "prompt", cue: "She gave us the sweets. She gave: dio.", answers: SWEETS.map((w) => `Nos dio los ${w}`), think: 4 },
+    { id: "p10", kind: "prompt", cue: "He bought me a coffee. He bought: compró.", answers: ["Me compró un café"], think: 4 },
+    g("s09", "That's it: me, te, le, nos, les, right in front. Him I bought the beer: le compré la cerveza."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR];
