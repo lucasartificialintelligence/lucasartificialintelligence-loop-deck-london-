@@ -973,7 +973,7 @@ export const TIP_ASK: EsLesson = {
   goal: "Same words, same order, a rising voice. The ¿ at the start tells you to ask, from the very first word.",
   trains: "statement or question with the same words, a rising voice, why ¿ comes first",
   minutes: 5,
-  tags: ["beginner", "hints-and-tips", "questions", "punctuation", "intonation", "1-minute-hack"],
+  tags: ["beginner", "hints-and-tips", "questions", "asking-questions", "upside-down-question-mark", "intonation-hack", "punctuation", "intonation", "1-minute-hack"],
   card: {
     title: "Why ¿ exists",
     lead: "English flips the words (I can play → can I play?) or adds do (you have → do you have?). Spanish changes nothing but your voice:",

@@ -163,3 +163,14 @@ describe("module 45: drop myself (English hack 15 completed)", () => {
   });
 });
 
+describe("module 46: statement to question (English hack 16 completed)", () => {
+  it("converts I can play and you have a dog into questions, and catches the rising-voice-only habit", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh16")!;
+    const ps = l.segments.filter((s): s is PromptSegment => s.kind === "prompt");
+    const ans = ps.flatMap((p) => p.answers.map((a) => a.text));
+    for (const a of ["I can play", "Can I play", "You have a dog", "Do you have a dog"]) expect(ans).toContain(a);
+    expect(ps.some((p) => p.mistakes?.some((m) => m.said === "You have a dog?"))).toBe(true);
+    expect(new Set(l.segments.map((s) => s.id)).size).toBe(l.segments.length);
+  });
+});
+
