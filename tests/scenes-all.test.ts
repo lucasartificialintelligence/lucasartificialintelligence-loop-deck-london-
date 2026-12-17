@@ -234,3 +234,20 @@ describe("one-page hack maps (17 Dec)", () => {
     expect(lesson).toContain("/mapa/${l.id}");
   });
 });
+
+describe("B1–B2 path, final polish (17 Dec)", () => {
+  it("every intermediate step has a Watch out line, Step 1 says how to use each filler, Step 6 says why it's last", async () => {
+    const { pathFor } = await import("../lib/profile");
+    for (const learn of ["es", "en"] as const) {
+      const steps = pathFor({ learn, level: "intermediate", goal: "fluent" }).slice(0, 6);
+      for (const s of steps) expect(s.ojo, s.href).toBeTruthy();
+    }
+    const es = pathFor({ learn: "es", level: "intermediate", goal: "fluent" });
+    expect(es[0]!.note).toContain("A ver to buy a beat");
+    expect(es[5]!.note).toContain("when the plan shifts");
+    const start = readFileSync("app/start/page.tsx", "utf8");
+    expect(start).toContain("doneSteps(");
+    expect(start).toContain('"Next up"');
+    expect(start).toContain("step: 3 }");
+  });
+});

@@ -12,24 +12,40 @@ import type { AlphaLang } from "@/lib/alphabet";
 import FoundationPath from "@/components/FoundationPath";
 
 /** Intermediate learners can jump straight into a scene (17 Dec: "start where you fit"). */
-const JUMP: Record<"en" | "es", { href: string; label: string }[]> = {
+const JUMP: Record<"en" | "es", { href: string; label: string; step?: number }[]> = {
   es: [
-    { href: "/roleplay/scene-esh35", label: "🍽️ The wrong dish" },
-    { href: "/roleplay/scene-esh34", label: "🎉 Tough questions at a party" },
-    { href: "/roleplay/scene-esh33", label: "☕ A waiter who talks too fast" },
-    { href: "/roleplay/scene-esh37", label: "📅 Plans change at the last minute" },
-    { href: "/roleplay/scene-esh36", label: "🧭 What do you mean?" },
-    { href: "/roleplay/dinner-es", label: "🍽️ Dinner, with curveballs" },
+    { href: "/roleplay/scene-esh35", label: "🍽️ The wrong dish", step: 3 },
+    { href: "/roleplay/scene-esh34", label: "🎉 Tough questions at a party", step: 1 },
+    { href: "/roleplay/scene-esh33", label: "☕ A waiter who talks too fast", step: 5 },
+    { href: "/roleplay/scene-esh37", label: "📅 Plans change at the last minute", step: 2 },
+    { href: "/roleplay/scene-esh36", label: "🧭 What do you mean?", step: 4 },
+    { href: "/roleplay/dinner-es", label: "🍽️ Dinner, with curveballs", step: 6 },
   ],
   en: [
-    { href: "/roleplay/scene-enh41", label: "🍽️ El plato equivocado" },
-    { href: "/roleplay/scene-enh40", label: "🎉 Preguntas difíciles en una fiesta" },
-    { href: "/roleplay/scene-enh39", label: "☕ Un camarero que habla rapidísimo" },
-    { href: "/roleplay/scene-enh43", label: "📅 Cambio de planes a última hora" },
-    { href: "/roleplay/scene-enh42", label: "🧭 ¿Qué quieres decir?" },
-    { href: "/roleplay/dinner-en", label: "🍽️ Una cena con imprevistos" },
+    { href: "/roleplay/scene-enh41", label: "🍽️ El plato equivocado", step: 3 },
+    { href: "/roleplay/scene-enh40", label: "🎉 Preguntas difíciles en una fiesta", step: 1 },
+    { href: "/roleplay/scene-enh39", label: "☕ Un camarero que habla rapidísimo", step: 5 },
+    { href: "/roleplay/scene-enh43", label: "📅 Cambio de planes a última hora", step: 2 },
+    { href: "/roleplay/scene-enh42", label: "🧭 ¿Qué quieres decir?", step: 4 },
+    { href: "/roleplay/dinner-en", label: "🍽️ Una cena con imprevistos", step: 6 },
   ],
 };
+
+/** Steps practised on this device: a hack or lesson with any answer kept, or a scene played to the end. */
+function doneSteps(hrefs: string[]): Set<string> {
+  const out = new Set<string>();
+  try {
+    const en = new Set((JSON.parse(localStorage.getItem("loopdeck.attempts") || "[]") as { lessonId: string }[]).map((a) => a.lessonId));
+    const es = new Set((JSON.parse(localStorage.getItem("loopdeck.es.attempts") || "[]") as { lessonId: string }[]).map((a) => a.lessonId));
+    for (const h of hrefs) {
+      const id = h.split("/").pop()!;
+      if ((h.startsWith("/lesson/") && en.has(id)) || (h.startsWith("/spanish/") && es.has(id)) || (h.startsWith("/roleplay/") && localStorage.getItem(`loopdeck.rp.${id}`))) out.add(h);
+    }
+  } catch {
+    /* private mode: nothing marked */
+  }
+  return out;
+}
 
 export default function Start() {
   const [learn, setLearn] = useState<AlphaLang | null>(null);
@@ -113,26 +129,40 @@ export default function Start() {
     );
 
   const steps = pathFor({ learn, level, goal });
+  // Light progress (17 Dec): ✓ for steps you've practised on this device, "Next up" on the first one you haven't. No locks.
+  const done = doneSteps(steps.map((s) => s.href));
+  const next = steps.findIndex((s) => !done.has(s.href));
   return (
     <section lang={es ? "es" : "en"}>
       <h1>{es ? "Tu camino" : "Your path"}</h1>
       <p className="note">
         {es ? `${LEVELS[level].es} (${LEVELS[level].cefr}) · ${GOALS[goal].es}. Paso a paso: empieza por el primero.` : `${LEVELS[level].en} (${LEVELS[level].cefr}) · ${GOALS[goal].en}. Step by step: start with the first.`}
       </p>
+      {level === "intermediate" && (
+        <p className="bridge">
+          {es
+            ? "¿Vienes de lo básico? Ya sabes saludar y pedir un café. Este camino va de lo que haces cuando las cosas no salen como esperabas."
+            : "Coming from the basics? You can already greet and order a coffee. This path is about what you do when things don't go to plan."}
+        </p>
+      )}
       {level === "beginner" ? (
         <FoundationPath lang={learn} after={steps.slice(8)} />
       ) : (
         <>
         <ol className="links">
           {steps.map((s, i) => (
-            <li key={s.href + s.title}>
+            <li key={s.href + s.title} className={done.has(s.href) ? "step-done" : i === next ? "step-next" : undefined}>
               <a href={s.href}>
+                {(done.has(s.href) || i === next) && (
+                  <span className="step-state">{done.has(s.href) ? (es ? "✓ Hecho" : "✓ Done") : es ? "Siguiente" : "Next up"}</span>
+                )}
                 <strong>
                   {i + 1}. {s.title}
                 </strong>
                 <small>{s.note}</small>
                 {s.focus && <em className="stepfocus">🎯 {s.focus}</em>}
                 {s.meta && <span className="stepmeta">⏱️ {s.meta}</span>}
+                {s.ojo && <span className="stepojo">👀 {s.ojo}</span>}
               </a>
             </li>
           ))}
@@ -142,8 +172,9 @@ export default function Start() {
             <strong>{es ? "¿Prefieres saltar a una situación?" : "Rather jump straight to a situation?"}</strong>
             <div className="jumpto-row">
               {JUMP[learn!].map((j) => (
-                <a key={j.href} className="rp-chip" href={j.href}>
+                <a key={j.href} className="rp-chip jump-chip" href={j.href}>
                   {j.label}
+                  {j.step && <small>{es ? `Paso ${j.step}` : `Step ${j.step}`}</small>}
                 </a>
               ))}
             </div>

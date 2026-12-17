@@ -797,3 +797,15 @@ main:has(.hmap) { max-width: 1100px; }
   .hmap-grid .n4 { grid-area: d; } .hmap-grid .n5 { grid-area: e; } .hmap-grid .n6 { grid-area: f; }
   .hmap-hub { grid-area: hub; align-self: center; box-shadow: none; }
 }
+/* B1–B2 path polish (17 Dec): breathing room, a Watch out line, light progress, chips that say their step. */
+.links .stepfocus { margin-top: 8px; }
+.links .stepojo { display: block; margin-top: 4px; font-size: 12.5px; font-weight: 600; color: #fcd34d; }
+.links .step-state { display: inline-block; margin-bottom: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.links li.step-next a { border-color: #f472b6 !important; box-shadow: 0 0 0 2px color-mix(in srgb, #f472b6 35%, transparent); }
+.links li.step-next .step-state { background: #f472b6; color: #2a0f1f; }
+.links li.step-done a { opacity: .78; }
+.links li.step-done .step-state { background: color-mix(in srgb, var(--ok) 25%, transparent); color: var(--ok); }
+.bridge { margin: 4px 0 12px; padding: 10px 14px; border-radius: 14px; font-size: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); border-left: 4px solid #8b7bff; }
+.jump-chip { display: inline-flex; gap: 8px; align-items: center; border-width: 1.5px; padding: 8px 12px; }
+.jump-chip small { font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 12%, transparent); color: var(--soft); }
+.jump-chip:hover, .jump-chip:focus-visible { background: color-mix(in srgb, #f472b6 30%, transparent); border-color: #f472b6; }
