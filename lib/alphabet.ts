@@ -204,3 +204,24 @@ export const ALPHA_VOICE: Record<AlphaLang, { rec: string; speak: "en" | "es"; u
   en: { rec: "en-GB", speak: "en", ui: "es" },
   es: { rec: "es-ES", speak: "es", ui: "en" },
 };
+
+function lev(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...new Array<number>(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0]![j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i]![j] = Math.min(d[i - 1]![j]! + 1, d[i]![j - 1]! + 1, d[i - 1]![j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length]![b.length]!;
+}
+
+/**
+ * How close a spoken letter was, 0–100, for the meter. Recognised as the letter: 70–100 by how sure the recogniser was
+ * (it says, 0–1; 85 when it doesn't). Recognised as something else: up to 45 for something that sounds near (by
+ * spelling distance to the letter's name), else 10. Nothing heard: 0. An estimate from the phone, labelled as such.
+ */
+export function letterScore(letter: Letter, readings: string[], confidence: number | null): { score: number; heard: string } {
+  const rs = readings.map(normA).filter(Boolean);
+  if (!rs.length) return { score: 0, heard: "" };
+  if (heardLetter(letter, readings)) return { score: Math.round(70 + 30 * (confidence ?? 0.5)), heard: rs[0]! };
+  const names = letter.heard.map(normA);
+  const near = Math.min(...rs.flatMap((r) => names.map((n) => lev(r, n) / Math.max(r.length, n.length, 1))));
+  return { score: Math.max(10, Math.round(45 * (1 - near))), heard: rs[0]! };
+}

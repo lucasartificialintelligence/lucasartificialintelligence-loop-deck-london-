@@ -53,3 +53,16 @@ describe("where a learner starts", () => {
     expect(Object.values(LEVELS).map((l) => l.cefr)).toEqual(["A1–A2", "B1–B2", "C1–C2"]);
   });
 });
+
+describe("the pronunciation meter for a letter", () => {
+  const A = ALPHABET.en[0]!.letters[0]!;
+  it("scores a recognised letter 70–100 by how sure the recogniser was", async () => {
+    const { letterScore } = await import("../lib/alphabet");
+    expect(letterScore(A, ["A"], 0.95).score).toBe(99);
+    expect(letterScore(A, ["ay"], null).score).toBe(85);
+    expect(letterScore(A, [""], null)).toEqual({ score: 0, heard: "" });
+    const off = letterScore(A, ["banana"], 0.9);
+    expect(off.score).toBeLessThan(45);
+    expect(off.heard).toBe("banana");
+  });
+});

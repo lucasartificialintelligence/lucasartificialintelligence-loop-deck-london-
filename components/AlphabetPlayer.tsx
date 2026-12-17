@@ -1,18 +1,34 @@
 "use client";
 /**
- * One alphabet session (lib/alphabet.ts), slowly and one thing at a time: a big letter on the screen, its name said
- * twice, a tip, and you say it. Heard right: on to the next. Not yet: once more, slower; still not: it comes back at the
- * end. Then a listening game: a word spelt out letter by letter, and you say the word. Nothing else on the screen.
+ * One alphabet session (lib/alphabet.ts), at the learner's pace (the owner, 17 Dec: "way too fast… slow this man
+ * down… where's the pronunciation meter?"). For each letter: a big letter, its name said slowly, a tip, the name again;
+ * you say it; a meter shows how close it was and what the phone heard. Then you choose: next letter, try again, or hear
+ * it again. Nothing moves on by itself unless "Keep going by itself" is ticked.
  */
 import { useEffect, useRef, useState } from "react";
-import { ALPHABET, ALPHA_VOICE, heardLetter, heardWord, type AlphaLang, type Letter } from "@/lib/alphabet";
+import { ALPHABET, ALPHA_VOICE, heardWord, letterScore, type AlphaLang, type Letter } from "@/lib/alphabet";
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
 import { chime, speak, wait } from "@/lib/audio";
 
 const T = {
-  es: { start: "Empezar", stop: "Parar", again: "Otra vez", say: "Ahora tú: dila en voz alta.", ok: "¡Bien!", slower: "Otra vez, más despacio.", later: "La repasamos al final.", review: "Repasamos las que costaron.", spell: "Ahora escucha estas letras y di la palabra.", word: "¿Qué palabra es?", done: "Sesión terminada", firstTime: "a la primera", next: "Siguiente sesión →", speed: "Velocidad", self: "¿Cómo te ha salido?", good: "Bien", meh: "Casi", bad: "Otra vez", intro: (n: number, t: string) => `Sesión ${n}: ${t}. Despacio, una letra cada vez.` },
-  en: { start: "Start", stop: "Stop", again: "Again", say: "Now you: say it out loud.", ok: "Good!", slower: "Once more, slower.", later: "We'll come back to it at the end.", review: "Let's go over the tricky ones.", spell: "Now listen to these letters and say the word.", word: "What's the word?", done: "Session done", firstTime: "first time", next: "Next session →", speed: "Speed", self: "How did it go?", good: "Good", meh: "Almost", bad: "Again", intro: (n: number, t: string) => `Session ${n}: ${t}. Slowly, one letter at a time.` },
+  es: { start: "Empezar", stop: "Parar", again: "Otra vez", say: "Ahora tú: dila en voz alta.", listening: "🎙️ Te escucho…", next: "Siguiente letra →", retry: "Probar otra vez", hear: "🔊 Oírla otra vez", spell: "Ahora escucha estas letras y di la palabra.", word: "¿Qué palabra es?", done: "Sesión terminada", avg: "de media", nextSession: "Siguiente sesión →", speed: "Velocidad de la voz", auto: "Seguir solo, sin pulsar", heard: "Oímos", nothing: "No te oímos. Acércate al micrófono y prueba otra vez.", meter: "Pronunciación (estimación del móvil)", self: "¿Cómo te ha salido?", good: "Bien", bad: "Otra vez", great: "¡Muy bien!", close: "Casi.", far: "Todavía no.", intro: (n: number, t: string) => `Sesión ${n}: ${t}. Vamos despacio, una letra cada vez.` },
+  en: { start: "Start", stop: "Stop", again: "Again", say: "Now you: say it out loud.", listening: "🎙️ Listening…", next: "Next letter →", retry: "Try again", hear: "🔊 Hear it again", spell: "Now listen to these letters and say the word.", word: "What's the word?", done: "Session done", avg: "average", nextSession: "Next session →", speed: "Voice speed", auto: "Keep going by itself", heard: "We heard", nothing: "We didn't hear you. Get closer to the mic and try again.", meter: "Pronunciation (the phone's estimate)", self: "How did it go?", good: "Good", bad: "Again", great: "Very good!", close: "Nearly.", far: "Not yet.", intro: (n: number, t: string) => `Session ${n}: ${t}. Slowly, one letter at a time.` },
 };
+
+function Meter({ score, label }: { score: number; label: string }) {
+  const colour = score >= 75 ? "var(--ok)" : score >= 45 ? "var(--near)" : "var(--bad)";
+  return (
+    <div className="alpha-meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={score} aria-label={label}>
+      <div className="alpha-meter-top">
+        <small>{label}</small>
+        <strong style={{ color: colour }}>{score}%</strong>
+      </div>
+      <div className="alpha-meter-bar">
+        <span style={{ width: `${score}%`, background: colour }} />
+      </div>
+    </div>
+  );
+}
 
 export default function AlphabetPlayer({ lang, group }: { lang: AlphaLang; group: number }) {
   const g = ALPHABET[lang].find((x) => x.n === group)!;
@@ -21,54 +37,66 @@ export default function AlphabetPlayer({ lang, group }: { lang: AlphaLang; group
   const [running, setRunning] = useState(false);
   const [big, setBig] = useState<{ ch: string; hint?: string } | null>(null);
   const [say, setSay] = useState("");
-  const [marks, setMarks] = useState<Record<string, "first" | "second" | "later">>({});
+  const [last, setLast] = useState<{ score: number; heard: string } | null>(null);
+  const [best, setBest] = useState<Record<string, number>>({});
   const [words, setWords] = useState<Record<string, boolean>>({});
   const [done, setDone] = useState(false);
-  const [rate, setRate] = useState(0.8);
+  const [rate, setRate] = useState(0.7);
+  const [auto, setAuto] = useState(false);
+  const [choice, setChoice] = useState<((c: "next" | "retry" | "hear") => void) | null>(null);
   const [ask, setAsk] = useState<((ok: boolean) => void) | null>(null);
   const ctl = useRef<AbortController | null>(null);
   useEffect(() => () => ctl.current?.abort(), []);
 
+  // The guide speaks slowly too, and every line is followed by a real pause.
   const guide = async (text: string, s: AbortSignal) => {
     setSay(text);
-    await speak(text, { lang: v.ui, voice: "guide", flavour: "spain", rate: 1, signal: s });
-    await wait(300, s);
+    await speak(text, { lang: v.ui, voice: "guide", flavour: "spain", rate: 0.85, signal: s });
+    await wait(700, s);
   };
   const model = async (text: string, s: AbortSignal, r = rate) => {
     await speak(text, { lang: v.speak, voice: "a", flavour: "spain", rate: r, signal: s });
-    await wait(500, s);
+    await wait(900, s);
   };
+  const pick = () => new Promise<"next" | "retry" | "hear">((resolve) => setChoice(() => (c: "next" | "retry" | "hear") => (setChoice(null), resolve(c))));
   const selfCheck = () => new Promise<boolean>((resolve) => setAsk(() => (ok: boolean) => (setAsk(null), resolve(ok))));
-  const hear = async (s: AbortSignal, check: (readings: string[]) => boolean): Promise<boolean> => {
-    if (!canRecognise()) return selfCheck();
+
+  /** Listen once and score the letter; without speech recognition, the learner says how it went. */
+  const tryLetter = async (l: Letter, s: AbortSignal) => {
+    setSay(t.say);
+    await wait(400, s);
+    if (!canRecognise()) {
+      const ok = await selfCheck();
+      return { score: ok ? 80 : 40, heard: "" };
+    }
     audioSession("play-and-record");
     chime();
+    setSay(t.listening);
     const h = await listen({ ms: 4000, signal: s, lang: v.rec });
     audioSession("playback");
-    return check([h.text, ...h.alts]);
+    return letterScore(l, [h.text, ...h.alts], h.confidence);
   };
 
-  const letterTurn = async (l: Letter, s: AbortSignal): Promise<"first" | "second" | "no"> => {
+  const letterTurn = async (l: Letter, s: AbortSignal) => {
     setBig({ ch: l.ch, hint: l.hint });
+    setLast(null);
     await model(l.name, s);
     await guide(l.hint, s);
     await model(l.name, s);
-    setSay(t.say);
-    if (await hear(s, (r) => heardLetter(l, r))) {
-      setSay(t.ok);
-      await wait(600, s);
-      return "first";
+    for (;;) {
+      const r = await tryLetter(l, s);
+      setLast(r);
+      setBest((b) => ({ ...b, [l.ch]: Math.max(b[l.ch] ?? 0, r.score) }));
+      await guide(r.heard === "" && canRecognise() ? t.nothing : r.score >= 75 ? t.great : r.score >= 45 ? t.close : t.far, s);
+      if (auto) {
+        if (r.score < 45) await model(l.name, s, Math.max(0.55, rate - 0.15));
+        await wait(1500, s);
+        return;
+      }
+      const c = await pick();
+      if (c === "next") return;
+      if (c === "hear") await model(l.name, s, Math.max(0.55, rate - 0.1));
     }
-    await guide(t.slower, s);
-    await model(l.name, s, Math.max(0.6, rate - 0.15));
-    setSay(t.say);
-    if (await hear(s, (r) => heardLetter(l, r))) {
-      setSay(t.ok);
-      await wait(600, s);
-      return "second";
-    }
-    await guide(t.later, s);
-    return "no";
   };
 
   const start = async () => {
@@ -78,37 +106,32 @@ export default function AlphabetPlayer({ lang, group }: { lang: AlphaLang; group
     const s = c.signal;
     setRunning(true);
     setDone(false);
-    setMarks({});
+    setBest({});
     setWords({});
     try {
       await guide(t.intro(g.n, g.title), s);
-      const missed: Letter[] = [];
-      for (const l of g.letters) {
-        const r = await letterTurn(l, s);
-        setMarks((m) => ({ ...m, [l.ch]: r === "no" ? "later" : r }));
-        if (r === "no") missed.push(l);
-      }
-      if (missed.length) {
-        await guide(t.review, s);
-        for (const l of missed) {
-          const r = await letterTurn(l, s);
-          if (r !== "no") setMarks((m) => ({ ...m, [l.ch]: "second" }));
-        }
-      }
+      for (const l of g.letters) await letterTurn(l, s);
       if (g.words.length) {
         setBig(null);
+        setLast(null);
         await guide(t.spell, s);
         for (const w of g.words) {
           setBig({ ch: w.spelt.map(() => "_").join(" ") });
           for (const ch of w.spelt) {
-            const l = g.letters.find((x) => x.ch === ch) ?? ALPHABET[lang].flatMap((x) => x.letters).find((x) => x.ch === ch);
+            const l = ALPHABET[lang].flatMap((x) => x.letters).find((x) => x.ch === ch);
             await model(l?.name ?? ch, s);
           }
           setSay(t.word);
-          let ok = await hear(s, (r) => heardWord(w.word, r));
+          let ok = false;
+          if (canRecognise()) {
+            audioSession("play-and-record");
+            chime();
+            const h = await listen({ ms: 4000, signal: s, lang: v.rec });
+            audioSession("playback");
+            ok = heardWord(w.word, [h.text, ...h.alts]);
+          } else ok = await selfCheck();
           setBig({ ch: w.word });
           await model(w.word, s);
-          if (!ok) ok = await hear(s, (r) => heardWord(w.word, r));
           setWords((x) => ({ ...x, [w.word]: ok }));
         }
       }
@@ -128,6 +151,8 @@ export default function AlphabetPlayer({ lang, group }: { lang: AlphaLang; group
       setRunning(false);
       setSay("");
       setBig(null);
+      setChoice(null);
+      setAsk(null);
     }
   };
   const stop = () => {
@@ -135,11 +160,12 @@ export default function AlphabetPlayer({ lang, group }: { lang: AlphaLang; group
     if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
   };
 
-  const firstTime = g.letters.filter((l) => marks[l.ch] === "first").length;
+  const scores = Object.values(best);
+  const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
   const nextGroup = ALPHABET[lang].find((x) => x.n === g.n + 1);
   return (
     <div lang={v.ui}>
-      <div className="row" style={{ alignItems: "center", gap: 12 }}>
+      <div className="row" style={{ alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         {running ? (
           <button className="btn" onClick={stop}>
             ■ {t.stop}
@@ -152,10 +178,14 @@ export default function AlphabetPlayer({ lang, group }: { lang: AlphaLang; group
         <label className="note">
           {t.speed}{" "}
           <select value={rate} onChange={(e) => setRate(Number(e.target.value))}>
-            <option value={0.65}>0.65×</option>
-            <option value={0.8}>0.8×</option>
+            <option value={0.55}>0.55×</option>
+            <option value={0.7}>0.7×</option>
+            <option value={0.85}>0.85×</option>
             <option value={1}>1×</option>
           </select>
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> {t.auto}
         </label>
       </div>
       {big && (
@@ -167,8 +197,31 @@ export default function AlphabetPlayer({ lang, group }: { lang: AlphaLang; group
         </section>
       )}
       {say && <p className="alpha-say">{say}</p>}
+      {last && (
+        <section className="card">
+          <Meter score={last.score} label={t.meter} />
+          {last.heard && (
+            <p className="note">
+              {t.heard}: «{last.heard}»
+            </p>
+          )}
+        </section>
+      )}
+      {choice && (
+        <div className="row" style={{ justifyContent: "center" }}>
+          <button className="btn" onClick={() => choice("next")}>
+            {t.next}
+          </button>
+          <button className="btn ghost" onClick={() => choice("retry")}>
+            {t.retry}
+          </button>
+          <button className="btn ghost" onClick={() => choice("hear")}>
+            {t.hear}
+          </button>
+        </div>
+      )}
       {ask && (
-        <div className="row">
+        <div className="row" style={{ justifyContent: "center" }}>
           <p className="note">{t.self}</p>
           <button className="btn" onClick={() => ask(true)}>
             {t.good}
@@ -179,18 +232,26 @@ export default function AlphabetPlayer({ lang, group }: { lang: AlphaLang; group
         </div>
       )}
       <div className="alpha-row">
-        {g.letters.map((l) => (
-          <span key={l.ch} className={`alpha-chip ${marks[l.ch] ?? ""}`} title={l.hint}>
-            {l.ch}
-          </span>
-        ))}
+        {g.letters.map((l) => {
+          const b = best[l.ch];
+          return (
+            <span key={l.ch} className={`alpha-chip ${b === undefined ? "" : b >= 75 ? "first" : b >= 45 ? "second" : "later"}`} title={b === undefined ? l.hint : `${b}%`}>
+              {l.ch}
+            </span>
+          );
+        })}
       </div>
       {done && (
         <section className="card">
-          <strong className="bigstat">
-            {firstTime}/{g.letters.length}
-          </strong>{" "}
-          {t.firstTime}
+          <h3>{t.done}</h3>
+          <Meter score={avg} label={`${t.meter}, ${t.avg}`} />
+          <div className="alpha-row">
+            {g.letters.map((l) => (
+              <span key={l.ch} className="note">
+                {l.ch} {best[l.ch] ?? 0}%{" "}
+              </span>
+            ))}
+          </div>
           {Object.keys(words).length > 0 && (
             <p className="note">
               {Object.entries(words).map(([w, ok]) => (
@@ -203,7 +264,7 @@ export default function AlphabetPlayer({ lang, group }: { lang: AlphaLang; group
           {nextGroup && (
             <p>
               <a className="btn" href={`/alphabet/${lang}/${nextGroup.n}`}>
-                {t.next}
+                {t.nextSession}
               </a>
             </p>
           )}
