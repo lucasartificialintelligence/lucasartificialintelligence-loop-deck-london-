@@ -838,8 +838,34 @@ export const ENH36 = T(36, "Que in English: what, than, that, so", "Los 4 signif
     g("s07", "What para preguntar, than para comparar, that o nada para unir, y so para exagerar. " + CLOSE),
   ]);
 
-/** In the blueprint's order (1–36). */
-export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36];
+export const ENH37 = T(37, "Ordering like a native: can I get…? and do you happen to have…?", "Cómo pedir comida y bebida en inglés como un nativo (evita «give me» y «put me»)", "En español pides con ¿me das…? o ¿me pones…?, pero «give me» suena brusco y «put me» no se usa. En inglés: can I get…? y do you happen to have…?", 5,
+  { title: "Pedir sin sonar brusco", lead: "No traduzcas palabra por palabra: usa estas fórmulas.", rows: [
+    { say: "Can I get…?", means: "¿me das…? · ¿me pones…?", then: "Can I get a coffee, please? · más formal: Could I have a coffee, please?" },
+    { say: "Could I have…?", means: "¿me podría dar…?, más formal", then: "Could I have the bill, please?" },
+    { say: "Do you happen to have…?", means: "¿tendrás…?", then: "Do you happen to have any hot sauce?" },
+  ], rules: [
+    "«Give me a coffee» suena a orden. Con can I get…? suenas educado y natural.",
+    "«Put me two tacos» no se dice nunca para pedir. Siempre can I get…?",
+    "Añade please al final y listo.",
+  ] },
+  [
+    g("s01", "En español dices ¿me das un café? o ¿me pones dos tacos? Si lo traduces palabra por palabra, give me o put me, suena brusco o raro. En inglés, can I get…?"),
+    g("s02", "Fórmula uno: can I get…? Vale para ¿me das? y para ¿me pones?"),
+    P("p01", "¿Me das un café, por favor?", ["Can I get a coffee please", "Could I have a coffee please", "Can I get a coffee", "Can I have a coffee please"], ["weak-form"], 3, slip("Give me a coffee.", "Suena brusco: Can I get a coffee, please?")),
+    P("p02", "¿Me pones dos tacos de pollo?", ["Can I get two chicken tacos", "Can I get two chicken tacos please", "Could I have two chicken tacos"], ["weak-form"], 4, slip("Do you put me two chicken tacos?", "Put me no se usa para pedir: Can I get two chicken tacos?")),
+    P("p03", "¿Me pones una cerveza?", ["Can I get a beer", "Can I get a beer please", "Could I have a beer please"], ["weak-form"], 3),
+    P("p04", "¿Me das un vaso de agua?", ["Can I get a glass of water", "Can I get a glass of water please", "Could I have a glass of water please"], ["weak-form"], 4),
+    g("s03", "Fórmula dos: do you happen to have…? Es tu ¿tendrás…?, súper educado."),
+    P("p05", "¿Tendrás salsa picante?", ["Do you happen to have any hot sauce", "Do you happen to have hot sauce"], ["stress"], 4, slip("Will you have hot sauce?", "Para preguntar si tienen algo: Do you happen to have any hot sauce?")),
+    P("p06", "¿Tendrás una mesa para dos?", ["Do you happen to have a table for two"], ["stress"], 4),
+    P("p07", "¿Tendrás leche de avena?", ["Do you happen to have any oat milk", "Do you happen to have oat milk"], ["stress"], 4),
+    g("s04", "Y para algo más formal, could I have…?"),
+    P("p08", "¿Me trae la cuenta, por favor?", ["Could I have the bill please", "Can I get the bill please", "Could I have the bill"], ["weak-form"], 3, slip("Give me the bill.", "Más educado: Could I have the bill, please?")),
+    g("s05", "Can I get…?, could I have…? y do you happen to have…?: adiós give me y put me. " + CLOSE),
+  ]);
+
+/** In the blueprint's order (1–37). */
+export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37];
 
 /** The 30, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall of cards). */
 export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: number[] }[] = [
@@ -847,5 +873,5 @@ export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color:
   { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29, 31, 32] },
   { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22, 35] },
   { title: "Sonidos y pronunciación", tag: "Pronunciación", icon: "👄", color: "#f472b6", ids: [2, 24, 28] },
-  { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30] },
+  { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30, 37] },
 ];

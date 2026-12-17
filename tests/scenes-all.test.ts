@@ -80,3 +80,21 @@ describe("scene life (17 Dec, night)", () => {
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.dscene \* \{ animation: none !important; \} \}/);
   });
 });
+
+describe("Module 54: stop saying yo quiero / ordering like a native (17 Dec)", () => {
+  it("is on both tracks, after hack 30 / 36, in Conversation, with its own scene", async () => {
+    const { ES_TIP_CHAPTERS } = await import("../content/spanish-tips");
+    const { EN_TIP_CHAPTERS } = await import("../content/english-tips");
+    expect(ES_TIPS.at(-1)?.id).toBe("esh31");
+    expect(EN_TIPS.at(-1)?.id).toBe("enh37");
+    expect(ES_TIP_CHAPTERS.find((c) => c.tag === "Speaking")?.ids).toContain("esh31");
+    expect(EN_TIP_CHAPTERS.find((c) => c.tag === "Hablar")?.ids).toContain(37);
+    expect(sceneFor("esh31")?.setting).toBe("cafe");
+    expect(sceneFor("enh37")?.setting).toBe("cafe");
+    const es = ES_TIPS.find((l) => l.id === "esh31")!;
+    expect(es.card?.rows.map((r) => r.say)).toEqual(["¿Me das un/una…?", "¿Me pones…?", "¿Tendrás…?"]);
+    expect(JSON.stringify(es)).not.toMatch(/feminine|masculine|conditional|subjunctive/i);
+    const en = EN_TIPS.find((l) => l.id === "enh37")!;
+    expect(en.card?.rows.map((r) => r.say)).toEqual(["Can I get…?", "Could I have…?", "Do you happen to have…?"]);
+  });
+});

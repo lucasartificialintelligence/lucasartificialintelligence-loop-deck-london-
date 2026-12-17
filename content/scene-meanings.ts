@@ -422,7 +422,19 @@ export const MEANS: { en: Record<string, string>; es: Record<string, string> } =
   "Any taxi is fine": "Cualquier taxi vale",
   "This time I'll pay": "Esta vez pago yo",
   "This time I pay": "Esta vez pago yo",
-  "I'll pay this time": "Esta vez pago yo"
+  "I'll pay this time": "Esta vez pago yo",
+  "Can I get a coffee please": "¿Me das un café, por favor?",
+  "Could I have a coffee please": "¿Me podría poner un café, por favor?",
+  "Can I get a flat white please": "¿Me pones un flat white, por favor?",
+  "Can I get two chicken sandwiches": "¿Me pones dos sándwiches de pollo?",
+  "Could I have two chicken sandwiches please": "¿Me podría poner dos sándwiches de pollo?",
+  "Can I get two toasties please": "¿Me pones dos sándwiches calientes?",
+  "Do you happen to have any hot sauce": "¿Tendrás salsa picante?",
+  "Do you happen to have any ketchup": "¿Tendrás kétchup?",
+  "Do you happen to have any oat milk": "¿Tendrás leche de avena?",
+  "Could I have the bill please": "¿Me trae la cuenta, por favor?",
+  "Can I get the bill please": "¿Me das la cuenta, por favor?",
+  "Could we have the bill please": "¿Nos trae la cuenta, por favor?"
  },
  "es": {
   "Para dos, por favor": "For two, please",
@@ -777,6 +789,18 @@ export const MEANS: { en: Record<string, string>; es: Record<string, string> } =
   "Aquí no se puede fumar": "You can't smoke here",
   "¿Se puede entrar?": "Can you go in?",
   "¿Puedo entrar?": "Can I go in?",
-  "Pregunta: ¿se puede entrar?": "Ask: can you go in?"
+  "Pregunta: ¿se puede entrar?": "Ask: can you go in?",
+  "¿Me pones un café con leche?": "Can I get a white coffee?",
+  "¿Me das un café con leche?": "Can I get a white coffee?",
+  "¿Me pones un café?": "Can I get a coffee?",
+  "¿Me pones dos tostadas?": "Can I get two slices of toast?",
+  "¿Me das una tostada?": "Can I get a slice of toast?",
+  "¿Me pones una tostada?": "Can I get a slice of toast?",
+  "¿Tendrás salsa picante?": "Do you happen to have hot sauce?",
+  "¿Tendrás tomate?": "Do you happen to have tomato?",
+  "¿Tendrás aceite?": "Do you happen to have olive oil?",
+  "¿Me das un zumo de naranja, por favor?": "Can I get an orange juice, please?",
+  "¿Me pones un zumo de naranja?": "Can I get an orange juice?",
+  "¿Me das un zumo, por favor?": "Can I get a juice, please?"
  }
 };

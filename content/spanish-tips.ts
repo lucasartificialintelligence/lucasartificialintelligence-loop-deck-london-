@@ -1754,12 +1754,54 @@ export const TIP_SE: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE];
+export const TIP_ORDER: EsLesson = {
+  id: "esh31",
+  module: 0,
+  title: "Stop saying \"yo quiero\": 3 phrases to sound way more fluent when ordering",
+  goal: "¿Me das…?, ¿me pones…? and ¿tendrás…?: three everyday ways to order that sound natural, not like a textbook.",
+  trains: "¿me das un/una…?, ¿me pones…?, ¿tendrás…?",
+  minutes: 5,
+  tags: ["beginner", "hints-and-tips", "ordering-food", "sound-more-fluent", "stop-saying-yo-quiero", "1-minute-hack"],
+  card: {
+    title: "3 ordering upgrades",
+    lead: "\"Yo quiero un café\" works, but it sounds stiff. Swap in one of these.",
+    rows: [
+      { say: "¿Me das un/una…?", means: "Can I get a…?", then: "¿Me das un café, por favor? · polite, and understood everywhere" },
+      { say: "¿Me pones…?", means: "Can I get…?", then: "¿Me pones dos tacos de pollo? · casual, at cafés, bars and taco stands" },
+      { say: "¿Tendrás…?", means: "Do you happen to have…?", then: "¿Tendrás salsa picante? · a softer way to ask if they've got it" },
+    ],
+    rules: [
+      "Un or una: most words ending in -a take una (una cerveza, una tostada); most others take un (un café, un zumo).",
+      "¿Me pones…? is everywhere in Spain and widely understood elsewhere; ¿me das…? works in every Spanish-speaking country.",
+      "Add por favor at the end and you're as polite as you need to be.",
+    ],
+  },
+  segments: [
+    g("s01", "Yo quiero un café gets you a coffee, but it sounds like a textbook. Here are three ways people really order."),
+    es("s02", "¿Me das un café, por favor? ¿Me pones dos tacos de pollo? ¿Tendrás salsa picante?"),
+    g("s03", "Upgrade one: ¿me das…? Can I get…? Polite, and it works everywhere. Your turn."),
+    { id: "p01", kind: "prompt", cue: "Can I get a coffee, please?", tip: "A coffee: un café.", answers: ["¿Me das un café, por favor?", "¿Me das un café?"], think: 3, watch: [{ said: "quiero un café", tag: "pair", fix: "Sound more natural: ¿me das un café, por favor?" }] },
+    { id: "p02", kind: "prompt", cue: "Can I get a beer, please?", tip: "Cerveza ends in -a: una.", answers: ["¿Me das una cerveza, por favor?", "¿Me das una cerveza?"], think: 3, watch: [{ said: "me das un cerveza", tag: "gender", fix: "Cerveza ends in -a: una cerveza." }] },
+    g("s04", "Upgrade two: ¿me pones…? The casual one for cafés, bars and taco stands."),
+    { id: "p03", kind: "prompt", cue: "Can I get two chicken tacos?", tip: "Chicken tacos: tacos de pollo.", answers: ["¿Me pones dos tacos de pollo?", "¿Me pones dos tacos de pollo, por favor?"], think: 4 },
+    { id: "p04", kind: "prompt", cue: "Can I get a glass of water?", tip: "A glass of water: un vaso de agua.", answers: ["¿Me pones un vaso de agua?", "¿Me pones un vaso de agua, por favor?"], think: 4 },
+    g("s05", "Upgrade three: ¿tendrás…? Do you happen to have…? Softer than asking straight out."),
+    { id: "p05", kind: "prompt", cue: "Do you happen to have any hot sauce?", tip: "Hot sauce: salsa picante.", answers: ["¿Tendrás salsa picante?"], think: 3 },
+    { id: "p06", kind: "prompt", cue: "Do you happen to have a table for two?", answers: ["¿Tendrás una mesa para dos?"], think: 4 },
+    g("s06", "Mixed round. I say it the stiff way; you upgrade it."),
+    { id: "p07", kind: "prompt", cue: "Upgrade «yo quiero un café»: ask for a coffee the natural way.", answers: ["¿Me das un café?", "¿Me pones un café?", "¿Me das un café, por favor?", "¿Me pones un café, por favor?"], think: 3, watch: [{ said: "quiero", tag: "pair", fix: "Drop yo quiero: ¿me das un café? or ¿me pones un café?" }] },
+    { id: "p08", kind: "prompt", cue: "Do you happen to have bread?", tip: "Bread: pan.", answers: ["¿Tendrás pan?"], think: 3 },
+    { id: "p09", kind: "prompt", cue: "Can I get a slice of tortilla? (Tortilla ends in -a.)", answers: ["¿Me das una tortilla?", "¿Me pones una tortilla?", "¿Me pones un pincho de tortilla?"], think: 3 },
+    g("s07", "¿Me das…?, ¿me pones…?, ¿tendrás…?: no more yo quiero. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER];
 
 /** The hints & tips, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall). */
 export const ES_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: string[] }[] = [
   { title: "Doing words and time", tag: "Verbs", icon: "⏱️", color: "#14b8a6", ids: ["esh1", "esh7", "esh9", "esh11", "esh14", "esh15", "esh22", "esh23", "esh24", "esh25", "esh27", "esh29"] },
   { title: "The small words that matter", tag: "Key words", icon: "🔑", color: "#f59e0b", ids: ["esh2", "esh4", "esh6", "esh10", "esh12", "esh13", "esh17", "esh18", "esh20", "esh30"] },
   { title: "Word pairs not to confuse", tag: "Word pairs", icon: "🧩", color: "#8b7bff", ids: ["esh5", "esh21", "esh28"] },
-  { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26"] },
+  { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26", "esh31"] },
 ];

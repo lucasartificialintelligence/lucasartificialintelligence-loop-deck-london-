@@ -217,4 +217,10 @@ export const EN_SCENES: RolePlay[] = [
     { by: C, say: "Which taxi do we need? There are three.", means: "¿Qué taxi cogemos? Hay tres.", answers: ["Any taxi", "Any of them", "Any taxi is fine"], keys: ["any"], whisper: "Cualquiera: «Any of them.»", curve: true },
     { by: C, say: "Last time I paid! Who's paying now?", means: "¡La última vez pagué yo! ¿Quién paga ahora?", answers: ["This time I'll pay", "This time I pay", "I'll pay this time"], keys: ["time", "pay"], whisper: "Esta vez es this time: «This time, I'll pay.»" },
   ], "Thank you! Next time it's me again."),
+  sc("enh37", "cafe", "En escena: pide como un nativo", "Pide en una cafetería de Londres con can I get…?, could I have…? y do you happen to have…?.", [
+    { say: "Hiya, what can I get you?", means: "Hola, ¿qué te pongo?", answers: ["Can I get a coffee please", "Could I have a coffee please", "Can I get a flat white please"], keys: ["get", "have"], whisper: "Pide sin «give me»: «Can I get a coffee, please?»" },
+    { by: C, say: "I'm starving. Can you order us something to eat?", means: "Me muero de hambre. ¿Pides algo de comer?", answers: ["Can I get two chicken sandwiches", "Could I have two chicken sandwiches please", "Can I get two toasties please"], keys: ["get", "have"], whisper: "Nada de «put me»: «Can I get two chicken sandwiches?»" },
+    { say: "There you go. Anything else?", means: "Aquí tienes. ¿Algo más?", answers: ["Do you happen to have any hot sauce", "Do you happen to have any ketchup", "Do you happen to have any oat milk"], keys: ["happen"], whisper: "Pregunta si tienen algo, con educación: «Do you happen to have any hot sauce?»", curve: true, aside: "Ooh, I love spicy food!" },
+    { by: C, say: "Lovely. How do I ask for the bill politely?", means: "Genial. ¿Cómo pido la cuenta con educación?", answers: ["Could I have the bill please", "Can I get the bill please", "Could we have the bill please"], keys: ["bill"], whisper: "Más formal, con could: «Could I have the bill, please?»" },
+  ], "Of course, I'll bring it right over."),
 ];

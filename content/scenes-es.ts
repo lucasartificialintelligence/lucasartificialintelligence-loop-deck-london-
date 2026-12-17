@@ -179,4 +179,10 @@ export const ES_SCENES: RolePlay[] = [
     { by: C, say: "¡Uf! Voy a fumar un cigarro.", means: "Phew! I'm going to have a cigarette.", answers: ["No se puede fumar aquí", "Aquí no se puede fumar"], keys: ["fumar", "puede"], whisper: "You can't smoke here: «No se puede fumar aquí.»", curve: true },
     { by: C, say: "Vale, vale. ¿Y esa puerta? ¿El baño?", means: "Okay, okay. And that door? The toilet?", answers: ["¿Se puede entrar?", "¿Puedo entrar?", "Pregunta: ¿se puede entrar?"], keys: ["entrar"], whisper: "Can one go in?: «¿Se puede entrar?»" },
   ], "¡Sí, es el baño!"),
+  sc("esh31", "cafe", "In scene: stop saying yo quiero", "Order like a local in a Madrid café with ¿me das…?, ¿me pones…? and ¿tendrás…?.", [
+    { say: "¡Hola! ¿Qué te pongo?", means: "Hi! What can I get you?", answers: ["¿Me pones un café con leche?", "¿Me das un café con leche?", "¿Me pones un café?"], keys: ["pones", "das"], whisper: "Order the natural way, not yo quiero: «¿Me pones un café con leche?»" },
+    { by: C, say: "Tengo hambre. ¡Pide algo de comer, que yo no sé cómo!", means: "I'm hungry. Order something to eat, I don't know how!", answers: ["¿Me pones dos tostadas?", "¿Me das una tostada?", "¿Me pones una tostada?"], keys: ["pones", "das"], whisper: "Ask the waiter for toast: «¿Me pones dos tostadas?»" },
+    { say: "Aquí tenéis. ¿Algo más?", means: "Here you go. Anything else?", answers: ["¿Tendrás salsa picante?", "¿Tendrás tomate?", "¿Tendrás aceite?"], keys: ["tendrás"], whisper: "Softly ask if they've got something: «¿Tendrás salsa picante?»", curve: true, aside: "¡A mí me encanta el picante!" },
+    { by: C, say: "Yo quiero un zumo… ¿Cómo lo pido sin decir «yo quiero»?", means: "I want a juice… How do I order it without saying «yo quiero»?", answers: ["¿Me das un zumo de naranja, por favor?", "¿Me pones un zumo de naranja?", "¿Me das un zumo, por favor?"], keys: ["das", "pones"], whisper: "Upgrade yo quiero: «¿Me das un zumo de naranja, por favor?»" },
+  ], "¡Marchando! Ahora mismo os lo traigo."),
 ];

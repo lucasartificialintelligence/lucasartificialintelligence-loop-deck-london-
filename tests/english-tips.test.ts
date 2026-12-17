@@ -7,8 +7,8 @@ import { EXTRA_LESSONS } from "../lib/lessons-list";
 import type { PromptSegment } from "../lib/types";
 
 describe("trucos y consejos: the English mirror of the hints & tips", () => {
-  it("has all 36, in the blueprint's order, each a valid lesson with a card", () => {
-    expect(EN_TIPS.map((l) => l.id)).toEqual(Array.from({ length: 36 }, (_, i) => `enh${i + 1}`));
+  it("has all 37, in the blueprint's order, each a valid lesson with a card", () => {
+    expect(EN_TIPS.map((l) => l.id)).toEqual(Array.from({ length: 37 }, (_, i) => `enh${i + 1}`));
     for (const l of EN_TIPS) {
       const r = checkLesson(l);
       expect("error" in r ? r.error : "", l.id).toBe("");
