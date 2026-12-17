@@ -824,3 +824,9 @@ main:has(.hmap) { max-width: 1100px; }
 .rp-warm small { color: var(--soft); }
 .rp-warm-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .rp-strip-aim { color: #fcd34d; }
+/* 60 seconds, no prep (17 Dec) */
+.quick { display: grid; gap: 12px; padding: 16px; border-radius: 20px; border: 2px solid color-mix(in srgb, #f59e0b 55%, var(--line)); }
+.quick-top { display: flex; justify-content: space-between; font-weight: 800; font-size: 18px; }
+.quick-clock { color: #fbbf24; }
+.quick-cue { margin: 0; font-size: 22px; font-weight: 800; }
+.quick-miss { margin: 0; padding-left: 18px; display: grid; gap: 4px; }

@@ -20,6 +20,7 @@ const JUMP: Record<"en" | "es", { href: string; label: string; step?: number }[]
     { href: "/roleplay/scene-esh37", label: "📅 Plans change at the last minute", step: 2 },
     { href: "/roleplay/scene-esh36", label: "🧭 What do you mean?", step: 4 },
     { href: "/roleplay/dinner-es", label: "🍽️ Dinner, with curveballs", step: 6 },
+    { href: "/sesenta?c=es", label: "⚡ 60 seconds, no prep" },
   ],
   en: [
     { href: "/roleplay/scene-enh41", label: "🍽️ El plato equivocado", step: 3 },
@@ -28,6 +29,7 @@ const JUMP: Record<"en" | "es", { href: string; label: string; step?: number }[]
     { href: "/roleplay/scene-enh43", label: "📅 Cambio de planes a última hora", step: 2 },
     { href: "/roleplay/scene-enh42", label: "🧭 ¿Qué quieres decir?", step: 4 },
     { href: "/roleplay/dinner-en", label: "🍽️ Una cena con imprevistos", step: 6 },
+    { href: "/sesenta", label: "⚡ 60 segundos, sin preparar" },
   ],
 };
 

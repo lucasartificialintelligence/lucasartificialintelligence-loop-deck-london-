@@ -440,6 +440,12 @@ export default function RolePlay({ play: base }: { play: Play }) {
                 {t.tryAgain}
               </button>
             )}
+            {state === "result" && last && last.score >= OK && (
+              // Say that line again, smoother (17 Dec): re-record just this turn; the best try counts.
+              <button className="btn ghost" onClick={() => (setState("wait"), setYou(null))}>
+                {play.ui === "es" ? "↺ Dila otra vez, más fluida" : "↺ Say it again, smoother"}
+              </button>
+            )}
             {state === "result" && (
               <button className={last && last.score >= OK ? "btn big-step" : "btn ghost"} onClick={() => void begin(k + 1)}>
                 {last && last.score >= OK ? t.go : t.goAnyway}

@@ -266,3 +266,18 @@ describe("scene warm-up and calm mode (17 Dec)", () => {
     expect(rp).toContain("t.aimDone(aim)");
   });
 });
+
+describe("quick wins (17 Dec, late): say it smoother, 60 seconds no prep", () => {
+  it("builds a rapid-fire round of short B1–B2 sentences for each course", async () => {
+    const { quickPool, quickRound } = await import("../lib/quickdrill");
+    for (const c of ["es", "en"] as const) {
+      expect(quickPool(c).length, c).toBeGreaterThan(30);
+      const r = quickRound(c, 20, 42);
+      expect(r).toHaveLength(20);
+      expect(new Set(r.map((x) => x.cue)).size).toBeGreaterThan(15);
+      expect(r.every((x) => x.answers[0]!.split(/\s+/).length <= 9)).toBe(true);
+    }
+    expect(readFileSync("components/RolePlay.tsx", "utf8")).toContain("Say it again, smoother");
+    expect(readFileSync("app/start/page.tsx", "utf8")).toContain('href: "/sesenta?c=es"');
+  });
+});

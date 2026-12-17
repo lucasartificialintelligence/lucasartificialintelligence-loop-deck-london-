@@ -1,0 +1,38 @@
+/**
+ * The 60-second, no-prep drill (17 Dec): rapid-fire sentences from the B1–B2 hacks. One cue at a time, say it, next.
+ * Pure helpers here; the page does the timing and the listening.
+ */
+import { EN_TIPS } from "@/content/english-tips";
+import { ES_TIPS } from "@/content/spanish-tips";
+
+export type QuickItem = { cue: string; answers: string[]; from: string };
+export const QUICK_HACKS = { es: ["esh34", "esh35", "esh36", "esh37", "esh26", "esh19"], en: ["enh40", "enh41", "enh42", "enh43", "enh30", "enh20"] } as const;
+
+export function quickPool(course: "en" | "es"): QuickItem[] {
+  const out: QuickItem[] = [];
+  if (course === "es") {
+    for (const id of QUICK_HACKS.es) {
+      const l = ES_TIPS.find((x) => x.id === id);
+      for (const s of l?.segments ?? []) if (s.kind === "prompt") out.push({ cue: s.cue, answers: s.answers, from: l!.title });
+    }
+  } else {
+    for (const id of QUICK_HACKS.en) {
+      const l = EN_TIPS.find((x) => x.id === id);
+      for (const s of l?.segments ?? []) if (s.kind === "prompt") out.push({ cue: s.es, answers: s.answers.map((a) => a.text), from: l!.titleEs });
+    }
+  }
+  // Short ones only: rapid fire, not essays.
+  return out.filter((x) => x.answers[0]!.split(/\s+/).length <= 9);
+}
+
+/** A shuffled round (seeded for tests). */
+export function quickRound(course: "en" | "es", n = 20, seed = Date.now()): QuickItem[] {
+  const xs = [...quickPool(course)];
+  let r = seed % 2147483647 || 1;
+  for (let i = xs.length - 1; i > 0; i--) {
+    r = (r * 16807) % 2147483647;
+    const j = r % (i + 1);
+    [xs[i], xs[j]] = [xs[j]!, xs[i]!];
+  }
+  return xs.slice(0, n);
+}

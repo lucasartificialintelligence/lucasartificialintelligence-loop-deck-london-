@@ -20,6 +20,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/escenas` },
     { url: `${base}/escenas?c=es` },
     { url: `${base}/frases` },
+    { url: `${base}/sesenta` },
+    { url: `${base}/sesenta?c=es` },
     { url: `${base}/calentamiento` },
     { url: `${base}/calentamiento?c=es` },
     { url: `${base}/spanish/trayecto` },
