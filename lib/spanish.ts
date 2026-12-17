@@ -68,7 +68,7 @@ export type EsSay = { id: string; kind: "say"; lang: "en" | "es"; text: string; 
 export type EsSegment = EsPrompt | EsSay;
 /** A quick-reference card shown above a lesson (hints & tips): the formula before the drill. */
 export type EsCard = { title: string; lead?: string; rows: { say: string; means: string; then?: string; sound?: string }[]; rule?: { from: string; to: string; ex: string }[]; rules?: string[]; note?: string };
-export type EsLesson = { id: string; module: number; title: string; goal: string; minutes: number; segments: EsSegment[]; trains?: string; card?: EsCard; card2?: EsCard; tags?: string[] };
+export type EsLesson = { id: string; module: number; title: string; goal: string; minutes: number; segments: EsSegment[]; trains?: string; card?: EsCard; card2?: EsCard; tags?: string[]; recap?: import("./types").Recap };
 
 const UNITS = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve"];
 const TENS = ["", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"];

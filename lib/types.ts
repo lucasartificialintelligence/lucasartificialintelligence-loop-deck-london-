@@ -224,6 +224,8 @@ export type Lesson = {
   /** Hints & tips (content/english-tips.ts): the quick-reference card shown above the player, in Spanish. */
   card?: TipCardData;
   card2?: TipCardData;
+  /** B1–B2 pocket cheat sheet (17 Dec): the formula, the natural way to say it, and one trap. */
+  recap?: Recap;
   /** The Ana and Diego story: what happened before this episode, and a hint of what comes next (Spanish, spoken). */
   episode?: { beforeEs: string; afterEs: string };
   /** For grammar lessons, what it builds, in plain words ("because / although / unless"). */
@@ -262,3 +264,6 @@ export type Attempt = {
   /** The tune heard at the end of the answer, and the one the line wanted. */
   tune?: { heard: "fall" | "rise" | "fall-rise" | "flat" | null; wanted: Tune | null };
 };
+
+/** Three lines to take away from a B1–B2 lesson: the core formula, how it sounds natural or fast, and one Ojo trap. */
+export type Recap = { formula: string; natural: string; ojo: string };

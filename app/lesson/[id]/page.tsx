@@ -6,6 +6,7 @@ import { EN_TIPS } from "@/content/english-tips";
 import LessonHero, { NextCard } from "@/components/LessonHero";
 import LessonPlan from "@/components/LessonPlan";
 import SceneBanner from "@/components/SceneBanner";
+import PocketRecap from "@/components/PocketRecap";
 import EarCheck from "@/components/EarCheck";
 import WordBuilder from "@/components/WordBuilder";
 import FadeOut from "@/components/FadeOut";
@@ -57,6 +58,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
         ) : (
           <NextCard href="/#trucos" label="Has llegado al final" title="Volver a los trucos" icon="🏁" />
         ))}
+      {l.recap && <PocketRecap recap={l.recap} ui="es" />}
       {sceneFor(l.id) && <NextCard href={`/roleplay/${sceneFor(l.id)!.id}`} label="Opcional · 🎬 escena" title={`Practícalo en escena: ${sceneFor(l.id)!.title.replace(/^En escena: /, "")}`} icon="🎬" color="#f472b6" />}
       <p className="resumen-links">
         <a className="btn ghost" href={`/resumen/${l.id}`}>

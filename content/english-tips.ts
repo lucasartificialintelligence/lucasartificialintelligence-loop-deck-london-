@@ -955,6 +955,11 @@ export const ENH40 = T(40, "Buy thinking time: well, let me think, the thing is,
     P("p06", "O sea, no está mal.", ["I mean it's not bad", "I mean it isn't bad"], ["glottal-t"], 3),
     P("p07", "Digamos unos veinte euros.", ["Let's say about twenty euros", "Let's say around twenty euros"], ["glottal-t"], 3),
     P("p08", "¿Te gustó la peli? Pues, más o menos.", ["Well kind of", "Well sort of", "Well more or less"], ["weak-form"], 3),
+    g("s07", "Imprevisto: una pregunta que no sabes contestar. Gana tiempo y sé sincero."),
+    P("p09", "Te preguntan algo que no sabes. A ver… ni idea.", ["Let me think no idea", "Let me see no idea", "Hmm no idea"], ["weak-form"], 3),
+    g("s08", "Dos tonos: la misma respuesta a un amigo y a tu jefe."),
+    P("p10", "A un amigo: ni idea.", ["No idea", "No clue", "Haven't got a clue"], ["glottal-t"], 2),
+    P("p11", "A tu jefe: la verdad, no estoy seguro.", ["To be honest I'm not sure", "Honestly I'm not sure", "I'm not entirely sure"], ["glottal-t"], 3),
     g("s06", "Well, the thing is, I mean, let's say: adiós al silencio. " + CLOSE),
   ]);
 
@@ -984,6 +989,11 @@ export const ENH41 = T(41, "Fix a mix-up politely: sorry, I think there's a mist
     P("p07", "No pasa nada, puede pasar.", ["No worries it happens", "Don't worry it happens", "No problem it happens"], ["glottal-t"], 3),
     g("s06", "Todo junto."),
     P("p08", "Perdona, creo que hay un error: pedí el pescado, no la carne.", ["Sorry I think there's a mistake I ordered the fish not the beef", "Sorry I think there's a mistake I ordered the fish not the meat"], ["th"], 6),
+    g("s08", "Imprevisto: el camarero cambia el plan."),
+    P("p09", "Se ha acabado el pescado. Vale, ¿qué me recomiendas?", ["Okay what would you recommend", "OK what do you recommend", "No worries what would you recommend"], ["weak-form"], 3),
+    g("s09", "Dos tonos: se te olvidó algo. A un amigo, y a un anfitrión o un compañero."),
+    P("p10", "A un amigo: ¡uy, se me olvidó!", ["Oops I forgot", "Sorry I forgot", "Oh no I forgot"], ["final-consonant"], 2),
+    P("p11", "A tu anfitrión: perdón, se me pasó por completo.", ["Sorry it completely slipped my mind", "I'm so sorry it completely slipped my mind", "Sorry it slipped my mind"], ["final-consonant"], 4),
     g("s07", "Sorry, what's wrong, and could you…? " + CLOSE),
   ]);
 
@@ -998,3 +1008,12 @@ export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color:
   { title: "Sonidos y pronunciación", tag: "Pronunciación", icon: "👄", color: "#f472b6", ids: [2, 24, 28] },
   { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30, 37, 39, 40, 41] },
 ];
+
+/** B1–B2 pocket cheat sheets (17 Dec): the steps of the intermediate path. */
+const RECAPS: Record<string, import("@/lib/types").Recap> = {
+  enh40: { formula: "The thing is + tu motivo: The thing is, I don't have time.", natural: "Inglés rápido: let me suena «lemme»; kind of, «kinda».", ojo: "Nunca «it's that…» para es que: the thing is…" },
+  enh41: { formula: "Sorry, I think there's a mistake + lo que falla + could you…?", natural: "Inglés rápido: could you suena «cudja».", ojo: "Pedir en un restaurante es order: I ordered the fish. Nunca «I asked the fish»." },
+  enh30: { formula: "First… afterwards… in the end: tres tiempos para cualquier historia.", natural: "Inglés rápido: I was going to suena «I was gonna».", ojo: "Con persona, told: he told me. Nunca «he said me»." },
+  enh20: { formula: "I (don't) agree + for me / I think / in my opinion.", natural: "Suaviza: it depends, kind of, I'd say…", ojo: "I agree, nunca «I am agree»." },
+};
+for (const l of EN_TIPS) if (RECAPS[l.id]) l.recap = RECAPS[l.id];

@@ -1945,6 +1945,11 @@ export const TIP_FILLERS: EsLesson = {
     { id: "p08", kind: "prompt", cue: "Someone asks why you're late. The thing is, there was a lot of traffic.", answers: ["Es que había mucho tráfico"], think: 4 },
     { id: "p09", kind: "prompt", cue: "Did you like the film? Well, more or less.", answers: ["Bueno, más o menos", "Pues, más o menos", "A ver, más o menos"], think: 3 },
     { id: "p10", kind: "prompt", cue: "How much is a flat here? Let's see… let's say a thousand euros.", answers: ["A ver, digamos mil euros", "A ver, digamos unos mil euros", "Digamos mil euros"], think: 4 },
+    g("s08", "Curveball: a question you can't answer at all. Buy time, then be honest."),
+    { id: "p11", kind: "prompt", cue: "They ask something you don't know at all. Let's see… no idea.", answers: ["A ver, ni idea", "Pues ni idea", "Bueno, ni idea"], think: 3 },
+    g("s09", "Two tones: the same answer to a mate and to your boss."),
+    { id: "p12", kind: "prompt", cue: "To a mate: no idea.", answers: ["Ni idea", "Pues ni idea"], think: 2 },
+    { id: "p13", kind: "prompt", cue: "To your boss: honestly, I'm not sure.", tip: "Honestly: la verdad.", answers: ["La verdad, no estoy seguro", "La verdad, no estoy segura", "La verdad, no lo sé"], think: 3 },
     g("s07", "A ver, bueno, es que, o sea, digamos: no more freezing. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
   ],
 };
@@ -1988,6 +1993,11 @@ export const TIP_FIX: EsLesson = {
     { id: "p07", kind: "prompt", cue: "No problem, it happens.", answers: ["No pasa nada", "No pasa nada, puede pasar"], think: 2 },
     g("s06", "All together now."),
     { id: "p08", kind: "prompt", cue: "Sorry, I think there's a mistake: I ordered the fish, not the meat.", answers: ["Perdona, creo que hay un error: pedí el pescado, no la carne", "Perdone, creo que hay un error: pedí el pescado, no la carne"], think: 6 },
+    g("s08", "Curveball: the waiter changes the plan."),
+    { id: "p09", kind: "prompt", cue: "The fish is sold out. OK, what do you recommend?", tip: "Recommend: recomendar.", answers: ["Vale, ¿qué me recomiendas?", "Vale, ¿qué me recomienda?", "Bueno, ¿qué me recomiendas?"], think: 3 },
+    g("s09", "Two tones: you forgot something. To a friend, then to a host or a colleague."),
+    { id: "p10", kind: "prompt", cue: "To a friend: oops, I forgot!", answers: ["¡Uy, se me olvidó!", "Uy, se me olvidó", "¡Ay, se me olvidó!"], think: 2 },
+    { id: "p11", kind: "prompt", cue: "To a host: sorry, it completely slipped my mind.", tip: "Slipped my mind: se me pasó.", answers: ["Perdón, se me pasó por completo", "Perdone, se me pasó por completo", "Perdona, se me pasó por completo"], think: 4 },
     g("s07", "Soft start, what's wrong, the fix. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
   ],
 };
@@ -2001,3 +2011,12 @@ export const ES_TIP_CHAPTERS: { title: string; tag: string; icon: string; color:
   { title: "Word pairs not to confuse", tag: "Word pairs", icon: "🧩", color: "#8b7bff", ids: ["esh5", "esh21", "esh28"] },
   { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26", "esh31", "esh33", "esh34", "esh35"] },
 ];
+
+/** B1–B2 pocket cheat sheets (17 Dec): the steps of the intermediate path. */
+const RECAPS: Record<string, import("@/lib/types").Recap> = {
+  esh34: { formula: "Es que + your reason: es que no tengo tiempo.", natural: "Fast speech: a ver sounds like one word, «aver»; o sea runs into «osea».", ojo: "One filler per sentence. Bueno, pues, o sea all at once sounds nervous, not fluent." },
+  esh35: { formula: "Perdona, creo que hay un error + what's wrong + ¿me lo podrías cambiar?", natural: "Fast speech: ¿me lo podrías…? runs together: «melopodrías».", ojo: "Lo que pedí, what I ordered: keep the little lo." },
+  esh26: { formula: "Primero… después… al final: three beats for any story.", natural: "Fast speech: me dijo que blends into «medijoque».", ojo: "I told him is le dije. Le dijo means he told him." },
+  esh19: { formula: "(No) estoy de acuerdo + para mí / pienso que / en mi opinión.", natural: "Soften it: depende, or por un lado… por otro lado.", ojo: "Estoy de acuerdo, never soy de acuerdo." },
+};
+for (const l of ES_TIPS) if (RECAPS[l.id]) l.recap = RECAPS[l.id];

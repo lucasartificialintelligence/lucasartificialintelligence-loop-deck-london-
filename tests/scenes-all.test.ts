@@ -147,3 +147,21 @@ describe("Intermediate (B1–B2) paths (17 Dec): friction and storytelling, not 
     expect(sceneFor("enh41")?.setting).toBe("restaurant");
   });
 });
+
+describe("B1–B2 lesson flow (17 Dec): focus tags, jump-to, curveball, two tones, pocket cheat sheet", () => {
+  it("every intermediate step has a focus line, and the path offers scenes to jump to", async () => {
+    const { pathFor } = await import("../lib/profile");
+    for (const learn of ["es", "en"] as const) for (const s of pathFor({ learn, level: "intermediate", goal: "conversation" }).slice(0, 6)) expect(s.focus, s.href).toBeTruthy();
+    const start = readFileSync("app/start/page.tsx", "utf8");
+    expect(start).toContain("No account needed");
+    expect(start).toContain("JUMP[learn!]");
+  });
+  it("the hacks on the path carry a 3-line cheat sheet, and the new ones a curveball and two tones", () => {
+    for (const id of ["esh34", "esh35", "esh26", "esh19"]) expect(ES_TIPS.find((l) => l.id === id)?.recap?.ojo, id).toBeTruthy();
+    for (const id of ["enh40", "enh41", "enh30", "enh20"]) expect(EN_TIPS.find((l) => l.id === id)?.recap?.ojo, id).toBeTruthy();
+    const fix = JSON.stringify(ES_TIPS.find((l) => l.id === "esh35"));
+    expect(fix).toContain("se me pasó por completo");
+    expect(fix).toContain("¿qué me recomiendas?");
+    expect(readFileSync("app/spanish/[id]/page.tsx", "utf8")).toContain("<PocketRecap");
+  });
+});

@@ -11,6 +11,24 @@ import { DIRECTION_KEY } from "@/lib/spanish";
 import type { AlphaLang } from "@/lib/alphabet";
 import FoundationPath from "@/components/FoundationPath";
 
+/** Intermediate learners can jump straight into a scene (17 Dec: "start where you fit"). */
+const JUMP: Record<"en" | "es", { href: string; label: string }[]> = {
+  es: [
+    { href: "/roleplay/scene-esh35", label: "🍽️ The wrong dish" },
+    { href: "/roleplay/scene-esh34", label: "🎉 Tough questions at a party" },
+    { href: "/roleplay/scene-esh33", label: "☕ A waiter who talks too fast" },
+    { href: "/roleplay/scene-esh26", label: "🎉 Gossip from the party" },
+    { href: "/roleplay/dinner-es", label: "🍽️ Dinner, with curveballs" },
+  ],
+  en: [
+    { href: "/roleplay/scene-enh41", label: "🍽️ El plato equivocado" },
+    { href: "/roleplay/scene-enh40", label: "🎉 Preguntas difíciles en una fiesta" },
+    { href: "/roleplay/scene-enh39", label: "☕ Un camarero que habla rapidísimo" },
+    { href: "/roleplay/scene-enh30", label: "🎉 El cotilleo de la fiesta" },
+    { href: "/roleplay/dinner-en", label: "🍽️ Una cena con imprevistos" },
+  ],
+};
+
 export default function Start() {
   const [learn, setLearn] = useState<AlphaLang | null>(null);
   const [level, setLevel] = useState<Level | null>(null);
@@ -111,10 +129,23 @@ export default function Start() {
                   {i + 1}. {s.title}
                 </strong>
                 <small>{s.note}</small>
+                {s.focus && <em className="stepfocus">🎯 {s.focus}</em>}
               </a>
             </li>
           ))}
         </ol>
+        {level === "intermediate" && (
+          <div className="jumpto">
+            <strong>{es ? "¿Prefieres saltar a una situación?" : "Rather jump straight to a situation?"}</strong>
+            <div className="jumpto-row">
+              {JUMP[learn!].map((j) => (
+                <a key={j.href} className="rp-chip" href={j.href}>
+                  {j.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
         <p className="row">
           <a className="btn" href={steps[0]!.href}>
             ▶ {es ? "Empezar" : "Start"}
@@ -132,7 +163,7 @@ export default function Start() {
           </button>
         </p>
       )}
-      <p className="note">{es ? "Se guarda solo en este móvil." : "Saved on this phone only."}</p>
+      <p className="note">{es ? "🔒 Se guarda en este dispositivo · Sin cuenta" : "🔒 Saved locally on this device · No account needed"}</p>
     </section>
   );
 }

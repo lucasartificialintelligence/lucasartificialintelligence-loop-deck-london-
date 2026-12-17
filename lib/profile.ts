@@ -30,7 +30,7 @@ export const GOALS: Record<Goal, { es: string; en: string }> = {
   pronunciation: { es: "Mejorar la pronunciación", en: "Better pronunciation" },
 };
 
-export type Step = { title: string; href: string; note: string };
+export type Step = { title: string; href: string; note: string; /** Why this step is B1–B2 (17 Dec): the skill it trains, in one line. */ focus?: string };
 
 /** The path for a profile: a few steps, in the reader's language, every one a real page. */
 export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
@@ -43,12 +43,12 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       for (const t of EN_TIPS) steps.push({ title: `Trucos: ${t.titleEs}`, href: `/lesson/${t.id}`, note: t.goalEs });
     } else if (p.level === "intermediate") {
       // B1–B2 (17 Dec, the owner's review: "intermediate" was repeating café basics). Real-life friction and storytelling.
-      steps.push({ title: "Gana tiempo y no te quedes en blanco", href: "/lesson/enh40", note: "Well, let me think, the thing is, I mean: pensar sin callarte." });
-      steps.push({ title: "Historias y planes que cambian", href: "/lesson/enh30", note: "First, I was going to, in the end; he told me, I told him." });
-      steps.push({ title: "Errores y quejas, con educación", href: "/lesson/enh41", note: "Sorry, I think there's a mistake; could you check the bill?" });
-      steps.push({ title: "Opiniones con matices", href: "/lesson/enh20", note: "I agree, for me, I think, in my opinion: sin sonar a libro." });
-      steps.push({ title: "Inglés rápido y la escena final", href: "/lesson/lab-mle", note: "El inglés rápido de Londres; luego, la cena con imprevistos." });
-      steps.push({ title: "Escena de final de nivel: salir a cenar", href: "/roleplay/dinner-en", note: "Pide, resuelve los imprevistos y paga, en voz alta." });
+      steps.push({ title: "Gana tiempo y no te quedes en blanco", href: "/lesson/enh40", note: "Well, let me think, the thing is, I mean: pensar sin callarte.", focus: "Objetivo: no quedarte en blanco mientras piensas" });
+      steps.push({ title: "Historias y planes que cambian", href: "/lesson/enh30", note: "First, I was going to, in the end; he told me, I told him.", focus: "Objetivo: contar lo que ibas a hacer y lo que pasó al final" });
+      steps.push({ title: "Errores y quejas, con educación", href: "/lesson/enh41", note: "Sorry, I think there's a mistake; could you check the bill?", focus: "Objetivo: protestar con educación, sin sonar brusco" });
+      steps.push({ title: "Opiniones con matices", href: "/lesson/enh20", note: "I agree, for me, I think, in my opinion: sin sonar a libro.", focus: "Objetivo: discrepar y matizar, no solo decir que sí" });
+      steps.push({ title: "Inglés rápido y la escena final", href: "/lesson/lab-mle", note: "El inglés rápido de Londres; luego, la cena con imprevistos.", focus: "Objetivo: entender la velocidad real, no la del libro" });
+      steps.push({ title: "Escena de final de nivel: salir a cenar", href: "/roleplay/dinner-en", note: "Pide, resuelve los imprevistos y paga, en voz alta.", focus: "Objetivo: adaptarte cuando el plan cambia a mitad de la charla" });
     } else {
       steps.push({ title: "Jefes finales de pronunciación", href: "/practice", note: "Un hábito cada vez: th, la t de Londres, la h, la s." });
       steps.push({ title: "Entender a los nativos: el MLE y el teléfono", href: "/lesson/lab-mle", note: "El inglés rápido de Londres, para entenderlo." });
@@ -102,12 +102,12 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       steps.push({ title: "Hints & tips: entiendo vs comprendo", href: "/spanish/esh33", note: "Entiendo every day; comprendo, and te comprendo, when it runs deeper." });
     } else if (p.level === "intermediate") {
       // B1–B2 (17 Dec, the owner's review: "intermediate" was repeating café basics). Real-life friction and storytelling.
-      steps.push({ title: "Buy thinking time and keep the floor", href: "/spanish/esh34", note: "A ver, bueno, es que, o sea, digamos: no more freezing." });
-      steps.push({ title: "Stories and changing plans", href: "/spanish/esh26", note: "Primero, iba a, al final; me dijo, le dije: what happened instead." });
-      steps.push({ title: "Mix-ups and polite pushback", href: "/spanish/esh35", note: "Creo que hay un error, esto no es lo que pedí, ¿puedes revisar la cuenta?" });
-      steps.push({ title: "Opinions with nuance", href: "/spanish/esh19", note: "Agree or not, then para mí, pienso que, en mi opinión." });
-      steps.push({ title: "Fast speech", href: "/spanish/esrs", note: "Catch linked words and fillers at natural speed." });
-      steps.push({ title: "End-of-level scene: going out for dinner", href: "/roleplay/dinner-es", note: "Order, cope with the curveballs, and pay, out loud." });
+      steps.push({ title: "Buy thinking time and keep the floor", href: "/spanish/esh34", note: "A ver, bueno, es que, o sea, digamos: no more freezing.", focus: "Focus: holding the floor while you build a sentence" });
+      steps.push({ title: "Stories and changing plans", href: "/spanish/esh26", note: "Primero, iba a, al final; me dijo, le dije: what happened instead.", focus: "Focus: telling what you planned vs what really happened" });
+      steps.push({ title: "Mix-ups and polite pushback", href: "/spanish/esh35", note: "Creo que hay un error, esto no es lo que pedí, ¿puedes revisar la cuenta?", focus: "Focus: pushing back politely without sounding harsh" });
+      steps.push({ title: "Opinions with nuance", href: "/spanish/esh19", note: "Agree or not, then para mí, pienso que, en mi opinión.", focus: "Focus: disagreeing and softening, not just saying yes" });
+      steps.push({ title: "Fast speech", href: "/spanish/esrs", note: "Catch linked words and fillers at natural speed.", focus: "Focus: catching real speed, not textbook speed" });
+      steps.push({ title: "End-of-level scene: going out for dinner", href: "/roleplay/dinner-es", note: "Order, cope with the curveballs, and pay, out loud.", focus: "Focus: adapting when the plan changes mid-conversation" });
     } else {
       steps.push({ title: "Real speech: catching fast Spanish", href: "/spanish/esrs", note: "Linked words and fillers at natural speed." });
       steps.push({ title: "Small talk and everyday mix-ups", href: "/spanish/es03", note: "False friends inside real sentences: embarazada, actualmente, excitado." });
