@@ -195,9 +195,9 @@ export const TIP_STEER: EsLesson = {
     title: "The 3-step conversation steering formula",
     lead: "Random questions catch beginners out. So don't wait for them: steer the chat onto a topic you've already rehearsed.",
     rows: [
-      { say: "1. Greet", means: "say hello naturally", sound: "Hola, ¿cómo estás?" },
-      { say: "2. Drop the hook", means: "a line that makes them ask ¿por qué?", sound: "Tu país es mejor que mi país." },
-      { say: "3. Give your answer", means: "the part you've practised, in three beats", sound: "Primero… También… Y otra cosa…" },
+      { say: "Greet", means: "say hello naturally", sound: "Hola, ¿cómo estás?" },
+      { say: "Drop the hook", means: "a line that makes them ask ¿por qué?", sound: "Tu país es mejor que mi país." },
+      { say: "Give your answer", means: "the part you've practised, in three beats", sound: "Primero… También… Y otra cosa…" },
     ],
     rules: ["Why it works: the hook makes them ask the question you're ready for. You sound fluent because you chose the topic."],
   },
