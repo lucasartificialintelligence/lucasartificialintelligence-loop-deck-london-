@@ -5,6 +5,7 @@ export default function TipCard({ card }: { card: EsCard }) {
   return (
     <section className="card tipcard" aria-label={card.title}>
       <small className="note">💡 {card.title}</small>
+      {card.lead && <p style={{ margin: "6px 0" }}>{card.lead}</p>}
       <ol className="tiprows">
         {card.rows.map((r) => (
           <li key={r.say}>

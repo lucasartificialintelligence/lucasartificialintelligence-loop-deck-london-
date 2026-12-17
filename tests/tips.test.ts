@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_HABER, TIP_PAST } from "../content/spanish-tips";
+import { ES_TIPS, TIP_HABER, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -43,7 +43,7 @@ describe("hints & tips: the 4 words (había, hay, habrá, habría)", () => {
   const q = (id: string) => TIP_HABER.segments.find((s) => s.id === id) as EsPrompt;
 
   it("follows the past hack, with the timeline card and the two rules", () => {
-    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2"]);
+    expect(ES_TIPS.map((l) => l.id).slice(0, 2)).toEqual(["esh1", "esh2"]);
     expect(TIP_HABER.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "haber", "1-minute-hack", "high-frequency"]));
     expect(TIP_HABER.card?.rows.map((r) => r.say)).toEqual(["Había", "Hay", "Habrá", "Habría"]);
     expect(TIP_HABER.card?.rules?.join(" ")).toMatch(/never change/);
@@ -62,5 +62,32 @@ describe("hints & tips: the 4 words (había, hay, habrá, habría)", () => {
     expect(gradeEs(q("p10"), ["había muchos aficionados"]).score).toBeGreaterThanOrEqual(85);
     const text = JSON.stringify(TIP_HABER).toLowerCase();
     for (const w of ["impersonal", "conditional", "subjunctive", "imperfect", "preterite"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: the conversation steering trick", () => {
+  const r = (id: string) => TIP_STEER.segments.find((s) => s.id === id) as EsPrompt;
+  const prompts = TIP_STEER.segments.filter((s): s is EsPrompt => s.kind === "prompt").map((s) => s.answers[0]!);
+
+  it("comes third, with the strategy card first and the connectors card", () => {
+    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3"]);
+    expect(TIP_STEER.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "speaking-hack", "conversation-steering", "connectors"]));
+    expect(TIP_STEER.card?.rows).toHaveLength(3);
+    expect(TIP_STEER.card2?.rows.map((x) => x.say)).toEqual(["Primero…", "También…", "Y otra cosa…"]);
+    expect(readFileSync("app/spanish/[id]/page.tsx", "utf8")).toContain("<TipCard card={l.card2} />");
+  });
+
+  it("walks the exchange in order, with ¿por qué? heard from the other person", () => {
+    const order = ["Hola, ¿cómo estás?", "Tu país es mejor que mi país", "Primero, tu país tiene mejor comida", "También las playas son mejores", "Y otra cosa, prefiero la cultura"].map((a) => prompts.indexOf(a));
+    expect(order.every((i, k) => i >= 0 && (k === 0 || i > order[k - 1]!))).toBe(true);
+    expect(TIP_STEER.segments.some((s) => s.kind === "say" && s.lang === "es" && /por qué/i.test(s.text))).toBe(true);
+    for (const c of ["Primero", "También", "Y otra cosa"]) expect(prompts).toContain(c);
+  });
+
+  it("checks mejor and mejores, and stays jargon-free", () => {
+    expect(gradeEs(r("p10"), ["las playas son mejor"]).traps.map((t) => t.tag)).toContain("mejores");
+    expect(gradeEs(r("p10"), ["las playas son mejores"]).score).toBeGreaterThanOrEqual(85);
+    const text = JSON.stringify(TIP_STEER).toLowerCase();
+    for (const w of ["comparative", "adjective", "plural agreement", "conjunction"]) expect(text).not.toContain(w);
   });
 });

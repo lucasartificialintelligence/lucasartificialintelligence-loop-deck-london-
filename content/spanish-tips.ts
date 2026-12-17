@@ -182,4 +182,92 @@ export const TIP_HABER: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER];
+/** The third hack: steer the conversation onto something you've rehearsed. The other person's lines are heard in Spanish. */
+export const TIP_STEER: EsLesson = {
+  id: "esh3",
+  module: 0,
+  title: "Sound fluent before you are (the conversation steering trick)",
+  goal: "Greet, drop a line that makes them ask ¿por qué?, then give the answer you've already practised: primero, también, y otra cosa.",
+  trains: "a greeting, a curiosity hook, primero, también, y otra cosa, mejor and mejores",
+  minutes: 7,
+  tags: ["beginner", "hints-and-tips", "speaking-hack", "conversation-steering", "connectors"],
+  card: {
+    title: "The 3-step conversation steering formula",
+    lead: "Random questions catch beginners out. So don't wait for them: steer the chat onto a topic you've already rehearsed.",
+    rows: [
+      { say: "1. Greet", means: "say hello naturally", sound: "Hola, ¿cómo estás?" },
+      { say: "2. Drop the hook", means: "a line that makes them ask ¿por qué?", sound: "Tu país es mejor que mi país." },
+      { say: "3. Give your answer", means: "the part you've practised, in three beats", sound: "Primero… También… Y otra cosa…" },
+    ],
+    rules: ["Why it works: the hook makes them ask the question you're ready for. You sound fluent because you chose the topic."],
+  },
+  card2: {
+    title: "Three connectors you can use anywhere",
+    rows: [
+      { say: "Primero…", means: "firstly…" },
+      { say: "También…", means: "also…" },
+      { say: "Y otra cosa…", means: "and another thing…" },
+    ],
+    rules: ["Mejor for one thing (la comida es mejor), mejores for more than one (las playas son mejores)."],
+  },
+  segments: [
+    g("s01", "Here's a trick to sound fluent before you are. You don't wait for random questions. You steer the conversation to something you've practised. Three steps."),
+    g("s02", "One: greet them. Two: drop a line that makes them ask why. Three: give the answer you've already got ready, in three beats. Let's build it."),
+
+    g("s03", "Step one, the greeting."),
+    { id: "p01", kind: "prompt", cue: "Hello, how are you?", answers: ["Hola, ¿cómo estás?"], think: 3 },
+    es("s04", "¡Muy bien! ¿Y tú?"),
+
+    g("s05", "Step two, the hook. Say something a bit bold about their country. They'll want to know why."),
+    { id: "p02", kind: "prompt", cue: "Your country is better than my country.", tip: "Better than: mejor que.", answers: ["Tu país es mejor que mi país"], think: 5 },
+    es("s06", "¿Por qué?"),
+    g("s07", "There it is: ¿por qué? Why? And you're ready for it."),
+
+    g("s08", "Step three, your answer, in three beats. First the three connectors on their own."),
+    es("s09", "Primero. También. Y otra cosa."),
+    { id: "p03", kind: "prompt", cue: "Firstly.", answers: ["Primero"], think: 2 },
+    { id: "p04", kind: "prompt", cue: "Also.", answers: ["También"], think: 2 },
+    { id: "p05", kind: "prompt", cue: "And another thing.", answers: ["Y otra cosa"], think: 2 },
+
+    g("s10", "Now the three reasons."),
+    { id: "p06", kind: "prompt", cue: "Firstly, your country has better food.", tip: "Has: tiene. Better food: mejor comida.", answers: ["Primero, tu país tiene mejor comida"], think: 5 },
+    {
+      id: "p07",
+      kind: "prompt",
+      cue: "Also, the beaches are better.",
+      tip: "Beaches is more than one, so mejores.",
+      answers: ["También las playas son mejores"],
+      think: 5,
+      watch: [{ said: "playas son mejor", tag: "mejores", fix: "More than one beach, so mejores: las playas son mejores." }],
+    },
+    { id: "p08", kind: "prompt", cue: "And another thing, I prefer the culture.", tip: "I prefer: prefiero.", answers: ["Y otra cosa, prefiero la cultura"], think: 5 },
+
+    g("s11", "Mejor for one thing, mejores for more than one. Quick check."),
+    { id: "p09", kind: "prompt", cue: "The food is better.", answers: ["La comida es mejor"], think: 3 },
+    {
+      id: "p10",
+      kind: "prompt",
+      cue: "The beaches are better.",
+      answers: ["Las playas son mejores"],
+      think: 3,
+      watch: [{ said: "playas son mejor", tag: "mejores", fix: "More than one beach, so mejores: las playas son mejores." }],
+    },
+
+    g("s12", "Now the whole exchange, with energy. Greet them."),
+    { id: "p11", kind: "prompt", cue: "Hello, how are you?", answers: ["Hola, ¿cómo estás?"], think: 3 },
+    es("s13", "Bien, bien. ¿Y tú?"),
+    { id: "p12", kind: "prompt", cue: "Drop the hook: your country is better than my country.", answers: ["Tu país es mejor que mi país"], think: 4 },
+    es("s14", "¿Ah, sí? ¿Por qué?"),
+    {
+      id: "p13",
+      kind: "prompt",
+      cue: "All three reasons: the food, the beaches, and the culture.",
+      tip: "Primero, también, y otra cosa.",
+      answers: ["Primero, tu país tiene mejor comida. También las playas son mejores. Y otra cosa, prefiero la cultura"],
+      think: 12,
+    },
+    g("s15", "That's the trick. Swap in any topic you love, rehearse your three beats, and steer every chat there."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER];

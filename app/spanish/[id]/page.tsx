@@ -49,6 +49,7 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
       <p className="note">{l.goal}</p>
       {l.trains && <p className="note">Trains: {l.trains}</p>}
       {l.card && <TipCard card={l.card} />}
+      {l.card2 && <TipCard card={l.card2} />}
       <SpanishPlayer lesson={l} />
       {next && (
         <p className="note">

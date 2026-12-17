@@ -17,7 +17,7 @@ export const DIRECTIONS: Record<Direction, { uiLang: "es" | "en"; target: "en" |
 
 export const DIRECTION_KEY = "loopdeck.direction";
 
-export type EsTrap = "false-friend" | "ser-estar" | "gender" | "age" | "hay" | "ing" | "never-changes";
+export type EsTrap = "false-friend" | "ser-estar" | "gender" | "age" | "hay" | "ing" | "never-changes" | "mejores";
 export const TRAP_EN: Record<EsTrap, string> = {
   "false-friend": "a false friend",
   "ser-estar": "ser or estar",
@@ -26,6 +26,7 @@ export const TRAP_EN: Record<EsTrap, string> = {
   hay: "hay (there is)",
   ing: "the -ing word after estaba",
   "never-changes": "había, hay, habrá and habría never change",
+  mejores: "mejor for one thing, mejores for more",
 };
 
 /** One thing to say, in English, and its Spanish. `watch`: a slip English speakers make here, and the fix. */
@@ -44,8 +45,8 @@ export type EsPrompt = {
 export type EsSay = { id: string; kind: "say"; lang: "en" | "es"; text: string; rate?: number };
 export type EsSegment = EsPrompt | EsSay;
 /** A quick-reference card shown above a lesson (hints & tips): the formula before the drill. */
-export type EsCard = { title: string; rows: { say: string; means: string; then?: string; sound?: string }[]; rule?: { from: string; to: string; ex: string }[]; rules?: string[]; note?: string };
-export type EsLesson = { id: string; module: number; title: string; goal: string; minutes: number; segments: EsSegment[]; trains?: string; card?: EsCard; tags?: string[] };
+export type EsCard = { title: string; lead?: string; rows: { say: string; means: string; then?: string; sound?: string }[]; rule?: { from: string; to: string; ex: string }[]; rules?: string[]; note?: string };
+export type EsLesson = { id: string; module: number; title: string; goal: string; minutes: number; segments: EsSegment[]; trains?: string; card?: EsCard; card2?: EsCard; tags?: string[] };
 
 const UNITS = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve"];
 const TENS = ["", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"];
@@ -79,7 +80,11 @@ export function trapsEs(p: EsPrompt, heard: string, target: string): { tag: EsTr
   const t = normEs(target);
   const all = p.answers.map(normEs);
   const out: { tag: EsTrap; fix: string }[] = [];
-  for (const w of p.watch || []) if (new RegExp(`\\b${normEs(w.said)}\\b`).test(h) && !all.some((a) => a.includes(normEs(w.said)))) out.push({ tag: w.tag, fix: w.fix });
+  // A slip counts when it was said as whole words and isn't itself part of a right answer ("son mejor" is not in "son mejores").
+  for (const w of p.watch || []) {
+    const said = new RegExp(`\\b${normEs(w.said)}\\b`);
+    if (said.test(h) && !all.some((a) => said.test(a))) out.push({ tag: w.tag, fix: w.fix });
+  }
   const has = (tag: EsTrap) => out.some((x) => x.tag === tag);
   if (!has("ser-estar") && ESTAR.test(t) && !all.some((a) => SER.test(a)) && SER.test(h) && !ESTAR.test(h)) out.push({ tag: "ser-estar", fix: "Use estar here: for where something is, and for how someone is right now (estoy cansado, está a la izquierda)." });
   if (!has("ser-estar") && SER.test(t) && !all.some((a) => ESTAR.test(a)) && ESTAR.test(h) && !SER.test(h)) out.push({ tag: "ser-estar", fix: "Use ser here: for what something is like, who someone is, where they're from (es pequeña, soy de Londres)." });
