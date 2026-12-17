@@ -14,7 +14,7 @@
 export type AlphaLang = "en" | "es";
 /** `other`: what the recogniser writes when the learner says the letter the other language's way (an English "ay" for
  * the Spanish A), with the note that explains it: a real, common slip, not a failure to be understood. */
-export type Letter = { ch: string; name: string; hint: string; heard: string[]; other?: { heard: string[]; note: string }; why?: string; ex?: string[] };
+export type Letter = { ch: string; name: string; hint: string; heard: string[]; other?: { heard: string[]; note: string }; why?: string; ex?: string[]; syl?: string[]; sound?: string };
 export type AlphaGroup = { n: number; title: string; letters: Letter[]; words: { word: string; spelt: string[] }[] };
 
 const L = (ch: string, name: string, hint: string, heard: string[], other?: Letter["other"]): Letter => ({ ch, name, hint, heard: [ch.toLowerCase(), ...heard], ...(other ? { other } : {}) });
@@ -286,13 +286,15 @@ function lev(a: string, b: string): number {
  * spelling distance to the letter's name), else 10. Nothing heard: 0. An estimate from the phone, labelled as such.
  */
 export function letterScore(letter: Letter, readings: string[], confidence: number | null): { score: number; heard: string; note?: string } {
-  const rs = readings.map(normA).filter(Boolean);
+  const raw = readings.map((x) => x.trim()).filter(Boolean);
+  const rs = raw.map(normA);
   if (!rs.length) return { score: 0, heard: "" };
-  if (heardLetter(letter, readings)) return { score: Math.round(70 + 30 * (confidence ?? 0.5)), heard: rs[0]! };
+  // Matched: show the word as written (mamá, not "mama"). Never 100: a phone can't fully judge vowel quality.
+  if (heardLetter(letter, readings)) return { score: Math.min(95, Math.round(70 + 30 * (confidence ?? 0.5))), heard: letter.ch.length > 1 ? letter.ch : raw[0]! };
   // Said clearly, but the other language's way: halfway, with the reason.
   const other = letter.other;
-  if (other && rs.some((r) => other.heard.map(normA).some((o) => r === o || r.endsWith(` ${o}`)))) return { score: 40, heard: rs[0]!, note: other.note };
+  if (other && rs.some((r) => other.heard.map(normA).some((o) => r === o || r.endsWith(` ${o}`)))) return { score: 40, heard: raw[0]!, note: other.note };
   const names = letter.heard.map(normA);
   const near = Math.min(...rs.flatMap((r) => names.map((n) => lev(r, n) / Math.max(r.length, n.length, 1))));
-  return { score: Math.max(10, Math.round(45 * (1 - near))), heard: rs[0]! };
+  return { score: Math.max(10, Math.round(45 * (1 - near))), heard: raw[0]! };
 }

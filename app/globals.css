@@ -154,3 +154,15 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .fstep.done strong { opacity: .8; }
 .fstep.later { opacity: .72; }
 .btn.fgo { font-size: 18px; padding: 14px 24px; }
+
+/* Practice card: the word is the hero; calmer surfaces */
+.alpha-big { background: linear-gradient(180deg, color-mix(in srgb, var(--card) 92%, var(--acc)), var(--card)); border: 1px solid var(--line); padding: 34px 18px 22px; }
+.alpha-syl { display: flex; gap: 10px; justify-content: center; margin: 6px 0 10px; font-size: 22px; color: var(--soft); }
+.alpha-syl span { padding: 2px 10px; border-radius: 999px; transition: background .2s, color .2s; }
+.alpha-syl span.on { background: var(--acc); color: #fff; }
+.alpha-verdict { font-size: 22px; font-weight: 800; margin: 0 0 8px; }
+.alpha-details { margin: 10px 0; }
+.alpha-details summary { cursor: pointer; color: var(--soft); font-weight: 600; }
+.pillctl { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 80%, transparent); font-size: 14px; color: var(--soft); }
+.pillctl select { background: transparent; color: var(--ink); border: 0; font: inherit; }
+.alpha-chip { width: 30px; height: 30px; font-size: 13px; }

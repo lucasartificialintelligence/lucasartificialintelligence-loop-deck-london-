@@ -65,14 +65,39 @@ const CLEAR_ES = /M[oó]nica|Marisol|Paulina|Jorge|Juan|Luc[ií]a|Elvira|Helena|
 const NOVELTY = /Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Albert|Fred|Junior|Kathy|Ralph/i;
 
 /** The device's voices, picked once: en-GB for the English voices (different ones for the Guide, Ana and Diego). */
+/** The learner's own choice of voice for a language (the model voice), kept on the phone. */
+export function setPreferredVoice(lang: Lang, name: string | null): void {
+  try {
+    if (name) localStorage.setItem(`loopdeck.voice.${lang}`, name);
+    else localStorage.removeItem(`loopdeck.voice.${lang}`);
+  } catch {
+    /* private mode */
+  }
+}
+export function preferredVoice(lang: Lang): string | null {
+  try {
+    return localStorage.getItem(`loopdeck.voice.${lang}`);
+  } catch {
+    return null;
+  }
+}
+/** The natural-sounding voices first: the "Premium", "Enhanced", Siri and neural ones a device may have installed. */
+const NATURAL = /Premium|Enhanced|Siri|Natural|Neural|Online/i;
+
 export function pickVoice(lang: Lang, who: Voice, flavour: Flavour): SpeechSynthesisVoice | null {
   const all = typeof speechSynthesis !== "undefined" ? speechSynthesis.getVoices() : [];
+  // The model voice (Spanish, or "a" in English) follows the learner's own choice when they've made one.
+  const own = lang === "es" || who === "a" ? preferredVoice(lang) : null;
+  if (own) {
+    const v = all.find((x) => x.name === own);
+    if (v) return v;
+  }
   if (lang === "es") {
     for (const tag of ES_LANG[flavour]) {
       const here = all.filter((x) => x.lang.toLowerCase().replace("_", "-").startsWith(tag.toLowerCase()));
       // Clear, full voices first (the owner, 17 Dec: "I can hardly hear the Spanish woman"): the well-known natural
       // ones by name, never the novelty voices some computers list first (Eddy, Grandma, Rocko…).
-      const good = here.find((x) => CLEAR_ES.test(x.name)) ?? here.find((x) => !NOVELTY.test(x.name));
+      const good = here.find((x) => NATURAL.test(x.name) && !NOVELTY.test(x.name)) ?? here.find((x) => CLEAR_ES.test(x.name)) ?? here.find((x) => !NOVELTY.test(x.name));
       if (good) return good;
     }
     return null;

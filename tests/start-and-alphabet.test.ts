@@ -65,7 +65,7 @@ describe("the pronunciation meter for a letter", () => {
   const A = ALPHABET.en[0]!.letters[0]!;
   it("scores a recognised letter 70–100 by how sure the recogniser was", async () => {
     const { letterScore } = await import("../lib/alphabet");
-    expect(letterScore(A, ["A"], 0.95).score).toBe(99);
+    expect(letterScore(A, ["A"], 0.95).score).toBe(95);
     expect(letterScore(A, ["ay"], null).score).toBe(85);
     expect(letterScore(A, [""], null)).toEqual({ score: 0, heard: "" });
     const off = letterScore(A, ["banana"], 0.9);
@@ -142,5 +142,15 @@ describe("the same foundation both ways", () => {
       }
     const d = stepsDone("en", { "sounds:en1": "x", "sounds:en2": "x", "sounds:en3": "x" }, { enf4: 5, enf5: 1 });
     expect([...d].sort()).toEqual([1, 4]);
+  });
+});
+
+describe("the practice card", () => {
+  it("shows the word as written, never claims 100, and hears the bare vowel first", async () => {
+    const { letterScore } = await import("../lib/alphabet");
+    const mama = SOUNDS.es[0]!.letters[0]!;
+    expect(letterScore(mama, ["mama"], 1)).toEqual({ score: 95, heard: "mamá" });
+    expect(mama.sound).toBe("a");
+    expect(mama.syl).toEqual(["ma", "má"]);
   });
 });

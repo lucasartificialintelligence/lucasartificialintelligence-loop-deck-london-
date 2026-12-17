@@ -136,4 +136,18 @@ const EN: AlphaGroup[] = [
   },
 ];
 
-export const SOUNDS: Record<AlphaLang, AlphaGroup[]> = { en: EN, es: ES };
+/**
+ * Each word in syllables, said slowly between two normal reads (Gemini, 17 Dec: hear the shape of the word without
+ * slowing the voice so much it distorts). For the Spanish vowels, the bare vowel comes first: hear the sound alone,
+ * then see it live in a word.
+ */
+const SYL: Record<string, string[]> = {
+  mamá: ["ma", "má"], mesa: ["me", "sa"], todo: ["to", "do"], uno: ["u", "no"], casa: ["ca", "sa"], ciudad: ["ciu", "dad"], café: ["ca", "fé"], papá: ["pa", "pá"],
+  pero: ["pe", "ro"], perro: ["pe", "rro"], jamón: ["ja", "món"], hola: ["ho", "la"], llamo: ["lla", "mo"], niño: ["ni", "ño"], cena: ["ce", "na"], queso: ["que", "so"],
+  guitarra: ["gui", "ta", "rra"], vaca: ["va", "ca"], nada: ["na", "da"], "los amigos": ["lo", "sa", "mi", "gos"],
+  banana: ["ba", "na", "na"], London: ["Lon", "don"], water: ["wa", "ter"], hotel: ["ho", "tel"], very: ["ve", "ry"],
+};
+const VOWEL: Record<string, string> = { mamá: "a", mesa: "e", sí: "i", todo: "o", uno: "u" };
+const extras = (gs: AlphaGroup[]): AlphaGroup[] => gs.map((g) => ({ ...g, letters: g.letters.map((l) => ({ ...l, ...(SYL[l.ch] ? { syl: SYL[l.ch] } : {}), ...(VOWEL[l.ch] ? { sound: VOWEL[l.ch] } : {}) })) }));
+
+export const SOUNDS: Record<AlphaLang, AlphaGroup[]> = { en: extras(EN), es: extras(ES) };
