@@ -108,9 +108,12 @@ describe("listen and select: close choices and the mock-up layout (17 Dec)", () 
   it("makes close wrong choices by swapping one small word, and shows the choices from the start", async () => {
     const src = readFileSync("components/EarCheck.tsx", "utf8");
     expect(src).toContain("useEffect(() => {\n    if (pool.length >= 2) setRound(makeRound(pool, lang));");
-    // A copy of the swap logic's idea: him → her / them / you…
-    const m = await import("../components/EarCheck");
-    expect(typeof m.default).toBe("function");
+    const { swaps, makeRound } = await import("../lib/earcheck");
+    expect(swaps("I bought him the beer", "en")).toEqual(expect.arrayContaining(["I bought her the beer", "I bought them the beer", "I bought you the beer"]));
+    expect(swaps("Le compré la cerveza", "es")).toEqual(expect.arrayContaining(["Les compré la cerveza", "Te compré la cerveza"]));
+    const r = makeRound(["I bought him the beer", "Tell me"], "en");
+    expect(r.options).toContain(r.target);
+    expect(new Set(r.options).size).toBe(r.options.length);
   });
   it("uses words-only listening on every phone and explains iPhone dictation and in-app browsers", () => {
     const l = readFileSync("lib/listen.ts", "utf8");
