@@ -214,3 +214,14 @@ describe("module 51: lo and la are both it (English hack 21 completed)", () => {
   });
 });
 
+describe("module 52: 5 pairs (English hack 22 completed)", () => {
+  it("has the spec's four sentences, hat, learn, the much-tired trap and a choose round", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh22")!;
+    const ps = l.segments.filter((s): s is PromptSegment => s.kind === "prompt");
+    const ans = ps.flatMap((p) => p.answers.map((a) => a.text));
+    for (const a of ["I ate a lot", "I'm very tired", "I want to look for my keys", "I want to find my keys", "I'm wearing a hat", "I want to learn English"]) expect(ans).toContain(a);
+    expect(ps.some((p) => p.mistakes?.some((m) => m.said === "I'm much tired."))).toBe(true);
+    expect(new Set(l.segments.map((s) => s.id)).size).toBe(l.segments.length);
+  });
+});
+

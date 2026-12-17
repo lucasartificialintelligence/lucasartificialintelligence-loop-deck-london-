@@ -1237,7 +1237,7 @@ export const TIP_PAIRS5: EsLesson = {
   goal: "Fun or funny, hat or cap, a lot or very, look for or find, learn or teach: five pairs where beginners pick one word for both.",
   trains: "divertido / gracioso, sombrero / gorra, mucho / muy, buscar / encontrar, aprender / enseñar",
   minutes: 8,
-  tags: ["beginner", "hints-and-tips", "word-pairs", "troubleshooting", "vocabulary", "1-minute-hack"],
+  tags: ["beginner", "hints-and-tips", "word-pairs", "stop-confusing", "divertido-vs-gracioso", "sombrero-vs-gorra", "mucho-vs-muy", "buscar-vs-encontrar", "aprender-vs-ensenar", "troubleshooting", "vocabulary", "1-minute-hack"],
   card: {
     title: "The 5-pair cheat sheet",
     rows: [
