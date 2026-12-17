@@ -1797,11 +1797,62 @@ export const TIP_ORDER: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER];
+/** Ten everyday commands you'll hear all day (module 58), building on the quick-swap commands (hack 7). */
+export const TIP_TEN: EsLesson = {
+  id: "esh32",
+  module: 0,
+  title: "10 essential Spanish commands you need to know (venga, fíjate, olvídalo and more)",
+  goal: "Venga, diga, relájate, espérate, fíjate, olvídalo, imagínate, apúrate, vete, déjalo: ten you'll hear every single day.",
+  trains: "ten everyday commands, with -te (yourself) and -lo (it) on the end",
+  minutes: 6,
+  tags: ["beginner", "hints-and-tips", "10-essential-commands", "everyday-phrases", "command-plus-te-lo", "1-minute-hack"],
+  card: {
+    title: "The 10 everyday commands",
+    lead: "Lots of them snap -te (yourself) or -lo (it) right onto the end.",
+    rows: [
+      { say: "Venga · Diga", means: "Come on · Tell me, go ahead", then: "¿Diga? is how people answer the phone in Spain" },
+      { say: "Olvídalo · Déjalo", means: "Forget it · Leave it", then: "-lo on the end: it" },
+      { say: "Relájate · Espérate · Fíjate", means: "Relax · Wait · Check it out, look", then: "-te on the end: yourself" },
+      { say: "Imagínate · Apúrate · Vete", means: "Imagine (that)! · Hurry up · Go away, leave", then: "-te on the end: yourself" },
+    ],
+    rules: [
+      "Venga is everywhere in Spain; in Latin America you'll hear dale or vamos. Apúrate is Latin American; in Spain people say date prisa.",
+      "Diga is the polite one, for strangers and the phone. With a friend: dime.",
+      "Vete is blunt: go away! Use it with a smile, or not at all.",
+    ],
+  },
+  segments: [
+    g("s01", "Ten commands you'll hear every single day in Spanish. Notice how many end in -te, yourself, or -lo, it."),
+    es("s02", "Venga. Diga. Olvídalo. Déjalo."),
+    g("s03", "Group one: on their own, or with -lo for it. Your turn."),
+    { id: "p01", kind: "prompt", cue: "Come on!", answers: ["Venga", "Vamos", "Dale"], think: 2 },
+    { id: "p02", kind: "prompt", cue: "Go ahead, tell me. Politely, or on the phone.", answers: ["Diga", "¿Diga?", "Dígame"], think: 2 },
+    { id: "p03", kind: "prompt", cue: "Forget it.", answers: ["Olvídalo"], think: 3, watch: [cmd("olvida", "Snap -lo on for it: olvídalo.")] },
+    { id: "p04", kind: "prompt", cue: "Leave it.", answers: ["Déjalo"], think: 3, watch: [cmd("deja", "Snap -lo on for it: déjalo.")] },
+    es("s04", "Relájate. Espérate. Fíjate. Imagínate. Apúrate. Vete."),
+    g("s05", "Group two: -te on the end, for yourself."),
+    { id: "p05", kind: "prompt", cue: "Relax!", answers: ["Relájate", "Relájate, tranquilo", "Relájate, tranquila"], think: 3, watch: [cmd("relaja", "Snap -te on: relájate.")] },
+    { id: "p06", kind: "prompt", cue: "Wait!", answers: ["Espérate", "Espera"], think: 3 },
+    { id: "p07", kind: "prompt", cue: "Check it out! Look at that!", answers: ["Fíjate"], think: 3, watch: [cmd("fija", "Snap -te on: fíjate.")] },
+    { id: "p08", kind: "prompt", cue: "Imagine that!", answers: ["Imagínate"], think: 3, watch: [cmd("imagina", "Snap -te on: imagínate.")] },
+    { id: "p09", kind: "prompt", cue: "Hurry up!", answers: ["Apúrate", "Date prisa"], think: 3, watch: [cmd("apura", "Snap -te on: apúrate.")] },
+    { id: "p10", kind: "prompt", cue: "Go away!", answers: ["Vete", "Vete ya"], think: 2 },
+    g("s06", "Rapid fire. I give you the moment; you give the command."),
+    { id: "p11", kind: "prompt", cue: "Your friend is panicking before an exam.", answers: ["Relájate", "Tranquilo, relájate", "Tranquila, relájate"], think: 3 },
+    { id: "p12", kind: "prompt", cue: "Someone says sorry for something tiny.", answers: ["Olvídalo", "No pasa nada, olvídalo"], think: 3 },
+    { id: "p13", kind: "prompt", cue: "Your friend is about to pick up some broken glass.", answers: ["Déjalo", "¡Déjalo!"], think: 3 },
+    { id: "p14", kind: "prompt", cue: "The bus is leaving and your friend is still tying their shoes.", answers: ["Apúrate", "Date prisa", "Venga, apúrate"], think: 3 },
+    { id: "p15", kind: "prompt", cue: "The phone rings in Madrid. Answer it.", answers: ["¿Diga?", "Diga", "¿Dígame?"], think: 2 },
+    { id: "p16", kind: "prompt", cue: "Your friend starts walking off before you're ready.", answers: ["Espérate", "Espera"], think: 2 },
+    g("s07", "Ten commands, and the little -te and -lo on the end. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN];
 
 /** The hints & tips, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall). */
 export const ES_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: string[] }[] = [
-  { title: "Doing words and time", tag: "Verbs", icon: "⏱️", color: "#14b8a6", ids: ["esh1", "esh7", "esh9", "esh11", "esh14", "esh15", "esh22", "esh23", "esh24", "esh25", "esh27", "esh29"] },
+  { title: "Doing words and time", tag: "Verbs", icon: "⏱️", color: "#14b8a6", ids: ["esh1", "esh7", "esh9", "esh11", "esh14", "esh15", "esh22", "esh23", "esh24", "esh25", "esh27", "esh29", "esh32"] },
   { title: "The small words that matter", tag: "Key words", icon: "🔑", color: "#f59e0b", ids: ["esh2", "esh4", "esh6", "esh10", "esh12", "esh13", "esh17", "esh18", "esh20", "esh30"] },
   { title: "Word pairs not to confuse", tag: "Word pairs", icon: "🧩", color: "#8b7bff", ids: ["esh5", "esh21", "esh28"] },
   { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26", "esh31"] },

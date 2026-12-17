@@ -864,14 +864,49 @@ export const ENH37 = T(37, "Ordering like a native: can I get…? and do you hap
     g("s05", "Can I get…?, could I have…? y do you happen to have…?: adiós give me y put me. " + CLOSE),
   ]);
 
-/** In the blueprint's order (1–37). */
-export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37];
+export const ENH38 = T(38, "10 everyday commands (no yourself)", "10 órdenes imprescindibles en inglés que usarás todos los días (sin poner «yourself»)", "En español muchas órdenes llevan -te: relájate, apúrate. En inglés, la palabra limpia: Relax!, Hurry up! Y it solo cuando en español va -lo: Forget it!", 6,
+  { title: "Las 10 órdenes, sin yourself", lead: "Quita el -te: en inglés no se dice «yourself».", rows: [
+    { say: "Come on · Tell me", means: "Venga · Diga", then: "Al teléfono, en vez de diga: Hello?" },
+    { say: "Forget it · Leave it", means: "Olvídalo · Déjalo", then: "-lo en español → it en inglés" },
+    { say: "Relax · Wait · Check it out", means: "Relájate · Espérate · Fíjate", then: "Nunca «relax yourself». Wait también: hold on" },
+    { say: "Imagine · Hurry up · Go away", means: "Imagínate · Apúrate · Vete", then: "Nunca «hurry up yourself». Imagine that!" },
+  ], rules: [
+    "El -te de relájate, apúrate o imagínate desaparece en inglés: Relax!, Hurry up!, Imagine!",
+    "El -lo de olvídalo o déjalo sí se queda, como it: Forget it!, Leave it!",
+    "Go away suena brusco. Para algo más suave: Leave me alone, please.",
+  ] },
+  [
+    g("s01", "Diez órdenes que oirás todos los días. La regla de oro: el -te del español desaparece. Nada de yourself."),
+    local("s02", "Come on! Relax! Wait! Hurry up! Forget it! Leave it!"),
+    g("s03", "Primero, las que van solas o con it."),
+    P("p01", "¡Venga!", ["Come on"], ["weak-form"], 2),
+    P("p02", "Diga, te escucho.", ["Tell me", "Go ahead", "Go on tell me"], ["final-consonant"], 2),
+    P("p03", "Olvídalo.", ["Forget it"], ["glottal-t"], 2, slip("Forget.", "Con -lo, añade it: Forget it.")),
+    P("p04", "Déjalo.", ["Leave it"], ["final-consonant"], 2, slip("Let it.", "Dejar algo: leave it. Let es permitir.")),
+    g("s04", "Ahora las del -te. En inglés, sin yourself."),
+    P("p05", "¡Relájate!", ["Relax", "Just relax"], ["stress"], 2, slip("Relax yourself!", "Sin yourself: Relax!")),
+    P("p06", "¡Espérate!", ["Wait", "Hold on", "Hang on", "Wait a minute"], ["glottal-t"], 2, slip("Wait yourself!", "Sin yourself: Wait! o Hold on!")),
+    P("p07", "¡Fíjate!", ["Check it out", "Look", "Look at that"], ["glottal-t"], 3, slip("Fix yourself!", "Fíjate: Check it out! o Look!")),
+    P("p08", "¡Imagínate!", ["Imagine", "Imagine that"], ["stress"], 2, slip("Imagine yourself!", "Sin yourself: Imagine that!")),
+    P("p09", "¡Apúrate!", ["Hurry up"], ["stress"], 2, slip("Hurry up yourself!", "Sin yourself: Hurry up!")),
+    P("p10", "¡Vete!", ["Go away", "Leave", "Get away"], ["stress"], 2),
+    g("s05", "Ráfaga final. Te doy la situación; tú, la orden en inglés."),
+    P("p11", "Tu amigo está histérico antes de un examen.", ["Relax", "Just relax", "Relax you'll be fine"], ["stress"], 3),
+    P("p12", "Alguien te pide perdón por una tontería.", ["Forget it", "Don't worry forget it"], ["glottal-t"], 3),
+    P("p13", "Tu amigo va a coger un cristal roto.", ["Leave it", "Leave it don't touch it"], ["final-consonant"], 3),
+    P("p14", "El autobús se va y tu amigo sigue atándose los zapatos.", ["Hurry up", "Come on hurry up"], ["stress"], 3),
+    P("p15", "Tu amigo se va antes de que estés listo.", ["Wait", "Hold on", "Hang on"], ["glottal-t"], 2),
+    g("s06", "Sin yourself, y con it solo donde el español lleva -lo. " + CLOSE),
+  ]);
+
+/** In the blueprint's order (1–38). */
+export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37, ENH38];
 
 /** The 30, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall of cards). */
 export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: number[] }[] = [
   { title: "Lo básico que lo cambia todo", tag: "Palabras clave", icon: "🔑", color: "#f59e0b", ids: [4, 5, 7, 13, 14, 19, 21, 25, 33, 34, 36] },
   { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29, 31, 32] },
-  { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22, 35] },
+  { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22, 35, 38] },
   { title: "Sonidos y pronunciación", tag: "Pronunciación", icon: "👄", color: "#f472b6", ids: [2, 24, 28] },
   { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30, 37] },
 ];

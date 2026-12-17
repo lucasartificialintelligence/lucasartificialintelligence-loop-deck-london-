@@ -223,4 +223,10 @@ export const EN_SCENES: RolePlay[] = [
     { say: "There you go. Anything else?", means: "Aquí tienes. ¿Algo más?", answers: ["Do you happen to have any hot sauce", "Do you happen to have any ketchup", "Do you happen to have any oat milk"], keys: ["happen"], whisper: "Pregunta si tienen algo, con educación: «Do you happen to have any hot sauce?»", curve: true, aside: "Ooh, I love spicy food!" },
     { by: C, say: "Lovely. How do I ask for the bill politely?", means: "Genial. ¿Cómo pido la cuenta con educación?", answers: ["Could I have the bill please", "Can I get the bill please", "Could we have the bill please"], keys: ["bill"], whisper: "Más formal, con could: «Could I have the bill, please?»" },
   ], "Of course, I'll bring it right over."),
+  sc("enh38", "park", "En escena: 10 órdenes, sin yourself", "Relax!, Forget it!, Leave it!, Hurry up!: tranquiliza a tu amigo y corred al autobús.", [
+    { by: C, say: "Ugh, I've got an exam tomorrow and I'm so nervous!", means: "¡Uf! Mañana tengo un examen y estoy nerviosísimo.", answers: ["Relax", "Relax, you'll be fine", "Just relax"], keys: ["relax"], whisper: "Relájate, sin yourself: «Relax!»" },
+    { by: C, say: "Sorry, I forgot to bring your book.", means: "Perdona, se me olvidó traer tu libro.", answers: ["Forget it", "Don't worry, forget it", "Forget it, it's fine"], keys: ["forget"], whisper: "Olvídalo, con it: «Forget it.»" },
+    { by: C, say: "Oh, what's this broken bottle? I'll pick it up…", means: "Uy, ¿y esta botella rota? La recojo…", answers: ["Leave it", "Leave it, don't touch it", "No, leave it"], keys: ["leave"], whisper: "Déjalo es leave it: «Leave it!»", curve: true },
+    { by: C, say: "The bus leaves in two minutes and I can't find my keys!", means: "¡El autobús sale en dos minutos y no encuentro mis llaves!", answers: ["Hurry up", "Come on, hurry up", "Let's go, hurry up"], keys: ["hurry"], whisper: "Apúrate, sin yourself: «Hurry up!»" },
+  ], "I'm coming, I'm coming! Run!"),
 ];

@@ -7,10 +7,10 @@ export const TIP_ICONS: Record<string, string> = {
   enh1: "🔁", enh2: "👄", enh3: "🧭", enh4: "🏆", enh5: "👍", enh6: "🎯", enh7: "⏰", enh8: "🧩", enh9: "📏",
   enh10: "🤩", enh11: "🪪", enh12: "⏳", enh13: "👉", enh14: "🙋", enh15: "🪞", enh16: "❓", enh17: "🎁", enh18: "🚪",
   enh19: "📍", enh20: "💭", enh21: "🛒", enh22: "⚖️", enh23: "⚡", enh24: "📜", enh25: "🧭", enh26: "🕰️", enh27: "😔",
-  enh28: "🗣️", enh29: "📆", enh30: "🍿", enh31: "🍺", enh32: "🔗", enh33: "🏟️", enh34: "🔑", enh35: "📣", enh36: "🔤", enh37: "🛎️",
+  enh28: "🗣️", enh29: "📆", enh30: "🍿", enh31: "🍺", enh32: "🔗", enh33: "🏟️", enh34: "🔑", enh35: "📣", enh36: "🔤", enh37: "🛎️", enh38: "🗯️",
   // Spanish track (for English speakers)
   esh1: "⏪", esh2: "🏟️", esh3: "🧭", esh4: "🏆", esh5: "⚖️", esh6: "🎯", esh7: "📣", esh8: "🧩", esh9: "📜",
   esh10: "🔤", esh11: "🪪", esh12: "👍", esh13: "👉", esh14: "🙋", esh15: "🪞", esh16: "❓", esh17: "🎁", esh18: "📍",
   esh19: "💭", esh20: "🛒", esh21: "🔑", esh22: "⚡", esh23: "🔗", esh24: "🕰️", esh25: "😔", esh26: "🍿", esh27: "📆",
-  esh28: "🍺", esh29: "🔁", esh30: "🚪", esh31: "☕",
+  esh28: "🍺", esh29: "🔁", esh30: "🚪", esh31: "☕", esh32: "🗯️",
 };

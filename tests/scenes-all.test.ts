@@ -85,8 +85,8 @@ describe("Module 54: stop saying yo quiero / ordering like a native (17 Dec)", (
   it("is on both tracks, after hack 30 / 36, in Conversation, with its own scene", async () => {
     const { ES_TIP_CHAPTERS } = await import("../content/spanish-tips");
     const { EN_TIP_CHAPTERS } = await import("../content/english-tips");
-    expect(ES_TIPS.at(-1)?.id).toBe("esh31");
-    expect(EN_TIPS.at(-1)?.id).toBe("enh37");
+    expect(ES_TIPS.map((l) => l.id)).toContain("esh31");
+    expect(EN_TIPS.map((l) => l.id)).toContain("enh37");
     expect(ES_TIP_CHAPTERS.find((c) => c.tag === "Speaking")?.ids).toContain("esh31");
     expect(EN_TIP_CHAPTERS.find((c) => c.tag === "Hablar")?.ids).toContain(37);
     expect(sceneFor("esh31")?.setting).toBe("cafe");
@@ -96,5 +96,20 @@ describe("Module 54: stop saying yo quiero / ordering like a native (17 Dec)", (
     expect(JSON.stringify(es)).not.toMatch(/feminine|masculine|conditional|subjunctive/i);
     const en = EN_TIPS.find((l) => l.id === "enh37")!;
     expect(en.card?.rows.map((r) => r.say)).toEqual(["Can I get…?", "Could I have…?", "Do you happen to have…?"]);
+  });
+});
+
+describe("Module 58: 10 everyday commands (17 Dec)", () => {
+  it("is on both tracks with all ten, the -te / -lo rule, no yourself, and its own scene", () => {
+    const es = ES_TIPS.find((l) => l.id === "esh32")!;
+    const say = es.segments.flatMap((s) => (s.kind === "prompt" ? s.answers : []));
+    for (const c of ["Venga", "Diga", "Relájate", "Espérate", "Fíjate", "Olvídalo", "Imagínate", "Apúrate", "Vete", "Déjalo"]) expect(say).toContain(c);
+    expect(JSON.stringify(es)).not.toMatch(/imperative|enclitic|pronominal|pronoun/i);
+    const en = EN_TIPS.find((l) => l.id === "enh38")!;
+    const ans = en.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const c of ["Come on", "Tell me", "Relax", "Wait", "Check it out", "Forget it", "Imagine", "Hurry up", "Go away", "Leave it"]) expect(ans).toContain(c);
+    expect(ans.some((a) => /yourself/i.test(a))).toBe(false);
+    expect(sceneFor("esh32")?.setting).toBe("park");
+    expect(sceneFor("enh38")?.setting).toBe("park");
   });
 });

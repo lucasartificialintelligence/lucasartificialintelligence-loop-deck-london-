@@ -434,7 +434,19 @@ export const MEANS: { en: Record<string, string>; es: Record<string, string> } =
   "Do you happen to have any oat milk": "¿Tendrás leche de avena?",
   "Could I have the bill please": "¿Me trae la cuenta, por favor?",
   "Can I get the bill please": "¿Me das la cuenta, por favor?",
-  "Could we have the bill please": "¿Nos trae la cuenta, por favor?"
+  "Could we have the bill please": "¿Nos trae la cuenta, por favor?",
+  "Relax": "Relájate",
+  "Relax, you'll be fine": "Relájate, todo irá bien",
+  "Just relax": "Tú relájate",
+  "Forget it": "Olvídalo",
+  "Don't worry, forget it": "No te preocupes, olvídalo",
+  "Forget it, it's fine": "Olvídalo, no pasa nada",
+  "Leave it": "Déjalo",
+  "Leave it, don't touch it": "Déjalo, no lo toques",
+  "No, leave it": "No, déjalo",
+  "Hurry up": "Apúrate",
+  "Come on, hurry up": "Venga, apúrate",
+  "Let's go, hurry up": "Vamos, apúrate"
  },
  "es": {
   "Para dos, por favor": "For two, please",
@@ -801,6 +813,18 @@ export const MEANS: { en: Record<string, string>; es: Record<string, string> } =
   "¿Tendrás aceite?": "Do you happen to have olive oil?",
   "¿Me das un zumo de naranja, por favor?": "Can I get an orange juice, please?",
   "¿Me pones un zumo de naranja?": "Can I get an orange juice?",
-  "¿Me das un zumo, por favor?": "Can I get a juice, please?"
+  "¿Me das un zumo, por favor?": "Can I get a juice, please?",
+  "Relájate": "Relax",
+  "Relájate, todo va a ir bien": "Relax, it's all going to be fine",
+  "Tranquilo, relájate": "Calm down, relax",
+  "Olvídalo": "Forget it",
+  "No pasa nada, olvídalo": "No worries, forget it",
+  "Olvídalo, no importa": "Forget it, it doesn't matter",
+  "¡Déjalo!": "Leave it!",
+  "Déjalo, no la toques": "Leave it, don't touch it",
+  "Déjala": "Leave it",
+  "¡Apúrate!": "Hurry up!",
+  "¡Venga, vamos!": "Come on, let's go!",
+  "¡Date prisa!": "Hurry up!"
  }
 };

@@ -185,4 +185,10 @@ export const ES_SCENES: RolePlay[] = [
     { say: "Aquí tenéis. ¿Algo más?", means: "Here you go. Anything else?", answers: ["¿Tendrás salsa picante?", "¿Tendrás tomate?", "¿Tendrás aceite?"], keys: ["tendrás"], whisper: "Softly ask if they've got something: «¿Tendrás salsa picante?»", curve: true, aside: "¡A mí me encanta el picante!" },
     { by: C, say: "Yo quiero un zumo… ¿Cómo lo pido sin decir «yo quiero»?", means: "I want a juice… How do I order it without saying «yo quiero»?", answers: ["¿Me das un zumo de naranja, por favor?", "¿Me pones un zumo de naranja?", "¿Me das un zumo, por favor?"], keys: ["das", "pones"], whisper: "Upgrade yo quiero: «¿Me das un zumo de naranja, por favor?»" },
   ], "¡Marchando! Ahora mismo os lo traigo."),
+  sc("esh32", "park", "In scene: 10 everyday commands", "Relájate, olvídalo, déjalo, apúrate: calm your friend down, then run for the bus.", [
+    { by: C, say: "¡Uf! Mañana tengo un examen y estoy nerviosísimo.", means: "Ugh! I've got an exam tomorrow and I'm so nervous.", answers: ["Relájate", "Relájate, todo va a ir bien", "Tranquilo, relájate"], keys: ["relájate", "relajate"], whisper: "Tell them to relax, with -te on the end: «Relájate.»" },
+    { by: C, say: "Perdona, se me olvidó traer tu libro.", means: "Sorry, I forgot to bring your book.", answers: ["Olvídalo", "No pasa nada, olvídalo", "Olvídalo, no importa"], keys: ["olvídalo", "olvidalo"], whisper: "Tell them to forget it, with -lo on the end: «Olvídalo.»" },
+    { by: C, say: "¿Y esta botella rota? La recojo…", means: "And this broken bottle? I'll pick it up…", answers: ["¡Déjalo!", "Déjalo, no la toques", "Déjala"], keys: ["déjalo", "dejalo", "déjala", "dejala"], whisper: "Tell them to leave it: «¡Déjalo!»", curve: true },
+    { by: C, say: "¡El autobús sale en dos minutos y no encuentro mis llaves!", means: "The bus leaves in two minutes and I can't find my keys!", answers: ["¡Apúrate!", "¡Venga, vamos!", "¡Date prisa!"], keys: ["apúrate", "apurate", "venga", "prisa"], whisper: "Tell them to hurry up: «¡Apúrate!»" },
+  ], "¡Ya voy, ya voy! ¡Corre!"),
 ];
