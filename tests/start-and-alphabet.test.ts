@@ -66,3 +66,14 @@ describe("the pronunciation meter for a letter", () => {
     expect(off.heard).toBe("banana");
   });
 });
+
+describe("saying a letter the other language's way", () => {
+  it("explains it instead of failing it: an English 'ay' on the Spanish A is 40, with the reason", async () => {
+    const { letterScore } = await import("../lib/alphabet");
+    const A = ALPHABET.es[0]!.letters[0]!;
+    const r = letterScore(A, ["hey"], 0.9);
+    expect(r.score).toBe(40);
+    expect(r.note).toMatch(/English A/);
+    expect(letterScore(A, ["a"], 0.9).score).toBeGreaterThanOrEqual(90);
+  });
+});

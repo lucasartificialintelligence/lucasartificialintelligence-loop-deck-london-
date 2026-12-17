@@ -131,3 +131,5 @@ a.startcard small { color: var(--soft); }
 .alpha-meter-top strong { font-size: 28px; }
 .alpha-meter-bar { height: 14px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; margin-top: 6px; }
 .alpha-meter-bar span { display: block; height: 100%; border-radius: 999px; transition: width .5s; }
+table.alpha-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }

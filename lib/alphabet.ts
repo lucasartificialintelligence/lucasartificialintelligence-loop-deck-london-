@@ -12,10 +12,12 @@
  * end. The spelling game is checked on the word, which recognisers handle well.
  */
 export type AlphaLang = "en" | "es";
-export type Letter = { ch: string; name: string; hint: string; heard: string[] };
+/** `other`: what the recogniser writes when the learner says the letter the other language's way (an English "ay" for
+ * the Spanish A), with the note that explains it: a real, common slip, not a failure to be understood. */
+export type Letter = { ch: string; name: string; hint: string; heard: string[]; other?: { heard: string[]; note: string } };
 export type AlphaGroup = { n: number; title: string; letters: Letter[]; words: { word: string; spelt: string[] }[] };
 
-const L = (ch: string, name: string, hint: string, heard: string[]): Letter => ({ ch, name, hint, heard: [ch.toLowerCase(), ...heard] });
+const L = (ch: string, name: string, hint: string, heard: string[], other?: Letter["other"]): Letter => ({ ch, name, hint, heard: [ch.toLowerCase(), ...heard], ...(other ? { other } : {}) });
 
 /** The English alphabet for Spanish speakers: hints in Spanish, comparing with Spanish sounds. */
 const EN: AlphaGroup[] = [
@@ -23,11 +25,11 @@ const EN: AlphaGroup[] = [
     n: 1,
     title: "A – F",
     letters: [
-      L("A", "A", "Se dice «ei», como en «day». No es la a española.", ["ay", "eh", "hey", "eight"]),
+      L("A", "A", "Se dice «ei», como en «day». No es la a española.", ["ay", "eh", "hey", "eight"], { heard: ["ah", "ha", "huh"], note: "Esa era la A española, «a». En inglés, la A se dice «ei», como «day»." }),
       L("B", "B", "«bi», con los labios juntos.", ["bee", "be", "bea"]),
       L("C", "C", "«si», como «see».", ["see", "sea", "si"]),
       L("D", "D", "«di».", ["dee", "de"]),
-      L("E", "E", "«i» larga, como «see». ¡Ojo! Suena como la i española.", ["ee", "he", "e"]),
+      L("E", "E", "«i» larga, como «see». ¡Ojo! Suena como la i española.", ["ee", "he", "e"], { heard: ["eh", "a"], note: "Esa era la E española, «e». En inglés, la E se dice «i» larga." }),
       L("F", "F", "«ef», igual que en español casi.", ["ef", "eff", "if"]),
     ],
     words: [
@@ -42,7 +44,7 @@ const EN: AlphaGroup[] = [
     letters: [
       L("G", "G", "«dyi», como el principio de «jeans». No es «ge».", ["gee", "jee", "ji", "g"]),
       L("H", "H", "«eich». Aquí la h sí se nombra.", ["aitch", "age", "haitch", "each", "h"]),
-      L("I", "I", "«ai», como «hay». ¡Ojo! No es la i española.", ["eye", "aye", "ai", "hi"]),
+      L("I", "I", "«ai», como «hay». ¡Ojo! No es la i española.", ["eye", "aye", "ai", "hi"], { heard: ["ee", "e", "he"], note: "Esa era la I española, «i». En inglés, la I se dice «ai», como «eye»." }),
       L("J", "J", "«dyei», como el principio de «Jake».", ["jay", "jey"]),
       L("K", "K", "«kei», como «okay» sin la o.", ["kay", "okay", "ok", "cay"]),
       L("L", "L", "«el».", ["el", "elle", "ell", "hell"]),
@@ -97,11 +99,11 @@ const ES: AlphaGroup[] = [
     n: 1,
     title: "The vowels: A E I O U",
     letters: [
-      L("A", "a", "Like 'ah'. Short and clean, never 'ay'.", ["ah", "ha"]),
-      L("E", "e", "Like the 'e' in 'bed'. No slide into 'ay'.", ["eh", "he"]),
-      L("I", "i", "Like 'ee' in 'see', but short.", ["y", "hi", "ee"]),
+      L("A", "a", "Like 'ah'. Short and clean, never 'ay'.", ["ah", "ha"], { heard: ["hey", "ey", "ei", "eh", "e"], note: "That was the English A, 'ay'. In Spanish, A is 'ah': mouth open, short, no slide." }),
+      L("E", "e", "Like the 'e' in 'bed'. No slide into 'ay'.", ["eh", "he"], { heard: ["i", "y", "hi"], note: "That was the English E, 'ee'. In Spanish, E is 'eh', as in 'bed'." }),
+      L("I", "i", "Like 'ee' in 'see', but short.", ["y", "hi", "ee"], { heard: ["ay", "ai", "hay", "hai"], note: "That was the English I, 'eye'. In Spanish, I is 'ee', short." }),
       L("O", "o", "A pure 'o', lips round. No slide into 'oo'.", ["oh", "ho"]),
-      L("U", "u", "Like 'oo' in 'food', short.", ["hu", "uh", "oo"]),
+      L("U", "u", "Like 'oo' in 'food', short.", ["hu", "uh", "oo"], { heard: ["yu", "iu", "you"], note: "That was the English U, 'you'. In Spanish, U is just 'oo', with no y in front." }),
     ],
     words: [],
   },
@@ -217,10 +219,13 @@ function lev(a: string, b: string): number {
  * (it says, 0–1; 85 when it doesn't). Recognised as something else: up to 45 for something that sounds near (by
  * spelling distance to the letter's name), else 10. Nothing heard: 0. An estimate from the phone, labelled as such.
  */
-export function letterScore(letter: Letter, readings: string[], confidence: number | null): { score: number; heard: string } {
+export function letterScore(letter: Letter, readings: string[], confidence: number | null): { score: number; heard: string; note?: string } {
   const rs = readings.map(normA).filter(Boolean);
   if (!rs.length) return { score: 0, heard: "" };
   if (heardLetter(letter, readings)) return { score: Math.round(70 + 30 * (confidence ?? 0.5)), heard: rs[0]! };
+  // Said clearly, but the other language's way: halfway, with the reason.
+  const other = letter.other;
+  if (other && rs.some((r) => other.heard.map(normA).some((o) => r === o || r.endsWith(` ${o}`)))) return { score: 40, heard: rs[0]!, note: other.note };
   const names = letter.heard.map(normA);
   const near = Math.min(...rs.flatMap((r) => names.map((n) => lev(r, n) / Math.max(r.length, n.length, 1))));
   return { score: Math.max(10, Math.round(45 * (1 - near))), heard: rs[0]! };
