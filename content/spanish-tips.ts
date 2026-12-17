@@ -926,7 +926,7 @@ export const TIP_SELF: EsLesson = {
       { say: "nos", means: "ourselves", then: "nos bañamos: we bathed" },
     ],
     rules: [
-      "Five English words, four Spanish ones: se does the work of himself, herself and themselves.",
+      "Six English words, four Spanish ones: se does the work of himself, herself and themselves.",
       "Like te from the tú, te, ti hack, these go right in front of the doing word: me afeité, se bañaron.",
       "See the difference: bañaron al perro, they bathed the dog. Se bañaron, they bathed themselves.",
     ],
