@@ -104,10 +104,10 @@ export const TIP_HABER: EsLesson = {
   card: {
     title: "The 4-timeline card",
     rows: [
-      { say: "Había", means: "there was / there were", then: "ah-BEE-ah: stress the bí" },
-      { say: "Hay", means: "there is / there are", then: "said exactly like the English word \"eye\"" },
-      { say: "Habrá", means: "there will be", then: "ah-BRAH: punch the last syllable" },
-      { say: "Habría", means: "there would be", then: "ah-BREE-ah: stress the brí" },
+      { say: "Había", means: "there was / there were", sound: "ah-BEE-ah: stress the bí" },
+      { say: "Hay", means: "there is / there are", sound: "said exactly like the English word \"eye\"" },
+      { say: "Habrá", means: "there will be", sound: "ah-BRAH: punch the last syllable" },
+      { say: "Habría", means: "there would be", sound: "ah-BREE-ah: stress the brí" },
     ],
     rules: [
       "One word for one thing or many: hay un partido, hay dos partidos. Unlike there is and there are, these never change.",

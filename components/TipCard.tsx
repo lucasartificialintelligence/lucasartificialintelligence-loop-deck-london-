@@ -9,7 +9,8 @@ export default function TipCard({ card }: { card: EsCard }) {
         {card.rows.map((r) => (
           <li key={r.say}>
             <strong lang="es">{r.say}</strong> <span className="tipmeans">= {r.means}</span>
-            <span className="tipthen">+ {r.then}</span>
+            {r.then && <span className="tipthen">+ {r.then}</span>}
+            {r.sound && <span className="tipthen">Say it: {r.sound}</span>}
           </li>
         ))}
       </ol>
