@@ -71,6 +71,7 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       steps.push({ title: "Hints & tips: 5 rules your teacher hasn't taught you", href: "/spanish/esh9", note: "Hace, qué tan, the little a, llevo, and -ía for would." });
       steps.push({ title: "Hints & tips: the 4 meanings of que", href: "/spanish/esh10", note: "What, than, that, and so: one word, four jobs." });
       steps.push({ title: "Hints & tips: he sido or he estado", href: "/spanish/esh11", note: "Two ways to say I have been: who you've been, or how, where and doing." });
+      steps.push({ title: "Hints & tips: bueno or bien, malo or mal", href: "/spanish/esh12", note: "A person or thing, or how it's done." });
     } else if (p.level === "intermediate") {
       steps.push({ title: "Replies and repair phrases", href: "/spanish/esf7", note: "A quick warm-up: más despacio, otra vez, no entiendo." });
       steps.push({ title: "Your first conversation: a coffee near the station", href: "/spanish/es01", note: "Clean Spanish vowels, in a real exchange." });

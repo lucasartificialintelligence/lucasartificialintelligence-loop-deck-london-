@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
+import { ES_TIPS, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -291,7 +291,7 @@ describe("hints & tips: he sido or he estado", () => {
   const all = TIP_BEEN.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes eleventh, with the two-way card, the silent h and the links back", () => {
-    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8", "esh9", "esh10", "esh11"]);
+    expect(ES_TIPS.map((l) => l.id).slice(0, 11)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8", "esh9", "esh10", "esh11"]);
     expect(TIP_BEEN.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "he-sido", "he-estado", "present-perfect", "1-minute-hack"]));
     expect(TIP_BEEN.card?.rows.map((r) => r.say)).toEqual(["He sido", "He estado"]);
     const rules = TIP_BEEN.card!.rules!.join(" ");
@@ -309,5 +309,32 @@ describe("hints & tips: he sido or he estado", () => {
     expect(gradeEs(q("p01"), ["he sido profesora"]).score).toBeGreaterThanOrEqual(85);
     const text = JSON.stringify({ ...TIP_BEEN, tags: [] }).toLowerCase();
     for (const w of ["present perfect", "participle", "auxiliary", "ser vs"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: bueno or bien, malo or mal", () => {
+  const q = (id: string) => TIP_GOOD.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_GOOD.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes twelfth, with the mirror card, buena / mala and the estar note", () => {
+    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8", "esh9", "esh10", "esh11", "esh12"]);
+    expect(TIP_GOOD.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "bueno-bien", "malo-mal", "word-pairs", "1-minute-hack"]));
+    expect(TIP_GOOD.card?.rows.map((r) => r.say)).toEqual(["bueno · malo", "bien · mal"]);
+    const rules = TIP_GOOD.card!.rules!.join(" ");
+    for (const w of ["buena", "never change", "estoy bien"]) expect(rules).toContain(w);
+  });
+
+  it("drills all eight examples and closes with the hook", () => {
+    for (const a of ["El hombre es bueno", "El equipo es bueno", "Ella canta bien", "Hablamos español bien", "El hombre es malo", "El equipo es malo", "Ella canta mal", "Hablamos español mal"]) expect(all).toContain(a);
+    const last = TIP_GOOD.segments[TIP_GOOD.segments.length - 1] as { text: string };
+    expect(last.text).toMatch(/^And if you want to remember it fast/);
+  });
+
+  it("names the classic slip, and stays jargon-free", () => {
+    expect(gradeEs(q("p03"), ["ella canta bueno"]).traps.map((t) => t.tag)).toContain("bueno-bien");
+    expect(gradeEs(q("p05"), ["el hombre es mal"]).traps.map((t) => t.tag)).toContain("bueno-bien");
+    expect(gradeEs(q("p04"), ["hablamos bien español"]).score).toBeGreaterThanOrEqual(85);
+    const text = JSON.stringify({ ...TIP_GOOD, tags: [] }).toLowerCase();
+    for (const w of ["adjective", "adverb", "agreement"]) expect(text).not.toContain(w);
   });
 });

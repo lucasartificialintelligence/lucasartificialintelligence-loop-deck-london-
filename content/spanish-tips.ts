@@ -758,4 +758,54 @@ export const TIP_BEEN: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN];
+/** The twelfth hack: bueno / bien and malo / mal, a mirror. The same four examples on both sides. */
+const bb = (said: string, fix: string) => ({ said, tag: "bueno-bien" as const, fix });
+export const TIP_GOOD: EsLesson = {
+  id: "esh12",
+  module: 0,
+  title: "Bueno or bien, malo or mal, in under 60 seconds",
+  goal: "Good or well, bad or badly: bueno and malo for a person or thing, bien and mal for how something's done.",
+  trains: "bueno / malo for a person or thing, bien / mal for how it's done, buena / mala, estoy bien",
+  minutes: 6,
+  tags: ["beginner", "hints-and-tips", "bueno-bien", "malo-mal", "word-pairs", "1-minute-hack"],
+  card: {
+    title: "The 4-way mirror",
+    rows: [
+      { say: "bueno · malo", means: "good · bad: what a person or thing is like", then: "el hombre es bueno · el equipo es malo" },
+      { say: "bien · mal", means: "well · badly: how something's done", then: "ella canta bien · hablamos español mal" },
+    ],
+    rules: [
+      "Bueno and malo match what they describe: la comida es buena, la cerveza es mala. Bien and mal never change.",
+      "You'll also hear bien and mal with estar, for how someone feels or whether something's right: estoy bien, está mal.",
+    ],
+  },
+  segments: [
+    g("s01", "Good or well, bad or badly. Spanish splits them with one mirror rule."),
+    g("s02", "Bueno and malo describe a person or a thing: what it's like. Bien and mal describe how something is done."),
+    es("s03", "El hombre es bueno. Ella canta bien. El equipo es malo. Hablamos español mal."),
+
+    g("s04", "Good, for a person or thing: bueno."),
+    { id: "p01", kind: "prompt", cue: "The man is good.", answers: ["El hombre es bueno"], think: 3, watch: [bb("hombre es bien", "A person, what he's like: bueno.")] },
+    { id: "p02", kind: "prompt", cue: "The team is good.", answers: ["El equipo es bueno"], think: 3, watch: [bb("equipo es bien", "A thing, what it's like: bueno.")] },
+    g("s05", "Well, for how something's done: bien."),
+    { id: "p03", kind: "prompt", cue: "She sings well.", tip: "She sings: ella canta.", answers: ["Ella canta bien"], think: 3, watch: [bb("canta bueno", "How she sings: bien. Ella canta bien.")] },
+    { id: "p04", kind: "prompt", cue: "We speak Spanish well.", tip: "We speak: hablamos.", answers: ["Hablamos español bien", "Hablamos bien español", "Hablamos bien el español"], think: 4, watch: [bb("espanol bueno", "How we speak: bien.")] },
+
+    g("s06", "Now the mirror: bad. Same rule. Malo for a person or thing; mal for how it's done."),
+    { id: "p05", kind: "prompt", cue: "The man is bad.", answers: ["El hombre es malo"], think: 3, watch: [bb("hombre es mal", "A person, what he's like: malo.")] },
+    { id: "p06", kind: "prompt", cue: "The team is bad.", answers: ["El equipo es malo"], think: 3, watch: [bb("equipo es mal", "A thing, what it's like: malo.")] },
+    { id: "p07", kind: "prompt", cue: "She sings badly.", answers: ["Ella canta mal"], think: 3, watch: [bb("canta malo", "How she sings: mal. Ella canta mal.")] },
+    { id: "p08", kind: "prompt", cue: "We speak Spanish badly.", answers: ["Hablamos español mal", "Hablamos mal español", "Hablamos mal el español"], think: 4, watch: [bb("espanol malo", "How we speak: mal.")] },
+
+    g("s07", "Bueno and malo match what they describe. La comida, la cerveza: buena, mala. Bien and mal never change."),
+    { id: "p09", kind: "prompt", cue: "The food is good.", tip: "La comida.", answers: ["La comida es buena"], think: 3, watch: [bb("comida es bien", "A thing, what it's like: buena.")] },
+    { id: "p10", kind: "prompt", cue: "The beer is bad.", answers: ["La cerveza es mala"], think: 3, watch: [bb("cerveza es mal", "A thing, what it's like: mala.")] },
+
+    g("s08", "One more you'll hear everywhere: with estar, for how you feel or whether something's right. Estoy bien. Está mal."),
+    { id: "p11", kind: "prompt", cue: "I'm fine.", answers: ["Estoy bien"], think: 2, watch: [bb("estoy bueno", "How you feel: estoy bien.")] },
+    { id: "p12", kind: "prompt", cue: "That's wrong.", answers: ["Está mal", "Eso está mal"], think: 2 },
+    g("s09", "And if you want to remember it fast: bueno and malo describe a person or thing; bien and mal describe how an action is done."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD];
