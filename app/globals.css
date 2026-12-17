@@ -692,5 +692,5 @@ body.rp-playing .rp-intro { display: none; }
 }
 /* Phones: Speak / Next stay in reach at the bottom while the examples scroll (17 Dec). */
 @media (max-width: 999px) {
-  .rp-live .rp-actions { position: sticky; bottom: 0; z-index: 3; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--card) 75%, transparent); }
+  .rp-live .rp-turn { position: sticky; bottom: 0; z-index: 3; padding: 14px 0 calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--card) 85%, transparent); }
 }
