@@ -1133,7 +1133,7 @@ export const TIP_OPINION: EsLesson = {
   goal: "Agree or disagree, then start your opinion: para mí, pienso que, en mi opinión. Chain them and you sound fluent straight away.",
   trains: "estoy de acuerdo / no estoy de acuerdo, para mí, pienso que, en mi opinión, chaining reasons",
   minutes: 7,
-  tags: ["beginner", "hints-and-tips", "opinions", "conversation-hacks", "agree-disagree", "1-minute-hack"],
+  tags: ["beginner", "hints-and-tips", "opinions", "giving-opinions", "estoy-de-acuerdo", "conversation-builder", "conversation-hacks", "agree-disagree", "1-minute-hack"],
   card: {
     title: "The 2-step opinion formula",
     rows: [

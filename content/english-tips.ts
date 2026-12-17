@@ -450,13 +450,18 @@ export const ENH20 = T(20, "Give your opinion", "Cómo dar tu opinión", "I agre
   [
     g("s01", "Paso uno: de acuerdo o no. Ojo: I agree, nunca I am agree."),
     P("p01", "Estoy de acuerdo.", ["I agree"], ["schwa"], 2, slip("I am agree.", "Sin am: I agree.")),
-    P("p02", "No estoy de acuerdo.", ["I don't agree", "I disagree"], ["schwa"], 2),
+    P("p02", "No estoy de acuerdo.", ["I don't agree", "I disagree"], ["schwa"], 2, slip("I am not agree.", "Sin am: I don't agree.")),
     g("s02", "Paso dos: tres formas de empezar tu opinión."),
     P("p03", "Para mí…", ["For me"], ["weak-form"], 2),
     P("p04", "Pienso que…", ["I think that", "I think"], ["th"], 2),
     P("p05", "En mi opinión…", ["In my opinion"], ["schwa"], 2),
     local("s03", "Mexico is the best country."),
-    P("p06", "Contesta: de acuerdo; para mí México es el mejor país; la comida es muy rica; y la gente es súper simpática.", ["I agree for me Mexico is the best country I think the food is really good and in my opinion the people are super friendly"], ["th"], 14),
+    g("s05", "Primero, pieza a pieza."),
+    P("p07", "Para mí, México es el mejor país.", ["For me Mexico is the best country"], ["th"], 4, slip("For me Mexico is the better country.", "El mejor: the best.")),
+    P("p08", "Pienso que la comida es muy rica.", ["I think the food is very tasty", "I think that the food is very tasty", "I think the food is really good", "I think the food is delicious"], ["th"], 4),
+    P("p09", "Y en mi opinión, la gente es súper simpática.", ["And in my opinion the people are super kind", "And in my opinion the people are super friendly", "And in my opinion people are really friendly"], ["schwa"], 5, slip("In my opinion the people is super kind.", "People es varias: the people are.")),
+    g("s06", "Ahora todo junto."),
+    P("p06", "Contesta: de acuerdo; para mí México es el mejor país; la comida es muy rica; y la gente es súper simpática.", ["I agree for me Mexico is the best country I think the food is really good and in my opinion the people are super friendly", "I agree for me Mexico is the best country I think that the food is very tasty and in my opinion the people are super kind"], ["th"], 14),
     g("s04", "Agree, y luego for me, I think, in my opinion. " + CLOSE),
   ]);
 

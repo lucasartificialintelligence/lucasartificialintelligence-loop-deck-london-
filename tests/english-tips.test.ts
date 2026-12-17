@@ -193,3 +193,13 @@ describe("module 49: al and a la are both to the (English hack 19 completed)", (
   });
 });
 
+describe("module 50: give your opinion (English hack 20 completed)", () => {
+  it("builds the reply piece by piece in the spec's words and catches I am (not) agree", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh20")!;
+    const ps = l.segments.filter((s): s is PromptSegment => s.kind === "prompt");
+    const ans = ps.flatMap((p) => p.answers.map((a) => a.text));
+    for (const a of ["I agree", "I don't agree", "For me Mexico is the best country", "I think that the food is very tasty", "And in my opinion the people are super kind"]) expect(ans).toContain(a);
+    expect(ps.some((p) => p.mistakes?.some((m) => m.said === "I am not agree."))).toBe(true);
+  });
+});
+
