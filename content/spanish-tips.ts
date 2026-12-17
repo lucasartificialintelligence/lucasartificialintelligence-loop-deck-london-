@@ -92,4 +92,94 @@ export const TIP_PAST: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST];
+/** The second hack: there was, there is, there will be, there would be. Every example is about the same match. */
+export const TIP_HABER: EsLesson = {
+  id: "esh2",
+  module: 0,
+  title: "4 essential words beginners overlook (there is, was, will be, would be)",
+  goal: "Había, hay, habrá, habría: one word each, for one thing or many, all built around a football match.",
+  trains: "había, hay, habrá, habría, the silent h, one word for singular and plural",
+  minutes: 6,
+  tags: ["beginner", "hints-and-tips", "haber", "1-minute-hack", "high-frequency"],
+  card: {
+    title: "The 4-timeline card",
+    rows: [
+      { say: "Había", means: "there was / there were", then: "ah-BEE-ah: stress the bí" },
+      { say: "Hay", means: "there is / there are", then: "said exactly like the English word \"eye\"" },
+      { say: "Habrá", means: "there will be", then: "ah-BRAH: punch the last syllable" },
+      { say: "Habría", means: "there would be", then: "ah-BREE-ah: stress the brí" },
+    ],
+    rules: [
+      "One word for one thing or many: hay un partido, hay dos partidos. Unlike there is and there are, these never change.",
+      "The h is always silent: había is \"ah-BEE-ah\", never \"ha-BEE-ah\".",
+    ],
+  },
+  segments: [
+    g("s01", "Four little words you'll hear all the time, and they're easier than they look. Había, hay, habrá, habría: there was, there is, there will be, there would be."),
+    g("s02", "Two rules. They never change, for one thing or for many. And the h is always silent."),
+    es("s03", "Había. Hay. Habrá. Habría."),
+
+    g("s04", "The past: había, there was or there were. Stress the middle: ah-BEE-ah."),
+    es("s05", "Ayer había mucha gente en el partido."),
+    { id: "p01", kind: "prompt", cue: "There was. Or there were.", answers: ["Había"], think: 3 },
+    { id: "p02", kind: "prompt", cue: "Yesterday there were lots of people at the match.", tip: "Lots of people: mucha gente. The match: el partido.", answers: ["Ayer había mucha gente en el partido"], think: 5 },
+
+    g("s06", "Now: hay, there is or there are. Say it exactly like the English word eye."),
+    es("s07", "Hoy hay otro partido."),
+    { id: "p03", kind: "prompt", cue: "There is. Or there are.", answers: ["Hay"], think: 3 },
+    { id: "p04", kind: "prompt", cue: "Today there's another match.", tip: "Another match: otro partido.", answers: ["Hoy hay otro partido"], think: 4 },
+    {
+      id: "p05",
+      kind: "prompt",
+      cue: "Today there are two matches.",
+      tip: "Still hay. Two matches: dos partidos.",
+      answers: ["Hoy hay dos partidos"],
+      think: 4,
+      watch: [{ said: "hoy son dos partidos", tag: "never-changes", fix: "For there are, still hay: hoy hay dos partidos." }],
+    },
+
+    g("s08", "The future: habrá, there will be. Punch the end: ah-BRAH."),
+    es("s09", "Mañana habrá un partido importante."),
+    { id: "p06", kind: "prompt", cue: "There will be.", answers: ["Habrá"], think: 3 },
+    { id: "p07", kind: "prompt", cue: "Tomorrow there'll be an important match.", tip: "Important: importante, after the word.", answers: ["Mañana habrá un partido importante"], think: 5 },
+
+    g("s10", "And what could happen: habría, there would be. Stress the brí: ah-BREE-ah."),
+    es("s11", "Habría más gente si las entradas fueran gratis."),
+    { id: "p08", kind: "prompt", cue: "There would be.", answers: ["Habría"], think: 3 },
+    {
+      id: "p09",
+      kind: "prompt",
+      cue: "There would be more people if the tickets were free.",
+      tip: "If the tickets were free: si las entradas fueran gratis. Learn it as one chunk.",
+      answers: ["Habría más gente si las entradas fueran gratis"],
+      think: 6,
+    },
+
+    g("s12", "Now the rule that catches everyone: they never change for many things."),
+    {
+      id: "p10",
+      kind: "prompt",
+      cue: "There were lots of fans.",
+      tip: "Fans: aficionados. Still había, never habían.",
+      answers: ["Había muchos aficionados"],
+      think: 4,
+      watch: [{ said: "habian", tag: "never-changes", fix: "Había never changes: había muchos aficionados." }],
+    },
+    {
+      id: "p11",
+      kind: "prompt",
+      cue: "There will be lots of goals.",
+      tip: "Goals: goles. Still habrá.",
+      answers: ["Habrá muchos goles"],
+      think: 4,
+      watch: [{ said: "habran", tag: "never-changes", fix: "Habrá never changes: habrá muchos goles." }],
+    },
+
+    g("s13", "Last, a handy check-in after you explain something."),
+    es("s14", "¿Entendiste?"),
+    { id: "p12", kind: "prompt", cue: "Did you understand?", tip: "In Spain you'll also hear ¿lo has entendido?", answers: ["¿Entendiste?", "¿Lo entendiste?", "¿Lo has entendido?", "¿Has entendido?"], think: 3 },
+    g("s15", "That's the set: había, hay, habrá, habría. One word each, for one thing or many, and a silent h."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER];

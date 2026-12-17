@@ -25,8 +25,11 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
   const i = ES_LESSONS.indexOf(l);
   // After the foundation's last step, the bridge to real speech; after the bridge, the first scene.
   const tip = ES_TIPS.includes(l);
+  const tipNext = tip ? ES_TIPS[ES_TIPS.indexOf(l) + 1] : undefined;
   const next = tip
-    ? { href: "/spanish#foundation", title: "Back to the foundation" }
+    ? tipNext
+      ? { href: `/spanish/${tipNext.id}`, title: tipNext.title }
+      : { href: "/spanish#foundation", title: "Back to the foundation" }
     : after
     ? { href: after.href, title: after.title }
     : step

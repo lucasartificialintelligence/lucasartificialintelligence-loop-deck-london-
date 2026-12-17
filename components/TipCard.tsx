@@ -22,6 +22,13 @@ export default function TipCard({ card }: { card: EsCard }) {
           ))}
         </p>
       )}
+      {card.rules && (
+        <ul className="tiprules">
+          {card.rules.map((r) => (
+            <li key={r}>{r}</li>
+          ))}
+        </ul>
+      )}
       {card.note && <p className="note">{card.note}</p>}
     </section>
   );

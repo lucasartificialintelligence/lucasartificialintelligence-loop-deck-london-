@@ -61,6 +61,7 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       for (const f of FOUNDATION.es) steps.push({ title: f.title, href: f.href, note: f.note });
       // Hints & tips (17 Dec): a quick hack after the foundation, for talking about the past straight away.
       steps.push({ title: "Hints & tips: speak in the past in 1 minute", href: "/spanish/esh1", note: "Fui a, estaba, iba a: three chunks, no verb endings." });
+      steps.push({ title: "Hints & tips: 4 words beginners overlook", href: "/spanish/esh2", note: "Había, hay, habrá, habría: one word for one or many." });
     } else if (p.level === "intermediate") {
       steps.push({ title: "Replies and repair phrases", href: "/spanish/esf7", note: "A quick warm-up: más despacio, otra vez, no entiendo." });
       steps.push({ title: "Your first conversation: a coffee near the station", href: "/spanish/es01", note: "Clean Spanish vowels, in a real exchange." });

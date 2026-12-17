@@ -199,3 +199,4 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .tipmeans { color: var(--soft); }
 .tipthen { display: block; font-size: 15px; }
 .tiprule { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0; }
+.tiprules { margin: 6px 0; padding-left: 20px; }
