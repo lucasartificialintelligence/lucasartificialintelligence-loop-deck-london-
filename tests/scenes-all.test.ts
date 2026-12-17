@@ -213,3 +213,24 @@ describe("beyond drills (17 Dec): curveball tones, clutch phrases, repairs", () 
     expect(readFileSync("app/spanish/page.tsx", "utf8")).toContain('href="/frases?c=es"');
   });
 });
+
+describe("one-page hack maps (17 Dec)", () => {
+  it("every hack on both tracks has a map with phrases, how it works, a check, and its own scene's dialogue", async () => {
+    const { hackMap } = await import("../lib/hackmap");
+    let withOjo = 0;
+    for (const l of [...EN_TIPS, ...ES_TIPS]) {
+      const m = hackMap(l.id)!;
+      expect(m, l.id).toBeTruthy();
+      expect(m.phrases.length, l.id).toBeGreaterThanOrEqual(2);
+      expect(m.check.length, l.id).toBe(3);
+      expect(m.check.every((c) => c.cue && c.answer), l.id).toBe(true);
+      expect(m.dialogue.length, l.id).toBe(4);
+      expect(m.how.length, l.id).toBeGreaterThan(0);
+      expect(m.ui).toBe(l.id.startsWith("enh") ? "es" : "en");
+      if (m.ojo.length) withOjo++;
+    }
+    expect(withOjo).toBeGreaterThan(60);
+    const lesson = readFileSync("app/spanish/[id]/page.tsx", "utf8");
+    expect(lesson).toContain("/mapa/${l.id}");
+  });
+});

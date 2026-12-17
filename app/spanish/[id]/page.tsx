@@ -84,6 +84,9 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
       {l.recap && <PocketRecap recap={l.recap} ui="en" />}
       {sceneFor(l.id) && <NextCard href={`/roleplay/${sceneFor(l.id)!.id}`} label="Optional · 🎬 scene" title={`Practise it in a scene: ${sceneFor(l.id)!.title.replace(/^In scene: /, "")}`} icon="🎬" color="#f472b6" />}
       <p className="resumen-links">
+        <a className="btn ghost" href={`/mapa/${l.id}`}>
+          🗺️ One-page map
+        </a>
         <a className="btn ghost" href={`/resumen/${l.id}`}>
           📄 My summary
         </a>

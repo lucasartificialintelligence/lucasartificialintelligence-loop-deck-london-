@@ -61,6 +61,9 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
       {l.recap && <PocketRecap recap={l.recap} ui="es" />}
       {sceneFor(l.id) && <NextCard href={`/roleplay/${sceneFor(l.id)!.id}`} label="Opcional · 🎬 escena" title={`Practícalo en escena: ${sceneFor(l.id)!.title.replace(/^En escena: /, "")}`} icon="🎬" color="#f472b6" />}
       <p className="resumen-links">
+        <a className="btn ghost" href={`/mapa/${l.id}`}>
+          🗺️ Mapa de una página
+        </a>
         <a className="btn ghost" href={`/resumen/${l.id}`}>
           📄 Mi resumen
         </a>

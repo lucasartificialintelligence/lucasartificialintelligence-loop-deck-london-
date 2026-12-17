@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/calentamiento` },
     { url: `${base}/calentamiento?c=es` },
     { url: `${base}/spanish/trayecto` },
+    ...EXTENSIONS.map((r) => ({ url: `${base}/mapa/${r.hack}` })),
     ...[...ROLEPLAYS, ...EXTENSIONS].map((r) => ({ url: `${base}/roleplay/${r.id}` })),
     { url: `${base}/como-puntuamos` },
     { url: `${base}/privacidad` },

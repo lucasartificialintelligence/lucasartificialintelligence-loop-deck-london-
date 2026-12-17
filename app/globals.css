@@ -753,3 +753,48 @@ body.rp-playing .rp-intro { display: none; }
 .clutch li { display: flex; gap: 6px; align-items: stretch; }
 .clutch li .rp-idea { flex: 1; display: grid; gap: 2px; text-align: left; }
 .clutch-from { font-size: 11px; color: var(--soft); opacity: .8; }
+
+/* One-page hack maps (17 Dec): our own mind-map layout, the hack in the middle and six branches around it. */
+main:has(.hmap) { max-width: 1100px; }
+.hmap-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.hmap-sheet { border-radius: 24px; padding: 18px; border: 2px solid color-mix(in srgb, var(--c) 55%, var(--line)); background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--c) 14%, var(--card)), var(--card) 70%); }
+.hmap-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); margin-bottom: 12px; }
+.hmap-grid { display: grid; gap: 12px; }
+.hmap-hub { order: -1; text-align: center; padding: 18px; border-radius: 50% / 40%; border: 3px solid var(--c); background: color-mix(in srgb, var(--c) 16%, var(--card)); display: grid; gap: 6px; justify-items: center; }
+.hmap-hub h1 { margin: 0; font-size: 20px; line-height: 1.2; }
+.hmap-hub p { margin: 0; font-size: 13px; color: var(--soft); }
+.hmap-icon { font-size: 34px; }
+.hmap-node { padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--ink) 5%, var(--card)); border: 1px solid color-mix(in srgb, var(--c) 35%, var(--line)); border-top: 4px solid var(--c); }
+.hmap-node h2 { margin: 0 0 8px; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+.hmap-node h2 i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--c); color: #111; }
+.hmap-node ul, .hmap-node ol { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; }
+.hmap-node.ojo { border-top-color: #f87171; }
+.hmap-node.ojo ul { list-style: none; padding: 0; }
+.hmap-node.ojo li { display: grid; gap: 1px; }
+.hmap-node.ojo s { color: #fca5a5; }
+.hmap-node.ojo span { color: #86efac; }
+.hmap-dialogue { list-style: none; padding: 0 !important; }
+.hmap-dialogue li { display: grid; padding: 6px 10px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.hmap-dialogue li.me { margin-left: 18%; background: color-mix(in srgb, var(--c) 20%, transparent); }
+.hmap-dialogue small { font-size: 10px; text-transform: uppercase; color: var(--soft); font-weight: 800; }
+.hmap-dialogue span { font-size: 12px; color: var(--soft); }
+.hmap-node details summary { cursor: pointer; font-size: 12px; color: var(--soft); }
+@media (min-width: 900px) {
+  .hmap-grid { grid-template-columns: 1fr 1.1fr 1fr; grid-template-areas: "a b c" "d hub e" "f hub g"; }
+  .hmap-grid .n1 { grid-area: a; } .hmap-grid .n2 { grid-area: c; } .hmap-grid .n3 { grid-area: d; }
+  .hmap-grid .n4 { grid-area: e; } .hmap-grid .n5 { grid-area: f; } .hmap-grid .n6 { grid-area: g; }
+  .hmap-hub { grid-area: hub; align-self: center; min-height: 220px; align-content: center; }
+  .hmap-grid::before { content: ""; grid-area: b; }
+}
+@media print {
+  .noprint, header.top, nav { display: none !important; }
+  body { background: #fff !important; color: #111 !important; }
+  .hmap-sheet { background: #fff; border-color: #999; }
+  .hmap-node, .hmap-hub { background: #fff; color: #111; break-inside: avoid; }
+  .hmap-node details > *:not(summary) { display: block; }
+  .hmap-node details summary { display: none; }
+  .hmap-grid { grid-template-columns: 1fr 1.1fr 1fr; grid-template-areas: "a b c" "d hub e" "f hub g"; }
+  .hmap-grid .n1 { grid-area: a; } .hmap-grid .n2 { grid-area: c; } .hmap-grid .n3 { grid-area: d; }
+  .hmap-grid .n4 { grid-area: e; } .hmap-grid .n5 { grid-area: f; } .hmap-grid .n6 { grid-area: g; }
+  .hmap-hub { grid-area: hub; }
+}
