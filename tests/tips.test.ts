@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_BEST, TIP_COMMANDS, TIP_HABER, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
+import { ES_TIPS, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_HABER, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -183,7 +183,7 @@ describe("hints & tips: quick commands", () => {
   const all = TIP_COMMANDS.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes seventh, with the quick-swap card, por favor and the honest caveat", () => {
-    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7"]);
+    expect(ES_TIPS.map((l) => l.id).slice(0, 7)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7"]);
     expect(TIP_COMMANDS.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "commands", "verbs", "30-second-hack"]));
     expect(TIP_COMMANDS.card?.rows.map((r) => r.say)).toEqual(["-ar → -a", "-er / -ir → -e"]);
     const rules = TIP_COMMANDS.card!.rules!.join(" ");
@@ -201,5 +201,32 @@ describe("hints & tips: quick commands", () => {
     expect(gradeEs(q("p05"), ["abre la puerta"]).score).toBeGreaterThanOrEqual(85);
     const text = JSON.stringify({ ...TIP_COMMANDS, tags: [] }).toLowerCase();
     for (const w of ["imperative", "infinitive", "affirmative", "tú form", "verb"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: the la cosa hack", () => {
+  const q = (id: string) => TIP_COSA.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_COSA.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes eighth, with the two templates, the -a note and the para link", () => {
+    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8"]);
+    expect(TIP_COSA.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "speaking-hack", "vocabulary-shortcut", "cosa", "1-minute-hack"]));
+    expect(TIP_COSA.card?.rows.map((r) => r.say)).toEqual(["la cosa + what it's like", "la cosa para + action word"]);
+    const rules = TIP_COSA.card!.rules!.join(" ");
+    for (const w of ["las cosas", "blanca y negra", "para or por"]) expect(rules).toContain(w);
+  });
+
+  it("describes tree, cow, fork and straw, then new words, and closes with the hook", () => {
+    for (const a of ["La cosa grande en el bosque", "La cosa blanca y negra con leche", "La cosa para comer", "La cosa para beber", "La cosa para abrir la puerta", "La cosa para escribir"]) expect(all).toContain(a);
+    const last = TIP_COSA.segments[TIP_COSA.segments.length - 1] as { text: string };
+    expect(last.text).toMatch(/Learn the word cosa and never get stuck mid-sentence again/);
+  });
+
+  it("catches el cosa and a describing word left in -o", () => {
+    expect(gradeEs(q("p03"), ["el cosa para comer"]).traps.map((t) => t.tag)).toContain("el-la-lo");
+    expect(gradeEs(q("p02"), ["la cosa blanco y negro con leche"]).traps.map((t) => t.tag)).toContain("gender");
+    expect(gradeEs(q("p03"), ["la cosa para comer"]).score).toBeGreaterThanOrEqual(85);
+    const text = JSON.stringify({ ...TIP_COSA, tags: [] }).toLowerCase();
+    for (const w of ["circumlocution", "noun", "infinitive", "adjective"]) expect(text).not.toContain(w);
   });
 });

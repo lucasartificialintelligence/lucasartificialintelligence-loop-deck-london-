@@ -524,4 +524,51 @@ export const TIP_COMMANDS: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS];
+/** The eighth hack: la cosa for any word you're missing. Describe it, or say what it's for. */
+const laCosa = { said: "el cosa", tag: "el-la-lo" as const, fix: "Cosa ends in -a, so it's always la cosa." };
+export const TIP_COSA: EsLesson = {
+  id: "esh8",
+  module: 0,
+  title: "Never get stuck on a missing word (the la cosa hack)",
+  goal: "Forgot the word, or never knew it? Say la cosa, the thing, and describe it, or say what it's for.",
+  trains: "la cosa + what it looks like or where it is, la cosa para + action word",
+  minutes: 6,
+  tags: ["beginner", "hints-and-tips", "speaking-hack", "vocabulary-shortcut", "cosa", "1-minute-hack"],
+  card: {
+    title: "Work smart, not hard: la cosa",
+    lead: "You don't need thousands of words before you speak. When one's missing, say la cosa, the thing, and keep going:",
+    rows: [
+      { say: "la cosa + what it's like", means: "describe how it looks or where it is", then: "la cosa grande en el bosque (a tree)" },
+      { say: "la cosa para + action word", means: "say what it's for", then: "la cosa para comer (a fork) · la cosa para beber (a straw)" },
+    ],
+    rules: [
+      "Cosa ends in -a, so it's always la cosa, and las cosas for more than one. Describing words that end in -o switch to -a: blanca y negra. Ones ending in -e stay: grande.",
+      "La cosa para uses para from the para or por hack, with the action word unchanged: comer, beber.",
+    ],
+  },
+  segments: [
+    g("s01", "Here's a hack so you never freeze mid-sentence. When you don't know a word, say la cosa, the thing, and describe it."),
+    g("s02", "Two ways. Say what it looks like or where it is. Or say what it's for: la cosa para, then an action word."),
+    es("s03", "La cosa grande en el bosque. La cosa para comer."),
+
+    g("s04", "Way one: what it looks like, or where it is. You've forgotten tree. Big thing: cosa grande. In the forest: en el bosque."),
+    { id: "p01", kind: "prompt", cue: "You've forgotten tree. Say: the big thing in the forest.", answers: ["La cosa grande en el bosque"], think: 5, watch: [laCosa] },
+    g("s05", "Forgotten cow? White and black: blanca y negra, with -a, because it's la cosa. With milk: con leche."),
+    { id: "p02", kind: "prompt", cue: "You've forgotten cow. Say: the white and black thing with milk.", answers: ["La cosa blanca y negra con leche"], think: 6, watch: [laCosa] },
+
+    g("s06", "Way two: what it's for. La cosa para, then the action word as it is. That's para from the para hack."),
+    { id: "p03", kind: "prompt", cue: "You've forgotten fork. Say: the thing for eating.", answers: ["La cosa para comer"], think: 4, watch: [laCosa, { said: "cosa por comer", tag: "para-por", fix: "What it's for: para. La cosa para comer." }] },
+    { id: "p04", kind: "prompt", cue: "You've forgotten straw. Say: the thing for drinking.", answers: ["La cosa para beber"], think: 4, watch: [laCosa, { said: "cosa por beber", tag: "para-por", fix: "What it's for: para. La cosa para beber." }] },
+
+    g("s07", "Now new ones. You don't know the word: use la cosa."),
+    { id: "p05", kind: "prompt", cue: "A key. The thing for opening the door.", answers: ["La cosa para abrir la puerta"], think: 5, watch: [laCosa] },
+    { id: "p06", kind: "prompt", cue: "A pen. The thing for writing.", answers: ["La cosa para escribir"], think: 4, watch: [laCosa] },
+    { id: "p07", kind: "prompt", cue: "Lots of things for eating.", tip: "More than one: las cosas.", answers: ["Las cosas para comer", "Muchas cosas para comer"], think: 4 },
+    { id: "p08", kind: "prompt", cue: "A sun. The big yellow thing in the sky.", tip: "Yellow: amarilla, with -a. The sky: el cielo.", answers: ["La cosa grande y amarilla en el cielo", "La cosa amarilla grande en el cielo"], think: 6, watch: [laCosa] },
+    g("s08", "And with the quick commands hack: look at the thing for drinking. Mira, la cosa para beber."),
+    { id: "p09", kind: "prompt", cue: "Look, the thing for drinking!", answers: ["Mira, la cosa para beber"], think: 4 },
+    g("s09", "That's the hack. Learn the word cosa and never get stuck mid-sentence again."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA];
