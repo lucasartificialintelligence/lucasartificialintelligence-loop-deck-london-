@@ -154,3 +154,12 @@ describe("module 44: eres and estás are both you're (English hack 14 completed)
   });
 });
 
+describe("module 45: drop myself (English hack 15 completed)", () => {
+  it("has I shaved, they bathed, the myself-for-emphasis exception and a gap round", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh15")!;
+    const ans = l.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["I shaved", "They bathed", "I did it myself"]) expect(ans).toContain(a);
+    expect(new Set(l.segments.map((s) => s.id)).size).toBe(l.segments.length);
+  });
+});
+

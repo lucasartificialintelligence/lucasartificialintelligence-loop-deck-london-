@@ -344,7 +344,10 @@ export const ENH14 = T(14, "You are", "Eres y estás: you're", "Una sola forma: 
   ]);
 
 export const ENH15 = T(15, "Drop myself", "Me, te, se: quítalos en inglés", "Me afeité: I shaved. Me desperté: I woke up. Sin myself.", 5,
-  { title: "Sin myself", rows: [{ say: "I shaved · I woke up · they showered", means: "me afeité · me desperté · se ducharon" }], rules: ["Para la rutina diaria, el inglés no dice myself: I got up, I had a shower.", "Me llamo Ana no es I call myself Ana: my name's Ana."] },
+  { title: "Sin myself", rows: [
+    { say: "I shaved · I woke up · they bathed", means: "me afeité · me desperté · se bañaron" },
+    { say: "myself · yourself · himself · herself · ourselves · themselves", means: "solo para recalcar: lo hice yo mismo", then: "I did it myself" },
+  ], rules: ["Para la rutina diaria, el inglés no dice myself: I got up, I had a shower.", "Me llamo Ana no es I call myself Ana: my name's Ana."] },
   [
     g("s01", "Al revés que en español: para la rutina, el inglés no dice myself."),
     P("p01", "Me afeité.", ["I shaved"], ["final-consonant"], 2, slip("I shaved myself.", "Para la rutina, sin myself: I shaved.")),
@@ -352,7 +355,15 @@ export const ENH15 = T(15, "Drop myself", "Me, te, se: quítalos en inglés", "M
     P("p03", "Me levanté.", ["I got up"], ["glottal-t"], 2),
     P("p04", "Se ducharon.", ["They showered", "They had a shower"], ["th"], 3),
     P("p05", "Me llamo Ana.", ["My name's Ana", "My name is Ana", "I'm Ana"], ["linking"], 3, slip("I call myself Ana.", "Me llamo: my name's.")),
-    g("s02", "Rutina sin myself. " + CLOSE),
+    P("p06", "Se bañaron.", ["They bathed", "They had a bath", "They took a bath"], ["th"], 3, slip("They bathed themselves.", "Para la rutina, sin themselves: they bathed.")),
+    g("s03", "¿Y cuándo sí? Solo para recalcar que nadie te ayudó: lo hice yo mismo."),
+    P("p07", "Lo hice yo mismo.", ["I did it myself"], ["linking"], 3),
+    P("p08", "Lo hicieron ellos mismos.", ["They did it themselves"], ["th"], 3),
+    g("s04", "Rellena el hueco, sin myself. Di la frase entera."),
+    P("p09", "I, hueco. Me afeité.", ["I shaved"], ["final-consonant"], 2),
+    P("p10", "They, hueco. Se bañaron.", ["They bathed", "They had a bath"], ["th"], 2),
+    P("p11", "I, hueco, at seven. Me desperté a las siete.", ["I woke up at seven"], ["linking"], 3),
+    g("s02", "Rutina sin myself; myself solo para recalcar. " + CLOSE),
   ]);
 
 export const ENH16 = T(16, "Do, does, did", "Preguntas: do, does, did", "En inglés no basta con subir la voz: do, does o did delante, o da la vuelta: can I?", 6,

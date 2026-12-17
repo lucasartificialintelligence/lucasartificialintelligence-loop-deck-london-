@@ -921,7 +921,7 @@ export const TIP_SELF: EsLesson = {
   goal: "I shaved, they bathed: when something could be done to you or to someone else, Spanish adds a small word in front to say it was to yourself.",
   trains: "me, te, se, nos before the doing word; me afeité, se bañaron; se for him, her and them",
   minutes: 6,
-  tags: ["beginner", "hints-and-tips", "reflexive-verbs", "me-te-se-nos", "1-minute-hack"],
+  tags: ["beginner", "hints-and-tips", "reflexive-verbs", "me-te-se-nos", "me-te-se-nos-se", "1-minute-hack"],
   card: {
     title: "To yourself, or to someone else?",
     lead: "In English, I shaved means myself. In Spanish, afeité on its own makes people ask: who did you shave? So add a small word in front:",
@@ -957,6 +957,10 @@ export const TIP_SELF: EsLesson = {
     g("s07", "Last: which little word? Listen to who did it."),
     { id: "p08", kind: "prompt", cue: "I shaved this morning.", tip: "This morning: esta mañana.", answers: ["Me afeité esta mañana", "Esta mañana me afeité"], think: 4 },
     { id: "p09", kind: "prompt", cue: "They bathed in the sea.", tip: "In the sea: en el mar.", answers: ["Se bañaron en el mar"], think: 4 },
+    g("s09", "Fill the gap: who got shaved, who got bathed? Say the whole sentence."),
+    { id: "p10", kind: "prompt", cue: "Gap, afeité. I shaved, myself.", answers: ["Me afeité"], think: 3 },
+    { id: "p11", kind: "prompt", cue: "Gap, bañaron. They bathed, themselves.", answers: ["Se bañaron"], think: 3 },
+    { id: "p12", kind: "prompt", cue: "Gap, bañamos. We bathed, ourselves.", answers: ["Nos bañamos"], think: 3 },
     g("s08", "That's it: me, te, se, nos, right in front, whenever you did it to yourself."),
   ],
 };
