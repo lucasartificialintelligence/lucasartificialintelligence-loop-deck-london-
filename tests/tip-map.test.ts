@@ -81,3 +81,16 @@ describe("the tip card, redesigned (17 Dec)", () => {
   });
 });
 
+describe("before an activity, and calmer voices (17 Dec)", () => {
+  it("explains what you'll achieve on every lesson page", () => {
+    for (const f of ["app/lesson/[id]/page.tsx", "app/spanish/[id]/page.tsx"]) expect(readFileSync(f, "utf8"), f).toContain("<LessonPlan ");
+    expect(readFileSync("components/LessonPlan.tsx", "utf8")).toContain("Lo que vas a conseguir");
+  });
+  it("slows every device voice, keeps natural pitch, and puts Google's UK male last", () => {
+    const a = readFileSync("lib/audio.ts", "utf8");
+    expect(a).toContain("export const CALM = 0.85;");
+    expect(a).toContain("u.pitch = 1;");
+    expect(a).toMatch(/Google UK English Male\/i\.test\(x\.name\) \? 4/);
+  });
+});
+

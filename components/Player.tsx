@@ -1310,6 +1310,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         <label>
           Velocidad
           <select value={s.speed} onChange={(e) => update({ speed: Number(e.target.value) as Settings["speed"] })}>
+            <option value={0.7}>0.7× muy despacio</option>
             <option value={0.85}>0.85× despacio</option>
             <option value={1}>1× natural</option>
             <option value={1.15}>1.15× calle</option>

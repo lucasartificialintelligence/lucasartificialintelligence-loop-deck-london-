@@ -7,6 +7,7 @@ import { ES_SPEECH } from "@/content/spanish-conversations";
 import { ES_TIPS } from "@/content/spanish-tips";
 import TipCard from "@/components/TipCard";
 import LessonHero, { NextCard } from "@/components/LessonHero";
+import LessonPlan from "@/components/LessonPlan";
 import { tipLook } from "@/lib/tip-look";
 
 export function generateStaticParams() {
@@ -54,6 +55,7 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
         icon={look?.icon ?? (step ? "🧱" : "💬")}
         color={look?.color}
       />
+      <LessonPlan ui="en" goal={l.goal} prompts={l.segments.filter((x) => x.kind === "prompt").length} minutes={l.minutes} hasCard={!!l.card} />
       <div className={`lessonlayout${l.card ? "" : " solo"}`} style={look ? { ["--c" as string]: look.color } : undefined}>
         {l.card && (
           <div className="lessonlearn">

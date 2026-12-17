@@ -6,7 +6,7 @@ import type { Bed } from "./audio";
 export type Settings = {
   flavour: Flavour;
   pause: "short" | "normal" | "long";
-  speed: 0.85 | 1 | 1.15;
+  speed: 0.7 | 0.85 | 1 | 1.15;
   bed: Bed;
   autoListen: boolean;
   showText: boolean;

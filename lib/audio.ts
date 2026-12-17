@@ -117,7 +117,9 @@ export function pickVoice(lang: Lang, who: Voice, flavour: Flavour): SpeechSynth
   // so uninviting": some computers list Eddy, Rocko or Grandpa first, and the guide was getting one of them).
   const gb = all.filter((x) => /^en[-_]GB/i.test(x.lang) && !NOVELTY.test(x.name));
   const pool0 = gb.length ? gb : all.filter((x) => /^en/i.test(x.lang) && !NOVELTY.test(x.name));
-  const rank = (x: SpeechSynthesisVoice) => (NATURAL.test(x.name) ? 0 : CLEAR_EN.test(x.name) ? 1 : 2);
+  // Natural first; then the clear named voices; Google's UK male (very robotic, the owner, 17 Dec: "they sound very
+  // computerised, especially the man") last of all.
+  const rank = (x: SpeechSynthesisVoice) => (NATURAL.test(x.name) ? 0 : /Google UK English Male/i.test(x.name) ? 4 : /Google/i.test(x.name) ? 2 : CLEAR_EN.test(x.name) ? 1 : 3);
   const pool = [...pool0].sort((a, b) => rank(a) - rank(b));
   const i = who === "guide" ? 0 : who === "a" ? 1 : who === "b" ? 2 : 3;
   return pool[i % Math.max(1, pool.length)] || null;
@@ -145,6 +147,9 @@ export function onMic(f: MicListener): () => void {
 }
 export const emitMic = (level: number) => micListeners.forEach((f) => f(level));
 
+/** How much slower than the device's normal speed every spoken line is (see speak). */
+export const CALM = 0.85;
+
 /** Speak a line with the device's voice. Resolves when it has finished. */
 export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flavour; rate: number; signal: AbortSignal }): Promise<void> {
   return new Promise((res, rej) => {
@@ -153,10 +158,13 @@ export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flav
     const v = pickVoice(o.lang, o.voice, o.flavour);
     if (v) u.voice = v;
     u.lang = v?.lang || (o.lang === "es" ? "es-419" : "en-GB");
-    u.rate = o.rate * (o.voice === "b" ? 0.95 : 1);
+    // Calmer for learners (the owner, 17 Dec: "the voices are way too fast"): a device voice's normal speed is quick for
+    // someone learning, so every line is 15% slower than the speed chosen. Recorded stems keep their own pace.
+    u.rate = Math.max(0.5, o.rate * CALM * (o.voice === "b" ? 0.95 : 1));
     u.volume = vol.voice;
-    // Spanish voices at their natural pitch: raised, they sound thinner and quieter.
-    u.pitch = o.lang === "es" ? 1 : o.voice === "a" ? 1.1 : o.voice === "b" ? 0.95 : o.voice === "local" ? 0.9 : 1;
+    // Every voice at its natural pitch: shifted up or down, device voices sound thin and robotic (17 Dec: "they sound
+    // very computerised, especially the man"). The speakers are told apart by picking different voices instead.
+    u.pitch = 1;
     u.onstart = () => emitVoice(0.7, o.voice);
     u.onboundary = (e) => emitVoice(1, o.voice, visemesOf(wordAt(text, e.charIndex)));
     u.onend = () => (emitVoice(0, null), res());

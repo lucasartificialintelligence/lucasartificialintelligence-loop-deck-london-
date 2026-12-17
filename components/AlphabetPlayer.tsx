@@ -372,6 +372,7 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
           {t.speed}
           <select value={rate} onChange={(e) => setRate(Number(e.target.value))}>
             <option value={0.7}>0.7×</option>
+            <option value={0.7}>0.7×</option>
             <option value={0.85}>0.85×</option>
             <option value={1}>1×</option>
           </select>

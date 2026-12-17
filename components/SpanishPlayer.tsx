@@ -218,6 +218,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
         <label className="note">
           Speed{" "}
           <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
+            <option value={0.7}>0.7× slow</option>
             <option value={0.85}>0.85×</option>
             <option value={1}>1×</option>
             <option value={1.15}>1.15×</option>

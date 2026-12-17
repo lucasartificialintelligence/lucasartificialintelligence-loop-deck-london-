@@ -4,6 +4,7 @@ import Player from "@/components/Player";
 import TipCard from "@/components/TipCard";
 import { EN_TIPS } from "@/content/english-tips";
 import LessonHero, { NextCard } from "@/components/LessonHero";
+import LessonPlan from "@/components/LessonPlan";
 import { tipLook } from "@/lib/tip-look";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
         icon={look?.icon}
         color={look?.color}
       />
+      <LessonPlan ui="es" goal={l.goalEs ?? l.title} prompts={l.segments.filter((x) => x.kind === "prompt").length} minutes={l.minutes} hasCard={!!l.card} />
       <div className={`lessonlayout${l.card ? "" : " solo"}`} style={look ? { ["--c" as string]: look.color } : undefined}>
         {l.card && (
           <div className="lessonlearn">
