@@ -405,4 +405,75 @@ export const TIP_PAIRS: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS];
+/** The sixth hack: para by default, por for how long and how much. */
+const pp = (said: string, fix: string) => ({ said, tag: "para-por" as const, fix });
+export const TIP_PARA: EsLesson = {
+  id: "esh6",
+  module: 0,
+  title: "Para or por in under 1 minute (\"for\")",
+  goal: "Both mean for. Use para by default; use por for how long something lasted and for how much it cost.",
+  trains: "para by default, por for time spent and for prices",
+  minutes: 6,
+  tags: ["beginner", "hints-and-tips", "para-vs-por", "prepositions", "1-minute-hack"],
+  card: {
+    title: "The quick-decision rule",
+    lead: "Want to say \"for\"? When in doubt, para. Switch to por for just two things:",
+    rows: [
+      { say: "para", means: "the default", then: "una mesa para dos · es para mi padre · es para mi amigo" },
+      { say: "por", means: "how long: time spent", then: "caminé por dos horas" },
+      { say: "por", means: "how much: a price", then: "compré la cerveza por tres euros" },
+    ],
+    rules: [
+      "There are more uses of por later on, but this gets you speaking right now. ¡Vamos!",
+      "Time spent links to tiempo from the last hack: how much time, so por.",
+      "In Spain people often drop it for time: caminé dos horas is fine too.",
+    ],
+  },
+  segments: [
+    g("s01", "Para and por can both mean for. Here's all you need today: para by default. Por for two things only: how long, and how much."),
+    es("s02", "Una mesa para dos. Caminé por dos horas. Compré la cerveza por tres euros."),
+
+    g("s03", "Para first, your default. A table for two. It's for my father. It's for my friend."),
+    { id: "p01", kind: "prompt", cue: "A table for two.", answers: ["Una mesa para dos"], think: 3, watch: [pp("mesa por dos", "A table for two people: para. Una mesa para dos.")] },
+    { id: "p02", kind: "prompt", cue: "It's for my father.", tip: "My father: mi padre.", answers: ["Es para mi padre"], think: 3, watch: [pp("es por mi padre", "A gift or thing for someone: para. Es para mi padre.")] },
+    { id: "p03", kind: "prompt", cue: "It's for my friend.", answers: ["Es para mi amigo", "Es para mi amiga"], think: 3, watch: [pp("es por mi amig", "For someone: para. Es para mi amigo.")] },
+
+    g("s04", "Por for how long. I walked: caminé. Learn it as a chunk."),
+    {
+      id: "p04",
+      kind: "prompt",
+      cue: "I walked for two hours.",
+      answers: ["Caminé por dos horas", "Caminé dos horas"],
+      think: 4,
+      watch: [pp("camine para dos horas", "How long, so por: caminé por dos horas.")],
+    },
+
+    g("s05", "And por for how much. I bought: compré."),
+    {
+      id: "p05",
+      kind: "prompt",
+      cue: "I bought the beer for three euros.",
+      answers: ["Compré la cerveza por tres euros", "Compré la cerveza por tres dólares"],
+      think: 5,
+      watch: [pp("cerveza para tres", "A price, so por: compré la cerveza por tres euros.")],
+    },
+    {
+      id: "p06",
+      kind: "prompt",
+      cue: "And in dollars: I bought the beer for three dollars.",
+      answers: ["Compré la cerveza por tres dólares"],
+      think: 4,
+      watch: [pp("cerveza para tres", "A price, so por: por tres dólares.")],
+    },
+
+    g("s06", "Now choose. Ask yourself: is it how long, or how much? If not, para."),
+    { id: "p07", kind: "prompt", cue: "A table for four.", answers: ["Una mesa para cuatro"], think: 3, watch: [pp("mesa por cuatro", "Not how long or how much, so para.")] },
+    { id: "p08", kind: "prompt", cue: "The coffee is for my mother.", tip: "My mother: mi madre.", answers: ["El café es para mi madre"], think: 4, watch: [pp("es por mi madre", "For someone, so para: es para mi madre.")] },
+    { id: "p09", kind: "prompt", cue: "I walked for an hour.", tip: "An hour: una hora.", answers: ["Caminé por una hora", "Caminé una hora"], think: 4, watch: [pp("camine para una hora", "How long, so por: caminé por una hora.")] },
+    { id: "p10", kind: "prompt", cue: "I bought the coffee for two euros.", answers: ["Compré el café por dos euros"], think: 4, watch: [pp("cafe para dos euros", "How much, so por: por dos euros.")] },
+    { id: "p11", kind: "prompt", cue: "This beer is for you.", tip: "For you: para ti.", answers: ["Esta cerveza es para ti"], think: 4, watch: [pp("es por ti", "A thing for someone, so para: es para ti.")] },
+    g("s07", "That's it. Para unless it's how long or how much. There's more to por later, but this gets you talking now. ¡Vamos!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA];

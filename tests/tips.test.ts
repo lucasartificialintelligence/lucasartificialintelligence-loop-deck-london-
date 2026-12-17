@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_BEST, TIP_HABER, TIP_PAIRS, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
+import { ES_TIPS, TIP_BEST, TIP_HABER, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -127,7 +127,7 @@ describe("hints & tips: 4 pairs not to confuse", () => {
   const all = TIP_PAIRS.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes fifth, with the 4-pair card first", () => {
-    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5"]);
+    expect(ES_TIPS.map((l) => l.id).slice(0, 5)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5"]);
     expect(TIP_PAIRS.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "word-pairs", "vocabulary", "1-minute-hack"]));
     expect(TIP_PAIRS.card?.rows.map((r) => r.say)).toEqual(["tiempo · vez", "tomar · llevar", "salir · dejar", "cualquier · cualquiera"]);
   });
@@ -149,5 +149,31 @@ describe("hints & tips: 4 pairs not to confuse", () => {
     expect(gradeEs(q("p04"), ["voy a coger un taxi"]).score).toBeGreaterThanOrEqual(85);
     const text = JSON.stringify({ ...TIP_PAIRS, tags: [] }).toLowerCase();
     for (const w of ["noun", "adjective", "apocop", "verb"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: para or por", () => {
+  const q = (id: string) => TIP_PARA.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_PARA.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes sixth, with the quick-decision card first", () => {
+    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6"]);
+    expect(TIP_PARA.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "para-vs-por", "prepositions", "1-minute-hack"]));
+    expect(TIP_PARA.card?.rows.map((r) => r.say)).toEqual(["para", "por", "por"]);
+    expect(TIP_PARA.card?.lead).toMatch(/When in doubt, para/);
+    expect(TIP_PARA.card?.rules?.join(" ")).toMatch(/more uses/);
+  });
+
+  it("drills the examples and choosing across tables, people, time and prices", () => {
+    for (const a of ["Una mesa para dos", "Es para mi padre", "Es para mi amigo", "Caminé por dos horas", "Compré la cerveza por tres dólares", "Una mesa para cuatro", "Compré el café por dos euros"]) expect(all).toContain(a);
+  });
+
+  it("names para / por slips and accepts the Spain way of saying time spent", () => {
+    expect(gradeEs(q("p01"), ["una mesa por dos"]).traps.map((t) => t.tag)).toContain("para-por");
+    expect(gradeEs(q("p04"), ["caminé para dos horas"]).traps.map((t) => t.tag)).toContain("para-por");
+    expect(gradeEs(q("p10"), ["compré el café para dos euros"]).traps.map((t) => t.tag)).toContain("para-por");
+    expect(gradeEs(q("p04"), ["caminé dos horas"]).score).toBeGreaterThanOrEqual(85);
+    const text = JSON.stringify({ ...TIP_PARA, tags: [] }).toLowerCase();
+    for (const w of ["preposition", "preterite", "duration", "exchange"]) expect(text).not.toContain(w);
   });
 });
