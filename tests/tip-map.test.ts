@@ -245,3 +245,23 @@ describe("summary decks: the learner's own and the teacher's (17 Dec)", () => {
   });
 });
 
+describe("the illustrated dinner scene (17 Dec)", () => {
+  it("draws the scene in the roleplay, the waiter leads, the companion reacts, the meaning always shows, nothing auto-advances", () => {
+    const r = readFileSync("components/RolePlay.tsx", "utf8");
+    expect(r).toContain("<DinnerScene");
+    expect(r).toContain('who === "companion" ? "b" : waiterVoice');
+    expect(r).toContain('className="rp-ref"');
+    expect(r).not.toContain("showMeans");
+    // Turns advance only from the learner's button.
+    expect(r.match(/begin\(k \+ 1\)/g)?.length).toBeGreaterThanOrEqual(1);
+    expect(r).not.toMatch(/setTimeout\([^)]*begin/);
+    const d = readFileSync("components/DinnerScene.tsx", "utf8");
+    expect(d).toContain("onVoice(");
+    expect(d).toContain('companion === "woman"');
+  });
+  it("gives the companion asides at the curveballs in both scenes", async () => {
+    const { ROLEPLAYS } = await import("../content/roleplays");
+    for (const r of ROLEPLAYS) expect(r.turns.filter((t) => t.curve).every((t) => !!t.aside)).toBe(true);
+  });
+});
+

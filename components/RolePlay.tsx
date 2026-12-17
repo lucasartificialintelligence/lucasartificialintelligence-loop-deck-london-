@@ -12,13 +12,14 @@ import { asksAgain, judge, OK } from "@/lib/roleplay";
 import { review } from "@/lib/recall";
 import type { RolePlay as Play } from "@/content/roleplays";
 import { rpKey, type RpKept } from "@/lib/deck";
+import DinnerScene, { type Mood } from "./DinnerScene";
 
 const T = {
-  es: { kit: "Tu kit", kitHint: "Toca una frase para oírla.", start: "▶ Empezar la escena", speak: "🎙️ Hablar", listening: "Te escucho…", again: "🔊 Otra vez", slow: "🐢 Más despacio", means: "¿Qué significa?", you: "Tú", them: "Camarero", ok: "✓ ¡Bien!", miss: "Casi.", tryAgain: "↺ Prueba otra vez", go: "Seguir →", goAnyway: "Seguir igual →", none: "No te he oído.", end: "Escena terminada", well: "Lo que hiciste bien", upgrade: "Para sonar más natural", yours: "Tú:", natural: "Natural:", save: "★ Guardar para repasar", saved: "✓ Guardada", replay: "↺ Repetir la escena", allGood: "Todo natural. ¡Muy bien!", turnsOk: (a: number, b: number) => `${a} de ${b} respuestas a la primera.`, curve: "Imprevisto", noRec: "Este navegador no puede oírte. Abre la página en Chrome o Safari." },
-  en: { kit: "Your toolkit", kitHint: "Tap a phrase to hear it.", start: "▶ Start the scene", speak: "🎙️ Speak", listening: "Listening…", again: "🔊 Again", slow: "🐢 Slower", means: "What does it mean?", you: "You", them: "Waiter", ok: "✓ Nice!", miss: "Nearly.", tryAgain: "↺ Try again", go: "Carry on →", goAnyway: "Carry on anyway →", none: "I didn't hear you.", end: "Scene done", well: "What you did well", upgrade: "To sound more natural", yours: "You:", natural: "Natural:", save: "★ Save for review", saved: "✓ Saved", replay: "↺ Play the scene again", allGood: "All natural. Well done!", turnsOk: (a: number, b: number) => `${a} of ${b} answers first time.`, curve: "Curveball", noRec: "This browser can't hear you. Open the page in Chrome or Safari." },
+  es: { cheer: "¡Muy bien!", encourage: "¡Tú puedes!", with: "Cenas con:", woman: "👩 una mujer", man: "👨 un hombre", kit: "Tu kit", kitHint: "Toca una frase para oírla.", start: "▶ Empezar la escena", speak: "🎙️ Hablar", listening: "Te escucho…", again: "🔊 Otra vez", slow: "🐢 Más despacio", means: "¿Qué significa?", you: "Tú", them: "Camarero", ok: "✓ ¡Bien!", miss: "Casi.", tryAgain: "↺ Prueba otra vez", go: "Seguir →", goAnyway: "Seguir igual →", none: "No te he oído.", end: "Escena terminada", well: "Lo que hiciste bien", upgrade: "Para sonar más natural", yours: "Tú:", natural: "Natural:", save: "★ Guardar para repasar", saved: "✓ Guardada", replay: "↺ Repetir la escena", allGood: "Todo natural. ¡Muy bien!", turnsOk: (a: number, b: number) => `${a} de ${b} respuestas a la primera.`, curve: "Imprevisto", noRec: "Este navegador no puede oírte. Abre la página en Chrome o Safari." },
+  en: { cheer: "¡Muy bien!", encourage: "You've got this!", with: "Dining with:", woman: "👩 a woman", man: "👨 a man", kit: "Your toolkit", kitHint: "Tap a phrase to hear it.", start: "▶ Start the scene", speak: "🎙️ Speak", listening: "Listening…", again: "🔊 Again", slow: "🐢 Slower", means: "What does it mean?", you: "You", them: "Waiter", ok: "✓ Nice!", miss: "Nearly.", tryAgain: "↺ Try again", go: "Carry on →", goAnyway: "Carry on anyway →", none: "I didn't hear you.", end: "Scene done", well: "What you did well", upgrade: "To sound more natural", yours: "You:", natural: "Natural:", save: "★ Save for review", saved: "✓ Saved", replay: "↺ Play the scene again", allGood: "All natural. Well done!", turnsOk: (a: number, b: number) => `${a} of ${b} answers first time.`, curve: "Curveball", noRec: "This browser can't hear you. Open the page in Chrome or Safari." },
 };
 
-type Line = { who: "them" | "me"; text: string; note?: string };
+type Line = { who: "them" | "me"; text: string; note?: string; means?: string };
 type Res = { heard: string; score: number; best: string; first: boolean };
 
 export default function RolePlay({ play }: { play: Play }) {
@@ -28,20 +29,41 @@ export default function RolePlay({ play }: { play: Play }) {
   const [state, setState] = useState<"wait" | "listening" | "result">("wait");
   const [last, setLast] = useState<{ score: number; heard: string; reason: string | null } | null>(null);
   const [tries, setTries] = useState(0);
-  const [showMeans, setShowMeans] = useState(false);
   const [results, setResults] = useState<Res[]>([]);
   const [saved, setSaved] = useState<Set<number>>(new Set());
   const [rec, setRec] = useState(true);
+  // The scene: who you're dining with (remembered), and how the waiter and companion look right now.
+  const [companion, setCompanion] = useState<"woman" | "man">("woman");
+  const [waiterMood, setWaiterMood] = useState<Mood>("idle");
+  const [compMood, setCompMood] = useState<Mood>("idle");
+  const [bubble, setBubble] = useState<string | null>(null);
+  useEffect(() => {
+    try {
+      const c = localStorage.getItem("loopdeck.rp.companion");
+      if (c === "man" || c === "woman") setCompanion(c);
+    } catch {
+      /* private mode */
+    }
+  }, []);
+  const pickCompanion = (c: "woman" | "man") => {
+    setCompanion(c);
+    try {
+      localStorage.setItem("loopdeck.rp.companion", c);
+    } catch {
+      /* private mode */
+    }
+  };
+  const waiterVoice = play.lang === "en" ? ("local" as const) : ("a" as const);
   const ctl = useRef<AbortController | null>(null);
   const bottom = useRef<HTMLDivElement | null>(null);
   useEffect(() => setRec(canRecognise()), []);
   useEffect(() => bottom.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), [lines, state]);
 
-  const voice = (text: string, rate = 0.9) => {
+  const voice = (text: string, rate = 0.9, who: "waiter" | "companion" = "waiter") => {
     ctl.current?.abort();
     const c = new AbortController();
     ctl.current = c;
-    return speak(text, { lang: play.lang, voice: play.lang === "en" ? "local" : "a", flavour: "spain", rate, signal: c.signal }).catch(() => {});
+    return speak(text, { lang: play.lang, voice: who === "companion" ? "b" : waiterVoice, flavour: "spain", rate, signal: c.signal }).catch(() => {});
   };
   const turn = k >= 0 && k < play.turns.length ? play.turns[k]! : null;
 
@@ -49,16 +71,24 @@ export default function RolePlay({ play }: { play: Play }) {
     setK(i);
     setTries(0);
     setLast(null);
-    setShowMeans(false);
     setState("wait");
+    setWaiterMood("idle");
+    setCompMood("idle");
+    setBubble(null);
     if (i >= play.turns.length) {
+      setCompMood("happy");
       setLines((l) => [...l, { who: "them", text: play.bye }]);
       await voice(play.bye);
       return;
     }
     const tu = play.turns[i]!;
-    setLines((l) => [...l, { who: "them", text: tu.say, note: tu.curve ? t.curve : undefined }]);
+    setLines((l) => [...l, { who: "them", text: tu.say, note: tu.curve ? t.curve : undefined, means: tu.means }]);
     await voice(tu.say);
+    // The companion's gentle aside (at the curveballs and over the food), then it's your turn. Nothing moves on alone.
+    if (tu.aside) {
+      setBubble(tu.aside);
+      await voice(tu.aside, 0.95, "companion");
+    }
   };
   const hear = async () => {
     if (!turn) return;
@@ -75,7 +105,16 @@ export default function RolePlay({ play }: { play: Play }) {
     const j = heard ? judge(turn, heard) : { score: 0, best: turn.answers[0]! };
     setLast({ score: j.score, heard, reason: h?.error ?? null });
     if (heard) setLines((l) => [...l, { who: "me", text: heard }]);
-    if (j.score >= OK) ding();
+    if (j.score >= OK) {
+      ding();
+      setWaiterMood("nod");
+      setCompMood("happy");
+      setBubble(play.lang === "es" ? "¡Muy bien!" : "Nice one!");
+    } else {
+      setWaiterMood("puzzled");
+      setCompMood("idle");
+      setBubble(t.encourage);
+    }
     // One result per turn, at the turn's index; "first" only counts the first try.
     setResults((r) => {
       const copy = [...r];
@@ -103,9 +142,34 @@ export default function RolePlay({ play }: { play: Play }) {
       /* private mode */
     }
   }, [done, results, play]);
+  const stage = k <= 3 ? 0 : k === 4 ? 2 : k <= 6 ? 3 : 4;
+  const sceneEl = (
+    <DinnerScene
+      waiterVoice={waiterVoice}
+      companionVoice="b"
+      companion={companion}
+      waiterMood={waiterMood}
+      companionMood={compMood}
+      bubble={bubble}
+      stage={k >= play.turns.length ? 4 : Math.max(0, stage)}
+      place={play.lang === "en" ? "london" : "spain"}
+    />
+  );
+  const picker = (
+    <div className="rp-with" role="radiogroup" aria-label={t.with}>
+      <span>{t.with}</span>
+      {(["woman", "man"] as const).map((c) => (
+        <button key={c} role="radio" aria-checked={companion === c} className={`rp-chip small ${companion === c ? "on" : ""}`} onClick={() => pickCompanion(c)}>
+          {c === "woman" ? t.woman : t.man}
+        </button>
+      ))}
+    </div>
+  );
   if (k === -1)
     return (
       <section className="rp card">
+        {sceneEl}
+        {picker}
         <div className="rp-kit">
           <strong>🧰 {t.kit}</strong>
           <small>{t.kitHint}</small>
@@ -131,6 +195,7 @@ export default function RolePlay({ play }: { play: Play }) {
   const upgrades = results.map((r, i) => ({ r, i })).filter(({ r }) => r && !r.first);
   return (
     <section className="rp card">
+      {sceneEl}
       <div className="rp-kitbar" lang={play.lang}>
         {play.toolkit.map((x) => (
           <button key={x.say} className="rp-chip small" onClick={() => void voice(x.say)} title={x.means}>
@@ -146,6 +211,11 @@ export default function RolePlay({ play }: { play: Play }) {
               {l.note && <em> · ⚡ {l.note}</em>}
             </small>
             <p>{l.text}</p>
+            {l.means && (
+              <p className="rp-ref" lang={play.ui}>
+                {l.means}
+              </p>
+            )}
           </div>
         ))}
       </div>
@@ -158,11 +228,7 @@ export default function RolePlay({ play }: { play: Play }) {
             <button className="btn ghost" onClick={() => void voice(turn.say, 0.7)}>
               {t.slow}
             </button>
-            <button className="btn ghost" onClick={() => setShowMeans((v) => !v)} aria-expanded={showMeans}>
-              {t.means}
-            </button>
           </div>
-          {showMeans && <p className="rp-means" lang={play.ui}>{turn.means}</p>}
           {state === "result" && last && (
             <div className={`rp-verdict ${last.score >= OK ? "ok" : "miss"}`} role="status">
               {last.score >= OK ? (
