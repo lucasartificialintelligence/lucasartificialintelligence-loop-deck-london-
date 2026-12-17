@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_IT, TIP_OPINION, TIP_AL, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
+import { ES_TIPS, TIP_PAIRS5, TIP_IT, TIP_OPINION, TIP_AL, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -526,7 +526,7 @@ describe("hints & tips: two ways to say it (lo or la)", () => {
   const all = TIP_IT.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes after the opinion builder, with the 2-way card and its notes", () => {
-    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh20"]);
+    expect(ES_TIPS.map((l) => l.id)[19]).toBe("esh20");
     expect(TIP_IT.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "lo-la", "pronouns", "gender", "1-minute-hack"]));
     expect(TIP_IT.card?.rows.map((r) => r.say)).toEqual(["-lo", "-la"]);
     const rules = TIP_IT.card!.rules!.join(" ");
@@ -543,5 +543,45 @@ describe("hints & tips: two ways to say it (lo or la)", () => {
     expect(gradeEs(q("p02"), ["lo quiero comprar"]).score).toBeGreaterThanOrEqual(85);
     const text = JSON.stringify({ ...TIP_IT, tags: [] }).toLowerCase();
     for (const w of ["clitic", "infinitive", "direct object", "masculine", "feminine"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: 5 more pairs", () => {
+  const q = (id: string) => TIP_PAIRS5.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_PAIRS5.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes after lo or la, with the 5-pair cheat sheet (enseñar spelt right)", () => {
+    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh21"]);
+    expect(TIP_PAIRS5.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "word-pairs", "troubleshooting", "vocabulary", "1-minute-hack"]));
+    expect(TIP_PAIRS5.card?.rows.map((r) => r.say)).toEqual(["divertido · gracioso", "sombrero · gorra", "mucho · muy", "buscar · encontrar", "aprender · enseñar"]);
+    expect(JSON.stringify(TIP_PAIRS5)).not.toContain("ññ");
+    expect(TIP_PAIRS5.card!.rules!.join(" ")).toContain("never buscar por");
+  });
+
+  it("drills every pair and the four example sentences", () => {
+    for (const a of ["Comí mucho", "Estoy muy cansado", "Estoy muy cansada", "Quiero buscar mis llaves", "Quiero encontrar mis llaves", "La fiesta es divertida", "Mi amigo es gracioso", "Llevo una gorra", "Llevo un sombrero", "Quiero aprender español", "Quiero enseñar inglés"]) expect(all).toContain(a);
+  });
+
+  it("names the classic mix-ups", () => {
+    expect(gradeEs(q("p08"), ["quiero buscar por mis llaves"]).traps.map((t) => t.tag)).toContain("pair");
+    expect(gradeEs(q("p06"), ["estoy mucho cansado"]).traps.map((t) => t.tag)).toContain("pair");
+    expect(gradeEs(q("p11"), ["quiero aprender inglés"]).traps.map((t) => t.tag)).toContain("pair");
+    const text = JSON.stringify({ ...TIP_PAIRS5, tags: [] }).toLowerCase();
+    for (const w of ["adverb", "adjective", "quantifier", "intensifier"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("watched slips are whole words", () => {
+  it("never cuts a word short, so whole-word matching can catch every slip", () => {
+    for (const l of ES_TIPS)
+      for (const s of l.segments)
+        if (s.kind === "prompt") for (const w of s.watch ?? []) expect(w.said, `${l.id} ${s.id}`).not.toMatch(/\b(amig|cansad|mi amig)$/);
+  });
+  it("catches the ones that were cut short before", () => {
+    const at = (id: string, p: string) => ES_TIPS.find((l) => l.id === id)!.segments.find((s) => s.id === p) as EsPrompt;
+    expect(gradeEs(at("esh6", "p03"), ["es por mi amigo"]).traps.length).toBeGreaterThan(0);
+    expect(gradeEs(at("esh9", "p07"), ["invité mi amiga"]).traps.length).toBeGreaterThan(0);
+    expect(gradeEs(at("esh11", "p07"), ["he sido cansada"]).traps.length).toBeGreaterThan(0);
+    expect(gradeEs(at("esh14", "p08"), ["eres cansado"]).traps.length).toBeGreaterThan(0);
   });
 });

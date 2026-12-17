@@ -436,7 +436,7 @@ export const TIP_PARA: EsLesson = {
     g("s03", "Para first, your default. A table for two. It's for my father. It's for my friend."),
     { id: "p01", kind: "prompt", cue: "A table for two.", answers: ["Una mesa para dos"], think: 3, watch: [pp("mesa por dos", "A table for two people: para. Una mesa para dos.")] },
     { id: "p02", kind: "prompt", cue: "It's for my father.", tip: "My father: mi padre.", answers: ["Es para mi padre"], think: 3, watch: [pp("es por mi padre", "A gift or thing for someone: para. Es para mi padre.")] },
-    { id: "p03", kind: "prompt", cue: "It's for my friend.", answers: ["Es para mi amigo", "Es para mi amiga"], think: 3, watch: [pp("es por mi amig", "For someone: para. Es para mi amigo.")] },
+    { id: "p03", kind: "prompt", cue: "It's for my friend.", answers: ["Es para mi amigo", "Es para mi amiga"], think: 3, watch: [pp("es por mi amigo", "For someone: para. Es para mi amigo."), pp("es por mi amiga", "For someone: para. Es para mi amiga.")] },
 
     g("s04", "Por for how long. I walked: caminé. Learn it as a chunk."),
     {
@@ -628,7 +628,7 @@ export const TIP_FIVE: EsLesson = {
     es("s07", "Invité a mi hermana. Ayudé a mi hermano."),
     { id: "p05", kind: "prompt", cue: "I invited my sister.", answers: ["Invité a mi hermana"], think: 4, watch: [{ said: "invite mi hermana", tag: "personal-a", fix: "A person, so the little a: invité a mi hermana." }] },
     { id: "p06", kind: "prompt", cue: "I helped my brother.", answers: ["Ayudé a mi hermano"], think: 4, watch: [{ said: "ayude mi hermano", tag: "personal-a", fix: "A person, so the little a: ayudé a mi hermano." }] },
-    { id: "p07", kind: "prompt", cue: "I invited my friend.", answers: ["Invité a mi amigo", "Invité a mi amiga"], think: 4, watch: [{ said: "invite mi amig", tag: "personal-a", fix: "A person, so the little a: invité a mi amigo." }] },
+    { id: "p07", kind: "prompt", cue: "I invited my friend.", answers: ["Invité a mi amigo", "Invité a mi amiga"], think: 4, watch: [{ said: "invite mi amigo", tag: "personal-a", fix: "A person, so the little a: invité a mi amigo." }, { said: "invite mi amiga", tag: "personal-a", fix: "A person, so the little a: invité a mi amiga." }] },
 
     g("s08", "Rule four: I've been doing something for a while. Llevo, then the time, then the -ando or -iendo word you made in the past-tense hack."),
     es("s09", "Llevo dos semanas trabajando. Llevo tres horas estudiando."),
@@ -749,7 +749,7 @@ export const TIP_BEEN: EsLesson = {
     { id: "p06", kind: "prompt", cue: "I have been studying Spanish.", tip: "Estudiar → estudiando.", answers: ["He estado estudiando español"], think: 4, watch: [se("he sido estudiando", "What you've been doing, so he estado: he estado estudiando español.")] },
 
     g("s05", "Now choose. Is it who or what? He sido. How, where, or doing? He estado."),
-    { id: "p07", kind: "prompt", cue: "I have been tired.", tip: "Tired: cansado, or cansada.", answers: ["He estado cansado", "He estado cansada"], think: 3, watch: [se("he sido cansad", "How you've been, so he estado.")] },
+    { id: "p07", kind: "prompt", cue: "I have been tired.", tip: "Tired: cansado, or cansada.", answers: ["He estado cansado", "He estado cansada"], think: 3, watch: [se("he sido cansado", "How you've been, so he estado."), se("he sido cansada", "How you've been, so he estado.")] },
     { id: "p08", kind: "prompt", cue: "I have been a student.", tip: "Student: estudiante.", answers: ["He sido estudiante"], think: 3, watch: [se("he estado estudiante", "Who you've been, so he sido.")] },
     { id: "p09", kind: "prompt", cue: "I have been in Madrid.", answers: ["He estado en Madrid"], think: 3, watch: [se("he sido en", "Where you've been, so he estado.")] },
     { id: "p10", kind: "prompt", cue: "I have been working a lot.", tip: "Trabajar → trabajando. A lot: mucho.", answers: ["He estado trabajando mucho"], think: 4, watch: [se("he sido trabajando", "What you've been doing, so he estado.")] },
@@ -898,7 +898,7 @@ export const TIP_YOUARE: EsLesson = {
     { id: "p07", kind: "prompt", cue: "You are walking.", answers: ["Estás caminando"], think: 3, watch: [se2("eres caminando", "What you're doing, so estás: estás caminando.")] },
 
     g("s05", "Now choose: eres or estás."),
-    { id: "p08", kind: "prompt", cue: "You are tired.", answers: ["Estás cansado", "Estás cansada"], think: 3, watch: [se2("eres cansad", "How you are right now: estás.")] },
+    { id: "p08", kind: "prompt", cue: "You are tired.", answers: ["Estás cansado", "Estás cansada"], think: 3, watch: [se2("eres cansado", "How you are right now: estás."), se2("eres cansada", "How you are right now: estás.")] },
     { id: "p09", kind: "prompt", cue: "You are a singer.", answers: ["Eres cantante"], think: 3, watch: [se2("estas cantante", "A job, so eres."), { said: "eres un cantante", tag: "job", fix: "No un before a job: eres cantante." }] },
     { id: "p10", kind: "prompt", cue: "You are at home.", tip: "At home: en casa.", answers: ["Estás en casa"], think: 3, watch: [se2("eres en", "Where you are: estás.")] },
     { id: "p11", kind: "prompt", cue: "You are studying Spanish.", answers: ["Estás estudiando español"], think: 4, watch: [se2("eres estudiando", "What you're doing: estás.")] },
@@ -1214,4 +1214,58 @@ export const TIP_IT: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT];
+/** Five more pairs beginners mix up: fun / funny, hat / cap, a lot / very, look for / find, learn / teach. */
+export const TIP_PAIRS5: EsLesson = {
+  id: "esh21",
+  module: 0,
+  title: "Stop confusing these 5 pairs of Spanish words",
+  goal: "Fun or funny, hat or cap, a lot or very, look for or find, learn or teach: five pairs where beginners pick one word for both.",
+  trains: "divertido / gracioso, sombrero / gorra, mucho / muy, buscar / encontrar, aprender / enseñar",
+  minutes: 8,
+  tags: ["beginner", "hints-and-tips", "word-pairs", "troubleshooting", "vocabulary", "1-minute-hack"],
+  card: {
+    title: "The 5-pair cheat sheet",
+    rows: [
+      { say: "divertido · gracioso", means: "fun · funny", then: "una fiesta divertida · un amigo gracioso" },
+      { say: "sombrero · gorra", means: "hat · cap", then: "un sombrero de sol · una gorra de béisbol" },
+      { say: "mucho · muy", means: "a lot · very", then: "comí mucho · estoy muy cansado" },
+      { say: "buscar · encontrar", means: "look for · find", then: "quiero buscar mis llaves · quiero encontrar mis llaves" },
+      { say: "aprender · enseñar", means: "learn · teach", then: "quiero aprender español · quiero enseñar inglés" },
+    ],
+    rules: [
+      "Mucho goes with doing or things: comí mucho. Muy boosts a describing word: muy cansado (muy cansada for a woman). Like ¡qué caro! from the que hack.",
+      "Buscar already means look for: buscar mis llaves, never buscar por mis llaves.",
+      "A fun party (divertida) isn't a funny comedian (gracioso). And learning goes one way, teaching the other.",
+    ],
+  },
+  segments: [
+    g("s01", "Five pairs where English speakers pick one favourite word and use it for both. Let's lock them in."),
+
+    g("s02", "One: fun is divertido. Funny, making you laugh, is gracioso. A fun party: una fiesta divertida, with -a for la fiesta."),
+    { id: "p01", kind: "prompt", cue: "The party is fun.", answers: ["La fiesta es divertida"], think: 3, watch: [pair("fiesta es graciosa", "Fun is divertida: la fiesta es divertida.")] },
+    { id: "p02", kind: "prompt", cue: "My friend is funny.", answers: ["Mi amigo es gracioso", "Mi amiga es graciosa"], think: 3, watch: [pair("amigo es divertido", "Funny, making you laugh: gracioso.")] },
+
+    g("s03", "Two: a hat is un sombrero. A cap is una gorra. Don't call every cap a sombrero. I'm wearing: llevo."),
+    { id: "p03", kind: "prompt", cue: "I'm wearing a cap.", answers: ["Llevo una gorra"], think: 3, watch: [pair("llevo un sombrero", "A cap is una gorra.")] },
+    { id: "p04", kind: "prompt", cue: "I'm wearing a hat.", answers: ["Llevo un sombrero"], think: 3, watch: [pair("llevo una gorra", "A hat is un sombrero.")] },
+
+    g("s04", "Three: a lot is mucho. Very is muy, right before a describing word."),
+    es("s05", "Comí mucho. Estoy muy cansado."),
+    { id: "p05", kind: "prompt", cue: "I ate a lot.", tip: "I ate: comí.", answers: ["Comí mucho"], think: 3, watch: [pair("comi muy", "A lot is mucho: comí mucho.")] },
+    { id: "p06", kind: "prompt", cue: "I'm very tired.", answers: ["Estoy muy cansado", "Estoy muy cansada"], think: 3, watch: [pair("mucho cansado", "Very is muy: estoy muy cansado."), pair("mucho cansada", "Very is muy: estoy muy cansada.")] },
+    { id: "p07", kind: "prompt", cue: "It's very expensive.", answers: ["Es muy caro"], think: 3, watch: [pair("mucho caro", "Very is muy: es muy caro.")] },
+
+    g("s06", "Four: buscar is to look for. The for is already inside it. Encontrar is to find."),
+    es("s07", "Quiero buscar mis llaves. Quiero encontrar mis llaves."),
+    { id: "p08", kind: "prompt", cue: "I want to look for my keys.", tip: "My keys: mis llaves.", answers: ["Quiero buscar mis llaves"], think: 4, watch: [pair("buscar por", "Buscar already means look for: quiero buscar mis llaves.")] },
+    { id: "p09", kind: "prompt", cue: "I want to find my keys.", answers: ["Quiero encontrar mis llaves"], think: 4, watch: [pair("quiero buscar mis", "Find is encontrar: quiero encontrar mis llaves.")] },
+
+    g("s08", "Five: aprender is to learn. Enseñar is to teach. Opposite directions."),
+    { id: "p10", kind: "prompt", cue: "I want to learn Spanish.", answers: ["Quiero aprender español"], think: 3, watch: [pair("ensenar espanol", "Learn is aprender: quiero aprender español.")] },
+    { id: "p11", kind: "prompt", cue: "I want to teach English.", answers: ["Quiero enseñar inglés"], think: 3, watch: [pair("aprender ingles", "Teach is enseñar: quiero enseñar inglés.")] },
+    { id: "p12", kind: "prompt", cue: "Can you teach me? Te from earlier: me, in front.", answers: ["¿Me enseñas?", "¿Puedes enseñarme?", "¿Me puedes enseñar?"], think: 4 },
+    g("s09", "Five pairs: divertido or gracioso, sombrero or gorra, mucho or muy, buscar or encontrar, aprender or enseñar."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5];
