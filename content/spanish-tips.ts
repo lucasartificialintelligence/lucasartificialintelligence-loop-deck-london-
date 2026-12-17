@@ -1122,8 +1122,8 @@ export const TIP_OPINION: EsLesson = {
   card: {
     title: "The 2-step opinion formula",
     rows: [
-      { say: "Estoy de acuerdo. · No estoy de acuerdo.", means: "1. I agree. · I don't agree." },
-      { say: "Para mí… · Pienso que… · En mi opinión…", means: "2. For me… · I think that… · In my opinion…" },
+      { say: "Estoy de acuerdo. · No estoy de acuerdo.", means: "I agree. · I don't agree." },
+      { say: "Para mí… · Pienso que… · En mi opinión…", means: "For me… · I think that… · In my opinion…" },
     ],
     rules: [
       "Keep the de: estoy de acuerdo, never estoy acuerdo. And it's estoy, not soy: where you stand uses estar, like how you feel.",
@@ -1281,11 +1281,11 @@ export const TIP_CRASH: EsLesson = {
   card: {
     title: "5 rules in 90 seconds",
     rows: [
-      { say: "tú", means: "1. you: learn tú first, usted later", then: "the tú, te, ti hack" },
-      { say: "¿Quieres salir?", means: "2. a question: same words, rising voice", then: "the ¿ hack" },
-      { say: "es · está", means: "3. is: what it is · how, where, or doing", then: "la casa es grande · el perro está comiendo" },
-      { say: "-ar → -a · -er / -ir → -e", means: "4. telling someone to do something", then: "escucha · come" },
-      { say: "compra → cómpralo / cómprala", means: "5. do it: glue -lo or -la on the end", then: "cómpralo (el apartamento) · cómprala (la casa)" },
+      { say: "tú", means: "you: learn tú first, usted later", then: "the tú, te, ti hack" },
+      { say: "¿Quieres salir?", means: "a question: same words, rising voice", then: "the ¿ hack" },
+      { say: "es · está", means: "is: what it is · how, where, or doing", then: "la casa es grande · el perro está comiendo" },
+      { say: "-ar → -a · -er / -ir → -e", means: "telling someone to do something", then: "escucha · come" },
+      { say: "compra → cómpralo / cómprala", means: "do it: glue -lo or -la on the end", then: "cómpralo (el apartamento) · cómprala (la casa)" },
     ],
     rules: [
       "New today: rule 5. The command, then -lo for an el thing or -la for a la thing, glued on: cómpralo, cómprala.",

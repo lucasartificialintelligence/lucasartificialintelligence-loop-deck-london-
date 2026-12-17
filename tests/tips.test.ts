@@ -613,3 +613,9 @@ describe("hints & tips: a year of Spanish in 90 seconds", () => {
     for (const w of ["imperative", "copula", "enclitic", "pronoun"]) expect(text).not.toContain(w);
   });
 });
+
+describe("tip cards", () => {
+  it("never number their own rows (the list numbers them already)", () => {
+    for (const l of ES_TIPS) for (const c of [l.card, l.card2]) for (const r of c?.rows ?? []) expect(`${r.say} ${r.means}`, l.id).not.toMatch(/(^|\s)\d\.\s/);
+  });
+});
