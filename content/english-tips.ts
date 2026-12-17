@@ -676,6 +676,7 @@ export const ENH31 = T(31, "Try vs try to", "Cómo decir «probar» e «intentar
     P("p08", "I want to, hueco, drive. Quiero intentar conducir.", ["I want to try to drive", "I wanna try to drive"], ["weak-form"], 3),
     P("p09", "I want to, hueco, the food. Quiero probar la comida.", ["I want to try the food", "I wanna try the food"], ["weak-form"], 3),
     P("p10", "I want to, hueco, speak English. Quiero intentar hablar inglés.", ["I want to try to speak English", "I wanna try to speak English"], ["weak-form"], 4),
+    P("p11", "Quiero intentar hablar español.", ["I want to try to speak Spanish", "I wanna try to speak Spanish"], ["weak-form"], 4, slip("I want to try speak Spanish.", "Con una acción, try to: try to speak Spanish.")),
     g("s06", "Una cosa: try. Una acción: try to. " + CLOSE),
   ]);
 
