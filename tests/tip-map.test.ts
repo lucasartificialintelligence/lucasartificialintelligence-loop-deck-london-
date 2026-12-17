@@ -164,3 +164,24 @@ describe("where you are, and one control bar (17 Dec)", () => {
   });
 });
 
+describe("Build the sentence: word tiles (17 Dec)", () => {
+  it("deals the sentence's words plus traps, never in order, and checks the build", async () => {
+    const { makeTiles, isRight, tileWords, spokenMatch } = await import("../lib/wordbank");
+    expect(tileWords("¿Se puede comer aquí?")).toEqual(["Se", "puede", "comer", "aquí"]);
+    let seed = 1;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const tiles = makeTiles("Can I eat here?", ["Can I go in?", "You can't smoke here"], 2, rnd);
+    const ws = tiles.map((x) => x.w);
+    for (const w of ["Can", "I", "eat", "here"]) expect(ws).toContain(w);
+    expect(ws.length).toBe(6);
+    expect(ws.slice(0, 4).join(" ")).not.toBe("Can I eat here");
+    expect(isRight(["can", "I", "eat", "here"], "Can I eat here?")).toBe(true);
+    expect(isRight(["I", "can", "eat", "here"], "Can I eat here?")).toBe(false);
+    expect(isRight(["Se", "puede", "comer", "aqui"], "¿Se puede comer aquí?")).toBe(true);
+    expect(spokenMatch("can I eat here", "Can I eat here?")).toBe(1);
+  });
+  it("is on both lesson pages", () => {
+    for (const f of ["app/lesson/[id]/page.tsx", "app/spanish/[id]/page.tsx"]) expect(readFileSync(f, "utf8"), f).toContain("<WordBuilder ");
+  });
+});
+

@@ -462,3 +462,26 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .stepdots i.now { background: var(--acc); }
 /* On computers the big button in the practice panel is the control; the thumb bar is for phones (pocket mode has its own). */
 @media (min-width: 1000px) { main:has(.lessonlayout) .transport { display: none; } main:has(.lessonlayout) { padding-bottom: 60px; } }
+
+/* Build the sentence: word tiles (17 Dec). */
+.wbuild { margin-top: 16px; padding: 16px; border-radius: 20px; border: 2px solid color-mix(in srgb, #f59e0b 55%, var(--line)); background: linear-gradient(170deg, color-mix(in srgb, #f59e0b 7%, var(--card)), var(--card)); }
+.wbuild-head { display: flex; gap: 10px; align-items: center; padding: 8px 12px; margin: -4px -4px 10px; border-radius: 14px; background: color-mix(in srgb, #f59e0b 14%, transparent); border: 1px solid color-mix(in srgb, #f59e0b 35%, transparent); }
+.wbuild-head strong { flex: 1; font-size: 16px; color: #fcd34d; }
+.wbuild-badge { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; background: color-mix(in srgb, #f59e0b 25%, transparent); }
+.wbuild-count { font-size: 13px; font-weight: 800; color: var(--soft); }
+.wbuild-brief { margin: 0 0 10px; font-size: 14px; color: var(--soft); }
+.wbuild-cue { margin: 0 0 12px; font-size: 20px; font-weight: 800; }
+.wbuild-cue span { display: block; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+.wbuild-line { min-height: 56px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px; border-radius: 14px; border: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent); margin-bottom: 12px; }
+.wbuild-line.right { border-style: solid; border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.wbuild-line.wrong { border-style: solid; border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.wbuild-empty { color: var(--soft); font-size: 14px; }
+.wbuild-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.wtile { font: inherit; font-size: 17px; font-weight: 700; color: var(--ink); padding: 8px 14px; border-radius: 12px; cursor: pointer; background: color-mix(in srgb, var(--ink) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 18%, transparent); transition: transform .1s; }
+.wtile:hover { transform: translateY(-2px); }
+.wtile.placed { background: color-mix(in srgb, #f59e0b 22%, var(--card)); border-color: color-mix(in srgb, #f59e0b 60%, transparent); }
+.wbuild-fix { margin: 0 0 12px; }
+.wbuild-say { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.wbuild-say p { flex-basis: 100%; margin: 4px 0 0; }
+.wbuild-foot { display: grid; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .wtile:hover { transform: none; } }

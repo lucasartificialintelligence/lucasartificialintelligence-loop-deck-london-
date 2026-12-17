@@ -6,6 +6,7 @@ import { EN_TIPS } from "@/content/english-tips";
 import LessonHero, { NextCard } from "@/components/LessonHero";
 import LessonPlan from "@/components/LessonPlan";
 import EarCheck from "@/components/EarCheck";
+import WordBuilder from "@/components/WordBuilder";
 import { tipLook } from "@/lib/tip-look";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +38,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
             <TipCard card={l.card} lang="en" />
             {l.card2 && <TipCard card={l.card2} lang="en" />}
             <EarCheck phrases={l.segments.flatMap((x) => (x.kind === "prompt" ? [x.answers[0]!.text] : []))} lang="en" ui="es" />
+            <WordBuilder items={l.segments.flatMap((x) => (x.kind === "prompt" ? [{ cue: x.es, answer: x.answers[0]!.text }] : []))} lang="en" ui="es" />
           </div>
         )}
         <div className="lessonplay">
