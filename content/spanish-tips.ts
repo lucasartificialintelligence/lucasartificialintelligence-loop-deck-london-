@@ -808,4 +808,56 @@ export const TIP_GOOD: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD];
+/** The thirteenth hack: tú, te, ti. Doing, receiving, or after para / de / por / en. */
+const you = (said: string, fix: string) => ({ said, tag: "tu-te-ti" as const, fix });
+export const TIP_YOU: EsLesson = {
+  id: "esh13",
+  module: 0,
+  title: "3 ways to say \"you\" in 30 seconds (tú, te or ti)",
+  goal: "Tú when you're doing it, te when it's done to you, ti after para, de, por and en.",
+  trains: "tú for doing, te for receiving (before the doing word), ti after para, de, por, en",
+  minutes: 6,
+  tags: ["beginner", "hints-and-tips", "pronouns", "tu-te-ti", "30-second-hack"],
+  card: {
+    title: "3 ways to say \"you\"",
+    rows: [
+      { say: "Tú", means: "you, doing it", then: "tú caminas · tú hablas · tú comes" },
+      { say: "Te", means: "you, getting it: goes before the doing word", then: "te compré la pizza · te di la cerveza" },
+      { say: "Ti", means: "you, after para, de, por, en", then: "es para ti · viene de ti · es por ti · creo en ti" },
+    ],
+    rules: [
+      "Tú with an accent is you; tu without is your (tu equipo, tu país from earlier hacks). Ti never has an accent.",
+      "Te jumps in front: te compré la pizza, literally \"you I-bought the pizza\". Ti sits after para, de, por, en, just like English: para ti.",
+      "Es para ti (it's for you) and es por ti (it's because of you): para and por again.",
+      "Two things you'll meet: with con it's contigo, never con ti. And Spanish often drops tú: caminas on its own means you walk.",
+    ],
+  },
+  segments: [
+    g("s01", "Three ways to say you, in thirty seconds. Tú when you're doing it. Te when it's done to you. Ti after para, de, por and en."),
+    es("s02", "Tú caminas. Te compré la pizza. Es para ti."),
+
+    g("s03", "Tú: you, doing the action."),
+    { id: "p01", kind: "prompt", cue: "You walk.", answers: ["Tú caminas", "Caminas"], think: 3 },
+    { id: "p02", kind: "prompt", cue: "You talk.", answers: ["Tú hablas", "Hablas"], think: 3 },
+    { id: "p03", kind: "prompt", cue: "You eat.", answers: ["Tú comes", "Comes"], think: 3 },
+
+    g("s04", "Te: you, receiving it. And it jumps in front of the doing word. I bought: compré. I gave: di."),
+    { id: "p04", kind: "prompt", cue: "I bought you the pizza.", answers: ["Te compré la pizza"], think: 4, watch: [you("tu compre", "You're getting it, so te: te compré la pizza."), you("compre tu", "Te goes in front: te compré la pizza.")] },
+    { id: "p05", kind: "prompt", cue: "I gave you the beer.", answers: ["Te di la cerveza"], think: 4, watch: [you("tu di", "You're getting it, so te: te di la cerveza.")] },
+
+    g("s05", "Ti: after para, de, por and en. No accent on ti."),
+    { id: "p06", kind: "prompt", cue: "It's for you.", answers: ["Es para ti"], think: 3, watch: [you("para tu", "After para, it's ti: es para ti."), you("para te", "After para, it's ti: es para ti.")] },
+    { id: "p07", kind: "prompt", cue: "It comes from you.", tip: "It comes: viene.", answers: ["Viene de ti"], think: 3, watch: [you("de tu", "After de, it's ti: viene de ti.")] },
+    { id: "p08", kind: "prompt", cue: "It's because of you.", tip: "Because of: por, like in the para or por hack.", answers: ["Es por ti"], think: 3, watch: [you("por tu", "After por, it's ti: es por ti.")] },
+    { id: "p09", kind: "prompt", cue: "I believe in you.", tip: "I believe: creo.", answers: ["Creo en ti"], think: 3, watch: [you("en tu", "After en, it's ti: creo en ti.")] },
+
+    g("s06", "Now pick: tú, te or ti."),
+    { id: "p10", kind: "prompt", cue: "This coffee is for you.", answers: ["Este café es para ti"], think: 4, watch: [you("para tu", "After para, ti.")] },
+    { id: "p11", kind: "prompt", cue: "I bought you a coffee.", answers: ["Te compré un café"], think: 4, watch: [you("tu compre", "You're getting it, so te.")] },
+    { id: "p12", kind: "prompt", cue: "You speak Spanish well.", tip: "From the last hack: bien.", answers: ["Tú hablas español bien", "Hablas bien español", "Tú hablas bien español", "Hablas español bien"], think: 4 },
+    { id: "p13", kind: "prompt", cue: "With you. Remember the one that's different.", answers: ["Contigo"], think: 3, watch: [you("con ti", "With you is one word: contigo.")] },
+    g("s07", "That's it. Tú does it, te gets it, ti comes after para, de, por and en. And with you: contigo."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU];
