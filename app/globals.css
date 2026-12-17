@@ -287,3 +287,24 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .tipcard2.next .tipnext { background: var(--c); color: #14112b; }
 .tipcard2.next .tipgo b { background: var(--c); color: #14112b; }
 .tipcard2.done { opacity: .65; }
+
+/* ── Computers (the owner, 17 Dec, on a MacBook: "it's only taking up half the screen… this is a computer, not a mobile
+   phone"). The two course homes go wide on big screens: the steps and the hacks become grids you see at a glance
+   instead of a phone column and sideways rows. Phones and tablets keep the layout above. ── */
+@media (min-width: 1000px) {
+  main:has(.homehero) { max-width: 1240px; padding-left: 32px; padding-right: 32px; }
+  main:has(.homehero) .homehero { padding: 40px 44px 36px; }
+  main:has(.homehero) .homehero h1 { font-size: 52px; max-width: 900px; }
+  main:has(.homehero) .homehero p { max-width: 680px; font-size: 19px; }
+  /* The 8 steps: each stage a row of cards, its coloured title across the top. */
+  main:has(.homehero) .fpath .fstage { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; padding-left: 0; align-items: stretch; }
+  main:has(.homehero) .fpath .fstage::before { display: none; }
+  main:has(.homehero) .fpath .fstage > h3, main:has(.homehero) .fpath .fstage > .note { grid-column: 1 / -1; margin-left: 0; }
+  main:has(.homehero) .fpath .fstep { margin: 0; height: 100%; box-sizing: border-box; }
+  /* The hacks: every card in a chapter on show, in columns, no sideways scrolling. */
+  main:has(.homehero) .tiprow { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); overflow: visible; padding-bottom: 4px; }
+  main:has(.homehero) .tipch { margin-bottom: 30px; }
+}
+@media (min-width: 1400px) {
+  main:has(.homehero) { max-width: 1400px; }
+}

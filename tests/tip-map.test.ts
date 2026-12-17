@@ -33,3 +33,13 @@ describe("the course pages look alive (17 Dec: 'not eye-catching')", () => {
     expect(readFileSync("app/globals.css", "utf8")).toContain('.fpath .fstage[data-stage="blocks"]');
   });
 });
+
+describe("computers get the whole screen (17 Dec: 'this is a computer, not a mobile phone')", () => {
+  it("widens the course homes on big screens and turns rows into grids", () => {
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toMatch(/@media \(min-width: 1000px\)[\s\S]*main:has\(\.homehero\) \{ max-width: 1240px/);
+    expect(css).toMatch(/main:has\(\.homehero\) \.tiprow \{ grid-auto-flow: row/);
+    expect(css).toMatch(/main:has\(\.homehero\) \.fpath \.fstage \{ display: grid/);
+  });
+});
+
