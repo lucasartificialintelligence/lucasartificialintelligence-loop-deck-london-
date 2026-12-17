@@ -38,7 +38,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
   const [selfGrade, setSelfGrade] = useState<((n: number) => void) | null>(null);
   const [done, setDone] = useState(false);
   const ctl = useRef<AbortController | null>(null);
-  const [speed, setSpeed] = useState(1);
+  const [speed, setSpeed] = useState(0.85);
 
   useEffect(() => () => ctl.current?.abort(), []);
 

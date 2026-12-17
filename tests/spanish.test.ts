@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ES_LESSONS, esLesson } from "../content/spanish";
+import { ES_ALL as ES_LESSONS, esLesson } from "../content/spanish";
 import { DIRECTIONS, gradeEs, normEs, numberEs, trapsEs, type EsPrompt } from "../lib/spanish";
 
 const prompt = (lessonId: string, id: string) => esLesson(lessonId)!.segments.find((s) => s.id === id) as EsPrompt;

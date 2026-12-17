@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import RegisterSW from "@/components/RegisterSW";
+import SiteHeader from "@/components/SiteHeader";
 import { features } from "@/lib/features";
 
 /** Lucas Deck, the music side of the switch at the top (NEXT_PUBLIC_MUSIC_URL to move it). */
@@ -30,16 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </nav>
         )}
-        <header className="top">
-          <a href="/" className="brand">
-            Loop Deck <span>London English</span>
-          </a>
-          <nav>
-            <a href="/practice">Práctica</a>
-            <a href="/capsule">Mi progreso</a>
-            <a href="/mate">London Mate</a>
-          </nav>
-        </header>
+        <SiteHeader />
         <main>{children}</main>
         <RegisterSW />
       </body>

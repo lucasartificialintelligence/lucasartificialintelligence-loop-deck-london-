@@ -7,12 +7,18 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { ALPHABET, ALPHA_VOICE, heardWord, letterScore, type AlphaLang, type Letter } from "@/lib/alphabet";
+import { SOUNDS } from "@/lib/sounds";
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
 import { chime, speak, wait } from "@/lib/audio";
 
 const T = {
   es: { start: "Empezar", stop: "Parar", again: "Otra vez", say: "Ahora tú: dila en voz alta.", listening: "🎙️ Te escucho…", next: "Siguiente letra →", retry: "Probar otra vez", hear: "🔊 Oírla otra vez", spell: "Ahora escucha estas letras y di la palabra.", word: "¿Qué palabra es?", done: "Sesión terminada", avg: "de media", nextSession: "Siguiente sesión →", speed: "Velocidad de la voz", auto: "Seguir solo, sin pulsar", heard: "Oímos", nothing: "No te oímos. Acércate al micrófono y prueba otra vez.", meter: "Pronunciación (estimación del móvil)", self: "¿Cómo te ha salido?", good: "Bien", bad: "Otra vez", great: "¡Muy bien!", close: "Casi.", far: "Todavía no.", intro: (n: number) => `Sesión ${n}. Vamos despacio, una letra cada vez. Escucha, y luego tú.`, table: ["Letra", "Mejor", "Intentos", "Lo que oímos"], examples: "Unas palabras con ella. Escucha:", letterAgain: "Y otra vez la letra:" },
   en: { start: "Start", stop: "Stop", again: "Again", say: "Now you: say it out loud.", listening: "🎙️ Listening…", next: "Next letter →", retry: "Try again", hear: "🔊 Hear it again", spell: "Now listen to these letters and say the word.", word: "What's the word?", done: "Session done", avg: "average", nextSession: "Next session →", speed: "Voice speed", auto: "Keep going by itself", heard: "We heard", nothing: "We didn't hear you. Get closer to the mic and try again.", meter: "Pronunciation (the phone's estimate)", self: "How did it go?", good: "Good", bad: "Again", great: "Very good!", close: "Nearly.", far: "Not yet.", intro: (n: number) => `Session ${n}. Slowly, one letter at a time. Listen first, then you.`, table: ["Letter", "Best", "Tries", "What we heard"], examples: "Some words with it. Listen:", letterAgain: "And the letter once more:" },
+};
+
+const SOUNDS_T = {
+  es: { next: "Siguiente sonido →", spell: "Ahora escucha la palabra por sílabas y dila entera.", intro: (n: number) => `Sesión ${n}. Un sonido cada vez, en palabras reales. Escucha, y luego tú.`, table: ["Sonido", "Mejor", "Intentos", "Lo que oímos"], examples: "Más palabras con este sonido. Escucha:", letterAgain: "Y otra vez:" },
+  en: { next: "Next sound →", spell: "Now hear a word in syllables, and say it whole.", intro: (n: number) => `Session ${n}. One sound at a time, in real words. Listen first, then you.`, table: ["Sound", "Best", "Tries", "What we heard"], examples: "More words with this sound. Listen:", letterAgain: "And once more:" },
 };
 
 function Meter({ score, label }: { score: number; label: string }) {
@@ -30,10 +36,12 @@ function Meter({ score, label }: { score: number; label: string }) {
   );
 }
 
-export default function AlphabetPlayer({ lang, group }: { lang: AlphaLang; group: number }) {
-  const g = ALPHABET[lang].find((x) => x.n === group)!;
+/** `set`: the alphabet (letter names), or the sounds (lib/sounds.ts: real words, sound by sound). Same calm flow. */
+export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang: AlphaLang; group: number; set?: "alphabet" | "sounds" }) {
+  const groups = set === "sounds" ? SOUNDS[lang] : ALPHABET[lang];
+  const g = groups.find((x) => x.n === group)!;
   const v = ALPHA_VOICE[lang];
-  const t = T[v.ui];
+  const t = set === "sounds" ? { ...T[v.ui], ...SOUNDS_T[v.ui] } : T[v.ui];
   const [running, setRunning] = useState(false);
   const [big, setBig] = useState<{ ch: string; hint?: string } | null>(null);
   const [say, setSay] = useState("");
@@ -137,7 +145,7 @@ export default function AlphabetPlayer({ lang, group }: { lang: AlphaLang; group
         for (const w of g.words) {
           setBig({ ch: w.spelt.map(() => "_").join(" ") });
           for (const ch of w.spelt) {
-            const l = ALPHABET[lang].flatMap((x) => x.letters).find((x) => x.ch === ch);
+            const l = set === "alphabet" ? ALPHABET[lang].flatMap((x) => x.letters).find((x) => x.ch === ch) : null;
             await model(l?.name ?? ch, s);
           }
           setSay(t.word);
@@ -181,7 +189,7 @@ export default function AlphabetPlayer({ lang, group }: { lang: AlphaLang; group
 
   const scores = Object.values(best);
   const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
-  const nextGroup = ALPHABET[lang].find((x) => x.n === g.n + 1);
+  const nextGroup = groups.find((x) => x.n === g.n + 1);
   return (
     <div lang={v.ui}>
       <div className="row" style={{ alignItems: "center", gap: 12, flexWrap: "wrap" }}>
@@ -209,7 +217,7 @@ export default function AlphabetPlayer({ lang, group }: { lang: AlphaLang; group
       </div>
       {big && (
         <section className="card alpha-big" aria-live="polite">
-          <div className="alpha-ch" lang={v.speak}>
+          <div className={`alpha-ch${big.ch.length > 3 ? " word" : ""}`} lang={v.speak}>
             {big.ch}
           </div>
           {big.hint && <p className="note">{big.hint}</p>}
@@ -313,7 +321,7 @@ export default function AlphabetPlayer({ lang, group }: { lang: AlphaLang; group
           )}
           {nextGroup && (
             <p>
-              <a className="btn" href={`/alphabet/${lang}/${nextGroup.n}`}>
+              <a className="btn" href={`/${set}/${lang}/${nextGroup.n}`}>
                 {t.nextSession}
               </a>
             </p>

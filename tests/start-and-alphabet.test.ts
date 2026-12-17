@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ALPHABET, heardLetter, heardWord, normA } from "../lib/alphabet";
 import { ALL_LESSONS } from "../lib/lessons-list";
-import { ES_LESSONS } from "../content/spanish";
+import { ES_ALL } from "../content/spanish";
+import { SOUNDS } from "../lib/sounds";
 import { GOALS, LEVELS, pathFor, type Goal, type Level } from "../lib/profile";
 
 describe("the alphabet, both ways", () => {
@@ -36,17 +37,23 @@ describe("where a learner starts", () => {
     const lesson = /^\/lesson\/(.+)$/.exec(href)?.[1];
     if (lesson) return ALL_LESSONS.some((l) => l.id === lesson);
     const es = /^\/spanish\/(.+)$/.exec(href)?.[1];
-    if (es) return ES_LESSONS.some((l) => l.id === es);
+    if (es) return ES_ALL.some((l) => l.id === es);
+    const snd = /^\/sounds\/(en|es)\/(\d)$/.exec(href);
+    if (snd) return SOUNDS[snd[1] as "en" | "es"].some((g) => String(g.n) === snd[2]);
     return /^\/(alphabet\/(en|es)\/\d|practice$|test\/month$)/.test(href);
   };
-  it("sends beginners to the alphabet first, and every step is a real page", () => {
+  it("sends beginners to the sounds first, then the alphabet, and every step is a real page", () => {
     for (const learn of ["en", "es"] as const)
       for (const level of Object.keys(LEVELS) as Level[])
         for (const goal of Object.keys(GOALS) as Goal[]) {
           const steps = pathFor({ learn, level, goal });
           expect(steps.length).toBeGreaterThanOrEqual(2);
           for (const s of steps) expect(real(s.href), `${learn} ${level} ${goal}: ${s.href}`).toBe(true);
-          if (level === "beginner") expect(steps[0]!.href).toBe(`/alphabet/${learn}/1`);
+          if (level === "beginner") {
+            expect(steps[0]!.href).toBe(`/sounds/${learn}/1`);
+            expect(steps.findIndex((x) => x.href.startsWith("/alphabet"))).toBeGreaterThan(0);
+            expect(steps.findIndex((x) => /es01|l01/.test(x.href))).toBeGreaterThan(2);
+          }
         }
   });
   it("labels the levels with CEFR bands as the learner's own description", () => {
@@ -85,5 +92,33 @@ describe("each letter explained, with examples", () => {
         expect(l.why, `${lang} ${l.ch}`).toBeTruthy();
         expect(l.ex?.length, `${lang} ${l.ch}`).toBeGreaterThanOrEqual(2);
       }
+  });
+});
+
+describe("sounds first, and the eight-step Spanish foundation", () => {
+  it("has short sound sessions of real words, each explained, in both languages", () => {
+    for (const lang of ["en", "es"] as const) {
+      expect(SOUNDS[lang].length).toBeGreaterThanOrEqual(4);
+      for (const g of SOUNDS[lang]) {
+        expect(g.letters.length).toBeLessThanOrEqual(8);
+        for (const l of g.letters) expect(l.why && l.ex?.length && l.hint, `${lang} ${l.ch}`).toBeTruthy();
+      }
+    }
+  });
+  it("walks a Spanish beginner through 8 steps before the café, every one a real page", async () => {
+    const { FOUNDATION_STEPS } = await import("../content/spanish-foundation");
+    expect(FOUNDATION_STEPS.map((s) => s.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(FOUNDATION_STEPS[7]!.href).toBe("/spanish/es01");
+    const steps = pathFor({ learn: "es", level: "beginner", goal: "fluent" });
+    expect(steps).toHaveLength(8);
+  });
+});
+
+describe("the top bar matches the course", () => {
+  it("says Spanish on the Spanish track, London English elsewhere", async () => {
+    const { spanishTrack } = await import("../lib/track");
+    for (const p of ["/spanish", "/spanish/esf4", "/sounds/es/1", "/alphabet/es"]) expect(spanishTrack(p, null), p).toBe(true);
+    expect(spanishTrack("/start", "es")).toBe(true);
+    for (const p of ["/", "/lesson/l01", "/sounds/en/1", "/alphabet/en", "/practice"]) expect(spanishTrack(p, null), p).toBe(false);
   });
 });

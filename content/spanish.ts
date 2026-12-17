@@ -1,4 +1,5 @@
 import type { EsLesson, EsSegment } from "@/lib/spanish";
+import { FOUNDATION_LESSONS } from "./spanish-foundation";
 
 /**
  * Conversational Spanish for English speakers (the English → Spanish track). Spanish from Spain, as the voices are
@@ -73,5 +74,8 @@ export const ES_03: EsLesson = {
   ],
 };
 
+
+/** The conversations (after the foundation); ES_ALL includes the foundation lessons, for pages and lookups. */
 export const ES_LESSONS: EsLesson[] = [ES_01, ES_02, ES_03];
-export const esLesson = (id: string) => ES_LESSONS.find((l) => l.id === id) ?? null;
+export const ES_ALL: EsLesson[] = [...FOUNDATION_LESSONS, ...ES_LESSONS];
+export const esLesson = (id: string) => ES_ALL.find((l) => l.id === id) ?? null;
