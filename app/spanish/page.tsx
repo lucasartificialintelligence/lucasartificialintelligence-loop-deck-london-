@@ -13,7 +13,17 @@ export default function SpanishHome() {
       <DirectionSwitch current="en_to_es" />
       <h1>Speak Spanish. Out loud.</h1>
       <p className="note">{d.tagline} Headphones on: you hear it in English, say it in Spanish, and your phone checks it. Spanish from Spain.</p>
+      <a className="card startcard" href="/start?learn=es">
+        <strong>New here? Start here →</strong>
+        <small>Pick your level and what you want out of it. From zero, we go slowly: the alphabet first, one letter at a time.</small>
+      </a>
       <ul className="links">
+        <li>
+          <a href="/alphabet/es">
+            <strong>0. The Spanish alphabet</strong>
+            <small>Five short sessions · vowels first, then every letter, slowly</small>
+          </a>
+        </li>
         {ES_LESSONS.map((l) => (
           <li key={l.id}>
             <a href={`/spanish/${l.id}`}>

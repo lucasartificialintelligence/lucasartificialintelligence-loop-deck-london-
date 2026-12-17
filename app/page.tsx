@@ -31,6 +31,10 @@ export default async function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }) }} />
       <DirectionSwitch current="es_to_en" follow />
       <h1>Habla inglés de Londres. Sin apuntes.</h1>
+      <a className="card startcard" href="/start?learn=en">
+        <strong>¿Primera vez? Empieza por aquí →</strong>
+        <small>Elige tu nivel y lo que quieres conseguir. Si empiezas de cero, vamos despacio: primero el alfabeto, letra a letra.</small>
+      </a>
       <p className="note">Auriculares puestos, móvil en el bolsillo. Escuchas, piensas y respondes en voz alta. Tu respuesta se comprueba en tu móvil y te decimos una sola cosa para mejorar.</p>
       <Continue />
       <p className="note">

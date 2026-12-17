@@ -107,3 +107,22 @@ body.embed main { padding-bottom: 16px; }
 nav.direction { display: inline-flex; gap: 4px; background: color-mix(in srgb, var(--acc) 14%, transparent); border-radius: 999px; padding: 3px; margin: 0 0 14px; }
 nav.direction a { padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; text-decoration: none; color: var(--ink); }
 nav.direction a.on { background: var(--acc); color: #fff; }
+
+/* Alphabet: one big letter, nothing else competing */
+.alpha-big { text-align: center; padding: 28px 16px; }
+.alpha-ch { font-size: clamp(96px, 26vw, 180px); font-weight: 800; line-height: 1; letter-spacing: .04em; }
+.alpha-say { text-align: center; font-size: 18px; margin: 10px 0; }
+.alpha-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 14px 0; }
+.alpha-chip { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.alpha-chip.first { background: color-mix(in srgb, var(--ok) 35%, transparent); }
+.alpha-chip.second { background: color-mix(in srgb, var(--near) 35%, transparent); }
+.alpha-chip.later { background: color-mix(in srgb, var(--bad) 30%, transparent); }
+/* Start: big, calm choices */
+.choices { display: grid; gap: 10px; margin: 14px 0; }
+.choice { text-align: left; padding: 16px 18px; border-radius: 16px; border: 2px solid color-mix(in srgb, var(--ink) 14%, transparent); background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+.choice strong { display: block; font-size: 18px; }
+.choice small { opacity: .75; }
+.choice.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 16%, transparent); }
+a.startcard { display: block; text-decoration: none; color: var(--ink); border: 2px solid var(--acc); margin: 12px 0 16px; }
+a.startcard strong { display: block; font-size: 18px; }
+a.startcard small { color: var(--soft); }
