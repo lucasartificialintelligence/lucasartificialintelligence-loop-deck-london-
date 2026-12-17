@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_HABER, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
+import { ES_TIPS, TIP_BEST, TIP_HABER, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -70,7 +70,7 @@ describe("hints & tips: the conversation steering trick", () => {
   const prompts = TIP_STEER.segments.filter((s): s is EsPrompt => s.kind === "prompt").map((s) => s.answers[0]!);
 
   it("comes third, with the strategy card first and the connectors card", () => {
-    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3"]);
+    expect(ES_TIPS.map((l) => l.id).slice(0, 3)).toEqual(["esh1", "esh2", "esh3"]);
     expect(TIP_STEER.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "speaking-hack", "conversation-steering", "connectors"]));
     expect(TIP_STEER.card?.rows).toHaveLength(3);
     expect(TIP_STEER.card2?.rows.map((x) => x.say)).toEqual(["Primero…", "También…", "Y otra cosa…"]);
@@ -89,5 +89,35 @@ describe("hints & tips: the conversation steering trick", () => {
     expect(gradeEs(r("p10"), ["las playas son mejores"]).score).toBeGreaterThanOrEqual(85);
     const text = JSON.stringify(TIP_STEER).toLowerCase();
     for (const w of ["comparative", "adjective", "plural agreement", "conjunction"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: the best and the worst (el / la / lo)", () => {
+  const q = (id: string) => TIP_BEST.segments.find((s) => s.id === id) as EsPrompt;
+  const answers = TIP_BEST.segments.filter((s): s is EsPrompt => s.kind === "prompt").map((s) => s.answers[0]!);
+
+  it("comes fourth, with the mirror card, the rule of thumb and its exceptions", () => {
+    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4"]);
+    expect(TIP_BEST.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "mejor", "peor", "articles", "1-minute-hack"]));
+    expect(TIP_BEST.card?.rows.map((r) => r.say)).toEqual(["el mejor · el peor", "la mejor · la peor", "lo mejor · lo peor"]);
+    const rules = TIP_BEST.card!.rules!.join(" ");
+    for (const w of ["el día", "la mano", "before", "meh-HOR", "peh-OR"]) expect(rules).toContain(w);
+  });
+
+  it("drills all six, choosing between two, and mejor / peor before the word", () => {
+    for (const a of ["El mejor coche", "La mejor cerveza", "Es lo mejor", "El peor coche", "La peor cerveza", "Es lo peor"]) expect(answers).toContain(a);
+    expect(TIP_BEST.segments.filter((s): s is EsPrompt => s.kind === "prompt" && / or /.test(s.cue))).toHaveLength(3);
+    expect(gradeEs(q("p10"), ["el coche mejor"]).traps.map((t) => t.tag)).toContain("before");
+  });
+
+  it("names el / la / lo slips, and passes the right ones", () => {
+    expect(gradeEs(q("p02"), ["el mejor cerveza"]).traps.map((t) => t.tag)).toContain("el-la-lo");
+    expect(gradeEs(q("p03"), ["es el mejor"]).traps.map((t) => t.tag)).toContain("el-la-lo");
+    expect(gradeEs(q("p07"), ["la mejor cerveza"]).traps).toEqual([]);
+    expect(gradeEs(q("p07"), ["la mejor cerveza"]).score).toBeGreaterThanOrEqual(85);
+    expect(gradeEs(q("p09"), ["es lo mejor"]).traps).toEqual([]);
+    // What learners see and hear (the tags, e.g. "articles", are for filing only).
+    const text = JSON.stringify({ ...TIP_BEST, tags: [] }).toLowerCase();
+    for (const w of ["article", "adjective", "neuter", "superlative"]) expect(text).not.toContain(w);
   });
 });

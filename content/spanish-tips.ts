@@ -270,4 +270,69 @@ export const TIP_STEER: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER];
+/** The fourth hack: el / la / lo with mejor and peor, a mirror. Coche and cerveza all the way through. */
+const elLa = (said: string, fix: string) => ({ said, tag: "el-la-lo" as const, fix });
+export const TIP_BEST: EsLesson = {
+  id: "esh4",
+  module: 0,
+  title: "3 ways to say \"the best\" and 3 ways to say \"the worst\" (el / la / lo)",
+  goal: "El mejor, la mejor, lo mejor, and the same three with peor: pick by the word you're talking about, or by none.",
+  trains: "el / la / lo with mejor and peor, mejor and peor before the word",
+  minutes: 6,
+  tags: ["beginner", "hints-and-tips", "mejor", "peor", "articles", "1-minute-hack"],
+  card: {
+    title: "The 3-way mirror",
+    rows: [
+      { say: "el mejor · el peor", means: "the best / the worst, for an el word", then: "el mejor coche · el peor coche" },
+      { say: "la mejor · la peor", means: "the best / the worst, for a la word", then: "la mejor cerveza · la peor cerveza" },
+      { say: "lo mejor · lo peor", means: "the best / the worst thing, no word named", then: "es lo mejor · es lo peor" },
+    ],
+    rules: [
+      "Rule of thumb: a word ending in -a is usually a la word (la cerveza); most others are el words (el coche). A few break it, like el día and la mano: you'll pick those up as you go.",
+      "Mejor and peor go before the word: el mejor coche, la peor cerveza.",
+      "Say them: mejor is \"meh-HOR\", peor is \"peh-OR\" (two beats, stress on or).",
+    ],
+  },
+  segments: [
+    g("s01", "Three ways to say the best, and the same three for the worst. Once you've got one set, the other is free."),
+    g("s02", "El for an el word, like el coche, the car. La for a la word, like la cerveza, the beer. And lo when you don't name anything: it's the best."),
+    es("s03", "El mejor coche. La mejor cerveza. Es lo mejor."),
+
+    g("s04", "Mejor: meh-HOR. It goes before the word. The best car."),
+    { id: "p01", kind: "prompt", cue: "The best car.", tip: "Coche doesn't end in -a: el.", answers: ["El mejor coche"], think: 3, watch: [elLa("la mejor coche", "Coche is an el word: el mejor coche.")] },
+    { id: "p02", kind: "prompt", cue: "The best beer.", tip: "Cerveza ends in -a: la.", answers: ["La mejor cerveza"], think: 3, watch: [elLa("el mejor cerveza", "Cerveza is a la word: la mejor cerveza.")] },
+    { id: "p03", kind: "prompt", cue: "It's the best.", tip: "No word named, so lo.", answers: ["Es lo mejor"], think: 3, watch: [elLa("es el mejor", "Nothing is named, so lo: es lo mejor."), elLa("es la mejor", "Nothing is named, so lo: es lo mejor.")] },
+
+    g("s05", "Now the mirror. Swap mejor for peor, the worst: peh-OR. Everything else stays."),
+    es("s06", "El peor coche. La peor cerveza. Es lo peor."),
+    { id: "p04", kind: "prompt", cue: "The worst car.", answers: ["El peor coche"], think: 3, watch: [elLa("la peor coche", "Coche is an el word: el peor coche.")] },
+    { id: "p05", kind: "prompt", cue: "The worst beer.", answers: ["La peor cerveza"], think: 3, watch: [elLa("el peor cerveza", "Cerveza is a la word: la peor cerveza.")] },
+    { id: "p06", kind: "prompt", cue: "It's the worst.", answers: ["Es lo peor"], think: 3, watch: [elLa("es el peor", "Nothing is named, so lo: es lo peor."), elLa("es la peor", "Nothing is named, so lo: es lo peor.")] },
+
+    g("s07", "Now pick the right one. I'll give you two; say the right one."),
+    { id: "p07", kind: "prompt", cue: "The best beer: el mejor, or la mejor?", answers: ["La mejor cerveza", "La mejor"], think: 4, watch: [elLa("el mejor", "Cerveza is a la word: la mejor cerveza.")] },
+    { id: "p08", kind: "prompt", cue: "The worst car: el peor, or lo peor?", answers: ["El peor coche", "El peor"], think: 4, watch: [elLa("lo peor", "A word is named, coche, so el: el peor coche.")] },
+    { id: "p09", kind: "prompt", cue: "It's the best, nothing named: la mejor, or lo mejor?", answers: ["Es lo mejor", "Lo mejor"], think: 4, watch: [elLa("la mejor", "Nothing is named, so lo: es lo mejor.")] },
+
+    g("s08", "One more thing: mejor and peor go before the word. Not el coche mejor: el mejor coche."),
+    {
+      id: "p10",
+      kind: "prompt",
+      cue: "The best car, with mejor before the word.",
+      answers: ["El mejor coche"],
+      think: 3,
+      watch: [{ said: "coche mejor", tag: "before", fix: "Mejor before the word: el mejor coche." }],
+    },
+    {
+      id: "p11",
+      kind: "prompt",
+      cue: "The worst beer, with peor before the word.",
+      answers: ["La peor cerveza"],
+      think: 3,
+      watch: [{ said: "cerveza peor", tag: "before", fix: "Peor before the word: la peor cerveza." }],
+    },
+    g("s09", "That's the mirror: el, la or lo, with mejor or peor. Six phrases from one idea."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST];
