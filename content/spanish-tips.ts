@@ -100,7 +100,7 @@ export const TIP_HABER: EsLesson = {
   goal: "Había, hay, habrá, habría: one word each, for one thing or many, all built around a football match.",
   trains: "había, hay, habrá, habría, the silent h, one word for singular and plural",
   minutes: 6,
-  tags: ["beginner", "hints-and-tips", "haber", "1-minute-hack", "high-frequency"],
+  tags: ["beginner", "hints-and-tips", "haber", "habia-hay-habra-habria", "there-is-there-are", "1-minute-hack", "high-frequency"],
   card: {
     title: "The 4-timeline card",
     rows: [
@@ -178,6 +178,11 @@ export const TIP_HABER: EsLesson = {
     g("s13", "Last, a handy check-in after you explain something."),
     es("s14", "¿Entendiste?"),
     { id: "p12", kind: "prompt", cue: "Did you understand?", tip: "In Spain you'll also hear ¿lo has entendido?", answers: ["¿Entendiste?", "¿Lo entendiste?", "¿Lo has entendido?", "¿Has entendido?"], think: 3 },
+    g("s16", "Now fill the gap. Había, hay, habrá or habría? Say the whole sentence."),
+    { id: "p13", kind: "prompt", cue: "Ayer, gap, mucha gente en el partido. Yesterday there were lots of people at the match.", answers: ["Ayer había mucha gente en el partido"], think: 4, watch: [{ said: "habian", tag: "never-changes", fix: "Había never changes." }] },
+    { id: "p14", kind: "prompt", cue: "Hoy, gap, otro partido. Today there's another match.", answers: ["Hoy hay otro partido"], think: 3 },
+    { id: "p15", kind: "prompt", cue: "Mañana, gap, un partido importante. Tomorrow there'll be an important match.", answers: ["Mañana habrá un partido importante"], think: 4 },
+    { id: "p16", kind: "prompt", cue: "Gap, más gente si las entradas fueran gratis. There would be more people if the tickets were free.", answers: ["Habría más gente si las entradas fueran gratis"], think: 6 },
     g("s15", "That's the set: había, hay, habrá, habría. One word each, for one thing or many, and a silent h."),
   ],
 };

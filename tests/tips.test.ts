@@ -774,3 +774,17 @@ describe("module 32: acabo de, iba a, estoy, voy a (and the English mirror)", ()
   });
 });
 
+describe("module 33: había, hay, habrá, habría (no duplicate; English mirror added)", () => {
+  it("adds a fill-the-gap round to hack 2 and teaches there is / are / was / were in English", async () => {
+    const { ES_TIPS } = await import("../content/spanish-tips");
+    const { EN_TIPS } = await import("../content/english-tips");
+    expect(ES_TIPS.filter((l) => l.title.includes("there is")).length).toBe(1);
+    const es = ES_TIPS.find((l) => l.id === "esh2")!;
+    expect(es.segments.filter((s) => "cue" in s && /gap/i.test(String(s.cue))).length).toBe(4);
+    const en = EN_TIPS.find((l) => l.id === "enh33")!;
+    const ans = en.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["There were lots of people at the match yesterday", "There's another match today", "There are two matches today", "There'll be an important match tomorrow", "There would be more people if the tickets were free"]) expect(ans).toContain(a);
+    expect(JSON.stringify(en)).not.toMatch(/subjuntivo|condicional|impersonal/i);
+  });
+});
+

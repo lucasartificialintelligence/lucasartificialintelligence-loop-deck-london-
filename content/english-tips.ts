@@ -569,12 +569,43 @@ export const ENH32 = T(32, "4 simple phrases: I've just, I was going to, I'm, I'
     g("s07", "Cuatro frases, un día de verdad. " + CLOSE),
   ]);
 
-/** In the blueprint's order (1–32). */
-export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32];
+export const ENH33 = T(33, "There is, there was, there will be, there would be", "4 formas clave de decir «había, hay, habrá, habría» en inglés", "En inglés todo empieza por there. Hay es there is o there are; había, there was o there were: is y was para una cosa, are y were para varias.", 6,
+  { title: "La línea del tiempo de there", lead: "En español no cambian; en inglés, hoy y ayer sí.", rows: [
+    { say: "There was / There were", means: "había", then: "There were lots of people at the match" },
+    { say: "There is / There are", means: "hay", then: "There's another match today", sound: "En habla rápida: there's («dhers»)" },
+    { say: "There will be", means: "habrá", then: "There'll be an important match tomorrow" },
+    { say: "There would be", means: "habría", then: "There would be more people if the tickets were free" },
+  ], rules: [
+    "Una cosa: there is, there was. Varias: there are, there were. Lots of people es varias: there were.",
+    "There will be y there would be no cambian nunca.",
+    "Never «it has» ni «there has» para hay: hay un partido es there's a match.",
+  ] },
+  [
+    g("s01", "Había, hay, habrá, habría en inglés. Todo empieza por there."),
+    local("s02", "There were lots of people. There's another match. There'll be an important match. There would be more people."),
+    g("s03", "Primero, hay: there is para una cosa, there are para varias."),
+    P("p01", "Hoy hay otro partido.", ["There's another match today", "There is another match today", "Today there's another match", "Today there is another match"], ["th"], 4, slip("Today has another match.", "Hay: there is. There's another match today.")),
+    P("p02", "Hoy hay dos partidos.", ["There are two matches today", "Today there are two matches"], ["th"], 4, slip("There is two matches today.", "Varias: there are two matches.")),
+    g("s04", "Había: there was para una cosa, there were para varias."),
+    P("p03", "Ayer había mucha gente en el partido.", ["There were lots of people at the match yesterday", "Yesterday there were lots of people at the match", "There were a lot of people at the match yesterday"], ["th", "weak-form"], 5, slip("Yesterday there was lots of people at the match.", "People es varias: there were.")),
+    P("p04", "Había un problema.", ["There was a problem"], ["th", "weak-form"], 3, slip("It had a problem.", "Había, de existir: there was a problem.")),
+    g("s05", "Habrá y habría no cambian nunca."),
+    P("p05", "Mañana habrá un partido importante.", ["There'll be an important match tomorrow", "There will be an important match tomorrow", "Tomorrow there'll be an important match", "Tomorrow there will be an important match"], ["th"], 5),
+    P("p06", "Habría más gente si las entradas fueran gratis.", ["There would be more people if the tickets were free", "There'd be more people if the tickets were free", "There would be more people if tickets were free"], ["th"], 6, slip("Would have more people if the tickets were free.", "Habría: there would be.")),
+    g("s06", "Ahora rellena el hueco. ¿Is, are, was, were, will be o would be? Di la frase entera."),
+    P("p07", "There, hueco, lots of people at the match yesterday.", ["There were lots of people at the match yesterday"], ["th"], 4),
+    P("p08", "There, hueco, another match today.", ["There's another match today", "There is another match today"], ["th"], 3),
+    P("p09", "There, hueco, an important match tomorrow.", ["There'll be an important match tomorrow", "There will be an important match tomorrow"], ["th"], 4),
+    P("p10", "There, hueco, more people if the tickets were free.", ["There would be more people if the tickets were free", "There'd be more people if the tickets were free"], ["th"], 5),
+    g("s07", "Una cosa: is, was. Varias: are, were. Y will be, would be, siempre igual. " + CLOSE),
+  ]);
+
+/** In the blueprint's order (1–33). */
+export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33];
 
 /** The 30, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall of cards). */
 export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: number[] }[] = [
-  { title: "Lo básico que lo cambia todo", tag: "Palabras clave", icon: "🔑", color: "#f59e0b", ids: [4, 5, 7, 13, 14, 19, 21, 25] },
+  { title: "Lo básico que lo cambia todo", tag: "Palabras clave", icon: "🔑", color: "#f59e0b", ids: [4, 5, 7, 13, 14, 19, 21, 25, 33] },
   { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29, 31, 32] },
   { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22] },
   { title: "Sonidos y pronunciación", tag: "Pronunciación", icon: "👄", color: "#f472b6", ids: [2, 24, 28] },
