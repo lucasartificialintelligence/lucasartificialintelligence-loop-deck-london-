@@ -7,8 +7,8 @@ import { EXTRA_LESSONS } from "../lib/lessons-list";
 import type { PromptSegment } from "../lib/types";
 
 describe("trucos y consejos: the English mirror of the hints & tips", () => {
-  it("has all 33, in the blueprint's order, each a valid lesson with a card", () => {
-    expect(EN_TIPS.map((l) => l.id)).toEqual(Array.from({ length: 33 }, (_, i) => `enh${i + 1}`));
+  it("has all 34, in the blueprint's order, each a valid lesson with a card", () => {
+    expect(EN_TIPS.map((l) => l.id)).toEqual(Array.from({ length: 34 }, (_, i) => `enh${i + 1}`));
     for (const l of EN_TIPS) {
       const r = checkLesson(l);
       expect("error" in r ? r.error : "", l.id).toBe("");
@@ -71,6 +71,14 @@ describe("module 35: the best and the worst (already hack 4; English completed)"
     const ans = l.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
     for (const a of ["The best car", "The best beer", "It's the best", "The worst car", "The worst beer", "It's the worst"]) expect(ans).toContain(a);
     expect(l.segments.filter((s) => s.kind === "prompt" && /hueco/.test(s.es ?? "")).length).toBe(6);
+  });
+});
+
+describe("module 36: four Spanish pairs, one English word each", () => {
+  it("teaches time, take, leave and any with all twelve of the spec's examples", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh34")!;
+    const ans = l.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["I don't have time", "I need more time", "I'll go next time", "I'm going to take a taxi", "I'm going to take my medicine", "I'm going to take the beer to the party", "I want to leave the party", "I'm going to leave my bag", "Any beer", "Any man", "Any woman", "Any of them"]) expect(ans).toContain(a);
   });
 });
 

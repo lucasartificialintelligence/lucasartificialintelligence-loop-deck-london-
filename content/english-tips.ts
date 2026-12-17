@@ -620,12 +620,50 @@ export const ENH33 = T(33, "There is, there was, there will be, there would be",
     g("s07", "Una cosa: is, was. Varias: are, were. Y will be, would be, siempre igual. " + CLOSE),
   ]);
 
-/** In the blueprint's order (1–33). */
-export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33];
+export const ENH34 = T(34, "Time, take, leave, any", "Tiempo/vez, tomar/llevar, salir/dejar y cualquier/cualquiera en inglés", "Cuatro parejas del español que en inglés son una sola palabra: time, take, leave, any.", 7,
+  { title: "Cuatro parejas, una palabra", lead: "Buenas noticias: en inglés no tienes que elegir.", rows: [
+    { say: "time", means: "tiempo y vez", then: "I need more time · next time · two times" },
+    { say: "take", means: "tomar y llevar", then: "take a taxi · take my medicine · take the beer to the party" },
+    { say: "leave", means: "salir y dejar", then: "leave the party · leave my bag" },
+    { say: "any", means: "cualquier y cualquiera", then: "any beer · any man · any of them" },
+  ], rules: [
+    "Time como tiempo nunca lleva s: more time, no more times. Como vez, sí se cuenta: two times, next time.",
+    "Leave sin of: leave the party, no leave of the party.",
+    "Para responder solo «cualquiera»: any of them, o any is fine.",
+  ] },
+  [
+    g("s01", "Cuatro parejas que en español te hacen dudar. En inglés, cada una es una sola palabra."),
+    g("s02", "Uno: tiempo y vez son time."),
+    P("p01", "No tengo tiempo.", ["I don't have time", "I haven't got time", "I've got no time"], ["glottal-t"], 3, slip("I don't have times.", "Tiempo: time, sin s.")),
+    P("p02", "Necesito más tiempo.", ["I need more time"], ["final-consonant"], 3),
+    P("p03", "Iré la próxima vez.", ["I'll go next time"], ["final-consonant"], 3, slip("I'll go the next time.", "Sin the: next time.")),
+    g("s03", "Dos: tomar y llevar son take."),
+    P("p04", "Voy a tomar un taxi.", ["I'm going to take a taxi", "I'm gonna take a taxi", "I'm going to get a taxi"], ["gonna"], 4, slip("I'm going to catch a taxi.", "Se entiende, pero lo normal es take a taxi o get a taxi.")),
+    P("p05", "Voy a tomar mi medicamento.", ["I'm going to take my medicine", "I'm gonna take my medicine"], ["gonna"], 4),
+    P("p06", "Voy a llevar la cerveza a la fiesta.", ["I'm going to take the beer to the party", "I'm gonna take the beer to the party", "I'm going to bring the beer to the party"], ["gonna"], 5, slip("I'm going to carry the beer to the party.", "Llevar algo a un sitio: take. Carry es cargar con algo.")),
+    g("s04", "Tres: salir y dejar son leave."),
+    P("p07", "Quiero salir de la fiesta.", ["I want to leave the party", "I wanna leave the party"], ["wanna"], 4, slip("I want to leave of the party.", "Sin of: leave the party.")),
+    P("p08", "Voy a dejar mi maleta.", ["I'm going to leave my bag", "I'm going to leave my suitcase", "I'm gonna leave my bag"], ["gonna"], 4, slip("I'm going to let my bag.", "Dejar algo en un sitio: leave. Let es permitir.")),
+    g("s05", "Cuatro: cualquier y cualquiera son any."),
+    P("p09", "Cualquier cerveza.", ["Any beer"], ["schwa"], 2),
+    P("p10", "Cualquier hombre.", ["Any man"], ["schwa"], 2),
+    P("p11", "Cualquier mujer.", ["Any woman"], ["schwa"], 2),
+    local("s06", "Which beer do you want?"),
+    P("p12", "Responde: cualquiera.", ["Any of them", "Any", "Any is fine", "Any of them is fine"], ["schwa"], 3, slip("Whatever.", "Whatever puede sonar borde: any of them is fine.")),
+    g("s07", "Ahora elige la palabra: time, take, leave o any. Di la frase entera."),
+    P("p13", "Voy a llevar un café a mi amigo.", ["I'm going to take a coffee to my friend", "I'm gonna take a coffee to my friend"], ["gonna"], 5),
+    P("p14", "Esta vez iré.", ["This time I'll go", "I'll go this time"], ["th"], 3),
+    P("p15", "Quiero dejar mi bolsa aquí.", ["I want to leave my bag here", "I wanna leave my bag here"], ["wanna"], 4),
+    P("p16", "Cualquier taxi.", ["Any taxi"], ["schwa"], 2),
+    g("s08", "Time, take, leave, any. Cuatro dudas menos. " + CLOSE),
+  ]);
+
+/** In the blueprint's order (1–34). */
+export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34];
 
 /** The 30, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall of cards). */
 export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: number[] }[] = [
-  { title: "Lo básico que lo cambia todo", tag: "Palabras clave", icon: "🔑", color: "#f59e0b", ids: [4, 5, 7, 13, 14, 19, 21, 25, 33] },
+  { title: "Lo básico que lo cambia todo", tag: "Palabras clave", icon: "🔑", color: "#f59e0b", ids: [4, 5, 7, 13, 14, 19, 21, 25, 33, 34] },
   { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29, 31, 32] },
   { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22] },
   { title: "Sonidos y pronunciación", tag: "Pronunciación", icon: "👄", color: "#f472b6", ids: [2, 24, 28] },

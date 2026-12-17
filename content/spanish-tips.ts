@@ -349,7 +349,7 @@ export const TIP_PAIRS: EsLesson = {
   goal: "Time, take, leave and any are one word in English and two in Spanish. Learn which one by what you mean.",
   trains: "tiempo or vez, tomar or llevar, salir or dejar, cualquier or cualquiera",
   minutes: 8,
-  tags: ["beginner", "hints-and-tips", "word-pairs", "vocabulary", "1-minute-hack"],
+  tags: ["beginner", "hints-and-tips", "word-pairs", "vocabulary", "stop-confusing", "tiempo-vs-vez", "tomar-vs-llevar", "salir-vs-dejar", "cualquier-vs-cualquiera", "1-minute-hack"],
   card: {
     title: "The 4 pairs",
     rows: [
@@ -388,6 +388,7 @@ export const TIP_PAIRS: EsLesson = {
     es("s09", "Cualquier cerveza. Cualquier hombre. Cualquier mujer. ¿Qué cerveza quieres? Cualquiera."),
     { id: "p09", kind: "prompt", cue: "Any beer.", answers: ["Cualquier cerveza"], think: 3, watch: [pair("cualquiera cerveza", "The thing is named, so cualquier: cualquier cerveza.")] },
     { id: "p10", kind: "prompt", cue: "Any woman.", answers: ["Cualquier mujer"], think: 3, watch: [pair("cualquiera mujer", "The person is named, so cualquier: cualquier mujer.")] },
+    { id: "p17", kind: "prompt", cue: "Any man.", answers: ["Cualquier hombre"], think: 3, watch: [pair("cualquiera hombre", "The person is named, so cualquier: cualquier hombre.")] },
     es("s10", "¿Qué cerveza quieres?"),
     { id: "p11", kind: "prompt", cue: "Answer: any. Nothing named.", answers: ["Cualquiera"], think: 3 },
 
