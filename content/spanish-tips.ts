@@ -1856,12 +1856,54 @@ export const TIP_TEN: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN];
+/** Understanding at two depths (module 60). */
+export const TIP_GET: EsLesson = {
+  id: "esh33",
+  module: 0,
+  title: "Entiendo vs comprendo: the subtle difference that makes you sound advanced",
+  goal: "Both mean I understand. Entiendo is your everyday default; comprendo leans deeper, often with feeling: te comprendo.",
+  trains: "entiendo, no entiendo, comprendo, te comprendo",
+  minutes: 4,
+  tags: ["beginner", "hints-and-tips", "entiendo-vs-comprendo", "subtle-nuances", "1-minute-hack"],
+  card: {
+    title: "Two depths of understanding",
+    lead: "Think understand vs comprehend in English: one is everyday, the other runs deeper.",
+    rows: [
+      { say: "Entiendo", means: "I understand · I get it", then: "entiendo el problema · no entiendo: your everyday default" },
+      { say: "Comprendo", means: "I really understand · I comprehend", then: "comprendo el problema · te comprendo: deeper, often with feeling" },
+    ],
+    rules: [
+      "When in doubt, entiendo. Lots of people use the two almost the same way, so you're never wrong with entiendo.",
+      "Te comprendo, with feeling: when a friend tells you something hard, it says \"I really get how you feel\".",
+      "No h in comprendo, even though English has comprehend.",
+    ],
+  },
+  segments: [
+    g("s01", "Entiendo and comprendo both mean I understand. Entiendo is your everyday one. Comprendo runs a little deeper, like comprehend in English."),
+    es("s02", "Entiendo el problema. Comprendo el problema. Te comprendo."),
+    g("s03", "First, the everyday one. Entiendo."),
+    { id: "p01", kind: "prompt", cue: "I understand.", answers: ["Entiendo"], think: 2 },
+    { id: "p02", kind: "prompt", cue: "I understand the problem.", tip: "The problem: el problema.", answers: ["Entiendo el problema"], think: 3 },
+    { id: "p03", kind: "prompt", cue: "I don't understand.", tip: "No in front.", answers: ["No entiendo", "No lo entiendo"], think: 2 },
+    g("s04", "Now the deeper one. Comprendo. No h, even though English says comprehend."),
+    { id: "p04", kind: "prompt", cue: "I truly understand the problem.", answers: ["Comprendo el problema"], think: 3, watch: [{ said: "comprehendo", tag: "false-friend", fix: "No h in Spanish: comprendo." }] },
+    { id: "p05", kind: "prompt", cue: "Your friend tells you something hard. I really understand you.", tip: "You, in front: te.", answers: ["Te comprendo", "Te entiendo"], think: 3 },
+    { id: "p06", kind: "prompt", cue: "I understand how you feel.", tip: "How you feel: cómo te sientes.", answers: ["Comprendo cómo te sientes", "Entiendo cómo te sientes"], think: 4 },
+    g("s05", "Match the moment. Everyday, or deeper? Say it in Spanish."),
+    { id: "p07", kind: "prompt", cue: "The waiter talks too fast. Sorry, I don't understand. Slower, please.", tip: "Slower: más despacio.", answers: ["Perdona, no entiendo. Más despacio, por favor", "Perdón, no entiendo. Más despacio, por favor", "No entiendo. Más despacio, por favor"], think: 5 },
+    { id: "p08", kind: "prompt", cue: "You get the directions someone gave you. I understand.", answers: ["Entiendo", "Vale, entiendo", "Lo entiendo"], think: 2 },
+    { id: "p09", kind: "prompt", cue: "Your friend's grandma is in hospital. I really understand you.", answers: ["Te comprendo", "Lo comprendo"], think: 3 },
+    { id: "p10", kind: "prompt", cue: "Ask: do you understand?", answers: ["¿Entiendes?", "¿Lo entiendes?", "¿Me entiendes?"], think: 2 },
+    g("s06", "Entiendo for every day, comprendo when it runs deeper. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN, TIP_GET];
 
 /** The hints & tips, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall). */
 export const ES_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: string[] }[] = [
   { title: "Doing words and time", tag: "Verbs", icon: "⏱️", color: "#14b8a6", ids: ["esh1", "esh7", "esh9", "esh11", "esh14", "esh15", "esh22", "esh23", "esh24", "esh25", "esh27", "esh29", "esh32"] },
   { title: "The small words that matter", tag: "Key words", icon: "🔑", color: "#f59e0b", ids: ["esh2", "esh4", "esh6", "esh10", "esh12", "esh13", "esh17", "esh18", "esh20", "esh30"] },
   { title: "Word pairs not to confuse", tag: "Word pairs", icon: "🧩", color: "#8b7bff", ids: ["esh5", "esh21", "esh28"] },
-  { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26", "esh31"] },
+  { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26", "esh31", "esh33"] },
 ];

@@ -113,3 +113,17 @@ describe("Module 58: 10 everyday commands (17 Dec)", () => {
     expect(sceneFor("enh38")?.setting).toBe("park");
   });
 });
+
+describe("Module 60: entiendo vs comprendo (17 Dec)", () => {
+  it("both tracks, entiendo as the safe default, no «I comprehend» as an answer, and a scene each", () => {
+    const es = ES_TIPS.find((l) => l.id === "esh33")!;
+    expect(es.card?.rows.map((r) => r.say)).toEqual(["Entiendo", "Comprendo"]);
+    expect(JSON.stringify(es)).not.toMatch(/cognate|semantic|lexical|register/i);
+    const en = EN_TIPS.find((l) => l.id === "enh39")!;
+    const ans = en.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    expect(ans).toContain("I understand the problem");
+    expect(ans.some((a) => /comprehend/i.test(a))).toBe(false);
+    expect(sceneFor("esh33")?.setting).toBe("cafe");
+    expect(sceneFor("enh39")?.setting).toBe("cafe");
+  });
+});

@@ -229,4 +229,10 @@ export const EN_SCENES: RolePlay[] = [
     { by: C, say: "Oh, what's this broken bottle? I'll pick it up…", means: "Uy, ¿y esta botella rota? La recojo…", answers: ["Leave it", "Leave it, don't touch it", "No, leave it"], keys: ["leave"], whisper: "Déjalo es leave it: «Leave it!»", curve: true },
     { by: C, say: "The bus leaves in two minutes and I can't find my keys!", means: "¡El autobús sale en dos minutos y no encuentro mis llaves!", answers: ["Hurry up", "Come on, hurry up", "Let's go, hurry up"], keys: ["hurry"], whisper: "Apúrate, sin yourself: «Hurry up!»" },
   ], "I'm coming, I'm coming! Run!"),
+  sc("enh39", "cafe", "En escena: entiendo y comprendo", "En una cafetería: entiende el problema, para al camarero que habla rápido y apoya a tu amigo, sin «I comprehend».", [
+    { by: C, say: "So the problem is, my boss wants me to work on Saturday.", means: "El problema es que mi jefe quiere que trabaje el sábado.", answers: ["I understand the problem", "I get it", "I understand"], keys: ["understand", "get"], whisper: "Entiendo, lo normal: «I understand the problem.»" },
+    { say: "Wholemeal or white for the sarnie, love?", means: "¿Integral o blanco para el sándwich, cariño?", answers: ["Sorry, I don't understand", "Sorry, could you say that again", "Sorry, can you speak more slowly"], keys: ["understand", "again", "slowly"], whisper: "Habla rapidísimo. Di que no entiendes: «Sorry, I don't understand.»", curve: true },
+    { by: C, say: "And my grandma's in hospital… I'm really sad.", means: "Y encima, mi abuela está en el hospital… Estoy muy triste.", answers: ["I completely understand", "I know how you feel", "I really understand"], keys: ["understand", "know"], whisper: "El comprendo con cariño, nunca «I comprehend»: «I completely understand.»" },
+    { by: C, say: "Thanks. Do you get why I don't want to work on Saturday?", means: "Gracias. ¿Entiendes por qué no quiero trabajar el sábado?", answers: ["Yes, I get it", "Of course I understand", "Yes, I completely understand"], keys: ["get", "understand"], whisper: "Sí, lo entiendes: «Yes, I get it.»" },
+  ], "Thanks for listening. You're a star."),
 ];

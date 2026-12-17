@@ -446,7 +446,19 @@ export const MEANS: { en: Record<string, string>; es: Record<string, string> } =
   "No, leave it": "No, déjalo",
   "Hurry up": "Apúrate",
   "Come on, hurry up": "Venga, apúrate",
-  "Let's go, hurry up": "Vamos, apúrate"
+  "Let's go, hurry up": "Vamos, apúrate",
+  "I understand the problem": "Entiendo el problema",
+  "I get it": "Lo entiendo",
+  "I understand": "Entiendo",
+  "Sorry, I don't understand": "Perdona, no entiendo",
+  "Sorry, could you say that again": "Perdona, ¿puedes repetirlo?",
+  "Sorry, can you speak more slowly": "Perdona, ¿puedes hablar más despacio?",
+  "I completely understand": "Te comprendo totalmente",
+  "I know how you feel": "Sé cómo te sientes",
+  "I really understand": "Te comprendo de verdad",
+  "Yes, I get it": "Sí, lo entiendo",
+  "Of course I understand": "Claro que lo entiendo",
+  "Yes, I completely understand": "Sí, lo comprendo perfectamente"
  },
  "es": {
   "Para dos, por favor": "For two, please",
@@ -825,6 +837,18 @@ export const MEANS: { en: Record<string, string>; es: Record<string, string> } =
   "Déjala": "Leave it",
   "¡Apúrate!": "Hurry up!",
   "¡Venga, vamos!": "Come on, let's go!",
-  "¡Date prisa!": "Hurry up!"
+  "¡Date prisa!": "Hurry up!",
+  "Entiendo el problema": "I understand the problem",
+  "Ah, entiendo": "Ah, I see",
+  "Entiendo": "I understand",
+  "Perdona, no entiendo": "Sorry, I don't understand",
+  "No entiendo. Más despacio, por favor": "I don't understand. Slower, please",
+  "Perdona, ¿más despacio?": "Sorry, slower?",
+  "Te comprendo": "I really understand you",
+  "Comprendo cómo te sientes": "I understand how you feel",
+  "Lo comprendo": "I really understand",
+  "Sí, lo entiendo": "Yes, I understand",
+  "Claro que lo entiendo": "Of course I understand",
+  "Lo comprendo perfectamente": "I understand completely"
  }
 };

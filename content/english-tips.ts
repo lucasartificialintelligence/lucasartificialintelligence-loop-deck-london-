@@ -901,8 +901,35 @@ export const ENH38 = T(38, "10 everyday commands (no yourself)", "10 órdenes im
     g("s06", "Sin yourself, y con it solo donde el español lleva -lo. " + CLOSE),
   ]);
 
-/** In the blueprint's order (1–38). */
-export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37, ENH38];
+export const ENH39 = T(39, "Entiendo and comprendo in English: I understand, I get it", "Cómo decir «entiendo» y «comprendo» en inglés sin sonar demasiado formal", "«I comprehend» suena robótico en una charla. Para los dos: I understand o I get it. Y para el comprendo profundo: I really understand, I completely understand.", 4,
+  { title: "Nada de «I comprehend»", lead: "Una palabra para los dos, y un extra para el matiz.", rows: [
+    { say: "I understand · I get it", means: "entiendo", then: "I understand the problem · I don't get it" },
+    { say: "I really understand · I completely understand", means: "comprendo", then: "I completely understand how you feel" },
+  ], rules: [
+    "«I comprehend» existe, pero en el día a día suena a robot. Usa I understand.",
+    "I get it es lo más natural con amigos; I understand, en el trabajo o con desconocidos.",
+    "Para el te comprendo con cariño: I know how you feel, o I completely understand.",
+  ] },
+  [
+    g("s01", "Entiendo y comprendo en inglés. Spoiler: nunca digas I comprehend en una charla normal. Para los dos, I understand."),
+    local("s02", "I understand. I get it. I completely understand how you feel."),
+    g("s03", "Primero, entiendo: I understand, o I get it."),
+    P("p01", "Entiendo.", ["I understand", "I get it"], ["stress"], 2, slip("I comprehend.", "Suena robótico: I understand o I get it.")),
+    P("p02", "Entiendo el problema.", ["I understand the problem"], ["stress"], 3),
+    P("p03", "No entiendo.", ["I don't understand", "I don't get it"], ["stress"], 2, slip("I no understand.", "Con don't: I don't understand.")),
+    g("s04", "Ahora, comprendo: añade really o completely."),
+    P("p04", "Comprendo el problema.", ["I really understand the problem", "I completely understand the problem", "I understand the problem"], ["stress"], 3, slip("I comprehend the problem.", "Demasiado formal: I really understand the problem.")),
+    P("p05", "Te comprendo.", ["I completely understand", "I really understand", "I know how you feel", "I understand"], ["stress"], 3),
+    P("p06", "Comprendo cómo te sientes.", ["I understand how you feel", "I know how you feel", "I completely understand how you feel"], ["stress"], 4),
+    g("s05", "Elige según el momento. Di la frase en inglés."),
+    P("p07", "El camarero habla muy rápido. Perdona, no entiendo.", ["Sorry I don't understand", "Sorry I don't get it", "Sorry could you say that again"], ["stress"], 3, slip("Sorry, I no comprehend.", "Sorry, I don't understand.")),
+    P("p08", "¿Lo entiendes?", ["Do you understand", "Do you get it", "Does that make sense"], ["weak-form"], 2),
+    P("p09", "Tu amigo tiene a su abuela en el hospital. Te comprendo.", ["I completely understand", "I know how you feel", "I really understand"], ["stress"], 3),
+    g("s06", "I understand, I get it, y really o completely para el comprendo. Nada de comprehend. " + CLOSE),
+  ]);
+
+/** In the blueprint's order (1–39). */
+export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37, ENH38, ENH39];
 
 /** The 30, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall of cards). */
 export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: number[] }[] = [
@@ -910,5 +937,5 @@ export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color:
   { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29, 31, 32] },
   { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22, 35, 38] },
   { title: "Sonidos y pronunciación", tag: "Pronunciación", icon: "👄", color: "#f472b6", ids: [2, 24, 28] },
-  { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30, 37] },
+  { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30, 37, 39] },
 ];

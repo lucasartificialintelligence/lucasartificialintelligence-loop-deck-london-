@@ -95,6 +95,7 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       steps.push({ title: "Hints & tips: the general se", href: "/spanish/esh30", note: "¿Se puede entrar? Read se as the old-fashioned one." });
       steps.push({ title: "Hints & tips: stop saying yo quiero", href: "/spanish/esh31", note: "¿Me das…?, ¿me pones…?, ¿tendrás…?: order like a local." });
       steps.push({ title: "Hints & tips: 10 everyday commands", href: "/spanish/esh32", note: "Venga, fíjate, olvídalo, apúrate… with -te and -lo on the end." });
+      steps.push({ title: "Hints & tips: entiendo vs comprendo", href: "/spanish/esh33", note: "Entiendo every day; comprendo, and te comprendo, when it runs deeper." });
     } else if (p.level === "intermediate") {
       steps.push({ title: "Replies and repair phrases", href: "/spanish/esf7", note: "A quick warm-up: más despacio, otra vez, no entiendo." });
       steps.push({ title: "Your first conversation: a coffee near the station", href: "/spanish/es01", note: "Clean Spanish vowels, in a real exchange." });
