@@ -136,3 +136,12 @@ describe("module 42: good / well and bad / badly (English hack 5 completed)", ()
   });
 });
 
+describe("module 43: tú, te, ti are all you (English hack 13 completed)", () => {
+  it("has all nine of the spec's sentences, the word-order trap, and a gap round", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh13")!;
+    const ans = l.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["You walk", "You talk", "You eat", "I bought you the pizza", "I gave you the beer", "It's for you", "It comes from you", "It's because of you", "I believe in you"]) expect(ans).toContain(a);
+    expect(new Set(l.segments.map((s) => s.id)).size).toBe(l.segments.length);
+  });
+});
+

@@ -823,7 +823,7 @@ export const TIP_YOU: EsLesson = {
   goal: "Tú when you're doing it, te when it's done to you, ti after para, de, por and en.",
   trains: "tú for doing, te for receiving (before the doing word), ti after para, de, por, en",
   minutes: 6,
-  tags: ["beginner", "hints-and-tips", "pronouns", "tu-te-ti", "30-second-hack"],
+  tags: ["beginner", "hints-and-tips", "pronouns", "tu-te-ti", "ways-to-say-you", "30-second-hack"],
   card: {
     title: "3 ways to say \"you\"",
     rows: [
