@@ -514,13 +514,37 @@ export const ENH30 = T(30, "Tell a story and share gossip", "Cuenta una historia
     g("s02", "Y así de fácil. " + CLOSE),
   ]);
 
-/** In the blueprint's order (1–30). */
-export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30];
+export const ENH31 = T(31, "Try vs try to", "Cómo decir «probar» e «intentar» en inglés en menos de 1 minuto", "En inglés, probar e intentar son la misma palabra: try. Solo cambia lo que va detrás: try the food, try to drive.", 5,
+  { title: "Try o try to", lead: "Dos verbos en español, una sola palabra en inglés.", rows: [
+    { say: "try + cosa", means: "probar algo", then: "I want to try the food · I want to try the beer" },
+    { say: "try to + acción", means: "intentar hacer algo", then: "I want to try to drive · I want to try to speak English · I want to try to swim" },
+  ], rules: ["Probar: try y la cosa, sin nada en medio.", "Intentar: try to y la acción. Ese to es corto: «tri-tə».", "I want to… abre las dos, así que puedes cambiar la cosa o la acción al momento."] },
+  [
+    g("s01", "Cómo decir probar e intentar en inglés. Las dos son try. Solo cambia lo que va detrás."),
+    en("s02", "I want to try the food. I want to try to drive."),
+    g("s03", "Primero, probar cosas: try y la cosa."),
+    P("p01", "Quiero probar la comida.", ["I want to try the food", "I wanna try the food"], ["weak-form"], 3, slip("I want to prove the food.", "Probar algo: try, no prove.")),
+    P("p02", "Quiero probar la cerveza.", ["I want to try the beer", "I wanna try the beer"], ["weak-form"], 3, slip("I want to try to the beer.", "Con una cosa, sin to: try the beer.")),
+    g("s04", "Ahora, intentar acciones: try to y la acción."),
+    P("p03", "Quiero intentar conducir.", ["I want to try to drive", "I wanna try to drive"], ["weak-form"], 3, slip("I want to try drive.", "Con una acción, try to: try to drive.")),
+    P("p04", "Quiero intentar hablar inglés.", ["I want to try to speak English", "I wanna try to speak English"], ["weak-form"], 4, slip("I want to intent to speak English.", "Intentar: try to, no intent.")),
+    P("p05", "Quiero intentar nadar.", ["I want to try to swim", "I wanna try to swim"], ["weak-form"], 3, slip("I want to try swim.", "Con una acción, try to: try to swim.")),
+    g("s05", "Ahora rellena el hueco. ¿Try o try to? Di la frase entera."),
+    P("p06", "I want to, hueco, swim. Quiero intentar nadar.", ["I want to try to swim", "I wanna try to swim"], ["weak-form"], 3),
+    P("p07", "I want to, hueco, the beer. Quiero probar la cerveza.", ["I want to try the beer", "I wanna try the beer"], ["weak-form"], 3),
+    P("p08", "I want to, hueco, drive. Quiero intentar conducir.", ["I want to try to drive", "I wanna try to drive"], ["weak-form"], 3),
+    P("p09", "I want to, hueco, the food. Quiero probar la comida.", ["I want to try the food", "I wanna try the food"], ["weak-form"], 3),
+    P("p10", "I want to, hueco, speak English. Quiero intentar hablar inglés.", ["I want to try to speak English", "I wanna try to speak English"], ["weak-form"], 4),
+    g("s06", "Una cosa: try. Una acción: try to. " + CLOSE),
+  ]);
+
+/** In the blueprint's order (1–31). */
+export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31];
 
 /** The 30, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall of cards). */
 export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: number[] }[] = [
   { title: "Lo básico que lo cambia todo", tag: "Palabras clave", icon: "🔑", color: "#f59e0b", ids: [4, 5, 7, 13, 14, 19, 21, 25] },
-  { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29] },
+  { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29, 31] },
   { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22] },
   { title: "Sonidos y pronunciación", tag: "Pronunciación", icon: "👄", color: "#f472b6", ids: [2, 24, 28] },
   { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30] },

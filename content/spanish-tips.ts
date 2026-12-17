@@ -1598,12 +1598,57 @@ export const TIP_ING3: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY];
+/** "To try", two ways (module 31): probar a thing (test it, taste it), intentar an action (attempt it). */
+export const TIP_TRY: EsLesson = {
+  id: "esh28",
+  module: 0,
+  title: "2 ways to say \"to try\" in Spanish (probar vs intentar)",
+  goal: "Quiero probar la comida, quiero intentar conducir: probar a thing, intentar an action. Five sentences, ready tonight.",
+  trains: "quiero probar + a thing, quiero intentar + an action",
+  minutes: 5,
+  tags: ["beginner", "hints-and-tips", "probar-vs-intentar", "to-try", "1-minute-hack"],
+  card: {
+    title: "Probar or intentar?",
+    lead: "English has one \"try\". Spanish picks by what comes next.",
+    rows: [
+      { say: "probar + a thing", means: "to try: test it, taste it, try it on", then: "quiero probar la comida · quiero probar la cerveza" },
+      { say: "intentar + an action", means: "to try to do something", then: "quiero intentar conducir · quiero intentar hablar español · quiero intentar nadar" },
+    ],
+    rules: [
+      "Probar works for anything you test: food, a drink, clothes, an app, a car.",
+      "After intentar, the action follows straight on: no extra word for \"to\". Intentar nadar, not intentar a nadar.",
+      "Quiero, I want, opens both, so you can plug in a new thing or a new action at once.",
+    ],
+  },
+  segments: [
+    g("s01", "Two ways to say to try in Spanish. Probar, when you test or taste a thing. Intentar, when you attempt an action."),
+    es("s02", "Quiero probar la comida. Quiero intentar conducir."),
+
+    g("s03", "First, testing things. Probar, then the thing."),
+    { id: "p01", kind: "prompt", cue: "I want to try the food.", tip: "Food: la comida.", answers: ["Quiero probar la comida"], think: 3, watch: [pair("intentar la comida", "A thing to taste: probar la comida.")] },
+    { id: "p02", kind: "prompt", cue: "I want to try the beer.", tip: "Beer: la cerveza.", answers: ["Quiero probar la cerveza"], think: 3, watch: [pair("intentar la cerveza", "A thing to taste: probar la cerveza.")] },
+
+    g("s04", "Now attempting actions. Intentar, then the action straight after. No extra word for to."),
+    { id: "p03", kind: "prompt", cue: "I want to try to drive.", tip: "To drive: conducir.", answers: ["Quiero intentar conducir"], think: 3, watch: [pair("probar conducir", "An action to attempt: intentar conducir."), pair("intentar a conducir", "Straight on: intentar conducir.")] },
+    { id: "p04", kind: "prompt", cue: "I want to try to speak Spanish.", answers: ["Quiero intentar hablar español"], think: 4, watch: [pair("probar hablar", "An action to attempt: intentar hablar."), pair("intentar a hablar", "Straight on: intentar hablar.")] },
+    { id: "p05", kind: "prompt", cue: "I want to try to swim.", tip: "To swim: nadar.", answers: ["Quiero intentar nadar"], think: 3, watch: [pair("probar nadar", "An action to attempt: intentar nadar."), pair("intentar a nadar", "Straight on: intentar nadar.")] },
+
+    g("s05", "Now fill the gap. Probar or intentar? Say the whole sentence."),
+    { id: "p06", kind: "prompt", cue: "Quiero, gap, nadar. I want to try to swim.", answers: ["Quiero intentar nadar"], think: 3, watch: [pair("probar nadar", "Swimming is an action: intentar.")] },
+    { id: "p07", kind: "prompt", cue: "Quiero, gap, la cerveza. I want to try the beer.", answers: ["Quiero probar la cerveza"], think: 3, watch: [pair("intentar la cerveza", "Beer is a thing: probar.")] },
+    { id: "p08", kind: "prompt", cue: "Quiero, gap, conducir. I want to try to drive.", answers: ["Quiero intentar conducir"], think: 3, watch: [pair("probar conducir", "Driving is an action: intentar.")] },
+    { id: "p09", kind: "prompt", cue: "Quiero, gap, la comida. I want to try the food.", answers: ["Quiero probar la comida"], think: 3, watch: [pair("intentar la comida", "Food is a thing: probar.")] },
+    { id: "p10", kind: "prompt", cue: "Quiero, gap, hablar español. I want to try to speak Spanish.", answers: ["Quiero intentar hablar español"], think: 4, watch: [pair("probar hablar", "Speaking is an action: intentar.")] },
+    g("s06", "A thing: probar. An action: intentar. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY];
 
 /** The hints & tips, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall). */
 export const ES_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: string[] }[] = [
   { title: "Doing words and time", tag: "Verbs", icon: "⏱️", color: "#14b8a6", ids: ["esh1", "esh7", "esh9", "esh11", "esh14", "esh15", "esh22", "esh23", "esh24", "esh25", "esh27"] },
   { title: "The small words that matter", tag: "Key words", icon: "🔑", color: "#f59e0b", ids: ["esh2", "esh4", "esh6", "esh10", "esh12", "esh13", "esh17", "esh18", "esh20"] },
-  { title: "Word pairs not to confuse", tag: "Word pairs", icon: "🧩", color: "#8b7bff", ids: ["esh5", "esh21"] },
+  { title: "Word pairs not to confuse", tag: "Word pairs", icon: "🧩", color: "#8b7bff", ids: ["esh5", "esh21", "esh28"] },
   { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26"] },
 ];

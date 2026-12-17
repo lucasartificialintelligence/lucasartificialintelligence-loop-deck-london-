@@ -112,7 +112,7 @@ describe("sounds first, and the eight-step Spanish foundation", () => {
     const steps = pathFor({ learn: "es", level: "beginner", goal: "fluent" });
     // The 8 foundation steps, then the hints & tips hack (like English adds a goal step after its 8).
     expect(steps.slice(0, 8).map((s) => s.href)).toEqual(FOUNDATION_STEPS.map((s) => s.href));
-    expect(steps.slice(8).map((s) => s.href)).toEqual(["/spanish/esh1", "/spanish/esh2", "/spanish/esh3", "/spanish/esh4", "/spanish/esh5", "/spanish/esh6", "/spanish/esh7", "/spanish/esh8", "/spanish/esh9", "/spanish/esh10", "/spanish/esh11", "/spanish/esh12", "/spanish/esh13", "/spanish/esh14", "/spanish/esh15", "/spanish/esh16", "/spanish/esh17", "/spanish/esh18", "/spanish/esh19", "/spanish/esh20", "/spanish/esh21", "/spanish/esh22", "/spanish/esh23", "/spanish/esh24", "/spanish/esh25", "/spanish/esh27", "/spanish/esh26"]);
+    expect(steps.slice(8).map((s) => s.href)).toEqual(["/spanish/esh1", "/spanish/esh2", "/spanish/esh3", "/spanish/esh4", "/spanish/esh5", "/spanish/esh6", "/spanish/esh7", "/spanish/esh8", "/spanish/esh9", "/spanish/esh10", "/spanish/esh11", "/spanish/esh12", "/spanish/esh13", "/spanish/esh14", "/spanish/esh15", "/spanish/esh16", "/spanish/esh17", "/spanish/esh18", "/spanish/esh19", "/spanish/esh20", "/spanish/esh21", "/spanish/esh22", "/spanish/esh23", "/spanish/esh24", "/spanish/esh25", "/spanish/esh27", "/spanish/esh26", "/spanish/esh28"]);
   });
 });
 

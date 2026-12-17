@@ -51,7 +51,7 @@ export default async function Home() {
         </div>
         <div className="homehero-chips">
           <span>8 pasos</span>
-          <span>30 trucos</span>
+          <span>{EN_TIPS.length} trucos</span>
           <span>Gratis, sin cuenta</span>
         </div>
       </section>

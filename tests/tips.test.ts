@@ -705,7 +705,7 @@ describe("hints & tips: tell a story and share gossip", () => {
   const all = TIP_STORY.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes after should / could have, with the 3-part formula card", () => {
-    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh26"]);
+    expect(ES_TIPS.map((l) => l.id).slice(-2)).toEqual(["esh26", "esh28"]);
     expect(TIP_STORY.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "storytelling", "past-tense", "me-dijo-le-dije", "1-minute-hack"]));
     expect(TIP_STORY.card?.rows.map((r) => r.say)).toEqual(["primero · después · al final", "fui a · estaba · iba a", "me dijo · le dije"]);
     expect(TIP_STORY.card!.rules!.join(" ")).toContain("¡Qué locura!");
@@ -742,3 +742,19 @@ describe("hints & tips: past, present and future -ing", () => {
     for (const w of ["progressive", "indicative", "aspect", "tense"]) expect(text).not.toContain(w);
   });
 });
+
+describe("module 31: probar vs intentar (and try vs try to)", () => {
+  it("teaches probar with things and intentar with actions, in both courses", async () => {
+    const { ES_TIPS, ES_TIP_CHAPTERS } = await import("../content/spanish-tips");
+    const { EN_TIPS } = await import("../content/english-tips");
+    const es = ES_TIPS.find((l) => l.id === "esh28")!;
+    const said = es.segments.flatMap((s) => ("answers" in s ? s.answers : []));
+    for (const a of ["Quiero probar la comida", "Quiero probar la cerveza", "Quiero intentar conducir", "Quiero intentar hablar español", "Quiero intentar nadar"]) expect(said).toContain(a);
+    expect(said.some((a) => /intentar a /.test(a))).toBe(false);
+    expect(ES_TIP_CHAPTERS.find((c) => c.ids.includes("esh28"))?.title).toBe("Word pairs not to confuse");
+    const en = EN_TIPS.find((l) => l.id === "enh31")!;
+    const ans = en.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["I want to try the food", "I want to try the beer", "I want to try to drive", "I want to try to speak English", "I want to try to swim"]) expect(ans).toContain(a);
+  });
+});
+
