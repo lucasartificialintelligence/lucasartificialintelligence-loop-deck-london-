@@ -51,7 +51,7 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
         back={tip ? { href: "/spanish#tips", label: "Hints & tips" } : { href: "/spanish", label: "Spanish" }}
         kicker={[look ? `Hack ${look.n}` : where, ...(look ? [look.chapter] : []), `~${l.minutes} min`]}
         title={l.title}
-        goal={l.goal}
+        goal=""
         icon={look?.icon ?? (step ? "🧱" : "💬")}
         color={look?.color}
       />

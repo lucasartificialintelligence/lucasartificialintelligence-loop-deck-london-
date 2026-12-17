@@ -19,7 +19,7 @@ export default function LessonHero({ back, kicker, title, goal, icon = "🎧", c
             ))}
           </div>
           <h1>{title}</h1>
-          <p>{goal}</p>
+          {goal && <p>{goal}</p>}
         </div>
       </div>
     </header>

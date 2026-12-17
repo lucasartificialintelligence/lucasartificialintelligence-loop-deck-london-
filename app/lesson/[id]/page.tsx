@@ -25,7 +25,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
         back={l.track === "tip" ? { href: "/#trucos", label: "Trucos" } : { href: "/", label: "Inicio" }}
         kicker={[look ? `Truco ${look.n}` : kind, ...(look ? [look.chapter] : []), `${l.minutes} min`]}
         title={l.titleEs ?? l.title}
-        goal={l.goalEs ?? ""}
+        goal=""
         icon={look?.icon}
         color={look?.color}
       />
