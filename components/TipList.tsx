@@ -9,6 +9,7 @@
  */
 import { useEffect, useState } from "react";
 import { readProgress } from "./FoundationPath";
+import { TIP_ICONS } from "@/lib/tip-icons";
 
 export type TipItem = { id: string; n: number; href: string; title: string; summary: string; minutes: number };
 export type TipChapter = { title: string; tag: string; icon: string; color: string; items: TipItem[] };
@@ -60,9 +61,11 @@ export default function TipList({ chapters, order, ui }: { chapters: TipChapter[
                 return (
                   <a key={i.id} role="listitem" href={i.href} className={`tipcard2 ${state}`} aria-current={state === "next" ? "step" : undefined}>
                     <div className="tipcard2-top">
-                      <span className="tipnum">{state === "done" ? "✓" : i.n}</span>
-                      <span className="tiptag">{c.tag}</span>
-                      {state === "next" && <span className="tipnext">{w.next}</span>}
+                      <span className="tipicon" aria-hidden="true">
+                        {TIP_ICONS[i.id] ?? c.icon}
+                        {state === "done" && <span className="tipcheck">✓</span>}
+                      </span>
+                      {state === "next" ? <span className="tipnext">{w.next}</span> : <span className="tipnum">#{i.n}</span>}
                     </div>
                     <strong>{i.title}</strong>
                     <small>{i.summary}</small>

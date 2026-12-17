@@ -309,3 +309,23 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
   main:has(.homehero) { max-width: 1400px; }
 }
 @media (min-width: 1000px) { .swipehint { display: none; } }
+
+/* Cards with a picture (the owner, 17 Dec: "put icons on the boxes… titles could come out more"). Each card gets its
+   own icon in a tile of its chapter colour; the tag pill (which only repeated the chapter name) is gone; titles are
+   bigger; chapter headings are larger and coloured. */
+.tipcard2-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.tipicon { position: relative; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; line-height: 1;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--c) 45%, transparent), color-mix(in srgb, var(--c) 15%, transparent));
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 0 6px 16px color-mix(in srgb, var(--c) 25%, transparent); }
+.tipcheck { position: absolute; right: -6px; bottom: -6px; width: 20px; height: 20px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; font-weight: 900; background: var(--ok); color: #14112b; }
+.tipcard2 .tipnum { width: auto; height: auto; background: none; color: color-mix(in srgb, var(--c) 80%, var(--soft)); font-size: 13px; font-weight: 800; letter-spacing: .02em; }
+.tipcard2 strong { font-size: 18px; font-weight: 800; line-height: 1.25; letter-spacing: -.005em; }
+.tipcard2 small { font-size: 14px; }
+.tipcard2:hover { transform: translateY(-3px); border-color: var(--c); box-shadow: 0 12px 28px color-mix(in srgb, var(--c) 22%, transparent); }
+.tipcard2:hover .tipicon { transform: scale(1.06) rotate(-4deg); }
+.tipicon { transition: transform .2s; }
+.tipch-head { margin: 0 0 14px; }
+.tipch-icon { width: 46px; height: 46px; border-radius: 14px; font-size: 24px; background: color-mix(in srgb, var(--c) 30%, transparent); }
+.tipch-title { font-size: 22px; font-weight: 900; letter-spacing: -.01em; color: color-mix(in srgb, var(--c) 55%, #fff); }
+.tipch-count { font-size: 14px; padding: 4px 12px; }
+@media (prefers-reduced-motion: reduce) { .tipcard2:hover, .tipcard2:hover .tipicon { transform: none; } }

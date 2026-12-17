@@ -43,3 +43,15 @@ describe("computers get the whole screen (17 Dec: 'this is a computer, not a mob
   });
 });
 
+describe("a picture on every hack card (17 Dec: 'could we put icons on the boxes')", () => {
+  it("has an icon for every hack on both tracks, and the card shows it", async () => {
+    const { TIP_ICONS } = await import("../lib/tip-icons");
+    const { ES_TIPS } = await import("../content/spanish-tips");
+    const { EN_TIPS } = await import("../content/english-tips");
+    for (const l of [...ES_TIPS, ...EN_TIPS]) expect(TIP_ICONS[l.id], l.id).toBeTruthy();
+    const t = readFileSync("components/TipList.tsx", "utf8");
+    expect(t).toContain("TIP_ICONS[i.id]");
+    expect(t).not.toContain('className="tiptag"');
+  });
+});
+
