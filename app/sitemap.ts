@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/sounds/en` },
     { url: `${base}/sounds/es` },
     { url: `${base}/alphabet/es` },
-    ...["esf4", "esf5", "esf6", "esf7", "es01", "esrs", "es10", "es02", "es11", "es03", "es12"].map((id) => ({ url: `${base}/spanish/${id}` })),
+    ...["esf4", "esf5", "esf6", "esf7", "es01", "esrs", "es10", "es02", "es11", "es03", "es12", "esh1"].map((id) => ({ url: `${base}/spanish/${id}` })),
     { url: `${base}/como-puntuamos` },
     { url: `${base}/privacidad` },
     ...PAISES.map((p) => ({ url: `${base}/para/${p}` })),
