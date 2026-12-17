@@ -649,4 +649,66 @@ export const TIP_FIVE: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE];
+/** The tenth hack: the four everyday jobs of que. */
+const keepQue = (said: string, fix: string) => ({ said, tag: "que" as const, fix });
+export const TIP_QUE: EsLesson = {
+  id: "esh10",
+  module: 0,
+  title: "The 4 main meanings of que",
+  goal: "What, than, that, and so: one short word, four everyday jobs. Learn to hear which one it's doing.",
+  trains: "¿qué…? for what, que for than and that, ¡qué…! for so",
+  minutes: 7,
+  tags: ["beginner", "hints-and-tips", "que", "high-frequency", "comparisons", "1-minute-hack"],
+  card: {
+    title: "The 4 jobs of que",
+    rows: [
+      { say: "¿Qué…?", means: "what, in a question", then: "¿Qué quieres?" },
+      { say: "que", means: "than, comparing two things", then: "mi equipo es mejor que tu equipo" },
+      { say: "que", means: "that, joining two parts", then: "creo que tengo razón" },
+      { say: "¡Qué…!", means: "so…!, how…!", then: "¡Qué grande! ¡Qué caro!" },
+    ],
+    rules: [
+      "Say it \"keh\": one short beat.",
+      "In writing, the question and the exclamation take an accent: ¿qué?, ¡qué! Than and that don't: mejor que, creo que.",
+      "English often drops that (I think I'm right). Spanish never drops que: creo que tengo razón.",
+      "¡Qué grande! is the cousin of ¿qué tan grande es? from the last hack: one exclaims, the other asks.",
+    ],
+  },
+  segments: [
+    g("s01", "Que is one of the shortest words in Spanish, and one of the busiest. Four jobs: what, than, that, and so. Say it keh."),
+    es("s02", "¿Qué quieres? Mi equipo es mejor que tu equipo. Creo que tengo razón. ¡Qué grande!"),
+
+    g("s03", "Job one: what, in a question."),
+    { id: "p01", kind: "prompt", cue: "What do you want?", answers: ["¿Qué quieres?"], think: 3 },
+    { id: "p02", kind: "prompt", cue: "What have you got?", tip: "You have: tienes.", answers: ["¿Qué tienes?"], think: 3 },
+
+    g("s04", "Job two: than, when you compare. Mejor que: better than."),
+    {
+      id: "p03",
+      kind: "prompt",
+      cue: "My team is better than your team.",
+      tip: "Team: equipo.",
+      answers: ["Mi equipo es mejor que tu equipo", "Mi equipo es mejor que el tuyo"],
+      think: 5,
+      watch: [keepQue("mejor de tu", "Than is que: mejor que tu equipo.")],
+    },
+
+    g("s05", "Job three: that, joining two parts. And here's the catch: English often drops that. Spanish never drops que."),
+    { id: "p04", kind: "prompt", cue: "I think I'm right.", tip: "I think: creo. I'm right: tengo razón.", answers: ["Creo que tengo razón"], think: 4, watch: [keepQue("creo tengo", "Never drop que: creo que tengo razón.")] },
+    { id: "p05", kind: "prompt", cue: "You know it's important.", tip: "You know: sabes.", answers: ["Sabes que es importante"], think: 4, watch: [keepQue("sabes es importante", "Never drop que: sabes que es importante.")] },
+
+    g("s06", "Job four: so, or how, to make a describing word louder. Grande, big: ¡qué grande! So big!"),
+    { id: "p06", kind: "prompt", cue: "So big!", answers: ["¡Qué grande!"], think: 2 },
+    { id: "p07", kind: "prompt", cue: "So expensive! How expensive!", answers: ["¡Qué caro!"], think: 2 },
+
+    g("s07", "Now spot the job. Each line needs que; you work out which one."),
+    { id: "p08", kind: "prompt", cue: "What are you eating? Hint: comes.", answers: ["¿Qué comes?", "¿Qué estás comiendo?"], think: 4 },
+    { id: "p09", kind: "prompt", cue: "Coffee is better than tea.", tip: "Coffee: el café. Tea: el té.", answers: ["El café es mejor que el té"], think: 4, watch: [keepQue("mejor de el te", "Than is que: mejor que el té.")] },
+    { id: "p10", kind: "prompt", cue: "I think it's expensive.", answers: ["Creo que es caro"], think: 3, watch: [keepQue("creo es caro", "Never drop que: creo que es caro.")] },
+    { id: "p11", kind: "prompt", cue: "So good!", tip: "Good: bueno.", answers: ["¡Qué bueno!"], think: 2 },
+    { id: "p12", kind: "prompt", cue: "How expensive is it? Then: so expensive!", tip: "Ask with qué tan, or in Spain cómo de; then exclaim.", answers: ["¿Qué tan caro es? ¡Qué caro!", "¿Cómo de caro es? ¡Qué caro!"], think: 5 },
+    g("s08", "Four jobs: what, than, that, so. And never drop it where English drops that."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE];

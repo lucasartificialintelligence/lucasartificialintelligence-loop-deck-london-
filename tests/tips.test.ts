@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_HABER, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
+import { ES_TIPS, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -236,7 +236,7 @@ describe("hints & tips: 5 rules your teacher hasn't taught you", () => {
   const all = TIP_FIVE.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes ninth, with the 5-rule card and its notes", () => {
-    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8", "esh9"]);
+    expect(ES_TIPS.map((l) => l.id).slice(0, 9)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8", "esh9"]);
     expect(TIP_FIVE.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "hace", "personal-a", "llevo", "would-hack", "1-minute-hack"]));
     expect(TIP_FIVE.card?.rows).toHaveLength(5);
     const rules = TIP_FIVE.card!.rules!.join(" ");
@@ -256,5 +256,32 @@ describe("hints & tips: 5 rules your teacher hasn't taught you", () => {
     expect(gradeEs(q("p11"), ["caminía"]).traps.map((t) => t.tag)).toContain("would");
     const text = JSON.stringify({ ...TIP_FIVE, tags: [] }).toLowerCase();
     for (const w of ["conditional", "infinitive", "adjective", "direct object", "gerund"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: the 4 meanings of que", () => {
+  const q = (id: string) => TIP_QUE.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_QUE.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes tenth, with the 4-job card, the accent note and the link to qué tan", () => {
+    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8", "esh9", "esh10"]);
+    expect(TIP_QUE.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "que", "high-frequency", "comparisons", "1-minute-hack"]));
+    expect(TIP_QUE.card?.rows).toHaveLength(4);
+    const rules = TIP_QUE.card!.rules!.join(" ");
+    for (const w of ["keh", "accent", "never drops que", "qué tan"]) expect(rules).toContain(w);
+  });
+
+  it("drills all seven examples, then a spot-the-job round", () => {
+    for (const a of ["¿Qué quieres?", "¿Qué tienes?", "Mi equipo es mejor que tu equipo", "Creo que tengo razón", "Sabes que es importante", "¡Qué grande!", "¡Qué caro!"]) expect(all).toContain(a);
+    expect(TIP_QUE.segments.some((s) => s.kind === "say" && /spot the job/i.test(s.text))).toBe(true);
+    expect(JSON.stringify(TIP_QUE)).not.toMatch(/That so/);
+  });
+
+  it("names a dropped que and 'mejor de'", () => {
+    expect(gradeEs(q("p04"), ["creo tengo razón"]).traps.map((t) => t.tag)).toContain("que");
+    expect(gradeEs(q("p03"), ["mi equipo es mejor de tu equipo"]).traps.map((t) => t.tag)).toContain("que");
+    expect(gradeEs(q("p04"), ["creo que tengo razón"]).score).toBeGreaterThanOrEqual(85);
+    const text = JSON.stringify({ ...TIP_QUE, tags: [] }).toLowerCase();
+    for (const w of ["conjunction", "relative pronoun", "clause", "adjective", "comparative"]) expect(text).not.toContain(w);
   });
 });
