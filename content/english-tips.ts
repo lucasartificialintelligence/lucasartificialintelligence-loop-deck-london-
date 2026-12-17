@@ -414,14 +414,18 @@ export const ENH18 = T(18, "Se puede? Can you…?", "Se: can you…? y you", "¿
     { say: "Can I / can you…?", means: "¿se puede…?", then: "Can I go in? · Can you eat here?" },
     { say: "How do you say…?", means: "¿cómo se dice…?", then: "How do you say this in English?" },
     { say: "You can't…", means: "no se puede…", then: "You can't smoke here." },
-  ], rules: ["El you de aquí no es tú: es la gente en general."] },
+    { say: "Is it okay to…?", means: "¿se puede…?, con educación", then: "Is it okay to eat here?" },
+  ], rules: ["El you de aquí no es tú: es la gente en general.", "Can one…? existe, pero suena antiguo. En la calle: can I, can we, can people."] },
   [
     g("s01", "El se de la gente en general, en inglés, es you, o can I. ¿Se puede entrar?: Can I go in?"),
-    P("p01", "¿Se puede entrar?", ["Can I go in", "Can we go in", "Can you go in"], ["weak-form"], 3, { tune: "rise" }),
-    P("p02", "¿Se puede comer aquí?", ["Can you eat here", "Can I eat here", "Can we eat here"], ["weak-form"], 3, { tune: "rise" }),
+    P("p01", "¿Se puede entrar?", ["Can I go in", "Can we go in", "Can you go in", "Can people go in"], ["weak-form"], 3, { tune: "rise", ...slip("Can one enter?", "Se entiende, pero suena antiguo: can we go in?") }),
+    P("p02", "¿Se puede comer aquí?", ["Can you eat here", "Can I eat here", "Can we eat here", "Can people eat here", "Is it okay to eat here"], ["weak-form"], 3, { tune: "rise", ...slip("It eats here?", "Para la gente en general: can you eat here?") }),
     P("p03", "¿Cómo se dice esto en inglés?", ["How do you say this in English"], ["th"], 4, { tune: "fall" }),
     P("p04", "No se puede fumar aquí.", ["You can't smoke here"], ["glottal-t"], 3),
-    g("s02", "Can I, can you, how do you say. " + CLOSE),
+    g("s03", "¿Lo dirías con can people, o con is it okay? Las dos suenan naturales."),
+    P("p05", "¿Se puede pagar con tarjeta?", ["Can I pay by card", "Can you pay by card", "Is it okay to pay by card"], ["weak-form"], 3, { tune: "rise" }),
+    P("p06", "¿Se puede comer aquí? Con is it okay.", ["Is it okay to eat here", "Is it OK to eat here"], ["weak-form"], 4, { tune: "rise" }),
+    g("s02", "Can I, can you, can people, is it okay. Nunca one: suena antiguo. " + CLOSE),
   ]);
 
 export const ENH19 = T(19, "To the", "Al y a la: siempre to the", "Fui al parque, fui a la playa: los dos son to the. Y ojo: going home, sin to.", 5,

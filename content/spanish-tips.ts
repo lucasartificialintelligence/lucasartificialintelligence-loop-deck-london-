@@ -1709,12 +1709,52 @@ export const TIP_COMBO: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO];
+/** The general se (module 48, the spec's missing 18): se as the old-fashioned "one". ¿Se puede entrar? */
+export const TIP_SE: EsLesson = {
+  id: "esh30",
+  module: 0,
+  title: "One main meaning of se in under 60 seconds (the old-fashioned \"one\" trick)",
+  goal: "¿Se puede entrar? Can one go in? Se is the old-fashioned one: people in general, not a person you name.",
+  trains: "se puede, se + doing word for people in general",
+  minutes: 5,
+  tags: ["beginner", "hints-and-tips", "se-meaning", "impersonal-se", "can-one-enter", "1-minute-hack"],
+  card: {
+    title: "The se decoder",
+    lead: "When se isn't about a named person, read it as the old-fashioned English \"one\".",
+    rows: [
+      { say: "¿Se puede entrar?", means: "Can one go in?", then: "everyday English: can we go in? · can people go in?" },
+      { say: "¿Se puede comer aquí?", means: "Can one eat here?", then: "everyday English: can you eat here? · can people eat here?" },
+      { say: "No se puede fumar", means: "One can't smoke", then: "everyday English: you can't smoke here" },
+    ],
+    rules: [
+      "Se puede + any doing word, just as you find it in the dictionary: se puede entrar, se puede comer, se puede pagar con tarjeta.",
+      "Put no in front for a rule: no se puede.",
+      "Se has other jobs too, like me afeité, se bañaron from the reflexive hack. This is the one for people in general.",
+    ],
+  },
+  segments: [
+    g("s01", "You'll see se everywhere in Spanish. One of its main jobs: the old-fashioned English one. Can one go in? Can one eat here?"),
+    es("s02", "¿Se puede entrar? ¿Se puede comer aquí?"),
+    g("s03", "Read se as one, then say it in everyday English. Your turn: ask the question."),
+    { id: "p01", kind: "prompt", cue: "Can one go in? Can we go in?", tip: "To go in: entrar.", answers: ["¿Se puede entrar?"], think: 3, watch: [{ said: "puedo entrar", tag: "pair", fix: "For people in general, se: ¿se puede entrar?" }] },
+    { id: "p02", kind: "prompt", cue: "Can one eat here? Can people eat here?", tip: "Here: aquí.", answers: ["¿Se puede comer aquí?"], think: 3 },
+    g("s04", "Now with no: the rule for everyone."),
+    { id: "p03", kind: "prompt", cue: "One can't smoke here. You can't smoke here.", tip: "To smoke: fumar.", answers: ["No se puede fumar aquí"], think: 4 },
+    { id: "p04", kind: "prompt", cue: "Can one pay by card?", tip: "To pay by card: pagar con tarjeta.", answers: ["¿Se puede pagar con tarjeta?"], think: 4 },
+    g("s05", "Spot the general se. One person named, or people in general? Say the Spanish."),
+    { id: "p05", kind: "prompt", cue: "People in general: can one go in?", answers: ["¿Se puede entrar?"], think: 3 },
+    { id: "p06", kind: "prompt", cue: "Just me: can I go in?", tip: "Puedo: I can.", answers: ["¿Puedo entrar?"], think: 3 },
+    { id: "p07", kind: "prompt", cue: "People in general: can one eat here?", answers: ["¿Se puede comer aquí?"], think: 3 },
+    g("s06", "Se as one: se puede, no se puede. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE];
 
 /** The hints & tips, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall). */
 export const ES_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: string[] }[] = [
   { title: "Doing words and time", tag: "Verbs", icon: "⏱️", color: "#14b8a6", ids: ["esh1", "esh7", "esh9", "esh11", "esh14", "esh15", "esh22", "esh23", "esh24", "esh25", "esh27", "esh29"] },
-  { title: "The small words that matter", tag: "Key words", icon: "🔑", color: "#f59e0b", ids: ["esh2", "esh4", "esh6", "esh10", "esh12", "esh13", "esh17", "esh18", "esh20"] },
+  { title: "The small words that matter", tag: "Key words", icon: "🔑", color: "#f59e0b", ids: ["esh2", "esh4", "esh6", "esh10", "esh12", "esh13", "esh17", "esh18", "esh20", "esh30"] },
   { title: "Word pairs not to confuse", tag: "Word pairs", icon: "🧩", color: "#8b7bff", ids: ["esh5", "esh21", "esh28"] },
   { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26"] },
 ];

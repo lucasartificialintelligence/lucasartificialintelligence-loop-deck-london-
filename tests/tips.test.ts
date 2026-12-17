@@ -705,7 +705,7 @@ describe("hints & tips: tell a story and share gossip", () => {
   const all = TIP_STORY.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes after should / could have, with the 3-part formula card", () => {
-    expect(ES_TIPS.map((l) => l.id).slice(-3)).toEqual(["esh26", "esh28", "esh29"]);
+    expect(ES_TIPS.map((l) => l.id).slice(-4)).toEqual(["esh26", "esh28", "esh29", "esh30"]);
     expect(TIP_STORY.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "storytelling", "past-tense", "me-dijo-le-dije", "1-minute-hack"]));
     expect(TIP_STORY.card?.rows.map((r) => r.say)).toEqual(["primero · después · al final", "fui a · estaba · iba a", "me dijo · le dije"]);
     expect(TIP_STORY.card!.rules!.join(" ")).toContain("¡Qué locura!");
@@ -785,6 +785,20 @@ describe("module 33: había, hay, habrá, habría (no duplicate; English mirror 
     const ans = en.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
     for (const a of ["There were lots of people at the match yesterday", "There's another match today", "There are two matches today", "There'll be an important match tomorrow", "There would be more people if the tickets were free"]) expect(ans).toContain(a);
     expect(JSON.stringify(en)).not.toMatch(/subjuntivo|condicional|impersonal/i);
+  });
+});
+
+describe("module 48: the general se (the spec's missing 18)", () => {
+  it("teaches se puede as the old-fashioned one, with a spot round", async () => {
+    const { ES_TIPS } = await import("../content/spanish-tips");
+    const { EN_TIPS } = await import("../content/english-tips");
+    const es = ES_TIPS.find((l) => l.id === "esh30")!;
+    const said = es.segments.flatMap((s) => ("answers" in s ? s.answers : []));
+    for (const a of ["¿Se puede entrar?", "¿Se puede comer aquí?", "No se puede fumar aquí", "¿Puedo entrar?"]) expect(said).toContain(a);
+    expect(JSON.stringify(es.card)).not.toMatch(/impersonal|passive|pronoun/i);
+    const en = EN_TIPS.find((l) => l.id === "enh18")!;
+    const ans = en.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["Can people go in", "Can people eat here", "Is it okay to eat here"]) expect(ans).toContain(a);
   });
 });
 
