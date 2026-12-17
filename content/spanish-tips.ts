@@ -907,4 +907,52 @@ export const TIP_YOUARE: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE];
+/** The fifteenth hack: me, te, se, nos when you do something to yourself. Shaving and bathing all the way through. */
+export const TIP_SELF: EsLesson = {
+  id: "esh15",
+  module: 0,
+  title: "Reflexive verbs in Spanish explained simply (me, te, se, nos)",
+  goal: "I shaved, they bathed: when something could be done to you or to someone else, Spanish adds a small word in front to say it was to yourself.",
+  trains: "me, te, se, nos before the doing word; me afeité, se bañaron; se for him, her and them",
+  minutes: 6,
+  tags: ["beginner", "hints-and-tips", "reflexive-verbs", "me-te-se-nos", "1-minute-hack"],
+  card: {
+    title: "To yourself, or to someone else?",
+    lead: "In English, I shaved means myself. In Spanish, afeité on its own makes people ask: who did you shave? So add a small word in front:",
+    rows: [
+      { say: "me", means: "myself", then: "me afeité: I shaved" },
+      { say: "te", means: "yourself", then: "te afeitaste: you shaved" },
+      { say: "se", means: "himself, herself, themselves", then: "se bañaron: they bathed" },
+      { say: "nos", means: "ourselves", then: "nos bañamos: we bathed" },
+    ],
+    rules: [
+      "Five English words, four Spanish ones: se does the work of himself, herself and themselves.",
+      "Like te from the tú, te, ti hack, these go right in front of the doing word: me afeité, se bañaron.",
+      "See the difference: bañaron al perro, they bathed the dog. Se bañaron, they bathed themselves.",
+    ],
+  },
+  segments: [
+    g("s01", "In English, I shaved means I shaved myself. In Spanish, afeité on its own leaves people wondering: who did you shave? So you add a little word in front: me."),
+    es("s02", "Me afeité. Se bañaron."),
+
+    g("s03", "Me: myself. I shaved: me afeité."),
+    { id: "p01", kind: "prompt", cue: "I shaved.", tip: "Me in front: me afeité.", answers: ["Me afeité"], think: 3 },
+    g("s04", "Se: themselves. They bathed: se bañaron."),
+    { id: "p02", kind: "prompt", cue: "They bathed.", tip: "Se in front: se bañaron.", answers: ["Se bañaron"], think: 3 },
+    g("s05", "And when it's done to someone else, the little word goes. They bathed the dog: bañaron al perro."),
+    { id: "p03", kind: "prompt", cue: "They bathed the dog.", tip: "The dog: al perro. No se, it wasn't themselves.", answers: ["Bañaron al perro"], think: 4 },
+
+    g("s06", "Now each little word. Te for yourself: you shaved, te afeitaste. Learn the end of each as a chunk."),
+    { id: "p04", kind: "prompt", cue: "You shaved.", tip: "Te afeitaste.", answers: ["Te afeitaste"], think: 3 },
+    { id: "p05", kind: "prompt", cue: "He shaved.", tip: "Se afeitó. Se for him.", answers: ["Se afeitó", "Él se afeitó"], think: 3 },
+    { id: "p06", kind: "prompt", cue: "She bathed.", tip: "Se bañó. Se for her too.", answers: ["Se bañó", "Ella se bañó"], think: 3 },
+    { id: "p07", kind: "prompt", cue: "We bathed.", tip: "Nos bañamos.", answers: ["Nos bañamos"], think: 3 },
+
+    g("s07", "Last: which little word? Listen to who did it."),
+    { id: "p08", kind: "prompt", cue: "I shaved this morning.", tip: "This morning: esta mañana.", answers: ["Me afeité esta mañana", "Esta mañana me afeité"], think: 4 },
+    { id: "p09", kind: "prompt", cue: "They bathed in the sea.", tip: "In the sea: en el mar.", answers: ["Se bañaron en el mar"], think: 4 },
+    g("s08", "That's it: me, te, se, nos, right in front, whenever you did it to yourself."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF];

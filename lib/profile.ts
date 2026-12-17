@@ -74,6 +74,7 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       steps.push({ title: "Hints & tips: bueno or bien, malo or mal", href: "/spanish/esh12", note: "A person or thing, or how it's done." });
       steps.push({ title: "Hints & tips: tú, te or ti", href: "/spanish/esh13", note: "Doing it, getting it, or after para, de, por, en." });
       steps.push({ title: "Hints & tips: eres or estás", href: "/spanish/esh14", note: "Who or what someone is, or how, where and doing." });
+      steps.push({ title: "Hints & tips: reflexive verbs explained simply (me, te, se, nos)", href: "/spanish/esh15", note: "Me afeité, se bañaron: a little word in front." });
     } else if (p.level === "intermediate") {
       steps.push({ title: "Replies and repair phrases", href: "/spanish/esf7", note: "A quick warm-up: más despacio, otra vez, no entiendo." });
       steps.push({ title: "Your first conversation: a coffee near the station", href: "/spanish/es01", note: "Clean Spanish vowels, in a real exchange." });
