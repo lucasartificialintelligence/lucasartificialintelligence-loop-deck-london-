@@ -1681,7 +1681,7 @@ export const TIP_COMBO: EsLesson = {
     rules: [
       "After acabo de, iba a and voy a, the doing word stays exactly as you find it in the dictionary: comer, correr, estudiar.",
       "Stitch them with pero (but) and así que (so).",
-      "Y (and) turns into e before a word starting with an i sound: e iba a correr.",
+      "Y (and) turns into e before a word starting with an i sound: e iba a correr. Say y iba and you'll still be understood (and marked right).",
     ],
   },
   segments: [
@@ -1689,8 +1689,8 @@ export const TIP_COMBO: EsLesson = {
     es("s02", "Acabo de comer. Iba a correr. Estoy cansado. Voy a estudiar."),
 
     g("s03", "One at a time. Acabo de, then the doing word, just as it is."),
-    { id: "p01", kind: "prompt", cue: "I've just eaten.", tip: "To eat: comer.", answers: ["Acabo de comer"], think: 3, watch: [just("acabo comer", "Keep de: acabo de comer."), just("acabo de comido", "The plain word: acabo de comer.")] },
-    { id: "p02", kind: "prompt", cue: "I was going to run.", tip: "To run: correr.", answers: ["Iba a correr"], think: 3 },
+    { id: "p01", kind: "prompt", cue: "I've just eaten.", tip: "To eat: comer.", answers: ["Acabo de comer"], think: 3, watch: [just("acabo comer", "Keep de: acabo de comer."), just("acabo de comido", "The plain word: acabo de comer."), just("acabo de comiendo", "The plain word: acabo de comer.")] },
+    { id: "p02", kind: "prompt", cue: "I was going to run.", tip: "To run: correr. Iba sounds like EE-bah.", answers: ["Iba a correr"], think: 3, watch: [just("iba correr", "Keep the little a: iba a correr.")] },
     { id: "p03", kind: "prompt", cue: "I'm tired.", tip: "Tired: cansado, or cansada.", answers: ["Estoy cansado", "Estoy cansada"], think: 2, watch: [{ said: "soy cansado", tag: "ser-estar", fix: "How you feel right now: estoy cansado." }, { said: "soy cansada", tag: "ser-estar", fix: "How you feel right now: estoy cansada." }] },
     { id: "p04", kind: "prompt", cue: "I'm going to study.", tip: "To study: estudiar.", answers: ["Voy a estudiar"], think: 3, watch: [just("voy estudiar", "Keep a: voy a estudiar.")] },
 
@@ -1698,19 +1698,27 @@ export const TIP_COMBO: EsLesson = {
     { id: "p05", kind: "prompt", cue: "I've just arrived.", tip: "To arrive: llegar.", answers: ["Acabo de llegar"], think: 3, watch: [just("acabo llegar", "Keep de: acabo de llegar.")] },
     { id: "p06", kind: "prompt", cue: "I was going to call you.", tip: "To call you: llamarte.", answers: ["Iba a llamarte", "Te iba a llamar"], think: 3 },
     { id: "p07", kind: "prompt", cue: "I'm going to sleep.", tip: "To sleep: dormir.", answers: ["Voy a dormir"], think: 3 },
+    { id: "p11", kind: "prompt", cue: "I was going to study.", answers: ["Iba a estudiar"], think: 3, watch: [just("iba estudiar", "Keep the little a: iba a estudiar.")] },
 
     g("s05", "Now the whole combo, with pero, but, and así que, so. Listen first."),
     slow("s06", "Acabo de comer, e iba a correr, pero estoy cansado, así que voy a estudiar español."),
-    { id: "p08", kind: "prompt", cue: "I've just eaten, and I was going to run.", tip: "And before iba: e.", answers: ["Acabo de comer, e iba a correr", "Acabo de comer e iba a correr"], think: 4 },
+    { id: "p08", kind: "prompt", cue: "I've just eaten, and I was going to run.", tip: "And before iba: e.", answers: ["Acabo de comer, e iba a correr", "Acabo de comer e iba a correr", "Acabo de comer y iba a correr"], think: 4 },
     { id: "p09", kind: "prompt", cue: "But I'm tired, so I'm going to study Spanish.", answers: ["Pero estoy cansado, así que voy a estudiar español", "Pero estoy cansada, así que voy a estudiar español"], think: 5 },
     {
       id: "p10",
       kind: "prompt",
       cue: "All of it: I've just eaten, and I was going to run, but I'm tired, so I'm going to study Spanish.",
-      answers: ["Acabo de comer, e iba a correr, pero estoy cansado, así que voy a estudiar español", "Acabo de comer, e iba a correr, pero estoy cansada, así que voy a estudiar español"],
+      answers: [
+        "Acabo de comer, e iba a correr, pero estoy cansado, así que voy a estudiar español",
+        "Acabo de comer, e iba a correr, pero estoy cansada, así que voy a estudiar español",
+        "Acabo de comer y iba a correr, pero estoy cansado, así que voy a estudiar español",
+        "Acabo de comer y iba a correr, pero estoy cansada, así que voy a estudiar español",
+      ],
       think: 10,
       watch: [just("acabo comer", "Keep de: acabo de comer.")],
     },
+    g("s08", "Now build your own line, from memory. To rest: descansar."),
+    { id: "p12", kind: "prompt", cue: "I've just arrived, I'm tired, so I'm going to rest.", tip: "To rest: descansar.", answers: ["Acabo de llegar, estoy cansado, así que voy a descansar", "Acabo de llegar, estoy cansada, así que voy a descansar", "Acabo de llegar y estoy cansado, así que voy a descansar", "Acabo de llegar y estoy cansada, así que voy a descansar"], think: 8, watch: [just("acabo llegar", "Keep de: acabo de llegar."), just("voy descansar", "Keep the little a: voy a descansar.")] },
     g("s07", "Four starters, one real day. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
   ],
 };
