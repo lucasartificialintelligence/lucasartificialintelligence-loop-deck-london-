@@ -55,3 +55,13 @@ describe("trucos y consejos: the English mirror of the hints & tips", () => {
     expect(h).toMatch(/>\s*Spanish\s*</);
   });
 });
+
+describe("module 34: bait and payoff (already hack 3; the spec's routine added to the English one)", () => {
+  it("drills the spec's country, food, beaches and culture lines, then the whole sequence", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh3")!;
+    const ans = l.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["Your country is better than mine", "Firstly your country has better food", "Also the beaches are better", "And another thing I prefer the culture"]) expect(ans).toContain(a);
+    expect(ans.some((a) => a.startsWith("Your country is better than mine firstly"))).toBe(true);
+  });
+});
+

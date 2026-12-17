@@ -195,7 +195,7 @@ export const TIP_STEER: EsLesson = {
   goal: "Greet, drop a line that makes them ask ¿por qué?, then give the answer you've already practised: primero, también, y otra cosa.",
   trains: "a greeting, a curiosity hook, primero, también, y otra cosa, mejor and mejores",
   minutes: 7,
-  tags: ["beginner", "hints-and-tips", "speaking-hack", "conversation-steering", "connectors"],
+  tags: ["beginner", "hints-and-tips", "speaking-hack", "conversation-steering", "conversation-hack", "bait-and-payoff", "fluency-hack", "connectors", "1-minute-hack"],
   card: {
     title: "The 3-step conversation steering formula",
     lead: "Random questions catch beginners out. So don't wait for them: steer the chat onto a topic you've already rehearsed.",

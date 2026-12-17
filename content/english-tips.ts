@@ -74,6 +74,16 @@ export const ENH3 = T(3, "Sound fluent before you are", "Suena fluido antes de s
     P("p06", "En primer lugar, la comida es increíble.", ["Firstly the food is amazing", "First the food is amazing"], ["th"], 4),
     P("p07", "Además, la gente es simpática.", ["Also the people are friendly", "Also the people are really friendly"], ["th"], 4),
     P("p08", "Y otra cosa, el tiempo es mejor.", ["And another thing the weather is better"], ["th"], 5),
+    g("s06", "Otra vez, con otro tema: su país. Saluda, suelta el cebo, y tus tres golpes."),
+    P("p09", "Hola, ¿cómo estás?", ["Hello how are you", "Hi how are you"], ["linking"], 3, { tune: "fall" }),
+    local("s07", "Not bad, you?"),
+    P("p10", "Tu país es mejor que mi país.", ["Your country is better than mine", "Your country is better than my country"], ["schwa"], 4, slip("Your country is more good than my country.", "Nunca more good: better than.")),
+    local("s08", "Oh yeah? Why?"),
+    P("p11", "Primero, tu país tiene mejor comida.", ["Firstly your country has better food", "First your country has better food"], ["final-consonant"], 4, slip("Firstly your country have better food.", "Con country, has: your country has.")),
+    P("p12", "También las playas son mejores.", ["Also the beaches are better", "The beaches are better too"], ["th"], 4, slip("Also the beaches are betters.", "Better nunca cambia: the beaches are better.")),
+    P("p13", "Y otra cosa, prefiero la cultura.", ["And another thing I prefer the culture"], ["th"], 4, slip("And another thing I prefer the cultura.", "En inglés: culture, «kʌl-cher».")),
+    g("s09", "Ahora la secuencia entera: el cebo y tus tres golpes, de memoria."),
+    P("p14", "Todo: tu país es mejor que mi país. Primero, la comida. También, las playas. Y otra cosa, la cultura.", ["Your country is better than mine firstly your country has better food also the beaches are better and another thing I prefer the culture", "Your country is better than my country firstly your country has better food also the beaches are better and another thing I prefer the culture"], ["th"], 14),
     g("s05", "Cambia el tema por cualquiera que te guste, ensaya tus tres golpes, y lleva ahí cada charla. " + CLOSE),
   ]);
 
