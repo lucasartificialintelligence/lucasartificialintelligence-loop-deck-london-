@@ -492,3 +492,36 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .homehero-proof b { font-size: 16px; }
 .homehero-proof span { font-size: 14px; opacity: .88; }
 @media (min-width: 760px) { .homehero-proof { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Roleplay (17 Dec): a short scene at the learner's pace. */
+.rp { padding: 16px; border-radius: 20px; border: 2px solid color-mix(in srgb, #f472b6 50%, var(--line)); background: linear-gradient(170deg, color-mix(in srgb, #f472b6 7%, var(--card)), var(--card)); display: grid; gap: 14px; max-width: 860px; }
+.rp-kit { display: grid; gap: 6px; }
+.rp-kit small { color: var(--soft); }
+.rp-kit ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.rp-kit li { display: grid; gap: 2px; }
+.rp-kit li span { font-size: 14px; color: var(--soft); padding-left: 6px; }
+.rp-chip { justify-self: start; font: inherit; font-weight: 700; font-size: 16px; color: var(--ink); padding: 8px 12px; border-radius: 12px; cursor: pointer; background: color-mix(in srgb, #f472b6 16%, transparent); border: 1px solid color-mix(in srgb, #f472b6 45%, transparent); }
+.rp-chip.small { font-size: 13px; padding: 5px 9px; }
+.rp-kitbar { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-chat { display: grid; gap: 8px; }
+.rp-msg { max-width: 85%; padding: 10px 14px; border-radius: 16px; }
+.rp-msg small { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--soft); }
+.rp-msg small em { color: #fbbf24; font-style: normal; }
+.rp-msg p { margin: 2px 0 0; font-size: 18px; font-weight: 600; }
+.rp-msg.them { justify-self: start; background: color-mix(in srgb, var(--ink) 8%, transparent); border-bottom-left-radius: 4px; }
+.rp-msg.me { justify-self: end; background: color-mix(in srgb, var(--acc) 22%, transparent); border-bottom-right-radius: 4px; }
+.rp-turn { display: grid; gap: 10px; }
+.rp-helps, .rp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.rp-means { margin: 0; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.rp-verdict { padding: 10px 14px; border-radius: 14px; }
+.rp-verdict.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.rp-verdict.miss { background: color-mix(in srgb, var(--near) 12%, transparent); }
+.rp-verdict p { margin: 4px 0 0; color: var(--ink); }
+.rp-end { display: grid; gap: 12px; }
+.rp-end h3 { margin: 0; }
+.rp-take { padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.rp-take p { margin: 4px 0 0; }
+.rp-take ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.rp-take li { display: grid; gap: 4px; }
+.rp-take li span { color: var(--soft); }
+.rp-take li b { color: var(--ink); }

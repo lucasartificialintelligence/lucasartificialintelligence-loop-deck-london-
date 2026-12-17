@@ -90,6 +90,15 @@ export default function SpanishHome() {
           }),
         }))}
       />
+      <a className="lnext rpcard" href="/roleplay/dinner-es" style={{ ["--c" as string]: "#f472b6" }}>
+        <span className="lnext-icon" aria-hidden="true">🎭</span>
+        <span className="lnext-body">
+          <small>End of level · roleplay</small>
+          <strong>Going out for dinner in Spain: order, cope, and pay, out loud</strong>
+        </span>
+        <span className="lnext-go" aria-hidden="true">→</span>
+      </a>
+
       <h2>The bridge: real speech</h2>
       <p className="note">Native speakers link words and talk fast. Learn to catch the key words and slow people down.</p>
       <div className="fstage">{scene(ES_SPEECH)}</div>

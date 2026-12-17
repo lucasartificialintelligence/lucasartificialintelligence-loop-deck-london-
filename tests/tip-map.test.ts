@@ -198,3 +198,28 @@ describe("what makes Loop Deck different, on the course homes (17 Dec)", () => {
   });
 });
 
+describe("end-of-level roleplay: going out for dinner (17 Dec)", () => {
+  it("has a scene for each course, judges forgivingly, and lets 'sorry? / más despacio' replay without a score", async () => {
+    const { ROLEPLAYS } = await import("../content/roleplays");
+    const { judge, asksAgain, OK } = await import("../lib/roleplay");
+    expect(ROLEPLAYS.map((r) => r.id)).toEqual(["dinner-en", "dinner-es"]);
+    for (const r of ROLEPLAYS) {
+      expect(r.turns.length).toBeGreaterThanOrEqual(6);
+      expect(r.turns.some((t) => t.curve)).toBe(true);
+      expect(r.toolkit.length).toBe(4);
+    }
+    const en = ROLEPLAYS[0]!;
+    expect(judge(en.turns[2]!, "the fish please").score).toBeGreaterThanOrEqual(OK);
+    expect(judge(en.turns[2]!, "um fish").score).toBeGreaterThanOrEqual(OK);
+    expect(judge(en.turns[2]!, "hello").score).toBeLessThan(OK);
+    expect(judge(ROLEPLAYS[1]!.turns[5]!, "la cuenta por favor").score).toBeGreaterThanOrEqual(OK);
+    expect(asksAgain("sorry?")).toBe(true);
+    expect(asksAgain("más despacio por favor")).toBe(true);
+    expect(asksAgain("can I have the chicken please")).toBe(false);
+  });
+  it("is linked from both course homes", () => {
+    expect(readFileSync("app/page.tsx", "utf8")).toContain('href="/roleplay/dinner-en"');
+    expect(readFileSync("app/spanish/page.tsx", "utf8")).toContain('href="/roleplay/dinner-es"');
+  });
+});
+

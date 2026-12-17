@@ -1,0 +1,245 @@
+"use client";
+/**
+ * A scripted end-of-level roleplay (content/roleplays.ts): a short scene with the other person's lines spoken, the
+ * learner answering out loud at their own pace (they tap Hablar; nothing moves on by itself), a toolkit of the lesson's
+ * phrases, a whisper when they're stuck, one curveball, and three takeaways at the end. Free: no AI, the phone's own
+ * voice and speech recognition. Nothing is sent or kept except a phrase the learner chooses to save for review.
+ */
+import { useEffect, useRef, useState } from "react";
+import { chime, ding, speak } from "@/lib/audio";
+import { canRecognise, listen, micReason } from "@/lib/listen";
+import { asksAgain, judge, OK } from "@/lib/roleplay";
+import { review } from "@/lib/recall";
+import type { RolePlay as Play } from "@/content/roleplays";
+
+const T = {
+  es: { kit: "Tu kit", kitHint: "Toca una frase para oírla.", start: "▶ Empezar la escena", speak: "🎙️ Hablar", listening: "Te escucho…", again: "🔊 Otra vez", slow: "🐢 Más despacio", means: "¿Qué significa?", you: "Tú", them: "Camarero", ok: "✓ ¡Bien!", miss: "Casi.", tryAgain: "↺ Prueba otra vez", go: "Seguir →", goAnyway: "Seguir igual →", none: "No te he oído.", end: "Escena terminada", well: "Lo que hiciste bien", upgrade: "Para sonar más natural", yours: "Tú:", natural: "Natural:", save: "★ Guardar para repasar", saved: "✓ Guardada", replay: "↺ Repetir la escena", allGood: "Todo natural. ¡Muy bien!", turnsOk: (a: number, b: number) => `${a} de ${b} respuestas a la primera.`, curve: "Imprevisto", noRec: "Este navegador no puede oírte. Abre la página en Chrome o Safari." },
+  en: { kit: "Your toolkit", kitHint: "Tap a phrase to hear it.", start: "▶ Start the scene", speak: "🎙️ Speak", listening: "Listening…", again: "🔊 Again", slow: "🐢 Slower", means: "What does it mean?", you: "You", them: "Waiter", ok: "✓ Nice!", miss: "Nearly.", tryAgain: "↺ Try again", go: "Carry on →", goAnyway: "Carry on anyway →", none: "I didn't hear you.", end: "Scene done", well: "What you did well", upgrade: "To sound more natural", yours: "You:", natural: "Natural:", save: "★ Save for review", saved: "✓ Saved", replay: "↺ Play the scene again", allGood: "All natural. Well done!", turnsOk: (a: number, b: number) => `${a} of ${b} answers first time.`, curve: "Curveball", noRec: "This browser can't hear you. Open the page in Chrome or Safari." },
+};
+
+type Line = { who: "them" | "me"; text: string; note?: string };
+type Res = { heard: string; score: number; best: string; first: boolean };
+
+export default function RolePlay({ play }: { play: Play }) {
+  const t = T[play.ui];
+  const [k, setK] = useState(-1);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [state, setState] = useState<"wait" | "listening" | "result">("wait");
+  const [last, setLast] = useState<{ score: number; heard: string; reason: string | null } | null>(null);
+  const [tries, setTries] = useState(0);
+  const [showMeans, setShowMeans] = useState(false);
+  const [results, setResults] = useState<Res[]>([]);
+  const [saved, setSaved] = useState<Set<number>>(new Set());
+  const [rec, setRec] = useState(true);
+  const ctl = useRef<AbortController | null>(null);
+  const bottom = useRef<HTMLDivElement | null>(null);
+  useEffect(() => setRec(canRecognise()), []);
+  useEffect(() => bottom.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), [lines, state]);
+
+  const voice = (text: string, rate = 0.9) => {
+    ctl.current?.abort();
+    const c = new AbortController();
+    ctl.current = c;
+    return speak(text, { lang: play.lang, voice: play.lang === "en" ? "local" : "a", flavour: "spain", rate, signal: c.signal }).catch(() => {});
+  };
+  const turn = k >= 0 && k < play.turns.length ? play.turns[k]! : null;
+
+  const begin = async (i: number) => {
+    setK(i);
+    setTries(0);
+    setLast(null);
+    setShowMeans(false);
+    setState("wait");
+    if (i >= play.turns.length) {
+      setLines((l) => [...l, { who: "them", text: play.bye }]);
+      await voice(play.bye);
+      return;
+    }
+    const tu = play.turns[i]!;
+    setLines((l) => [...l, { who: "them", text: tu.say, note: tu.curve ? t.curve : undefined }]);
+    await voice(tu.say);
+  };
+  const hear = async () => {
+    if (!turn) return;
+    setState("listening");
+    chime();
+    const h = await listen({ ms: 8000, signal: new AbortController().signal, lang: play.lang === "en" ? "en-GB" : "es-ES" }).catch(() => null);
+    const heard = h?.text.trim() || "";
+    if (heard && asksAgain(heard)) {
+      // "Sorry?" / "más despacio": they say it again, slowly. Not scored.
+      setState("wait");
+      await voice(turn.say, 0.75);
+      return;
+    }
+    const j = heard ? judge(turn, heard) : { score: 0, best: turn.answers[0]! };
+    setLast({ score: j.score, heard, reason: h?.error ?? null });
+    if (heard) setLines((l) => [...l, { who: "me", text: heard }]);
+    if (j.score >= OK) ding();
+    // One result per turn, at the turn's index; "first" only counts the first try.
+    setResults((r) => {
+      const copy = [...r];
+      const prev = copy[k];
+      copy[k] = prev ? { ...prev, heard: heard || prev.heard, score: Math.max(prev.score, j.score) } : { heard, score: j.score, best: j.best, first: j.score >= OK };
+      return copy;
+    });
+    setTries((n) => n + 1);
+    setState("result");
+  };
+
+  if (k === -1)
+    return (
+      <section className="rp card">
+        <div className="rp-kit">
+          <strong>🧰 {t.kit}</strong>
+          <small>{t.kitHint}</small>
+          <ul>
+            {play.toolkit.map((x) => (
+              <li key={x.say}>
+                <button className="rp-chip" onClick={() => void voice(x.say)} lang={play.lang}>
+                  🔊 {x.say}
+                </button>
+                <span>{x.means}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {!rec && <p className="flag">{t.noRec}</p>}
+        <button className="earcheck-bar" onClick={() => void begin(0)}>
+          <span>{t.start}</span>
+        </button>
+      </section>
+    );
+
+  const done = k >= play.turns.length;
+  const firstOk = results.filter((r) => r?.first).length;
+  const upgrades = results.map((r, i) => ({ r, i })).filter(({ r }) => r && !r.first);
+  return (
+    <section className="rp card">
+      <div className="rp-kitbar" lang={play.lang}>
+        {play.toolkit.map((x) => (
+          <button key={x.say} className="rp-chip small" onClick={() => void voice(x.say)} title={x.means}>
+            🔊 {x.say}
+          </button>
+        ))}
+      </div>
+      <div className="rp-chat" lang={play.lang}>
+        {lines.map((l, i) => (
+          <div key={i} className={`rp-msg ${l.who}`}>
+            <small>
+              {l.who === "them" ? t.them : t.you}
+              {l.note && <em> · ⚡ {l.note}</em>}
+            </small>
+            <p>{l.text}</p>
+          </div>
+        ))}
+      </div>
+      {!done && turn && (
+        <div className="rp-turn">
+          <div className="rp-helps">
+            <button className="btn ghost" onClick={() => void voice(turn.say)}>
+              {t.again}
+            </button>
+            <button className="btn ghost" onClick={() => void voice(turn.say, 0.7)}>
+              {t.slow}
+            </button>
+            <button className="btn ghost" onClick={() => setShowMeans((v) => !v)} aria-expanded={showMeans}>
+              {t.means}
+            </button>
+          </div>
+          {showMeans && <p className="rp-means" lang={play.ui}>{turn.means}</p>}
+          {state === "result" && last && (
+            <div className={`rp-verdict ${last.score >= OK ? "ok" : "miss"}`} role="status">
+              {last.score >= OK ? (
+                <strong>{t.ok}</strong>
+              ) : (
+                <>
+                  <strong>{last.heard ? t.miss : `${t.none}${last.reason ? ` ${micReason(last.reason, play.ui)}` : ""}`}</strong>
+                  <p lang={play.ui}>💬 {turn.whisper}</p>
+                </>
+              )}
+            </div>
+          )}
+          <div className="rp-actions">
+            {state !== "result" && (
+              <button className="btn big-step" onClick={() => void hear()} disabled={state === "listening" || !rec}>
+                {state === "listening" ? t.listening : t.speak}
+              </button>
+            )}
+            {state === "result" && last && last.score < OK && (
+              <button className="btn big-step" onClick={() => setState("wait")}>
+                {t.tryAgain}
+              </button>
+            )}
+            {state === "result" && (
+              <button className={last && last.score >= OK ? "btn big-step" : "btn ghost"} onClick={() => void begin(k + 1)}>
+                {last && last.score >= OK ? t.go : t.goAnyway}
+              </button>
+            )}
+            {!rec && (
+              <button className="btn ghost" onClick={() => void begin(k + 1)}>
+                {t.go}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      {done && (
+        <div className="rp-end">
+          <h3>🎉 {t.end}</h3>
+          <div className="rp-take">
+            <strong>✅ {t.well}</strong>
+            <p>{t.turnsOk(firstOk, play.turns.length)}</p>
+          </div>
+          <div className="rp-take">
+            <strong>✨ {t.upgrade}</strong>
+            {upgrades.length === 0 ? (
+              <p>{t.allGood}</p>
+            ) : (
+              <ul>
+                {upgrades.slice(0, 3).map(({ r, i }) => (
+                  <li key={i} lang={play.lang}>
+                    {r.heard && (
+                      <span>
+                        {t.yours} «{r.heard}»
+                      </span>
+                    )}
+                    <span>
+                      {t.natural} <b>{play.turns[i]!.answers[0]}</b>{" "}
+                      <button className="rp-chip small" onClick={() => void voice(play.turns[i]!.answers[0]!)}>
+                        🔊
+                      </button>
+                    </span>
+                    {play.lang === "en" && (
+                      <button
+                        className="btn ghost"
+                        disabled={saved.has(i)}
+                        onClick={() => {
+                          const tu = play.turns[i]!;
+                          review(`roleplay-${play.id}`, { id: `${play.id}.t${i}`, kind: "prompt", es: tu.means, answers: tu.answers.map((text) => ({ text })), tags: [], think: 4 }, 40);
+                          setSaved((s) => new Set(s).add(i));
+                        }}
+                      >
+                        {saved.has(i) ? t.saved : t.save}
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <button
+            className="earcheck-bar"
+            onClick={() => {
+              setLines([]);
+              setResults([]);
+              void begin(0);
+            }}
+          >
+            <span>{t.replay}</span>
+          </button>
+        </div>
+      )}
+      <div ref={bottom} />
+    </section>
+  );
+}

@@ -99,6 +99,15 @@ export default async function Home() {
           }),
         }))}
       />
+      <a className="lnext rpcard" href="/roleplay/dinner-en" style={{ ["--c" as string]: "#f472b6" }}>
+        <span className="lnext-icon" aria-hidden="true">🎭</span>
+        <span className="lnext-body">
+          <small>Final de nivel · juego de rol</small>
+          <strong>Salir a cenar en Londres: pide, sal del paso y paga, en voz alta</strong>
+        </span>
+        <span className="lnext-go" aria-hidden="true">→</span>
+      </a>
+
       <Horizon lang="en" />
       <p className="note">Auriculares puestos, móvil en el bolsillo. Escuchas, piensas y respondes en voz alta. Tu respuesta se comprueba en tu móvil y te decimos una sola cosa para mejorar.</p>
       <Continue />
