@@ -85,3 +85,15 @@ export function wrap(text: string, width: number, max: number): string[] {
   }
   return out;
 }
+
+/** Did you use your aim phrase? Most of its words (ignoring … gaps) turn up in one of your answers. */
+export function aimUsed(aim: string, heard: string[]): boolean {
+  const norm = (x: string) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9' ]/g, " ");
+  const words = norm(aim).split(/\s+/).filter((w) => w.length > 1);
+  if (!words.length) return false;
+  return heard.some((h) => {
+    const got = new Set(norm(h).split(/\s+/));
+    return words.filter((w) => got.has(w)).length / words.length >= 0.6;
+  });
+}
+

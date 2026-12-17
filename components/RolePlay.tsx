@@ -5,10 +5,10 @@
  * phrases, a whisper when they're stuck, one curveball, and three takeaways at the end. Free: no AI, the phone's own
  * voice and speech recognition. Nothing is sent or kept except a phrase the learner chooses to save for review.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { chime, ding, speak } from "@/lib/audio";
 import { canRecognise, listen, micReason } from "@/lib/listen";
-import { asksAgain, judge, OK, cueFor, boldKeys, toneOf } from "@/lib/roleplay";
+import { asksAgain, judge, OK, cueFor, boldKeys, toneOf, aimUsed } from "@/lib/roleplay";
 import { review } from "@/lib/recall";
 import type { RolePlay as Play } from "@/content/roleplays";
 import { rpKey, type RpKept } from "@/lib/deck";
@@ -19,14 +19,34 @@ import { isPinned, loadClutch, toggleClutch, type Clutch } from "@/lib/clutch";
 const PLACE: Record<string, string> = { restaurant: "🍽️", cafe: "☕", pub: "🍺", home: "🏠", park: "🌳", party: "🎉" };
 
 const T = {
-  es: { pal: "Tu acompañante", cheer: "¡Muy bien!", encourage: "¡Tú puedes!", with: "Cenas con:", woman: "👩 una mujer", man: "👨 un hombre", kit: "Tu kit", kitHint: "Toca una frase para oírla.", start: "▶ Empezar la escena", speak: "🎙️ Hablar", listening: "Te escucho…", again: "🔊 Otra vez", slow: "🐢 Más despacio", means: "¿Qué significa?", you: "Tú", them: "Camarero", ok: "✓ ¡Bien!", miss: "Casi.", tryAgain: "↺ Prueba otra vez", go: "Seguir →", goAnyway: "Seguir igual →", none: "No te he oído.", end: "Escena terminada", well: "Lo que hiciste bien", upgrade: "Para sonar más natural", yours: "Tú:", natural: "Natural:", save: "★ Guardar para repasar", saved: "✓ Guardada", replay: "↺ Repetir la escena", allGood: "Todo natural. ¡Muy bien!", turnsOk: (a: number, b: number) => `${a} de ${b} respuestas a la primera.`, curve: "Imprevisto", goal: "Tu objetivo", ideas: "Puedes decir (toca para oírlo):", orOwn: "…o dilo a tu manera. Toca Hablar cuando estés listo.", heardLbl: "Oí:", turnOf: (a: number, b: number) => `Turno ${a} de ${b}`, tones: "Tres formas de resolverlo (toca para oírla):", tone: { polite: "🙂 Educado", firm: "💪 Firme", casual: "😎 Con un amigo" }, pin: "Guardar en mis frases clave", pinned: "Guardada", clutchLink: "⭐ Mis frases clave", repair: "¡Bien pedido! Otra vez, más despacio.", repairs: (n: number) => `🛟 Pediste que te lo repitieran ${n} ${n === 1 ? "vez" : "veces"}: eso es saber conversar, no un fallo.`, meansOn: "Ver significados", meansOff: "Ocultar significados", history: (n: number) => `Ver la conversación (${n})`, noRec: "Este navegador no puede oírte. Abre la página en Chrome o Safari." },
-  en: { pal: "Your companion", cheer: "¡Muy bien!", encourage: "You've got this!", with: "Dining with:", woman: "👩 a woman", man: "👨 a man", kit: "Your toolkit", kitHint: "Tap a phrase to hear it.", start: "▶ Start the scene", speak: "🎙️ Speak", listening: "Listening…", again: "🔊 Again", slow: "🐢 Slower", means: "What does it mean?", you: "You", them: "Waiter", ok: "✓ Nice!", miss: "Nearly.", tryAgain: "↺ Try again", go: "Carry on →", goAnyway: "Carry on anyway →", none: "I didn't hear you.", end: "Scene done", well: "What you did well", upgrade: "To sound more natural", yours: "You:", natural: "Natural:", save: "★ Save for review", saved: "✓ Saved", replay: "↺ Play the scene again", allGood: "All natural. Well done!", turnsOk: (a: number, b: number) => `${a} of ${b} answers first time.`, curve: "Curveball", goal: "Your goal", ideas: "You could say (tap to hear it):", orOwn: "…or say it your own way. Tap Speak when you're ready.", heardLbl: "I heard:", turnOf: (a: number, b: number) => `Turn ${a} of ${b}`, tones: "Three ways to handle it (tap to hear one):", tone: { polite: "🙂 Polite", firm: "💪 Firm", casual: "😎 Casual, with a mate" }, pin: "Save to my clutch phrases", pinned: "Saved", clutchLink: "⭐ My clutch phrases", repair: "Good save! Again, more slowly.", repairs: (n: number) => `🛟 You asked for a repeat ${n} ${n === 1 ? "time" : "times"}: that's a real conversation skill, not a mistake.`, meansOn: "Show meanings", meansOff: "Hide meanings", history: (n: number) => `See the conversation (${n})`, noRec: "This browser can't hear you. Open the page in Chrome or Safari." },
+  es: { pal: "Tu acompañante", cheer: "¡Muy bien!", encourage: "¡Tú puedes!", with: "Cenas con:", woman: "👩 una mujer", man: "👨 un hombre", kit: "Tu kit", kitHint: "Toca una frase para oírla.", start: "▶ Empezar la escena", speak: "🎙️ Hablar", listening: "Te escucho…", again: "🔊 Otra vez", slow: "🐢 Más despacio", means: "¿Qué significa?", you: "Tú", them: "Camarero", ok: "✓ ¡Bien!", miss: "Casi.", tryAgain: "↺ Prueba otra vez", go: "Seguir →", goAnyway: "Seguir igual →", none: "No te he oído.", end: "Escena terminada", well: "Lo que hiciste bien", upgrade: "Para sonar más natural", yours: "Tú:", natural: "Natural:", save: "★ Guardar para repasar", saved: "✓ Guardada", replay: "↺ Repetir la escena", allGood: "Todo natural. ¡Muy bien!", turnsOk: (a: number, b: number) => `${a} de ${b} respuestas a la primera.`, curve: "Imprevisto", goal: "Tu objetivo", ideas: "Puedes decir (toca para oírlo):", orOwn: "…o dilo a tu manera. Toca Hablar cuando estés listo.", heardLbl: "Oí:", turnOf: (a: number, b: number) => `Turno ${a} de ${b}`, tones: "Tres formas de resolverlo (toca para oírla):", warm: "Calentamiento de 15 segundos", warmHint: "Elige una frase que vas a intentar usar, y cómo quieres la escena.", mode: "Modo", withCurves: "🌊 Con imprevistos", calmMode: "🍃 Tranquila, sin imprevistos", aimNow: "Tu objetivo", aimDone: (a: string) => `🎯 Usaste tu frase objetivo: «${a}». ¡Bien!`, aimNext: (a: string) => `🎯 La próxima vez, intenta meter: «${a}».`, calmNext: "🌊 La has hecho en modo tranquilo. Cuando quieras, actívale los imprevistos.", tone: { polite: "🙂 Educado", firm: "💪 Firme", casual: "😎 Con un amigo" }, pin: "Guardar en mis frases clave", pinned: "Guardada", clutchLink: "⭐ Mis frases clave", repair: "¡Bien pedido! Otra vez, más despacio.", repairs: (n: number) => `🛟 Pediste que te lo repitieran ${n} ${n === 1 ? "vez" : "veces"}: eso es saber conversar, no un fallo.`, meansOn: "Ver significados", meansOff: "Ocultar significados", history: (n: number) => `Ver la conversación (${n})`, noRec: "Este navegador no puede oírte. Abre la página en Chrome o Safari." },
+  en: { pal: "Your companion", cheer: "¡Muy bien!", encourage: "You've got this!", with: "Dining with:", woman: "👩 a woman", man: "👨 a man", kit: "Your toolkit", kitHint: "Tap a phrase to hear it.", start: "▶ Start the scene", speak: "🎙️ Speak", listening: "Listening…", again: "🔊 Again", slow: "🐢 Slower", means: "What does it mean?", you: "You", them: "Waiter", ok: "✓ Nice!", miss: "Nearly.", tryAgain: "↺ Try again", go: "Carry on →", goAnyway: "Carry on anyway →", none: "I didn't hear you.", end: "Scene done", well: "What you did well", upgrade: "To sound more natural", yours: "You:", natural: "Natural:", save: "★ Save for review", saved: "✓ Saved", replay: "↺ Play the scene again", allGood: "All natural. Well done!", turnsOk: (a: number, b: number) => `${a} of ${b} answers first time.`, curve: "Curveball", goal: "Your goal", ideas: "You could say (tap to hear it):", orOwn: "…or say it your own way. Tap Speak when you're ready.", heardLbl: "I heard:", turnOf: (a: number, b: number) => `Turn ${a} of ${b}`, tones: "Three ways to handle it (tap to hear one):", warm: "15-second warm-up", warmHint: "Pick one phrase you'll try to use, and how you want the scene.", mode: "Mode", withCurves: "🌊 With curveballs", calmMode: "🍃 Calm, no curveballs", aimNow: "Your aim", aimDone: (a: string) => `🎯 You used your aim phrase: «${a}». Nice!`, aimNext: (a: string) => `🎯 Next time, try to fit in: «${a}».`, calmNext: "🌊 You did it in calm mode. When you're ready, switch the curveballs on.", tone: { polite: "🙂 Polite", firm: "💪 Firm", casual: "😎 Casual, with a mate" }, pin: "Save to my clutch phrases", pinned: "Saved", clutchLink: "⭐ My clutch phrases", repair: "Good save! Again, more slowly.", repairs: (n: number) => `🛟 You asked for a repeat ${n} ${n === 1 ? "time" : "times"}: that's a real conversation skill, not a mistake.`, meansOn: "Show meanings", meansOff: "Hide meanings", history: (n: number) => `See the conversation (${n})`, noRec: "This browser can't hear you. Open the page in Chrome or Safari." },
 };
 
 type Line = { who: "them" | "me"; text: string; note?: string; means?: string; by?: "companion" };
 type Res = { heard: string; score: number; best: string; first: boolean };
 
-export default function RolePlay({ play }: { play: Play }) {
+export default function RolePlay({ play: base }: { play: Play }) {
+  // Calm or with curveballs (17 Dec): warm up without the twist, then switch it on. Remembered on this device.
+  const [calm, setCalm] = useState(false);
+  useEffect(() => {
+    try {
+      setCalm(localStorage.getItem("loopdeck.rp.calm") === "1");
+    } catch {
+      /* private mode */
+    }
+  }, []);
+  const pickCalm = (v: boolean) => {
+    setCalm(v);
+    try {
+      localStorage.setItem("loopdeck.rp.calm", v ? "1" : "0");
+    } catch {
+      /* private mode */
+    }
+  };
+  const play = useMemo(() => (calm && base.turns.some((x) => x.curve) ? { ...base, turns: base.turns.filter((x) => !x.curve) } : base), [base, calm]);
+  // The warm-up aim (17 Dec): one phrase you mean to use; the debrief tells you if you did.
+  const [aim, setAim] = useState<string | null>(null);
   const t = T[play.ui];
   const [k, setK] = useState(-1);
   const [lines, setLines] = useState<Line[]>([]);
@@ -262,6 +282,27 @@ export default function RolePlay({ play }: { play: Play }) {
             ))}
           </ul>
         </div>
+        <div className="rp-warm">
+          <strong>⏱️ {t.warm}</strong>
+          <small>{t.warmHint}</small>
+          <div className="rp-warm-row" role="radiogroup" aria-label={t.warm}>
+            {play.toolkit.map((x) => (
+              <button key={x.say} role="radio" aria-checked={aim === x.say} className={`rp-chip small ${aim === x.say ? "on" : ""}`} onClick={() => setAim(aim === x.say ? null : x.say)} lang={play.lang}>
+                🎯 {x.say}
+              </button>
+            ))}
+          </div>
+          {base.turns.some((x) => x.curve) && (
+            <div className="rp-warm-row" role="radiogroup" aria-label={t.mode}>
+              <button role="radio" aria-checked={!calm} className={`rp-chip small ${!calm ? "on" : ""}`} onClick={() => pickCalm(false)}>
+                {t.withCurves}
+              </button>
+              <button role="radio" aria-checked={calm} className={`rp-chip small ${calm ? "on" : ""}`} onClick={() => pickCalm(true)}>
+                {t.calmMode}
+              </button>
+            </div>
+          )}
+        </div>
         {!rec && <p className="flag">{t.noRec}</p>}
         <button className="earcheck-bar" onClick={() => void begin(0)}>
           <span>{t.start}</span>
@@ -288,6 +329,7 @@ export default function RolePlay({ play }: { play: Play }) {
         </span>
         <span className="rp-strip-turn">{done ? "🎉" : t.turnOf(k + 1, play.turns.length)}</span>
         {cue && <span className="rp-strip-goal">🎯 {cue.goal}</span>}
+        {aim && <span className="rp-strip-aim">⭐ {t.aimNow}: {aim}</span>}
       </div>
       <div className="rp-stagecol">{sceneEl}</div>
       <div className="rp-side">
@@ -418,6 +460,8 @@ export default function RolePlay({ play }: { play: Play }) {
             <strong>✅ {t.well}</strong>
             <p>{t.turnsOk(firstOk, play.turns.length)}</p>
             {repairs > 0 && <p>{t.repairs(repairs)}</p>}
+            {aim && <p>{aimUsed(aim, results.map((r) => r?.heard ?? "")) ? t.aimDone(aim) : t.aimNext(aim)}</p>}
+            {calm && base.turns.some((x) => x.curve) && <p>{t.calmNext}</p>}
           </div>
           <div className="rp-take">
             <strong>✨ {t.upgrade}</strong>

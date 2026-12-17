@@ -251,3 +251,18 @@ describe("B1–B2 path, final polish (17 Dec)", () => {
     expect(start).toContain("step: 3 }");
   });
 });
+
+describe("scene warm-up and calm mode (17 Dec)", () => {
+  it("checks the aim phrase against what you said, ignoring accents and … gaps", async () => {
+    const { aimUsed } = await import("../lib/roleplay");
+    expect(aimUsed("¿Puedes revisar la cuenta?", ["vale puedes revisar la cuenta por favor"])).toBe(true);
+    expect(aimUsed("Quiero el…, por favor.", ["quiero el pescado por favor"])).toBe(true);
+    expect(aimUsed("Me ha surgido algo", ["no puedo ir"])).toBe(false);
+  });
+  it("offers calm or curveballs, and a warm-up aim, on the scene's start screen", () => {
+    const rp = readFileSync("components/RolePlay.tsx", "utf8");
+    expect(rp).toContain("base.turns.filter((x) => !x.curve)");
+    expect(rp).toContain("t.withCurves");
+    expect(rp).toContain("t.aimDone(aim)");
+  });
+});

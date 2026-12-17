@@ -809,3 +809,18 @@ main:has(.hmap) { max-width: 1100px; }
 .jump-chip { display: inline-flex; gap: 8px; align-items: center; border-width: 1.5px; padding: 8px 12px; }
 .jump-chip small { font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 12%, transparent); color: var(--soft); }
 .jump-chip:hover, .jump-chip:focus-visible { background: color-mix(in srgb, #f472b6 30%, transparent); border-color: #f472b6; }
+/* Watch out gets its own anchor, apart from what's in the session (17 Dec). */
+.links .stepojo { margin-top: 8px; padding-top: 6px; border-top: 1px dashed color-mix(in srgb, var(--ink) 18%, transparent); color: color-mix(in srgb, #fcd34d 80%, var(--soft)); font-weight: 500; }
+/* Phones: tighter cards so the whole path and the jump chips come into view sooner. */
+@media (max-width: 600px) {
+  .links li a { padding: 10px 12px !important; }
+  .links .stepfocus { margin-top: 5px; font-size: 12px; }
+  .links .stepmeta, .links .stepojo { font-size: 11.5px; }
+  .links li:not(.step-next) .stepojo { display: none; }
+  .bridge { font-size: 13px; padding: 8px 12px; }
+}
+/* Scene warm-up (17 Dec): pick an aim phrase, and calm or with curveballs. */
+.rp-warm { display: grid; gap: 8px; padding: 12px 14px; border-radius: 16px; border: 1px dashed color-mix(in srgb, #8b7bff 55%, var(--line)); }
+.rp-warm small { color: var(--soft); }
+.rp-warm-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-strip-aim { color: #fcd34d; }
