@@ -773,7 +773,7 @@ export const TIP_GOOD: EsLesson = {
   goal: "Good or well, bad or badly: bueno and malo for a person or thing, bien and mal for how something's done.",
   trains: "bueno / malo for a person or thing, bien / mal for how it's done, buena / mala, estoy bien",
   minutes: 6,
-  tags: ["beginner", "hints-and-tips", "bueno-bien", "malo-mal", "word-pairs", "1-minute-hack"],
+  tags: ["beginner", "hints-and-tips", "bueno-bien", "malo-mal", "bien-vs-bueno", "mal-vs-malo", "good-vs-well", "word-pairs", "1-minute-hack"],
   card: {
     title: "The 4-way mirror",
     rows: [

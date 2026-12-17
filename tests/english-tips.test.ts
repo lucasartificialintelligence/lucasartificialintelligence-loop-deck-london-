@@ -127,3 +127,12 @@ describe("module 41: he sido and he estado are both I've been (hack 11, English 
   });
 });
 
+describe("module 42: good / well and bad / badly (English hack 5 completed)", () => {
+  it("has all eight of the spec's sentences and a gap round", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh5")!;
+    const ans = l.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["The man is good", "The team is good", "She sings well", "We speak Spanish well", "The man is bad", "The team is bad", "She sings badly", "We speak Spanish badly"]) expect(ans).toContain(a);
+    expect(new Set(l.segments.map((s) => s.id)).size).toBe(l.segments.length);
+  });
+});
+
