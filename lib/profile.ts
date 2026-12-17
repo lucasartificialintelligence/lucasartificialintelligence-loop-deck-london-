@@ -91,6 +91,7 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       steps.push({ title: "Hints & tips: past, present and future -ing", href: "/spanish/esh27", note: "Estaba, estoy, estaré + -ando / -iendo." });
       steps.push({ title: "Hints & tips: tell a story and share gossip", href: "/spanish/esh26", note: "Primero, fui a, me dijo, le dije…" });
       steps.push({ title: "Hints & tips: 2 ways to say to try", href: "/spanish/esh28", note: "Probar a thing, intentar an action: quiero probar la comida, quiero intentar nadar." });
+      steps.push({ title: "Hints & tips: 4 simple phrases", href: "/spanish/esh29", note: "Acabo de, iba a, estoy, voy a: one real day in one sentence." });
     } else if (p.level === "intermediate") {
       steps.push({ title: "Replies and repair phrases", href: "/spanish/esf7", note: "A quick warm-up: más despacio, otra vez, no entiendo." });
       steps.push({ title: "Your first conversation: a coffee near the station", href: "/spanish/es01", note: "Clean Spanish vowels, in a real exchange." });

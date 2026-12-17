@@ -1643,11 +1643,67 @@ export const TIP_TRY: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY];
+/** Four everyday starters in one combo (module 32): acabo de, iba a, estoy, voy a. */
+const just = (said: string, fix: string) => ({ said, tag: "acabo-de" as const, fix });
+export const TIP_COMBO: EsLesson = {
+  id: "esh29",
+  module: 0,
+  title: "Speak Spanish using 4 simple phrases (acabo de, iba a, estoy, voy a)",
+  goal: "Acabo de comer, e iba a correr, pero estoy cansado, así que voy a estudiar español: just now, the plan, how you feel, what's next.",
+  trains: "acabo de, iba a, estoy, voy a, pero, así que",
+  minutes: 6,
+  tags: ["beginner", "hints-and-tips", "acabo-de", "iba-a", "estoy", "voy-a", "1-minute-hack"],
+  card: {
+    title: "The 4-phrase combo",
+    lead: "What just happened, what you planned, how you feel, what's next.",
+    rows: [
+      { say: "acabo de + doing word", means: "I've just…", then: "acabo de comer: I've just eaten" },
+      { say: "iba a + doing word", means: "I was going to…", then: "iba a correr: I was going to run" },
+      { say: "estoy + how you feel", means: "I am…", then: "estoy cansado (a woman: cansada): I'm tired" },
+      { say: "voy a + doing word", means: "I'm going to…", then: "voy a estudiar: I'm going to study" },
+    ],
+    rules: [
+      "After acabo de, iba a and voy a, the doing word stays exactly as you find it in the dictionary: comer, correr, estudiar.",
+      "Stitch them with pero (but) and así que (so).",
+      "Y (and) turns into e before a word starting with an i sound: e iba a correr.",
+    ],
+  },
+  segments: [
+    g("s01", "Speak Spanish using four simple phrases. Acabo de: I've just. Iba a: I was going to. Estoy: I am. Voy a: I'm going to."),
+    es("s02", "Acabo de comer. Iba a correr. Estoy cansado. Voy a estudiar."),
+
+    g("s03", "One at a time. Acabo de, then the doing word, just as it is."),
+    { id: "p01", kind: "prompt", cue: "I've just eaten.", tip: "To eat: comer.", answers: ["Acabo de comer"], think: 3, watch: [just("acabo comer", "Keep de: acabo de comer."), just("acabo de comido", "The plain word: acabo de comer.")] },
+    { id: "p02", kind: "prompt", cue: "I was going to run.", tip: "To run: correr.", answers: ["Iba a correr"], think: 3 },
+    { id: "p03", kind: "prompt", cue: "I'm tired.", tip: "Tired: cansado, or cansada.", answers: ["Estoy cansado", "Estoy cansada"], think: 2, watch: [{ said: "soy cansado", tag: "ser-estar", fix: "How you feel right now: estoy cansado." }, { said: "soy cansada", tag: "ser-estar", fix: "How you feel right now: estoy cansada." }] },
+    { id: "p04", kind: "prompt", cue: "I'm going to study.", tip: "To study: estudiar.", answers: ["Voy a estudiar"], think: 3, watch: [just("voy estudiar", "Keep a: voy a estudiar.")] },
+
+    g("s04", "Now swap the doing word. Same starters."),
+    { id: "p05", kind: "prompt", cue: "I've just arrived.", tip: "To arrive: llegar.", answers: ["Acabo de llegar"], think: 3, watch: [just("acabo llegar", "Keep de: acabo de llegar.")] },
+    { id: "p06", kind: "prompt", cue: "I was going to call you.", tip: "To call you: llamarte.", answers: ["Iba a llamarte", "Te iba a llamar"], think: 3 },
+    { id: "p07", kind: "prompt", cue: "I'm going to sleep.", tip: "To sleep: dormir.", answers: ["Voy a dormir"], think: 3 },
+
+    g("s05", "Now the whole combo, with pero, but, and así que, so. Listen first."),
+    slow("s06", "Acabo de comer, e iba a correr, pero estoy cansado, así que voy a estudiar español."),
+    { id: "p08", kind: "prompt", cue: "I've just eaten, and I was going to run.", tip: "And before iba: e.", answers: ["Acabo de comer, e iba a correr", "Acabo de comer e iba a correr"], think: 4 },
+    { id: "p09", kind: "prompt", cue: "But I'm tired, so I'm going to study Spanish.", answers: ["Pero estoy cansado, así que voy a estudiar español", "Pero estoy cansada, así que voy a estudiar español"], think: 5 },
+    {
+      id: "p10",
+      kind: "prompt",
+      cue: "All of it: I've just eaten, and I was going to run, but I'm tired, so I'm going to study Spanish.",
+      answers: ["Acabo de comer, e iba a correr, pero estoy cansado, así que voy a estudiar español", "Acabo de comer, e iba a correr, pero estoy cansada, así que voy a estudiar español"],
+      think: 10,
+      watch: [just("acabo comer", "Keep de: acabo de comer.")],
+    },
+    g("s07", "Four starters, one real day. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO];
 
 /** The hints & tips, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall). */
 export const ES_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: string[] }[] = [
-  { title: "Doing words and time", tag: "Verbs", icon: "⏱️", color: "#14b8a6", ids: ["esh1", "esh7", "esh9", "esh11", "esh14", "esh15", "esh22", "esh23", "esh24", "esh25", "esh27"] },
+  { title: "Doing words and time", tag: "Verbs", icon: "⏱️", color: "#14b8a6", ids: ["esh1", "esh7", "esh9", "esh11", "esh14", "esh15", "esh22", "esh23", "esh24", "esh25", "esh27", "esh29"] },
   { title: "The small words that matter", tag: "Key words", icon: "🔑", color: "#f59e0b", ids: ["esh2", "esh4", "esh6", "esh10", "esh12", "esh13", "esh17", "esh18", "esh20"] },
   { title: "Word pairs not to confuse", tag: "Word pairs", icon: "🧩", color: "#8b7bff", ids: ["esh5", "esh21", "esh28"] },
   { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26"] },

@@ -538,13 +538,44 @@ export const ENH31 = T(31, "Try vs try to", "Cómo decir «probar» e «intentar
     g("s06", "Una cosa: try. Una acción: try to. " + CLOSE),
   ]);
 
-/** In the blueprint's order (1–31). */
-export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31];
+export const ENH32 = T(32, "4 simple phrases: I've just, I was going to, I'm, I'm going to", "Habla inglés usando 4 frases sencillas", "Acabo de, iba a, estoy, voy a: I've just eaten, I was going to run, I'm tired, I'm going to study. Una historia real en una frase.", 6,
+  { title: "El combo de 4 frases", lead: "Lo que acaba de pasar, lo que ibas a hacer, cómo estás y lo siguiente.", rows: [
+    { say: "I've just + eaten / done / arrived", means: "acabo de…", then: "I've just eaten: acabo de comer" },
+    { say: "I was going to + acción", means: "iba a…", then: "I was going to run: iba a correr" },
+    { say: "I'm + cómo estás", means: "estoy…", then: "I'm tired: estoy cansado" },
+    { say: "I'm going to + acción", means: "voy a…", then: "I'm going to study: voy a estudiar" },
+  ], rules: [
+    "Tras I've just, la forma de «hecho»: eaten, no eat ni ate. I've just eaten, I've just done it, I've just arrived.",
+    "En Londres oirás I've just eaten. I just ate es más americano, pero también se entiende.",
+    "Estoy cansado es I'm tired, sin am being. Y voy a es I'm going to: en habla rápida, «gonna».",
+  ] },
+  [
+    g("s01", "Habla inglés con cuatro frases sencillas. Acabo de, iba a, estoy y voy a."),
+    en("s02", "I've just eaten. I was going to run. I'm tired. I'm going to study."),
+    g("s03", "Una a una."),
+    P("p01", "Acabo de comer.", ["I've just eaten", "I have just eaten", "I just ate"], ["weak-form"], 3, slip("I have just eat.", "Tras I've just: eaten. I've just eaten.")),
+    P("p02", "Iba a correr.", ["I was going to run", "I was gonna run"], ["gonna"], 3, slip("I was go to run.", "Iba a: I was going to run.")),
+    P("p03", "Estoy cansado.", ["I'm tired", "I am tired"], ["weak-form"], 2, slip("I have tired.", "Estoy cansado: I'm tired, con am.")),
+    P("p04", "Voy a estudiar.", ["I'm going to study", "I'm gonna study"], ["gonna"], 3, slip("I go to study.", "Voy a, para un plan: I'm going to study.")),
+    g("s04", "Ahora cambia la acción."),
+    P("p05", "Acabo de llegar.", ["I've just arrived", "I have just arrived", "I just arrived", "I've just got here"], ["weak-form"], 3, slip("I've just arrive.", "Tras I've just: arrived.")),
+    P("p06", "Acabo de hacerlo.", ["I've just done it", "I have just done it", "I just did it"], ["weak-form"], 3, slip("I've just did it.", "Tras I've just: done. I've just done it.")),
+    P("p07", "Voy a dormir.", ["I'm going to sleep", "I'm gonna sleep", "I'm going to bed"], ["gonna"], 3),
+    g("s05", "Ahora todo junto, con but, pero, y so, así que. Escucha primero."),
+    local("s06", "I've just eaten, and I was going to run, but I'm tired, so I'm going to study Spanish."),
+    P("p08", "Acabo de comer, e iba a correr.", ["I've just eaten and I was going to run", "I've just eaten and I was gonna run", "I have just eaten and I was going to run"], ["weak-form"], 4),
+    P("p09", "Pero estoy cansado, así que voy a estudiar español.", ["But I'm tired so I'm going to study Spanish", "But I'm tired so I'm gonna study Spanish"], ["gonna"], 5),
+    P("p10", "Todo: acabo de comer, e iba a correr, pero estoy cansado, así que voy a estudiar español.", ["I've just eaten and I was going to run but I'm tired so I'm going to study Spanish", "I've just eaten and I was gonna run but I'm tired so I'm gonna study Spanish", "I have just eaten and I was going to run but I am tired so I am going to study Spanish"], ["gonna"], 10, slip("I have just eat and I was go to run.", "I've just eaten, and I was going to run.")),
+    g("s07", "Cuatro frases, un día de verdad. " + CLOSE),
+  ]);
+
+/** In the blueprint's order (1–32). */
+export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32];
 
 /** The 30, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall of cards). */
 export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: number[] }[] = [
   { title: "Lo básico que lo cambia todo", tag: "Palabras clave", icon: "🔑", color: "#f59e0b", ids: [4, 5, 7, 13, 14, 19, 21, 25] },
-  { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29, 31] },
+  { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29, 31, 32] },
   { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22] },
   { title: "Sonidos y pronunciación", tag: "Pronunciación", icon: "👄", color: "#f472b6", ids: [2, 24, 28] },
   { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30] },

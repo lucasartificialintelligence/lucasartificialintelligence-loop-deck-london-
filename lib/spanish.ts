@@ -17,7 +17,7 @@ export const DIRECTIONS: Record<Direction, { uiLang: "es" | "en"; target: "en" |
 
 export const DIRECTION_KEY = "loopdeck.direction";
 
-export type EsTrap = "false-friend" | "ser-estar" | "gender" | "age" | "hay" | "ing" | "never-changes" | "mejores" | "el-la-lo" | "before" | "pair" | "para-por" | "command" | "personal-a" | "hace" | "how" | "would" | "que" | "bueno-bien" | "tu-te-ti" | "job" | "in-front" | "al" | "de-acuerdo" | "lo-la" | "was" | "ado" | "dijo" | "when";
+export type EsTrap = "false-friend" | "ser-estar" | "gender" | "age" | "hay" | "ing" | "never-changes" | "mejores" | "el-la-lo" | "before" | "pair" | "para-por" | "command" | "personal-a" | "hace" | "how" | "would" | "que" | "bueno-bien" | "tu-te-ti" | "job" | "in-front" | "al" | "de-acuerdo" | "lo-la" | "was" | "ado" | "dijo" | "when" | "acabo-de";
 export const TRAP_EN: Record<EsTrap, string> = {
   "false-friend": "a false friend",
   "ser-estar": "ser or estar",
@@ -48,6 +48,7 @@ export const TRAP_EN: Record<EsTrap, string> = {
   ado: "-ado or -ido after haber",
   dijo: "dijo for he or she, dije for I",
   when: "estaba for yesterday, estoy for today, estaré for tomorrow",
+  "acabo-de": "acabo de, with de, then the plain doing word",
 };
 
 /** One thing to say, in English, and its Spanish. `watch`: a slip English speakers make here, and the fix. */

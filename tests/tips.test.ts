@@ -705,7 +705,7 @@ describe("hints & tips: tell a story and share gossip", () => {
   const all = TIP_STORY.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes after should / could have, with the 3-part formula card", () => {
-    expect(ES_TIPS.map((l) => l.id).slice(-2)).toEqual(["esh26", "esh28"]);
+    expect(ES_TIPS.map((l) => l.id).slice(-3)).toEqual(["esh26", "esh28", "esh29"]);
     expect(TIP_STORY.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "storytelling", "past-tense", "me-dijo-le-dije", "1-minute-hack"]));
     expect(TIP_STORY.card?.rows.map((r) => r.say)).toEqual(["primero · después · al final", "fui a · estaba · iba a", "me dijo · le dije"]);
     expect(TIP_STORY.card!.rules!.join(" ")).toContain("¡Qué locura!");
@@ -755,6 +755,22 @@ describe("module 31: probar vs intentar (and try vs try to)", () => {
     const en = EN_TIPS.find((l) => l.id === "enh31")!;
     const ans = en.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
     for (const a of ["I want to try the food", "I want to try the beer", "I want to try to drive", "I want to try to speak English", "I want to try to swim"]) expect(ans).toContain(a);
+  });
+});
+
+describe("module 32: acabo de, iba a, estoy, voy a (and the English mirror)", () => {
+  it("builds the four phrases into the full combo, in both courses", async () => {
+    const { ES_TIPS } = await import("../content/spanish-tips");
+    const { EN_TIPS } = await import("../content/english-tips");
+    const es = ES_TIPS.find((l) => l.id === "esh29")!;
+    const said = es.segments.flatMap((s) => ("answers" in s ? s.answers : []));
+    for (const a of ["Acabo de comer", "Iba a correr", "Estoy cansado", "Voy a estudiar", "Acabo de comer, e iba a correr, pero estoy cansado, así que voy a estudiar español"]) expect(said).toContain(a);
+    // The spec's transcript typo ("acab de") never reaches the course.
+    expect(JSON.stringify(es)).not.toMatch(/acab de/);
+    const en = EN_TIPS.find((l) => l.id === "enh32")!;
+    const ans = en.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["I've just eaten", "I was going to run", "I'm tired", "I'm going to study", "I've just eaten and I was going to run but I'm tired so I'm going to study Spanish"]) expect(ans).toContain(a);
+    expect(JSON.stringify(en.card)).not.toMatch(/participio|perífrasis|pretérito/i);
   });
 });
 
