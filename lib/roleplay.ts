@@ -97,3 +97,34 @@ export function aimUsed(aim: string, heard: string[]): boolean {
   });
 }
 
+
+/**
+ * The end-of-level dinner, remixed (17 Dec): one random twist during the meal and one at the bill, drawn fresh from a
+ * seed each time. Twists land before "how was everything?" (turn 5) and before "card or cash?" (the last turn).
+ */
+export function remixTurns<T>(turns: T[], twists: (T & { at: "meal" | "bill" })[], seed: number): T[] {
+  let r = seed % 2147483647 || 1;
+  const pick = <X,>(xs: X[]) => {
+    r = (r * 16807) % 2147483647;
+    return xs[r % xs.length]!;
+  };
+  const meal = twists.filter((x) => x.at === "meal");
+  const bill = twists.filter((x) => x.at === "bill");
+  const out = [...turns];
+  if (bill.length && out.length >= 2) out.splice(out.length - 1, 0, strip(pick(bill)));
+  if (meal.length && out.length >= 5) out.splice(4, 0, strip(pick(meal)));
+  return out;
+}
+const strip = <T,>(x: T & { at?: string }): T => {
+  const { at: _at, ...rest } = x as T & { at?: string };
+  void _at;
+  return rest as T;
+};
+
+/** Someone cuts in after your second answer, then you take the floor back (17 Dec: interruption mode). */
+export function withCutIn<T>(turns: T[], cut: { staff: T; back: T; phone: T }, hasStaff: boolean): T[] {
+  if (turns.length < 3) return turns;
+  const out = [...turns];
+  out.splice(2, 0, ...(hasStaff ? [cut.staff, cut.back] : [cut.phone]));
+  return out;
+}

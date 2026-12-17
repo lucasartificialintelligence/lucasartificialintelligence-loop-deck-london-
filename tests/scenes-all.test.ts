@@ -261,7 +261,7 @@ describe("scene warm-up and calm mode (17 Dec)", () => {
   });
   it("offers calm or curveballs, and a warm-up aim, on the scene's start screen", () => {
     const rp = readFileSync("components/RolePlay.tsx", "utf8");
-    expect(rp).toContain("base.turns.filter((x) => !x.curve)");
+    expect(rp).toContain("if (calm) turns = turns.filter((x) => !x.curve);");
     expect(rp).toContain("t.withCurves");
     expect(rp).toContain("t.aimDone(aim)");
   });
@@ -279,5 +279,33 @@ describe("quick wins (17 Dec, late): say it smoother, 60 seconds no prep", () =>
     }
     expect(readFileSync("components/RolePlay.tsx", "utf8")).toContain("Say it again, smoother");
     expect(readFileSync("app/start/page.tsx", "utf8")).toContain('href: "/sesenta?c=es"');
+  });
+});
+
+describe("interruptions and the remixed dinner (17 Dec, midnight)", () => {
+  it("remixes the dinner with one meal twist and one bill twist, different with a different seed, all answerable", async () => {
+    const { remixTurns, withCutIn, judge, OK, cueFor } = await import("../lib/roleplay");
+    const { TWISTS, CUTIN } = await import("../content/remix");
+    const { ROLEPLAYS } = await import("../content/roleplays");
+    const { MEANS } = await import("../content/scene-meanings");
+    for (const lang of ["es", "en"] as const) {
+      const dinner = ROLEPLAYS.find((r) => r.lang === lang)!;
+      const a = remixTurns(dinner.turns, TWISTS[lang], 7);
+      expect(a.length).toBe(dinner.turns.length + 2);
+      expect(a.at(-1)).toEqual(dinner.turns.at(-1));
+      const seen = new Set<string>();
+      for (let s = 1; s < 40; s++) seen.add(remixTurns(dinner.turns, TWISTS[lang], s * 9973).map((x) => x.say).join("|"));
+      expect(seen.size).toBeGreaterThan(3);
+      for (const t of [...TWISTS[lang], CUTIN[lang].staff, CUTIN[lang].back, CUTIN[lang].phone]) {
+        for (const x of cueFor(t).examples) {
+          expect(judge(t, x).score, x).toBeGreaterThanOrEqual(OK);
+          expect(MEANS[lang][x], x).toBeTruthy();
+        }
+      }
+      const cut = withCutIn(dinner.turns, CUTIN[lang], true);
+      expect(cut[2]).toBe(CUTIN[lang].staff);
+      expect(cut[3]).toBe(CUTIN[lang].back);
+      expect(withCutIn(dinner.turns, CUTIN[lang], false)[2]).toBe(CUTIN[lang].phone);
+    }
   });
 });

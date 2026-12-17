@@ -507,7 +507,23 @@ export const MEANS: { en: Record<string, string>; es: Record<string, string> } =
   "You'd be better off resting": "Lo mejor sería descansar",
   "How about Saturday": "¿Qué tal el sábado?",
   "Saturday works for me": "El sábado me viene bien",
-  "Shall we do Saturday": "¿Lo dejamos para el sábado?"
+  "Shall we do Saturday": "¿Lo dejamos para el sábado?",
+  "Do you have anything vegetarian": "¿Tienen algo vegetariano?",
+  "Is there anything without meat": "¿Hay algo sin carne?",
+  "Have you got any vegetarian options": "¿Tienen opciones vegetarianas?",
+  "Sorry, this isn't what we ordered": "Perdone, esto no es lo que pedimos",
+  "Could we get the bill, please? We're in a bit of a rush": "¿Nos trae la cuenta, por favor? Tenemos un poco de prisa",
+  "Sorry, we're in a hurry, could we get the bill": "Perdone, tenemos prisa, ¿nos trae la cuenta?",
+  "Can we have the bill, please? We're in a rush": "¿Nos trae la cuenta, por favor? Tenemos prisa",
+  "Can I pay by cash": "¿Puedo pagar en efectivo?",
+  "Is there a cash machine nearby": "¿Hay un cajero cerca?",
+  "No worries, I'll pay cash": "No pasa nada, pago en efectivo",
+  "Yes, please": "Sí, por favor",
+  "No thanks, we're fine": "No, gracias, estamos bien",
+  "Lovely, thanks": "Genial, gracias",
+  "As I was saying": "Como te decía",
+  "Anyway, where was I": "Bueno, ¿por dónde iba?",
+  "Like I was saying": "Como te decía"
  },
  "es": {
   "Para dos, por favor": "For two, please",
@@ -949,6 +965,21 @@ export const MEANS: { en: Record<string, string>; es: Record<string, string> } =
   "Lo mejor sería descansar": "The best thing would be to rest",
   "¿Qué tal el sábado?": "How about Saturday?",
   "El sábado me viene bien": "Saturday suits me",
-  "¿Lo dejamos para el sábado?": "Shall we leave it till Saturday?"
+  "¿Lo dejamos para el sábado?": "Shall we leave it till Saturday?",
+  "¿Tienen algo vegetariano?": "Do you have anything vegetarian?",
+  "¿Hay algo sin carne?": "Is there anything without meat?",
+  "¿Tenéis algo vegetariano?": "Have you got anything vegetarian?",
+  "¿Nos traes la cuenta? Tenemos prisa": "Could you bring us the bill? We're in a hurry",
+  "La cuenta, por favor, tenemos prisa": "The bill, please, we're in a hurry",
+  "Perdona, tenemos un poco de prisa": "Sorry, we're in a bit of a hurry",
+  "¿Puedo pagar en efectivo?": "Can I pay in cash?",
+  "¿Hay un cajero cerca?": "Is there a cash machine nearby?",
+  "Vale, pago en efectivo": "OK, I'll pay in cash",
+  "No, gracias, estamos bien": "No thanks, we're fine",
+  "Vale, gracias": "OK, thanks",
+  "Como te decía": "As I was saying",
+  "Bueno, a lo que iba": "Anyway, as I was saying",
+  "Pues nada, lo que te decía": "So anyway, what I was telling you",
+  "Te decía que": "I was telling you that"
  }
 };
