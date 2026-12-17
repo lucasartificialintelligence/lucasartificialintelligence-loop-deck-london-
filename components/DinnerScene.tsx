@@ -121,6 +121,39 @@ export default function DinnerScene({
         </g>
       </g>
 
+      {/* The waiter, standing at your table */}
+      <g className={`ds-waiter ${waiterMood}`} transform="translate(150,150)">
+        <path d="M-58,210 L-52,70 Q-50,40 0,36 Q50,40 52,70 L58,210 Z" fill="#f7f7f7" />
+        <path d="M-48,72 Q-44,46 -14,40 L0,96 L14,40 Q44,46 48,72 L50,210 L-50,210 Z" fill="#1f2230" />
+        <path d="M-6,42 L0,56 L6,42 Z" fill="#8a1c2b" />
+        <rect x="-44" y="140" width="88" height="80" rx="6" fill="#ffffff" opacity=".95" />
+        <g transform="translate(54,104) rotate(-12)">
+          <rect x="-14" y="-18" width="28" height="36" rx="3" fill="#fffbe8" stroke="#c9bfa5" />
+          <line x1="-8" y1="-8" x2="8" y2="-8" stroke="#c9bfa5" strokeWidth="2" />
+          <line x1="-8" y1="0" x2="8" y2="0" stroke="#c9bfa5" strokeWidth="2" />
+        </g>
+        <rect x="-11" y="18" width="22" height="22" fill={skinW} />
+        <g className="ds-head">
+          <ellipse cx="0" cy="-8" rx="34" ry="39" fill={skinW} />
+          <path d="M-34,-14 Q-32,-52 0,-50 Q32,-52 34,-14 Q26,-34 0,-36 Q-26,-34 -34,-14 Z" fill="#1f1714" />
+          <path d="M-16,20 Q0,26 16,20 Q8,30 0,30 Q-8,30 -16,20 Z" fill="#1f1714" opacity=".9" />
+          <g className="ds-brows">
+            <path d="M-21,-21 Q-14,-26 -6,-24" stroke="#1f1714" strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path d={waiterMood === "puzzled" ? "M6,-30 Q13,-34 21,-29" : "M6,-24 Q14,-26 21,-21"} stroke="#1f1714" strokeWidth="3" fill="none" strokeLinecap="round" />
+          </g>
+          <g className="ds-eyes">
+            <ellipse cx="-12" cy="-10" rx="4" ry="5" fill="#2a1b17" />
+            <ellipse cx="12" cy="-10" rx="4" ry="5" fill="#2a1b17" />
+          </g>
+          <g transform="translate(0,10)">{mouth(talk.w, waiterMood)}</g>
+        </g>
+        {waiterMood === "puzzled" && (
+          <text x="40" y="-46" fontSize="34" fontWeight="900" fill="#ffd166">
+            ?
+          </text>
+        )}
+      </g>
+
       {/* The table, from your seat */}
       <path d="M40,268 Q320,232 600,268 L640,360 L0,360 Z" fill="#f4efe6" />
       <path d="M40,268 Q320,232 600,268" stroke="#d9cfbf" strokeWidth="4" fill="none" />
@@ -156,39 +189,6 @@ export default function DinnerScene({
           <rect x="102" y="306" width="32" height="16" rx="2" fill="#8fe3b0" />
         </g>
       )}
-
-      {/* The waiter, standing at your table */}
-      <g className={`ds-waiter ${waiterMood}`} transform="translate(150,150)">
-        <path d="M-58,210 L-52,70 Q-50,40 0,36 Q50,40 52,70 L58,210 Z" fill="#f7f7f7" />
-        <path d="M-48,72 Q-44,46 -14,40 L0,96 L14,40 Q44,46 48,72 L50,210 L-50,210 Z" fill="#1f2230" />
-        <path d="M-6,42 L0,56 L6,42 Z" fill="#8a1c2b" />
-        <rect x="-44" y="140" width="88" height="80" rx="6" fill="#ffffff" opacity=".95" />
-        <g transform="translate(54,104) rotate(-12)">
-          <rect x="-14" y="-18" width="28" height="36" rx="3" fill="#fffbe8" stroke="#c9bfa5" />
-          <line x1="-8" y1="-8" x2="8" y2="-8" stroke="#c9bfa5" strokeWidth="2" />
-          <line x1="-8" y1="0" x2="8" y2="0" stroke="#c9bfa5" strokeWidth="2" />
-        </g>
-        <rect x="-11" y="18" width="22" height="22" fill={skinW} />
-        <g className="ds-head">
-          <ellipse cx="0" cy="-8" rx="34" ry="39" fill={skinW} />
-          <path d="M-34,-14 Q-32,-52 0,-50 Q32,-52 34,-14 Q26,-34 0,-36 Q-26,-34 -34,-14 Z" fill="#1f1714" />
-          <path d="M-16,20 Q0,26 16,20 Q8,30 0,30 Q-8,30 -16,20 Z" fill="#1f1714" opacity=".9" />
-          <g className="ds-brows">
-            <path d="M-20,-22 L-6,-20" stroke="#1f1714" strokeWidth="3" strokeLinecap="round" />
-            <path d={waiterMood === "puzzled" ? "M6,-26 L20,-22" : "M6,-20 L20,-22"} stroke="#1f1714" strokeWidth="3" strokeLinecap="round" />
-          </g>
-          <g className="ds-eyes">
-            <ellipse cx="-12" cy="-10" rx="4" ry="5" fill="#2a1b17" />
-            <ellipse cx="12" cy="-10" rx="4" ry="5" fill="#2a1b17" />
-          </g>
-          <g transform="translate(0,10)">{mouth(talk.w, waiterMood)}</g>
-        </g>
-        {waiterMood === "puzzled" && (
-          <text x="40" y="-46" fontSize="34" fontWeight="900" fill="#ffd166">
-            ?
-          </text>
-        )}
-      </g>
 
       {/* The companion's gentle word */}
       {bubble && (
