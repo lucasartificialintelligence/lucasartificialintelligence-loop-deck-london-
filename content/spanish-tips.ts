@@ -1105,4 +1105,65 @@ export const TIP_AL: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL];
+/** The opinion builder: agree or disagree, then an opinion starter. Plug and play. */
+const acuerdo = [
+  { said: "estoy acuerdo", tag: "de-acuerdo" as const, fix: "Keep the de: estoy de acuerdo." },
+  { said: "soy de acuerdo", tag: "ser-estar" as const, fix: "Where you stand uses estar: estoy de acuerdo." },
+];
+const KIND = ["superamable", "súper amable", "super amable"];
+export const TIP_OPINION: EsLesson = {
+  id: "esh19",
+  module: 0,
+  title: "How to give an opinion in Spanish (plug-and-play conversation builder)",
+  goal: "Agree or disagree, then start your opinion: para mí, pienso que, en mi opinión. Chain them and you sound fluent straight away.",
+  trains: "estoy de acuerdo / no estoy de acuerdo, para mí, pienso que, en mi opinión, chaining reasons",
+  minutes: 7,
+  tags: ["beginner", "hints-and-tips", "opinions", "conversation-hacks", "agree-disagree", "1-minute-hack"],
+  card: {
+    title: "The 2-step opinion formula",
+    rows: [
+      { say: "Estoy de acuerdo. · No estoy de acuerdo.", means: "1. I agree. · I don't agree." },
+      { say: "Para mí… · Pienso que… · En mi opinión…", means: "2. For me… · I think that… · In my opinion…" },
+    ],
+    rules: [
+      "Keep the de: estoy de acuerdo, never estoy acuerdo. And it's estoy, not soy: where you stand uses estar, like how you feel.",
+      "Para mí has an accent (me), unlike mi (my) in en mi opinión. Pienso que uses que from the 4 meanings of que: never drop it.",
+      "El mejor país comes from the best and the worst. Chain your reasons like the steering trick: primero, también, y otra cosa.",
+    ],
+  },
+  segments: [
+    g("s01", "Here's a plug-and-play way to give your opinion. Step one: agree or disagree. Step two: start your opinion with one of three starters."),
+    es("s02", "Estoy de acuerdo. No estoy de acuerdo."),
+    { id: "p01", kind: "prompt", cue: "I agree.", answers: ["Estoy de acuerdo"], think: 3, watch: acuerdo },
+    { id: "p02", kind: "prompt", cue: "I don't agree.", answers: ["No estoy de acuerdo"], think: 3, watch: acuerdo },
+
+    g("s03", "Now the three starters. For me: para mí. I think that: pienso que. In my opinion: en mi opinión."),
+    es("s04", "Para mí. Pienso que. En mi opinión."),
+    { id: "p03", kind: "prompt", cue: "For me…", answers: ["Para mí"], think: 2 },
+    { id: "p04", kind: "prompt", cue: "I think that…", answers: ["Pienso que"], think: 2, watch: [{ said: "pienso la", tag: "que", fix: "Never drop que: pienso que…" }] },
+    { id: "p05", kind: "prompt", cue: "In my opinion…", answers: ["En mi opinión"], think: 2 },
+
+    g("s05", "Now put it together. Someone says this. Agree, and build your answer one line at a time."),
+    es("s06", "México es el mejor país."),
+    { id: "p06", kind: "prompt", cue: "I agree.", answers: ["Estoy de acuerdo"], think: 2, watch: acuerdo },
+    { id: "p07", kind: "prompt", cue: "For me, Mexico is the best country.", answers: ["Para mí, México es el mejor país"], think: 4 },
+    { id: "p08", kind: "prompt", cue: "I think that the food is very tasty.", tip: "Very tasty: muy rica. Don't forget es.", answers: ["Pienso que la comida es muy rica"], think: 4, watch: [{ said: "comida muy rica", tag: "que", fix: "Keep the es: la comida es muy rica." }] },
+    { id: "p09", kind: "prompt", cue: "And in my opinion, the people are super kind.", tip: "The people: la gente. Super kind: superamable.", answers: KIND.map((k) => `Y en mi opinión, la gente es ${k}`), think: 5 },
+
+    g("s07", "Now the whole answer in one go, from memory."),
+    es("s08", "México es el mejor país."),
+    {
+      id: "p10",
+      kind: "prompt",
+      cue: "All four: agree, for me it's the best country, the food is very tasty, and the people are super kind.",
+      answers: KIND.map((k) => `Estoy de acuerdo. Para mí, México es el mejor país. Pienso que la comida es muy rica. Y en mi opinión, la gente es ${k}`),
+      think: 14,
+    },
+
+    g("s09", "And if you don't agree? Same formula. Try: I don't agree. For me, Spain is the best country."),
+    { id: "p11", kind: "prompt", cue: "I don't agree. For me, Spain is the best country.", answers: ["No estoy de acuerdo. Para mí, España es el mejor país"], think: 6, watch: acuerdo },
+    g("s10", "That's the builder: agree or disagree, then para mí, pienso que, en mi opinión. Plug in any topic."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION];

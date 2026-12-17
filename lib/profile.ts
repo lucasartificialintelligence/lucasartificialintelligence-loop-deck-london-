@@ -78,6 +78,7 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       steps.push({ title: "Hints & tips: why ¿, and how to ask questions", href: "/spanish/esh16", note: "Same words, rising voice." });
       steps.push({ title: "Hints & tips: who it's done for (me, te, le, nos, les)", href: "/spanish/esh17", note: "Le compré la cerveza: the little word goes in front." });
       steps.push({ title: "Hints & tips: what al means (a + el = al)", href: "/spanish/esh18", note: "Fui al parque, fui a la playa, and del." });
+      steps.push({ title: "Hints & tips: how to give an opinion", href: "/spanish/esh19", note: "Agree or disagree, then para mí, pienso que, en mi opinión." });
     } else if (p.level === "intermediate") {
       steps.push({ title: "Replies and repair phrases", href: "/spanish/esf7", note: "A quick warm-up: más despacio, otra vez, no entiendo." });
       steps.push({ title: "Your first conversation: a coffee near the station", href: "/spanish/es01", note: "Clean Spanish vowels, in a real exchange." });

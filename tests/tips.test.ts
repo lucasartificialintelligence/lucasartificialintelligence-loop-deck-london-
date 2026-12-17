@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_AL, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
+import { ES_TIPS, TIP_OPINION, TIP_AL, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -474,7 +474,7 @@ describe("hints & tips: what al means", () => {
   const all = TIP_AL.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes after who it's done for, with the melt card, a la, del and the refresher", () => {
-    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh18"]);
+    expect(ES_TIPS.map((l) => l.id)[17]).toBe("esh18");
     expect(TIP_AL.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "al", "contractions", "articles", "1-minute-hack"]));
     expect(TIP_AL.card?.rows.map((r) => r.say)).toEqual(["a + el = al", "a la", "de + el = del"]);
     const rules = TIP_AL.card!.rules!.join(" ");
@@ -491,5 +491,32 @@ describe("hints & tips: what al means", () => {
     expect(gradeEs(q("p03"), ["fui al parque"]).score).toBeGreaterThanOrEqual(85);
     const text = JSON.stringify({ ...TIP_AL, tags: [] }).toLowerCase();
     for (const w of ["contraction", "definite article", "masculine", "feminine"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: how to give an opinion", () => {
+  const q = (id: string) => TIP_OPINION.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_OPINION.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes after al, with the 2-step card and the keep-the-de warning", () => {
+    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh19"]);
+    expect(TIP_OPINION.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "opinions", "conversation-hacks", "agree-disagree", "1-minute-hack"]));
+    expect(TIP_OPINION.card?.rows).toHaveLength(2);
+    const rules = TIP_OPINION.card!.rules!.join(" ");
+    for (const w of ["Keep the de", "estar", "Para mí has an accent", "que", "El mejor país"]) expect(rules).toContain(w);
+  });
+
+  it("drills each chunk and builds the full Mexico answer, with the missing es fixed", () => {
+    for (const a of ["Estoy de acuerdo", "No estoy de acuerdo", "Para mí", "Pienso que", "En mi opinión", "Para mí, México es el mejor país", "Pienso que la comida es muy rica"]) expect(all).toContain(a);
+    expect(all.some((a) => /comida muy rica/.test(a))).toBe(false);
+    expect(gradeEs(q("p08"), ["pienso que la comida muy rica"]).traps.length).toBeGreaterThan(0);
+    expect(gradeEs(q("p09"), ["y en mi opinión la gente es súper amable"]).score).toBeGreaterThanOrEqual(85);
+  });
+
+  it("names 'estoy acuerdo' and 'soy de acuerdo', and stays jargon-free", () => {
+    expect(gradeEs(q("p01"), ["estoy acuerdo"]).traps.map((t) => t.tag)).toContain("de-acuerdo");
+    expect(gradeEs(q("p01"), ["soy de acuerdo"]).traps.map((t) => t.tag)).toContain("ser-estar");
+    const text = JSON.stringify({ ...TIP_OPINION, tags: [] }).toLowerCase();
+    for (const w of ["subjunctive", "conjunction", "clause", "verb phrase"]) expect(text).not.toContain(w);
   });
 });
