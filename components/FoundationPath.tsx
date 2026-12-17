@@ -29,7 +29,7 @@ function readProgress(): { sessions: Record<string, string>; answers: Record<str
 }
 
 /** A hints & tips lesson (content/spanish-tips.ts): /spanish/esh1, esh2… */
-export const isTip = (href: string) => /^\/spanish\/esh\d+$/.test(href);
+export const isTip = (href: string) => /^\/(spanish\/esh|lesson\/enh)\d+$/.test(href);
 
 export default function FoundationPath({ lang, after }: { lang: AlphaLang; after?: { title: string; href: string; note: string }[] }) {
   const steps = FOUNDATION[lang];
@@ -86,8 +86,8 @@ export default function FoundationPath({ lang, after }: { lang: AlphaLang; after
             </a>
           ))}
           {tips.length > 1 && (
-            <a className="note" href="/spanish#tips">
-              All {tips.length} hints &amp; tips, any order →
+            <a className="note" href={lang === "es" ? "/spanish#tips" : "/#trucos"}>
+              {lang === "es" ? `All ${tips.length} hints & tips, any order →` : `Los ${tips.length} trucos, en el orden que quieras →`}
             </a>
           )}
         </section>

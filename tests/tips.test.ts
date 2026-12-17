@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_STORY, TIP_SHOULD, TIP_WAS, TIP_FIVE2, TIP_CRASH, TIP_PAIRS5, TIP_IT, TIP_OPINION, TIP_AL, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
+import { ES_TIPS, TIP_ING3, TIP_STORY, TIP_SHOULD, TIP_WAS, TIP_FIVE2, TIP_CRASH, TIP_PAIRS5, TIP_IT, TIP_OPINION, TIP_AL, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -440,7 +440,7 @@ describe("hints & tips: why ¿, and how to ask questions", () => {
   it("shows beginners only the next hint & tip on the start path, with a link to all", () => {
     const fp = readFileSync("components/FoundationPath.tsx", "utf8");
     expect(fp).toContain("nextTip");
-    expect(fp).toContain('href="/spanish#tips"');
+    expect(fp).toContain('"/spanish#tips"');
   });
 });
 
@@ -723,5 +723,22 @@ describe("hints & tips: tell a story and share gossip", () => {
     expect(gradeEs(q("p07"), ["me dije"]).traps.map((t) => t.tag)).toContain("dijo");
     const text = JSON.stringify({ ...TIP_STORY, tags: [] }).toLowerCase();
     for (const w of ["preterite", "imperfect", "indirect", "tense"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: past, present and future -ing", () => {
+  const q = (id: string) => TIP_ING3.segments.find((s) => s.id === id) as EsPrompt;
+  it("sits between should / could have and the story, which builds on it", () => {
+    const ids = ES_TIPS.map((l) => l.id);
+    expect(ids.indexOf("esh27")).toBe(ids.indexOf("esh26") - 1);
+    expect(ids.indexOf("esh27")).toBe(ids.indexOf("esh25") + 1);
+    expect(TIP_ING3.card?.rows.map((r) => r.say.split(" ")[0])).toEqual(["estaba", "estoy", "estaré"]);
+  });
+  it("drills the three sentences, then swaps time and action", () => {
+    const all = TIP_ING3.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+    for (const a of ["Ayer estaba trabajando", "Hoy estoy aprendiendo español", "Mañana estaré viajando", "Mañana estaré trabajando", "Ayer estaba comiendo", "Mañana estaré bailando"]) expect(all).toContain(a);
+    expect(gradeEs(q("p01"), ["ayer estoy trabajando"]).traps.map((t) => t.tag)).toContain("when");
+    const text = JSON.stringify({ ...TIP_ING3, tags: [] }).toLowerCase();
+    for (const w of ["progressive", "indicative", "aspect", "tense"]) expect(text).not.toContain(w);
   });
 });

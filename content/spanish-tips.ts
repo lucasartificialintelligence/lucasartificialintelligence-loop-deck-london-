@@ -1555,4 +1555,47 @@ export const TIP_STORY: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_STORY];
+/** Was, am, will be + -ing: estaba, estoy, estaré with -ando / -iendo. Yesterday, today, tomorrow. */
+const when = (said: string, fix: string) => ({ said, tag: "when" as const, fix });
+export const TIP_ING3: EsLesson = {
+  id: "esh27",
+  module: 0,
+  title: "Past, present and future \"-ing\" in 3 phrases (estaba, estoy, estaré)",
+  goal: "Ayer estaba trabajando, hoy estoy aprendiendo español, mañana estaré viajando: one -ing word, three time anchors.",
+  trains: "estaba / estoy / estaré + -ando or -iendo, ayer / hoy / mañana",
+  minutes: 6,
+  tags: ["beginner", "hints-and-tips", "past-present-future", "estaba-estoy-estare", "ando-iendo", "1-minute-hack"],
+  card: {
+    title: "Time travel with -ing",
+    rows: [
+      { say: "estaba + -ando / -iendo", means: "I was …ing: yesterday", then: "ayer estaba trabajando" },
+      { say: "estoy + -ando / -iendo", means: "I am …ing: today", then: "hoy estoy aprendiendo español" },
+      { say: "estaré + -ando / -iendo", means: "I will be …ing: tomorrow", then: "mañana estaré viajando" },
+    ],
+    rules: [
+      "The -ing word is the swap from the past in 1 minute hack: trabajar → trabajando, aprender → aprendiendo, viajar → viajando.",
+      "Estaré has the -é of caminaré from the 5 more rules hack: will. Just use the three as ready-made anchors.",
+      "For plans, Spanish often keeps it short: mañana viajo. Estaré viajando means you'll be in the middle of it.",
+    ],
+  },
+  segments: [
+    g("s01", "Past, present and future -ing, in three phrases. Estaba: I was. Estoy: I am. Estaré: I will be. Then the -ando or -iendo word."),
+    es("s02", "Ayer estaba trabajando. Hoy estoy aprendiendo español. Mañana estaré viajando."),
+    { id: "p01", kind: "prompt", cue: "Yesterday I was working.", answers: ["Ayer estaba trabajando", "Estaba trabajando ayer"], think: 4, watch: [when("ayer estoy", "Yesterday: estaba."), { said: "estaba trabajar", tag: "ing", fix: "The -ando word: estaba trabajando." }] },
+    { id: "p02", kind: "prompt", cue: "Today I'm learning Spanish.", answers: ["Hoy estoy aprendiendo español", "Estoy aprendiendo español hoy"], think: 4, watch: [when("hoy estaba", "Today: estoy.")] },
+    { id: "p03", kind: "prompt", cue: "Tomorrow I'll be travelling.", answers: ["Mañana estaré viajando", "Estaré viajando mañana"], think: 4, watch: [when("manana estoy viajando", "Tomorrow: estaré viajando.")] },
+
+    g("s03", "Now swap the time, keep the action."),
+    { id: "p04", kind: "prompt", cue: "Today I'm working.", answers: ["Hoy estoy trabajando"], think: 3 },
+    { id: "p05", kind: "prompt", cue: "Tomorrow I'll be working.", answers: ["Mañana estaré trabajando"], think: 3, watch: [when("manana estoy", "Tomorrow: estaré.")] },
+    { id: "p06", kind: "prompt", cue: "Yesterday I was learning Spanish.", answers: ["Ayer estaba aprendiendo español"], think: 4 },
+
+    g("s04", "Now swap the action, keep the time. Make the -ing word yourself."),
+    { id: "p07", kind: "prompt", cue: "Yesterday I was eating. From comer.", answers: ["Ayer estaba comiendo"], think: 3 },
+    { id: "p08", kind: "prompt", cue: "Today I'm studying. From estudiar.", answers: ["Hoy estoy estudiando"], think: 3 },
+    { id: "p09", kind: "prompt", cue: "Tomorrow I'll be dancing. From bailar.", answers: ["Mañana estaré bailando"], think: 3 },
+    g("s05", "Three anchors, one -ing word: estaba, estoy, estaré. Yesterday, today, tomorrow."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY];

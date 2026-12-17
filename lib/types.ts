@@ -203,6 +203,9 @@ export type SfxSegment = { id: string; kind: "sfx"; sound: Sfx };
 
 export type Segment = SaySegment | PromptSegment | RhythmSegment | XraySegment | RecallSegment | StreetSegment | DecodeSegment | PeelSegment | PairSegment | SubtextSegment | SfxSegment | ShadowSegment;
 
+/** A hints & tips card: the formula before the drill. The same shape on both tracks (lib/spanish.ts EsCard). */
+export type TipCardData = { title: string; lead?: string; rows: { say: string; means: string; then?: string; sound?: string }[]; rule?: { from: string; to: string; ex: string }[]; rules?: string[]; note?: string };
+
 export type Lesson = {
   id: string;
   module: number;
@@ -217,7 +220,10 @@ export type Lesson = {
    * core: the twelve modules (Track A). grammar: sentence architecture by ear (Track B). lab: a 6–8 minute drill
    * (Track C). check: a placement check or a spoken checkpoint. Missing means core.
    */
-  track?: "core" | "grammar" | "lab" | "check" | "pack" | "rescue" | "intro";
+  track?: "core" | "grammar" | "lab" | "check" | "pack" | "rescue" | "intro" | "tip";
+  /** Hints & tips (content/english-tips.ts): the quick-reference card shown above the player, in Spanish. */
+  card?: TipCardData;
+  card2?: TipCardData;
   /** The Ana and Diego story: what happened before this episode, and a hint of what comes next (Spanish, spoken). */
   episode?: { beforeEs: string; afterEs: string };
   /** For grammar lessons, what it builds, in plain words ("because / although / unless"). */

@@ -6,9 +6,9 @@ export function checkLesson(x: unknown): { lesson: Lesson } | { error: string } 
   if (!l || typeof l !== "object") return { error: "Not a lesson" };
   if (!/^[a-z0-9-]{1,20}$/.test(String(l.id))) return { error: "id: lowercase letters, numbers and dashes" };
   // Labs and checks sit outside the numbered modules (module 0).
-  const loose = l.track === "lab" || l.track === "check" || l.track === "pack" || l.track === "rescue" || l.track === "intro";
+  const loose = l.track === "lab" || l.track === "check" || l.track === "pack" || l.track === "rescue" || l.track === "intro" || l.track === "tip";
   if (!Number.isInteger(l.module) || l.module < (loose ? 0 : 1) || l.module > 50) return { error: "module: a number from 1" };
-  if (l.track !== undefined && !["core", "grammar", "lab", "check", "pack", "rescue", "intro"].includes(l.track)) return { error: "track: core, grammar, lab, check, pack, rescue or intro" };
+  if (l.track !== undefined && !["core", "grammar", "lab", "check", "pack", "rescue", "intro", "tip"].includes(l.track)) return { error: "track: core, grammar, lab, check, pack, rescue, intro or tip" };
   if (l.episode && (!l.episode.beforeEs?.trim() || !l.episode.afterEs?.trim())) return { error: "episode needs beforeEs and afterEs" };
   for (const k of ["title", "titleEs", "goalEs"] as const) if (typeof l[k] !== "string" || !l[k].trim()) return { error: `${k} is missing` };
   if (!Array.isArray(l.segments) || !l.segments.length || l.segments.length > 200) return { error: "segments: 1 to 200" };

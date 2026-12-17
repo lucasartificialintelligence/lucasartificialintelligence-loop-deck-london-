@@ -7,6 +7,31 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { spanishTrack } from "@/lib/track";
+import { DIRECTION_KEY } from "@/lib/spanish";
+
+/**
+ * The language switch at the top of every page (the owner, 17 Dec): English | Spanish, the language you're learning.
+ * English opens the English course (screens in Spanish); Spanish opens the Spanish course (screens in English).
+ */
+function LangSwitch({ on }: { on: "en" | "es" }) {
+  const pick = (d: "es_to_en" | "en_to_es") => {
+    try {
+      localStorage.setItem(DIRECTION_KEY, d);
+    } catch {
+      /* private mode */
+    }
+  };
+  return (
+    <nav className="langswitch" aria-label={on === "es" ? "Which language are you learning?" : "¿Qué idioma aprendes?"}>
+      <a href="/" lang="es" className={on === "en" ? "on" : ""} aria-current={on === "en" ? "true" : undefined} onClick={() => pick("es_to_en")} title="Aprender inglés">
+        English
+      </a>
+      <a href="/spanish" lang="en" className={on === "es" ? "on" : ""} aria-current={on === "es" ? "true" : undefined} onClick={() => pick("en_to_es")} title="Learn Spanish">
+        Spanish
+      </a>
+    </nav>
+  );
+}
 
 
 export default function SiteHeader() {
@@ -19,6 +44,7 @@ export default function SiteHeader() {
         <a href="/spanish" className="brand">
           Loop Deck <span>Spanish</span>
         </a>
+        <LangSwitch on="es" />
         <nav>
           <a href="/spanish">Lessons</a>
           <a href="/sounds/es">Sounds</a>
@@ -31,6 +57,7 @@ export default function SiteHeader() {
       <a href="/" className="brand">
         Loop Deck <span>London English</span>
       </a>
+      <LangSwitch on="en" />
       <nav>
         <a href="/practice">Práctica</a>
         <a href="/capsule">Mi progreso</a>

@@ -8,6 +8,7 @@
  */
 import type { AlphaLang } from "./alphabet";
 import { FOUNDATION } from "./foundation";
+import { EN_TIPS } from "@/content/english-tips";
 
 export type Level = "beginner" | "intermediate" | "advanced";
 export type Goal = "conversation" | "fluent" | "travel" | "work" | "pronunciation";
@@ -38,6 +39,8 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
     if (p.level === "beginner") {
       // The eight-step foundation: sounds and letters, building blocks, then the first conversation.
       for (const f of FOUNDATION.en) steps.push({ title: f.title, href: f.href, note: f.note });
+      // Trucos y consejos (17 Dec): the English hints & tips; the start path shows only the next one (FoundationPath).
+      for (const t of EN_TIPS) steps.push({ title: `Trucos: ${t.titleEs}`, href: `/lesson/${t.id}`, note: t.goalEs });
     } else if (p.level === "intermediate") {
       steps.push({ title: "Prueba de nivel (1 minuto)", href: "/lesson/placement", note: "Para saber por qué módulo empezar." });
       steps.push({ title: "Módulo 1: pedir en un café", href: "/lesson/l01", note: "Rápido para ti, pero con el ritmo de Londres." });
@@ -85,6 +88,7 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       steps.push({ title: "Hints & tips: 5 more rules (words running together, and I will)", href: "/spanish/esh23", note: "Dondestá, mijo, caminaré." });
       steps.push({ title: "Hints & tips: 4 ways to say I was", href: "/spanish/esh24", note: "Era, fui, estaba, estuve: one simple grid." });
       steps.push({ title: "Hints & tips: I should have, I could have", href: "/spanish/esh25", note: "Debería haber ganado, podría haber respondido." });
+      steps.push({ title: "Hints & tips: past, present and future -ing", href: "/spanish/esh27", note: "Estaba, estoy, estaré + -ando / -iendo." });
       steps.push({ title: "Hints & tips: tell a story and share gossip", href: "/spanish/esh26", note: "Primero, fui a, me dijo, le dije…" });
     } else if (p.level === "intermediate") {
       steps.push({ title: "Replies and repair phrases", href: "/spanish/esf7", note: "A quick warm-up: más despacio, otra vez, no entiendo." });

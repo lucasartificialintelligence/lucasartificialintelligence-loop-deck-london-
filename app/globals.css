@@ -200,3 +200,7 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .tipthen { display: block; font-size: 15px; }
 .tiprule { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0; }
 .tiprules { margin: 6px 0; padding-left: 20px; }
+/* The language switch in the top bar: English | Spanish (the language being learnt). */
+.langswitch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin: 0 8px; }
+.langswitch a { padding: 4px 12px; font-size: 14px; font-weight: 700; color: var(--soft); text-decoration: none; }
+.langswitch a.on { background: var(--acc); color: #fff; }

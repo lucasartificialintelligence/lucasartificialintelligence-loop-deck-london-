@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { EN_TIPS } from "../content/english-tips";
+import { checkLesson } from "../lib/validate";
+import { pathFor } from "../lib/profile";
+import { EXTRA_LESSONS } from "../lib/lessons-list";
+import type { PromptSegment } from "../lib/types";
+
+describe("trucos y consejos: the English mirror of the hints & tips", () => {
+  it("has all 30, in the blueprint's order, each a valid lesson with a card", () => {
+    expect(EN_TIPS.map((l) => l.id)).toEqual(Array.from({ length: 30 }, (_, i) => `enh${i + 1}`));
+    for (const l of EN_TIPS) {
+      const r = checkLesson(l);
+      expect("error" in r ? r.error : "", l.id).toBe("");
+      expect(l.track).toBe("tip");
+      expect(l.card?.rows.length, l.id).toBeGreaterThan(0);
+      expect(l.segments.filter((s) => s.kind === "prompt").length, l.id).toBeGreaterThanOrEqual(4);
+    }
+    for (const l of EN_TIPS) expect(EXTRA_LESSONS).toContain(l);
+  });
+
+  it("explains in Spanish, answers in English, with no grammar words", () => {
+    for (const l of EN_TIPS) {
+      for (const s of l.segments) if (s.kind === "prompt") expect((s as PromptSegment).answers.every((a) => /^[A-Za-z0-9' ]+$/.test(a.text)), `${l.id} ${s.id}`).toBe(true);
+      const text = JSON.stringify(l).toLowerCase();
+      for (const w of ["gerundio", "pretérito", "pronombre", "participio", "infinitivo", "condicional", "imperativo", "subjuntivo", "auxiliar", "phrasal"]) expect(text, l.id).not.toContain(w);
+    }
+  });
+
+  it("flips each rule the right way for a Spanish speaker", () => {
+    const by = (n: number) => EN_TIPS[n - 1]!;
+    const answers = (n: number) => by(n).segments.filter((s): s is PromptSegment => s.kind === "prompt").flatMap((s) => s.answers.map((a) => a.text));
+    expect(answers(6)).toContain("I came to see you");
+    expect(answers(9)).toContain("Three weeks ago");
+    expect(answers(16)).toContain("Do you want to go out");
+    expect(answers(19)).toContain("I'm going home");
+    expect(answers(20)).toContain("I agree");
+    expect(answers(26)).toContain("I was in Colombia for six weeks");
+    expect(answers(30)).toContain("He told me that Natalia has a boyfriend");
+    const slips = EN_TIPS.flatMap((l) => l.segments.filter((s): s is PromptSegment => s.kind === "prompt").flatMap((s) => s.mistakes ?? []).map((m) => m.said));
+    for (const s of ["I came for see you.", "I am agree.", "He said me that Natalia has a boyfriend.", "I was in Colombia during six weeks.", "What expensive!"]) expect(slips).toContain(s);
+  });
+
+  it("shows the card on the lesson page, lists them on the English home, and offers the next one to beginners", () => {
+    expect(readFileSync("app/lesson/[id]/page.tsx", "utf8")).toContain('<TipCard card={found.lesson.card} lang="en" />');
+    expect(readFileSync("app/page.tsx", "utf8")).toContain('id="trucos"');
+    expect(pathFor({ learn: "en", level: "beginner", goal: "conversation" }).map((s) => s.href)).toContain("/lesson/enh1");
+    expect(readFileSync("components/FoundationPath.tsx", "utf8")).toContain("lesson\\/enh");
+  });
+
+  it("has an English | Spanish switch at the top of every page", () => {
+    const h = readFileSync("components/SiteHeader.tsx", "utf8");
+    expect(h.match(/<LangSwitch on=/g)?.length).toBe(2);
+    expect(h).toMatch(/>\s*English\s*</);
+    expect(h).toMatch(/>\s*Spanish\s*</);
+  });
+});

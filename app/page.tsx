@@ -3,6 +3,7 @@ import { listLessons } from "@/lib/lessons";
 import Continue from "@/components/Continue";
 import DirectionSwitch from "@/components/DirectionSwitch";
 import FoundationPath from "@/components/FoundationPath";
+import { EN_TIPS } from "@/content/english-tips";
 import Horizon from "@/components/Horizon";
 import TroubleCard from "@/components/TroubleCard";
 import { RESCUES } from "@/lib/lessons-list";
@@ -42,6 +43,20 @@ export default async function Home() {
       <h2 id="base">Los primeros pasos: 8 pasos</h2>
       <p className="note">De cero a tu primera conversación, sin prisas.</p>
       <FoundationPath lang="en" />
+      <h2 id="trucos">Trucos y consejos para principiantes</h2>
+      <p className="note">Atajos de un minuto que te desbloquean mucho con poco. Mejor después del paso 5, ser, estar e ir.</p>
+      <div className="fstage">
+        {EN_TIPS.map((l, i) => (
+          <a key={l.id} href={`/lesson/${l.id}`} className="fstep">
+            <span className="fnum">{i + 1}</span>
+            <span className="fbody">
+              <strong>{l.titleEs}</strong>
+              <small>{l.goalEs}</small>
+              <small className="fmeta">~{l.minutes} min</small>
+            </span>
+          </a>
+        ))}
+      </div>
       <Horizon lang="en" />
       <p className="note">Auriculares puestos, móvil en el bolsillo. Escuchas, piensas y respondes en voz alta. Tu respuesta se comprueba en tu móvil y te decimos una sola cosa para mejorar.</p>
       <Continue />
