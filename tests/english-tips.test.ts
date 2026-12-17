@@ -42,7 +42,7 @@ describe("trucos y consejos: the English mirror of the hints & tips", () => {
   });
 
   it("shows the card on the lesson page, lists them on the English home, and offers the next one to beginners", () => {
-    expect(readFileSync("app/lesson/[id]/page.tsx", "utf8")).toContain('<TipCard card={found.lesson.card} lang="en" />');
+    expect(readFileSync("app/lesson/[id]/page.tsx", "utf8")).toContain('<TipCard card={l.card} lang="en" />');
     expect(readFileSync("app/page.tsx", "utf8")).toContain('id="trucos"');
     expect(pathFor({ learn: "en", level: "beginner", goal: "conversation" }).map((s) => s.href)).toContain("/lesson/enh1");
     expect(readFileSync("components/FoundationPath.tsx", "utf8")).toContain("lesson\\/enh");

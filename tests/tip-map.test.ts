@@ -55,3 +55,20 @@ describe("a picture on every hack card (17 Dec: 'could we put icons on the boxes
   });
 });
 
+describe("inside a lesson (17 Dec: 'improve the layout and design when entering the course boxes')", () => {
+  it("opens with a coloured header, puts cards and player side by side on computers, and ends with a next card", async () => {
+    for (const f of ["app/lesson/[id]/page.tsx", "app/spanish/[id]/page.tsx"]) {
+      const s = readFileSync(f, "utf8");
+      expect(s, f).toContain("<LessonHero");
+      expect(s, f).toContain('className="lessonplay"');
+      expect(s, f).toContain("<NextCard");
+    }
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toMatch(/\.lessonlayout:not\(\.solo\) \{ grid-template-columns/);
+    expect(css).toMatch(/\.lessonlayout:not\(\.solo\) \.lessonplay \{ position: sticky/);
+    const { tipLook } = await import("../lib/tip-look");
+    expect(tipLook("enh7")?.icon).toBe("⏰");
+    expect(tipLook("esh30")?.chapter).toBe("The small words that matter");
+  });
+});
+

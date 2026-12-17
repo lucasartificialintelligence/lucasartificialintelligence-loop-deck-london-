@@ -3,6 +3,8 @@ import { getLesson } from "@/lib/lessons";
 import Player from "@/components/Player";
 import TipCard from "@/components/TipCard";
 import { EN_TIPS } from "@/content/english-tips";
+import LessonHero, { NextCard } from "@/components/LessonHero";
+import { tipLook } from "@/lib/tip-look";
 
 export const dynamic = "force-dynamic";
 
@@ -10,32 +12,39 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const found = await getLesson(id);
   if (!found) notFound();
+  const l = found.lesson;
+  const kind = l.track === "lab" ? "Laboratorio" : l.track === "check" ? "Prueba" : l.track === "pack" ? "Vida en Londres" : l.track === "rescue" ? "Rescate rápido" : l.track === "intro" ? "Bienvenida" : l.track === "tip" ? "Trucos y consejos" : `Módulo ${l.module}`;
+  const look = l.track === "tip" ? tipLook(l.id) : null;
+  const i = EN_TIPS.findIndex((x) => x.id === l.id);
+  const next = l.track === "tip" ? EN_TIPS[i + 1] : undefined;
+  const nextLook = next ? tipLook(next.id) : null;
   return (
     <>
-      <p className="note">
-        {found.lesson.track === "lab" ? "Laboratorio" : found.lesson.track === "check" ? "Prueba" : found.lesson.track === "pack" ? "Vida en Londres" : found.lesson.track === "rescue" ? "Rescate rápido" : found.lesson.track === "intro" ? "Bienvenida" : found.lesson.track === "tip" ? "Trucos y consejos para principiantes" : `Módulo ${found.lesson.module}`} · {found.lesson.minutes} min
-      </p>
-      <h1>{found.lesson.titleEs}</h1>
-      <p className="note">{found.lesson.goalEs}</p>
-      {found.lesson.card && <TipCard card={found.lesson.card} lang="en" />}
-      {found.lesson.card2 && <TipCard card={found.lesson.card2} lang="en" />}
-      <Player lesson={found.lesson} stems={found.stems} />
-      {found.lesson.track === "tip" &&
-        (() => {
-          const i = EN_TIPS.findIndex((l) => l.id === found.lesson.id);
-          const next = EN_TIPS[i + 1];
-          return (
-            <p className="note">
-              {next ? (
-                <>
-                  Siguiente: <a href={`/lesson/${next.id}`}>{next.titleEs} →</a>
-                </>
-              ) : (
-                <a href="/#trucos">Volver a los trucos →</a>
-              )}
-            </p>
-          );
-        })()}
+      <LessonHero
+        back={l.track === "tip" ? { href: "/#trucos", label: "Trucos" } : { href: "/", label: "Inicio" }}
+        kicker={[look ? `Truco ${look.n}` : kind, ...(look ? [look.chapter] : []), `${l.minutes} min`]}
+        title={l.titleEs ?? l.title}
+        goal={l.goalEs ?? ""}
+        icon={look?.icon}
+        color={look?.color}
+      />
+      <div className={`lessonlayout${l.card ? "" : " solo"}`}>
+        {l.card && (
+          <div className="lessonlearn">
+            <TipCard card={l.card} lang="en" />
+            {l.card2 && <TipCard card={l.card2} lang="en" />}
+          </div>
+        )}
+        <div className="lessonplay">
+          <Player lesson={l} stems={found.stems} />
+        </div>
+      </div>
+      {l.track === "tip" &&
+        (next ? (
+          <NextCard href={`/lesson/${next.id}`} label="Siguiente truco" title={next.titleEs ?? next.title} icon={nextLook?.icon} color={nextLook?.color} />
+        ) : (
+          <NextCard href="/#trucos" label="Has llegado al final" title="Volver a los trucos" icon="🏁" />
+        ))}
     </>
   );
 }

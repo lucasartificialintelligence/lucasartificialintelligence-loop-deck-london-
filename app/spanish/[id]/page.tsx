@@ -6,6 +6,8 @@ import { FOUNDATION_STEPS } from "@/content/spanish-foundation";
 import { ES_SPEECH } from "@/content/spanish-conversations";
 import { ES_TIPS } from "@/content/spanish-tips";
 import TipCard from "@/components/TipCard";
+import LessonHero, { NextCard } from "@/components/LessonHero";
+import { tipLook } from "@/lib/tip-look";
 
 export function generateStaticParams() {
   return ES_ALL.map((l) => ({ id: l.id }));
@@ -40,22 +42,32 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
           ? { href: `/spanish/${ES_LESSONS[i + 1]!.id}`, title: ES_LESSONS[i + 1]!.title }
           : null;
   const where = tip ? "Hints & tips for beginners" : step ? `Foundation, step ${step.n} of 8` : l.id === ES_SPEECH.id ? "The bridge: real speech" : `Conversation ${i + 1} of ${ES_LESSONS.length}`;
+  const look = tip ? tipLook(l.id) : null;
+  const nextLook = tip && tipNext ? tipLook(tipNext.id) : null;
   return (
     <div lang="en">
-      <p className="note">
-        <a href="/spanish">← Spanish</a> · {where} · ~{l.minutes} min
-      </p>
-      <h1>{l.title}</h1>
-      <p className="note">{l.goal}</p>
-      {l.trains && <p className="note">Trains: {l.trains}</p>}
-      {l.card && <TipCard card={l.card} />}
-      {l.card2 && <TipCard card={l.card2} />}
-      <SpanishPlayer lesson={l} />
-      {next && (
-        <p className="note">
-          Next: <a href={next.href}>{next.title} →</a>
-        </p>
-      )}
+      <LessonHero
+        back={tip ? { href: "/spanish#tips", label: "Hints & tips" } : { href: "/spanish", label: "Spanish" }}
+        kicker={[look ? `Hack ${look.n}` : where, ...(look ? [look.chapter] : []), `~${l.minutes} min`]}
+        title={l.title}
+        goal={l.goal}
+        icon={look?.icon ?? (step ? "🧱" : "💬")}
+        color={look?.color}
+      />
+      <div className={`lessonlayout${l.card ? "" : " solo"}`}>
+        {l.card && (
+          <div className="lessonlearn">
+            <TipCard card={l.card} />
+            {l.card2 && <TipCard card={l.card2} />}
+            {l.trains && <p className="note">Trains: {l.trains}</p>}
+          </div>
+        )}
+        <div className="lessonplay">
+          {!l.card && l.trains && <p className="note">Trains: {l.trains}</p>}
+          <SpanishPlayer lesson={l} />
+        </div>
+      </div>
+      {next && <NextCard href={next.href} label={tip && tipNext ? "Next hack" : "Next"} title={next.title} icon={nextLook?.icon} color={nextLook?.color} />}
     </div>
   );
 }
