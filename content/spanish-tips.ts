@@ -1268,4 +1268,60 @@ export const TIP_PAIRS5: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5];
+/** The 90-second crash course: five rules at once, with command + it (cómpralo / cómprala) as the new piece. */
+const isEs = (said: string, fix: string) => ({ said, tag: "ser-estar" as const, fix });
+export const TIP_CRASH: EsLesson = {
+  id: "esh22",
+  module: 0,
+  title: "A year's worth of Spanish lessons in under 90 seconds (5-in-1 crash course)",
+  goal: "Tú first, questions by tone, es or está, quick commands, and command + it: cómpralo, cómprala.",
+  trains: "tú first, ¿…? by tone, es / está, -ar → -a and -er / -ir → -e, command + -lo / -la",
+  minutes: 7,
+  tags: ["beginner", "hints-and-tips", "commands", "es-esta", "questions", "lo-la", "90-second-hack"],
+  card: {
+    title: "5 rules in 90 seconds",
+    rows: [
+      { say: "tú", means: "1. you: learn tú first, usted later", then: "the tú, te, ti hack" },
+      { say: "¿Quieres salir?", means: "2. a question: same words, rising voice", then: "the ¿ hack" },
+      { say: "es · está", means: "3. is: what it is · how, where, or doing", then: "la casa es grande · el perro está comiendo" },
+      { say: "-ar → -a · -er / -ir → -e", means: "4. telling someone to do something", then: "escucha · come" },
+      { say: "compra → cómpralo / cómprala", means: "5. do it: glue -lo or -la on the end", then: "cómpralo (el apartamento) · cómprala (la casa)" },
+    ],
+    rules: [
+      "New today: rule 5. The command, then -lo for an el thing or -la for a la thing, glued on: cómpralo, cómprala.",
+      "The accent on cómpralo just keeps the beat where it was in compra: COM-pra-lo. It sounds the same.",
+      "Usted is the polite you for strangers and older people. Tú first gets you speaking now.",
+    ],
+  },
+  segments: [
+    g("s01", "A year's worth of Spanish in under ninety seconds. Five rules. Number one: there are two ways to say you, tú and usted. Learn tú first and thank yourself later."),
+
+    g("s02", "Two: a question uses the same words as a statement. Only your voice changes."),
+    es("s03", "Quieres salir. ¿Quieres salir?"),
+    { id: "p01", kind: "prompt", cue: "You want to go out.", answers: ["Quieres salir"], think: 3 },
+    { id: "p02", kind: "prompt", cue: "Do you want to go out? Lift your voice at the end.", answers: ["¿Quieres salir?"], think: 3 },
+
+    g("s04", "Three: two ways to say is. Es for what someone or something is. Está for how, where, or what it's doing."),
+    { id: "p03", kind: "prompt", cue: "Pablo is a man.", answers: ["Pablo es un hombre"], think: 3, watch: [isEs("pablo esta un", "What he is: es. Pablo es un hombre.")] },
+    { id: "p04", kind: "prompt", cue: "The house is big.", answers: ["La casa es grande"], think: 3, watch: [isEs("casa esta grande", "What it's like: es. La casa es grande.")] },
+    { id: "p05", kind: "prompt", cue: "Natalia is okay.", answers: ["Natalia está bien"], think: 3, watch: [isEs("natalia es bien", "How she is: está. Natalia está bien.")] },
+    { id: "p06", kind: "prompt", cue: "The bathroom is there.", tip: "There: ahí.", answers: ["El baño está ahí", "El baño está allí"], think: 3, watch: [isEs("bano es ahi", "Where it is: está. El baño está ahí.")] },
+    { id: "p07", kind: "prompt", cue: "The dog is eating.", tip: "Comer → comiendo.", answers: ["El perro está comiendo"], think: 3, watch: [isEs("perro es comiendo", "What it's doing: está.")] },
+
+    g("s05", "Four: telling someone to do something. Swap -ar for -a, and -er or -ir for -e."),
+    { id: "p08", kind: "prompt", cue: "Listen! From escuchar.", answers: ["Escucha"], think: 2, watch: [cmd("escuchar", "Swap -ar for -a: ¡escucha!")] },
+    { id: "p09", kind: "prompt", cue: "Eat! From comer.", answers: ["Come"], think: 2, watch: [cmd("comer", "Swap -er for -e: ¡come!")] },
+    { id: "p10", kind: "prompt", cue: "Buy! From comprar.", answers: ["Compra"], think: 2, watch: [cmd("comprar", "Swap -ar for -a: ¡compra!")] },
+
+    g("s06", "Five, the new one: do it. Take the command and glue on -lo for an el thing, or -la for a la thing. The beat stays where it was: COM-pra-lo."),
+    es("s07", "Compra. Cómpralo. Cómprala."),
+    { id: "p11", kind: "prompt", cue: "Buy it! The apartment: el apartamento.", answers: ["Cómpralo"], think: 3, watch: [lola("comprala", "El apartamento: -lo. ¡Cómpralo!")] },
+    { id: "p12", kind: "prompt", cue: "Buy it! The house: la casa.", answers: ["Cómprala"], think: 3, watch: [lola("compralo", "La casa: -la. ¡Cómprala!")] },
+    { id: "p13", kind: "prompt", cue: "Eat it! The sandwich: el bocadillo.", answers: ["Cómelo"], think: 3, watch: [lola("comela", "El bocadillo: -lo. ¡Cómelo!")] },
+    { id: "p14", kind: "prompt", cue: "Open it! The door: la puerta.", answers: ["Ábrela"], think: 3, watch: [lola("abrelo", "La puerta: -la. ¡Ábrela!")] },
+    { id: "p15", kind: "prompt", cue: "Listen to it! The song: la canción.", answers: ["Escúchala"], think: 3, watch: [lola("escuchalo", "La canción: -la. ¡Escúchala!")] },
+    g("s08", "Five rules in ninety seconds. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH];

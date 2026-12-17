@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_PAIRS5, TIP_IT, TIP_OPINION, TIP_AL, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
+import { ES_TIPS, TIP_CRASH, TIP_PAIRS5, TIP_IT, TIP_OPINION, TIP_AL, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -551,7 +551,7 @@ describe("hints & tips: 5 more pairs", () => {
   const all = TIP_PAIRS5.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes after lo or la, with the 5-pair cheat sheet (enseñar spelt right)", () => {
-    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh21"]);
+    expect(ES_TIPS.map((l) => l.id)[20]).toBe("esh21");
     expect(TIP_PAIRS5.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "word-pairs", "troubleshooting", "vocabulary", "1-minute-hack"]));
     expect(TIP_PAIRS5.card?.rows.map((r) => r.say)).toEqual(["divertido · gracioso", "sombrero · gorra", "mucho · muy", "buscar · encontrar", "aprender · enseñar"]);
     expect(JSON.stringify(TIP_PAIRS5)).not.toContain("ññ");
@@ -583,5 +583,33 @@ describe("watched slips are whole words", () => {
     expect(gradeEs(at("esh9", "p07"), ["invité mi amiga"]).traps.length).toBeGreaterThan(0);
     expect(gradeEs(at("esh11", "p07"), ["he sido cansada"]).traps.length).toBeGreaterThan(0);
     expect(gradeEs(at("esh14", "p08"), ["eres cansado"]).traps.length).toBeGreaterThan(0);
+  });
+});
+
+describe("hints & tips: a year of Spanish in 90 seconds", () => {
+  const q = (id: string) => TIP_CRASH.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_CRASH.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes after the 5 pairs, with the 5-rule card pointing back to each full hack", () => {
+    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh22"]);
+    expect(TIP_CRASH.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "commands", "es-esta", "questions", "lo-la", "90-second-hack"]));
+    expect(TIP_CRASH.card?.rows).toHaveLength(5);
+    expect(TIP_CRASH.card!.rules!.join(" ")).toContain("COM-pra-lo");
+  });
+
+  it("drills the question pair, es / está, commands, and command + it the most", () => {
+    for (const a of ["Quieres salir", "¿Quieres salir?", "Pablo es un hombre", "La casa es grande", "Natalia está bien", "El baño está ahí", "El perro está comiendo", "Escucha", "Come", "Compra", "Cómpralo", "Cómprala"]) expect(all).toContain(a);
+    const itCommands = TIP_CRASH.segments.filter((s): s is EsPrompt => s.kind === "prompt" && /(lo|la)$/.test(s.answers[0]!) && /^[A-ZÁÉÍÓÚ]/.test(s.answers[0]!) && !/ /.test(s.answers[0]!));
+    expect(itCommands.length).toBeGreaterThanOrEqual(5);
+    const last = TIP_CRASH.segments[TIP_CRASH.segments.length - 1] as { text: string };
+    expect(last.text).toMatch(/jump into the next tip/);
+  });
+
+  it("names es / está and lo / la slips, and stays jargon-free", () => {
+    expect(gradeEs(q("p04"), ["la casa está grande"]).traps.map((t) => t.tag)).toContain("ser-estar");
+    expect(gradeEs(q("p11"), ["cómprala"]).traps.map((t) => t.tag)).toContain("lo-la");
+    expect(gradeEs(q("p12"), ["cómprala"]).score).toBeGreaterThanOrEqual(85);
+    const text = JSON.stringify({ ...TIP_CRASH, tags: [] }).toLowerCase();
+    for (const w of ["imperative", "copula", "enclitic", "pronoun"]) expect(text).not.toContain(w);
   });
 });
