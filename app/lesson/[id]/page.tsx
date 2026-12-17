@@ -41,7 +41,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
             {l.card2 && <TipCard card={l.card2} lang="en" />}
             <EarCheck phrases={l.segments.flatMap((x) => (x.kind === "prompt" ? [x.answers[0]!.text] : []))} lang="en" ui="es" />
             <WordBuilder items={l.segments.flatMap((x) => (x.kind === "prompt" ? [{ cue: x.es, answer: x.answers[0]!.text }] : []))} lang="en" ui="es" />
-            <FadeOut items={l.segments.flatMap((x) => (x.kind === "prompt" ? [{ key: `${l.id}:${x.id}`, cue: x.es, answer: x.answers[0]!.text, answers: x.answers.map((a) => a.text) }] : [])).slice(0, 4)} lang="en" ui="es" />
+            <FadeOut items={l.segments.flatMap((x) => (x.kind === "prompt" ? [{ key: `${l.id}:${x.id}`, cue: x.es, answer: x.answers[0]!.text, answers: x.answers.map((a) => a.text) }] : []))} max={4} lang="en" ui="es" />
           </div>
         )}
         <div className="lessonplay">

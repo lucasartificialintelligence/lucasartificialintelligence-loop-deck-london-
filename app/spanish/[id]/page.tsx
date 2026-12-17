@@ -67,7 +67,7 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
             {l.card2 && <TipCard card={l.card2} />}
             <EarCheck phrases={l.segments.flatMap((x) => (x.kind === "prompt" ? [x.answers[0]!] : []))} lang="es" ui="en" />
             <WordBuilder items={l.segments.flatMap((x) => (x.kind === "prompt" ? [{ cue: x.cue, answer: x.answers[0]! }] : []))} lang="es" ui="en" />
-            <FadeOut items={l.segments.flatMap((x) => (x.kind === "prompt" ? [{ key: `${l.id}:${x.id}`, cue: x.cue, answer: x.answers[0]!, answers: x.answers }] : [])).slice(0, 4)} lang="es" ui="en" />
+            <FadeOut items={l.segments.flatMap((x) => (x.kind === "prompt" ? [{ key: `${l.id}:${x.id}`, cue: x.cue, answer: x.answers[0]!, answers: x.answers }] : []))} max={4} lang="es" ui="en" />
             {l.trains && <p className="note">Trains: {l.trains}</p>}
           </div>
         )}

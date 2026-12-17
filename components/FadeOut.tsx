@@ -17,9 +17,10 @@ const T = {
   en: { title: "From memory, in 3 steps", brief: "Each sentence three times: seeing it, with just the first word, then from memory.", steps: ["See it", "First word", "From memory"], say: "Say in Spanish:", speak: "🎙️ Speak", listening: "Listening…", hear: "🔊 Hear it", heard: "Heard:", ok: "✓ That's it!", miss: "Nearly. Hear it and try again.", none: "I didn't hear you.", next: "Next step →", nextItem: "Next sentence →", skip: "Skip this sentence", done: "Done!", doneHint: (a: number, b: number) => `${a} of ${b} sentences said from memory.`, again: "↺ Again", noRec: "This browser can't hear you: open it in Chrome or Safari." },
 };
 
-export default function FadeOut({ items, lang, ui, title, brief, onCold }: { items: FadeItem[]; lang: "en" | "es"; ui: "en" | "es"; title?: string; brief?: string; onCold?: (key: string) => void }) {
+export default function FadeOut({ items, lang, ui, title, brief, onCold, max = 6 }: { items: FadeItem[]; lang: "en" | "es"; ui: "en" | "es"; title?: string; brief?: string; onCold?: (key: string) => void; max?: number }) {
   const t = T[ui];
-  const list = useMemo(() => items.filter((x) => tileWords(x.answer).length >= 2 && tileWords(x.answer).length <= 12), [items]);
+  // Whole sentences only (a hack opens with single words), and the last ones: by then the sentence is built up.
+  const list = useMemo(() => items.filter((x) => tileWords(x.answer).length >= 3 && tileWords(x.answer).length <= 12).slice(-max), [items, max]);
   const [i, setI] = useState(0);
   const [step, setStep] = useState(0);
   const [state, setState] = useState<"wait" | "listening" | "ok" | "miss">("wait");
