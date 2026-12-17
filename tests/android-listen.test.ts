@@ -98,4 +98,15 @@ describe("fairer scoring for sounds and letters (17 Dec: 'I'm an English speaker
     // Something unrelated still scores low.
     expect(letterScore(mesa, ["television"], 0.8).score).toBeLessThan(30);
   });
+
+  it("never lets Chrome's translator change the letters, and says why the phone heard nothing", async () => {
+    const a = readFileSync("components/AlphabetPlayer.tsx", "utf8");
+    expect(a).toContain('" word" : ""}`} lang={v.speak} translate="no"');
+    expect(a).toContain('className="alpha-row" translate="no"');
+    expect(a).toContain("micReason(r.error, v.ui)");
+    const { micReason } = await import("../lib/listen");
+    expect(micReason("no-speech", "en")).toContain("silence");
+    expect(micReason("language-not-supported", "es")).toContain("Ajustes");
+    expect(micReason("weird-thing", "en")).toContain("weird-thing");
+  });
 });

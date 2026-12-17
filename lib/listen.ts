@@ -93,6 +93,7 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
   let doneAt: number | null = null;
   let stop = false;
   let rounds = 0;
+  let silent = false;
   let live: Rec | null = null;
   const end = () => {
     stop = true;
@@ -154,8 +155,13 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
         }
       });
       // "no-speech" just means silence so far (thinking): go round again until the window closes.
-      if (!text && recError === "no-speech") recError = null;
+      if (!text && recError === "no-speech") {
+        recError = null;
+        silent = true;
+      }
     }
+    // Only silence the whole way through: say so, so the learner gets the reason.
+    if (!text && !recError && silent) recError = "no-speech";
   } finally {
     clearTimeout(timer);
     clearInterval(pulse);
@@ -276,4 +282,33 @@ export async function listen(o: Opts): Promise<Heard> {
   // Expand the levels into a small signal envelopeOf can read at 200 "samples" a second.
   levels.forEach((v, i) => samples.fill(v, i * 4, i * 4 + 4));
   return { text, ms: performance.now() - started, samples, rate: 200, recognised: !!rec, pitch, levels, startedAt: started, voiced: spoke, firstVoiceMs: first, zcr, alts: alts.length ? alts : text ? [text] : [], confidence, error: recError, blob: chunks.length ? new Blob(chunks, { type: chunks[0]!.type }) : null };
+}
+
+/**
+ * Why the phone heard nothing, in plain words (the owner, 17 Dec: "We can't hear you… I speak the language well").
+ * The recogniser's own reason, so the learner (and we) can tell the voice from the mic or the phone's settings.
+ */
+export function micReason(error: string, ui: "en" | "es"): string {
+  const en: Record<string, string> = {
+    "no-speech": "The phone heard silence: start speaking just after its beep.",
+    network: "The phone's speech service needs an internet connection.",
+    "language-not-supported": "This phone can't recognise that language yet: add it in Settings › Google › Voice.",
+    "not-allowed": "The microphone is blocked for this site: allow it in the browser's site settings.",
+    "service-not-allowed": "The microphone is blocked for this site: allow it in the browser's site settings.",
+    "audio-capture": "No microphone found, or another app is using it.",
+    aborted: "Another app took the microphone.",
+    hidden: "Stopped while you were away from the app.",
+  };
+  const es: Record<string, string> = {
+    "no-speech": "El móvil solo oyó silencio: habla justo después de su pitido.",
+    network: "El reconocimiento de voz del móvil necesita internet.",
+    "language-not-supported": "Este móvil aún no reconoce ese idioma: añádelo en Ajustes › Google › Voz.",
+    "not-allowed": "El micrófono está bloqueado para esta web: permítelo en los ajustes del navegador.",
+    "service-not-allowed": "El micrófono está bloqueado para esta web: permítelo en los ajustes del navegador.",
+    "audio-capture": "No hay micrófono, u otra app lo está usando.",
+    aborted: "Otra app ha cogido el micrófono.",
+    hidden: "Se paró mientras estabas fuera de la app.",
+  };
+  const d = ui === "es" ? es : en;
+  return d[error] ?? (ui === "es" ? `(Motivo del móvil: ${error})` : `(The phone's reason: ${error})`);
 }

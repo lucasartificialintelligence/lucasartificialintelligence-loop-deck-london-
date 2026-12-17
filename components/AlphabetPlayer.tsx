@@ -10,7 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ALPHABET, ALPHA_VOICE, heardWord, letterScore, type AlphaLang, type Letter } from "@/lib/alphabet";
 import { SOUNDS } from "@/lib/sounds";
-import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
+import { audioSession, canRecognise, listen, micReason, releaseMic, speechOnly } from "@/lib/listen";
 import { chime, ding, speak, wait } from "@/lib/audio";
 import { LETTER, afterTry, cue, deal, fresh, locked, repFor, tierOf, type Card, type Mastery, type Rep, type Tier } from "@/lib/drill";
 import Pips from "./Pips";
@@ -170,8 +170,9 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
     setListening(true);
     setSay(t.listening);
     try {
-      const h = await listen({ ms: 4000, signal: s, lang: v.rec });
-      return letterScore(l, [h.text, ...h.alts], h.confidence);
+      // Android's recogniser takes a moment to start after its own beep: a longer window there.
+      const h = await listen({ ms: speechOnly() ? 6500 : 4000, signal: s, lang: v.rec });
+      return { ...letterScore(l, [h.text, ...h.alts], h.confidence), error: h.error };
     } finally {
       setListening(false);
       setSay("");
@@ -218,7 +219,7 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
       return next.queue;
     }
     // One short cue on screen; the letter said again unless the retry (next rep) says it anyway.
-    const c = r.heard === "" && canRecognise() ? t.nothing : "note" in r && r.note ? cue(r.note) : cue(l.hint);
+    const c = r.heard === "" && canRecognise() ? `${t.nothing}${"error" in r && r.error ? ` ${micReason(r.error, v.ui)}` : ""}` : "note" in r && r.note ? cue(r.note) : cue(l.hint);
     setLast({ ...r, tier, cue: c });
     if (next.step !== "retry") await model(l.name, s, slow());
     else await wait(900, s);
@@ -395,12 +396,12 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
       {big && (
         <section key={flash} className={`card alpha-big${flash && last?.tier === "clean" ? " flash" : ""}`} aria-live="polite">
           {rep && <div className={`alpha-rep ${rep}`}>{rep === "recall" ? t.recall : t.guided}</div>}
-          <div className={`alpha-ch${big.ch.length > 3 ? " word" : ""}`} lang={v.speak}>
+          <div className={`alpha-ch${big.ch.length > 3 ? " word" : ""}`} lang={v.speak} translate="no">
             {big.ch}
             {cur && <Pips m={mastery[cur.ch]} />}
           </div>
           {cur?.syl?.length ? (
-            <div className="alpha-syl" lang={v.speak}>
+            <div className="alpha-syl" lang={v.speak} translate="no">
               {cur.syl.map((x, i) => (
                 <span key={i} className={syl === i ? "on" : ""}>
                   {x}
@@ -409,7 +410,7 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
             </div>
           ) : null}
           {example && (
-            <p className="alpha-ex" lang={v.speak}>
+            <p className="alpha-ex" lang={v.speak} translate="no">
               {example}
             </p>
           )}
@@ -480,7 +481,7 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
                 .map((l) => (
                   <tr key={l.ch}>
                     <td>
-                      <strong>{l.ch}</strong>
+                      <strong translate="no">{l.ch}</strong>
                       <Pips m={mastery[l.ch]} />
                     </td>
                     <td style={{ color: (best[l.ch] ?? 0) >= 75 ? "var(--ok)" : (best[l.ch] ?? 0) >= 45 ? "var(--near)" : "var(--bad)" }}>{best[l.ch] ?? 0}%</td>
@@ -492,7 +493,7 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
           </table>
         </details>
       )}
-      <div className="alpha-row">
+      <div className="alpha-row" translate="no">
         {g.letters.map((l) => {
           const m = mastery[l.ch];
           return (
@@ -511,7 +512,7 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
             </strong>
           </p>
           <Meter score={avg} label={`${t.meter}, ${t.avg}`} />
-          <div className="alpha-row">
+          <div className="alpha-row" translate="no">
             {g.letters.map((l) => (
               <span key={l.ch} className="note">
                 {l.ch}
