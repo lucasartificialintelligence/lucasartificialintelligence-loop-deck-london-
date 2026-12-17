@@ -1757,7 +1757,7 @@ export const TIP_SE: EsLesson = {
 export const TIP_ORDER: EsLesson = {
   id: "esh31",
   module: 0,
-  title: "Stop saying \"yo quiero\": 3 phrases to sound way more fluent when ordering",
+  title: "Stop saying “yo quiero”: 3 phrases to sound way more fluent when ordering",
   goal: "¿Me das…?, ¿me pones…? and ¿tendrás…?: three everyday ways to order that sound natural, not like a textbook.",
   trains: "¿me das un/una…?, ¿me pones…?, ¿tendrás…?",
   minutes: 5,
