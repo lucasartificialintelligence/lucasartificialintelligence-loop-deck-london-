@@ -82,3 +82,12 @@ describe("module 36: four Spanish pairs, one English word each", () => {
   });
 });
 
+describe("module 37: para and por are mostly for (already hack 6; English completed)", () => {
+  it("has the spec's five sentences, the to trap, and a gap round", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh6")!;
+    const ans = l.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["A table for two", "It's for my father", "It's for my friend", "I walked for two hours", "I bought the beer for three dollars", "I came to see you"]) expect(ans).toContain(a);
+    expect(new Set(l.segments.map((s) => s.id)).size).toBe(l.segments.length);
+  });
+});
+

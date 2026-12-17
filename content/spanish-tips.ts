@@ -420,7 +420,7 @@ export const TIP_PARA: EsLesson = {
   goal: "Both mean for. Use para by default; use por for how long something lasted and for how much it cost.",
   trains: "para by default, por for time spent and for prices",
   minutes: 6,
-  tags: ["beginner", "hints-and-tips", "para-vs-por", "prepositions", "1-minute-hack"],
+  tags: ["beginner", "hints-and-tips", "para-vs-por", "for-in-spanish", "prepositions", "1-minute-hack"],
   card: {
     title: "The quick-decision rule",
     lead: "Want to say \"for\"? When in doubt, para. Switch to por for just two things:",
