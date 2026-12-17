@@ -664,7 +664,7 @@ export const TIP_QUE: EsLesson = {
   goal: "What, than, that, and so: one short word, four everyday jobs. Learn to hear which one it's doing.",
   trains: "¿qué…? for what, que for than and that, ¡qué…! for so",
   minutes: 7,
-  tags: ["beginner", "hints-and-tips", "que", "high-frequency", "comparisons", "1-minute-hack"],
+  tags: ["beginner", "hints-and-tips", "que", "que-meanings", "what-than-that-so", "high-frequency", "comparisons", "1-minute-hack"],
   card: {
     title: "The 4 jobs of que",
     rows: [

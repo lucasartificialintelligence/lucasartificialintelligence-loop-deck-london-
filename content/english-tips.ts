@@ -708,12 +708,44 @@ export const ENH35 = T(35, "Commands in 30 seconds", "Cómo dar órdenes sencill
     g("s05", "La palabra tal cual, y please si quieres ser amable. " + CLOSE),
   ]);
 
-/** In the blueprint's order (1–35). */
-export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35];
+export const ENH36 = T(36, "Que in English: what, than, that, so", "Los 4 significados de «que / qué» en inglés", "En español, que hace cuatro trabajos. En inglés, cada uno tiene su palabra: what, than, that y so. No lo traduzcas todo por what o that.", 6,
+  { title: "Un que, cuatro palabras", lead: "En español suena igual; en inglés, cambia.", rows: [
+    { say: "What…?", means: "¿qué…? para preguntar", then: "What do you want? · What have you got?" },
+    { say: "than", means: "que, para comparar", then: "My team is better than your team" },
+    { say: "that (o nada)", means: "que, para unir dos frases", then: "I think I'm right · You know it's important" },
+    { say: "so / how", means: "¡qué…! para exagerar", then: "That's so big! · How expensive!" },
+  ], rules: [
+    "El error clásico: better that. Para comparar, siempre than: better than.",
+    "El that para unir se puede quitar, y en la calle casi siempre se quita: I think I'm right.",
+    "¡Qué día!, con una cosa: What a day! Lo tienes en el truco de ¡Qué…!",
+  ] },
+  [
+    g("s01", "Que hace cuatro trabajos en español. En inglés, cada uno tiene su palabra."),
+    g("s02", "Uno: para preguntar, what."),
+    P("p01", "¿Qué quieres?", ["What do you want", "What would you like"], ["weak-form"], 3, slip("What you want?", "Pregunta con do: What do you want?")),
+    P("p02", "¿Qué tienes?", ["What have you got", "What do you have", "What've you got"], ["weak-form"], 3),
+    g("s03", "Dos: para comparar, than. Nunca that."),
+    P("p03", "Mi equipo es mejor que tu equipo.", ["My team is better than your team", "My team is better than yours"], ["th", "schwa"], 5, slip("My team is better that your team.", "Para comparar: than. Better than.")),
+    g("s04", "Tres: para unir dos frases, that. O nada, que es lo más normal."),
+    P("p04", "Creo que tengo razón.", ["I think I'm right", "I think that I'm right"], ["th"], 3, slip("I think what I'm right.", "Para unir: that, o nada. I think I'm right.")),
+    P("p05", "Sabes que es importante.", ["You know it's important", "You know that it's important"], ["th"], 4, slip("You know what is important.", "Aquí no es what: You know it's important.")),
+    g("s05", "Cuatro: para exagerar, so o how."),
+    P("p06", "¡Qué grande!", ["That's so big", "So big", "How big", "It's so big"], ["stress"], 2, slip("What big!", "Sin cosa detrás: So big! o How big!")),
+    P("p07", "¡Qué caro!", ["That's so expensive", "So expensive", "How expensive", "It's so expensive"], ["stress"], 2, slip("What expensive!", "Sin cosa detrás: So expensive! o How expensive!")),
+    g("s06", "Ahora, ¿qué que es? Te digo la frase; tú, en inglés, con la palabra que toca."),
+    P("p08", "El café es mejor que el té.", ["Coffee is better than tea"], ["th"], 4, slip("Coffee is better that tea.", "Comparar: than.")),
+    P("p09", "¿Qué comes?", ["What are you eating", "What do you eat"], ["weak-form"], 3),
+    P("p10", "Creo que es caro.", ["I think it's expensive", "I think that it's expensive"], ["th"], 3),
+    P("p11", "¡Qué bueno!", ["That's so good", "So good", "How good"], ["stress"], 2),
+    g("s07", "What para preguntar, than para comparar, that o nada para unir, y so para exagerar. " + CLOSE),
+  ]);
+
+/** In the blueprint's order (1–36). */
+export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36];
 
 /** The 30, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall of cards). */
 export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: number[] }[] = [
-  { title: "Lo básico que lo cambia todo", tag: "Palabras clave", icon: "🔑", color: "#f59e0b", ids: [4, 5, 7, 13, 14, 19, 21, 25, 33, 34] },
+  { title: "Lo básico que lo cambia todo", tag: "Palabras clave", icon: "🔑", color: "#f59e0b", ids: [4, 5, 7, 13, 14, 19, 21, 25, 33, 34, 36] },
   { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29, 31, 32] },
   { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22, 35] },
   { title: "Sonidos y pronunciación", tag: "Pronunciación", icon: "👄", color: "#f472b6", ids: [2, 24, 28] },

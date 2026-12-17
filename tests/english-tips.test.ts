@@ -7,8 +7,8 @@ import { EXTRA_LESSONS } from "../lib/lessons-list";
 import type { PromptSegment } from "../lib/types";
 
 describe("trucos y consejos: the English mirror of the hints & tips", () => {
-  it("has all 35, in the blueprint's order, each a valid lesson with a card", () => {
-    expect(EN_TIPS.map((l) => l.id)).toEqual(Array.from({ length: 35 }, (_, i) => `enh${i + 1}`));
+  it("has all 36, in the blueprint's order, each a valid lesson with a card", () => {
+    expect(EN_TIPS.map((l) => l.id)).toEqual(Array.from({ length: 36 }, (_, i) => `enh${i + 1}`));
     for (const l of EN_TIPS) {
       const r = checkLesson(l);
       expect("error" in r ? r.error : "", l.id).toBe("");
@@ -106,6 +106,15 @@ describe("module 39: the thing (already hack 8; English completed)", () => {
     const ans = l.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
     for (const a of ["The big thing in the forest", "The black and white thing with milk", "The thing for eating", "The thing for drinking", "A tree", "A cow", "A fork", "A straw"]) expect(ans).toContain(a);
     expect(new Set(l.segments.map((s) => s.id)).size).toBe(l.segments.length);
+  });
+});
+
+describe("module 40: que is what, than, that or so in English", () => {
+  it("drills all seven of the spec's examples and a spot-the-meaning round", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh36")!;
+    const ans = l.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["What do you want", "What do you have", "My team is better than your team", "I think that I'm right", "You know that it's important", "That's so big", "That's so expensive", "Coffee is better than tea"]) expect(ans).toContain(a);
+    expect(JSON.stringify(l)).not.toMatch(/conjunción|pronombre|partícula/i);
   });
 });
 
