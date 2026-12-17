@@ -49,6 +49,20 @@ export default async function Home() {
             Ver el camino ↓
           </a>
         </div>
+        <ul className="homehero-proof">
+          <li>
+            <b>🎧 Manos libres</b>
+            <span>Con cascos, sin mirar la pantalla: en el bus, andando, cocinando.</span>
+          </li>
+          <li>
+            <b>🗣️ Cada respuesta la dices tú</b>
+            <span>En voz alta y de memoria. Nada de tocar la opción correcta para pasar.</span>
+          </li>
+          <li>
+            <b>🔁 Tus errores vuelven</b>
+            <span>Las frases que fallas salen otra vez, hasta que te salen bien.</span>
+          </li>
+        </ul>
         <div className="homehero-chips">
           <span>8 pasos</span>
           <span>{EN_TIPS.length} trucos</span>

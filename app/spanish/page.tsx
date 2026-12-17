@@ -36,6 +36,20 @@ export default function SpanishHome() {
           Speak Spanish. <span className="grad">Out loud.</span>
         </h1>
         <p>You hear it, you say it, your phone tells you how you did. Ten minutes a day, on the way to work.</p>
+        <ul className="homehero-proof">
+          <li>
+            <b>🎧 Hands-free</b>
+            <span>Earphones in, no need to look at the screen: on the bus, walking, cooking.</span>
+          </li>
+          <li>
+            <b>🗣️ You say every answer</b>
+            <span>Out loud, from memory. No tapping the right option to get through.</span>
+          </li>
+          <li>
+            <b>🔁 Your mistakes come back</b>
+            <span>The sentences you miss come round again until you get them right.</span>
+          </li>
+        </ul>
         <div className="homehero-chips">
           <span>8 steps</span>
           <span>{ES_TIPS.length} hacks</span>

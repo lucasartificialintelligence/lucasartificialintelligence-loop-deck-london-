@@ -185,3 +185,16 @@ describe("Build the sentence: word tiles (17 Dec)", () => {
   });
 });
 
+describe("what makes Loop Deck different, on the course homes (17 Dec)", () => {
+  it("says hands-free, you say every answer, and your mistakes come back, without naming any competitor", () => {
+    for (const f of ["app/page.tsx", "app/spanish/page.tsx"]) {
+      const s = readFileSync(f, "utf8");
+      expect(s, f).toContain('className="homehero-proof"');
+      expect(s, f).not.toMatch(/duolingo|babbel|busuu/i);
+      // Android needs the screen on while listening, so the promise is "no need to look", not "phone in your pocket".
+      const proof = s.slice(s.indexOf('className="homehero-proof"'), s.indexOf("</ul>", s.indexOf('className="homehero-proof"')));
+      expect(proof, f).not.toMatch(/bolsillo|pocket/i);
+    }
+  });
+});
+

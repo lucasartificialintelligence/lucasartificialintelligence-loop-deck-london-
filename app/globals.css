@@ -485,3 +485,10 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .wbuild-say p { flex-basis: 100%; margin: 4px 0 0; }
 .wbuild-foot { display: grid; gap: 8px; }
 @media (prefers-reduced-motion: reduce) { .wtile:hover { transform: none; } }
+
+/* What makes Loop Deck different, in three lines on the course homes (17 Dec, the owner's yes). */
+.homehero-proof { list-style: none; margin: 18px 0 4px; padding: 0; display: grid; gap: 10px; }
+.homehero-proof li { display: grid; gap: 2px; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); }
+.homehero-proof b { font-size: 16px; }
+.homehero-proof span { font-size: 14px; opacity: .88; }
+@media (min-width: 760px) { .homehero-proof { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
