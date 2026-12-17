@@ -9,6 +9,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${base}/` },
     { url: `${base}/practice` },
+    { url: `${base}/spanish` },
+    ...["es01", "es02", "es03"].map((id) => ({ url: `${base}/spanish/${id}` })),
     { url: `${base}/como-puntuamos` },
     { url: `${base}/privacidad` },
     ...PAISES.map((p) => ({ url: `${base}/para/${p}` })),

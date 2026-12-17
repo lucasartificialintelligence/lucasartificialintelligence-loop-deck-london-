@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { listLessons } from "@/lib/lessons";
 import Continue from "@/components/Continue";
+import DirectionSwitch from "@/components/DirectionSwitch";
 import { RESCUES } from "@/lib/lessons-list";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,7 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }) }} />
+      <DirectionSwitch current="es_to_en" follow />
       <h1>Habla inglés de Londres. Sin apuntes.</h1>
       <p className="note">Auriculares puestos, móvil en el bolsillo. Escuchas, piensas y respondes en voz alta. Tu respuesta se comprueba en tu móvil y te decimos una sola cosa para mejorar.</p>
       <Continue />

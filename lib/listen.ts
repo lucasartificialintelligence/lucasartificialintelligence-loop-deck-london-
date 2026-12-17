@@ -68,7 +68,8 @@ export function audioSession(kind: "play-and-record" | "playback"): void {
  * Open the mic for up to `ms`. It stops early after 1.2 s of silence once something has been said (unless `hold`), or
  * at once when `done` fires (the earphone "I'm ready" button).
  */
-export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: boolean; done?: AbortSignal; hold?: boolean }): Promise<Heard> {
+/** `lang`: the recogniser's language, en-GB unless the Spanish track asks for es-ES. */
+export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: boolean; done?: AbortSignal; hold?: boolean; lang?: string }): Promise<Heard> {
   const stream = await micStream();
   const c = audioCtx();
   const src = c.createMediaStreamSource(stream);
@@ -92,7 +93,7 @@ export async function listen(o: { ms: number; signal: AbortSignal; keepAudio?: b
   const R = ((window as unknown as { SpeechRecognition?: new () => Rec }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: new () => Rec }).webkitSpeechRecognition) as (new () => Rec) | undefined;
   const rec = R ? new R() : null;
   if (rec) {
-    rec.lang = "en-GB";
+    rec.lang = o.lang || "en-GB";
     rec.interimResults = false;
     rec.continuous = true;
     rec.maxAlternatives = 5;

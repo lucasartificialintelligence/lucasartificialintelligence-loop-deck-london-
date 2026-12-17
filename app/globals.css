@@ -102,3 +102,8 @@ body.embed main { padding-bottom: 16px; }
 .stamp strong { display: block; font-size: 13px; color: var(--acc); }
 .radar text { fill: var(--soft); font-size: 11px; }
 .continue .cue { margin: 10px 0 0; font-size: 15px; color: var(--ink); background: color-mix(in srgb, var(--acc) 14%, transparent); border-radius: 12px; padding: 10px 12px; }
+
+/* Which way you're learning: London English or Spanish */
+nav.direction { display: inline-flex; gap: 4px; background: color-mix(in srgb, var(--acc) 14%, transparent); border-radius: 999px; padding: 3px; margin: 0 0 14px; }
+nav.direction a { padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; text-decoration: none; color: var(--ink); }
+nav.direction a.on { background: var(--acc); color: #fff; }
