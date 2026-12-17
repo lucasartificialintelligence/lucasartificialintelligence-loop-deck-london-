@@ -153,7 +153,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     ctl.current = c;
     setRunning(true);
     setDone(false);
-    const wake = keepAwake();
+    const wake = keepAwake(() => stop());
     setRows([]);
     mRef.current = {};
     bestRef.current = {};

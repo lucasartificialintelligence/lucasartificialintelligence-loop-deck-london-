@@ -232,7 +232,7 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
     const s = c.signal;
     setRunning(true);
     setDone(false);
-    const wake = keepAwake();
+    const wake = keepAwake(() => stop());
     setBest({});
     setLog({});
     setWords({});

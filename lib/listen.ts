@@ -9,7 +9,7 @@ import { audioCtx, emitMic } from "./audio";
 import { pitchOf } from "./pitch";
 
 type Alt = { transcript: string; confidence?: number };
-type Rec = { lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<Alt>> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error?: string }) => void) | null };
+type Rec = { onspeechstart?: (() => void) | null; lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<Alt>> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error?: string }) => void) | null };
 
 export const canRecognise = () => typeof window !== "undefined" && !!((window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition);
 
@@ -26,6 +26,8 @@ export type Heard = {
   startedAt: number;
   /** How many of those frames had a voice in them: almost none means the learner said nothing. */
   voiced: number;
+  /** Android only: how long the speech itself lasted (from the recogniser's speech start to its result), in ms. */
+  speechMs?: number;
   /** When the voice first came in, in ms after the window opened (null: never). */
   firstVoiceMs: number | null;
   /** How often the signal crosses zero in each frame (0–1), beside `levels`: hissy sounds (s, sh, f) are high, vowels low. */
@@ -87,7 +89,10 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
   let confidence: number | null = null;
   let recError: string | null = null;
   let first: number | null = null;
+  let spokeAt: number | null = null;
+  let doneAt: number | null = null;
   let stop = false;
+  let rounds = 0;
   let live: Rec | null = null;
   const end = () => {
     stop = true;
@@ -104,6 +109,14 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
   const pulse = setInterval(() => emitMic(0.04 + Math.random() * 0.03), 120);
   try {
     while (!stop && !text && performance.now() - started < o.ms) {
+      // Hidden (the learner left the app): the mic can't hear, and every restart beeps. Stop.
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+        recError = recError || "hidden";
+        break;
+      }
+      // A breath between restarts, and no more than six, so a phone that ends at once can't beep in a loop.
+      if (rounds++ > 0) await new Promise((r) => setTimeout(r, 250));
+      if (rounds > 6 || stop) break;
       const rec = new R();
       live = rec;
       rec.lang = o.lang || "en-GB";
@@ -111,6 +124,9 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
       // Android's continuous mode repeats and drops words; one utterance at a time is reliable.
       rec.continuous = false;
       rec.maxAlternatives = 5;
+      rec.onspeechstart = () => {
+        if (spokeAt === null) spokeAt = performance.now();
+      };
       await new Promise<void>((res) => {
         const safety = setTimeout(res, Math.max(1500, o.ms - (performance.now() - started)) + 4000);
         rec.onresult = (e) => {
@@ -118,12 +134,13 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
           text = results.map((r) => r[0]!.transcript).join(" ").trim();
           confidence = results.length ? (results[results.length - 1]![0]!.confidence ?? null) : null;
           alts = [0, 1, 2, 3, 4].map((k) => results.map((r) => (r[Math.min(k, r.length - 1)] ?? r[0]!).transcript).join(" ")).filter((x, i, xs) => x.trim() && xs.indexOf(x) === i);
-          if (first === null && text) first = performance.now() - started;
+          if (text) doneAt = performance.now();
+          if (first === null && text) first = (spokeAt ?? performance.now()) - started;
         };
         rec.onerror = (e) => {
           recError = e?.error || "error";
           // Mic refused or missing: no point restarting.
-          if (recError === "not-allowed" || recError === "service-not-allowed" || recError === "audio-capture") stop = true;
+          if (recError === "not-allowed" || recError === "service-not-allowed" || recError === "audio-capture" || recError === "aborted" || recError === "network") stop = true;
         };
         rec.onend = () => {
           clearTimeout(safety);
@@ -155,6 +172,7 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
     pitch: [],
     levels: [],
     startedAt: started,
+    ...(spokeAt !== null && doneAt !== null ? { speechMs: Math.max(300, doneAt - spokeAt) } : n ? { speechMs: n * 380 } : {}),
     // No meter here: count words as voice, so "said nothing" still means nothing was said.
     voiced: n ? Math.max(12, n * 10) : 0,
     firstVoiceMs: first,

@@ -258,7 +258,16 @@ export const normA = (s: string) =>
 /** Did any of the recogniser's readings say this letter? A reading that is just the letter's name, or ends in it. */
 export function heardLetter(letter: Letter, readings: string[]): boolean {
   const ok = letter.heard.map(normA);
-  return readings.map(normA).some((r) => !!r && ok.some((v) => r === v || r.endsWith(` ${v}`) || r === `${v} ${v}`));
+  return readings.map(normA).some((r) => {
+    if (!r) return false;
+    if (ok.some((v) => r === v || r.endsWith(` ${v}`))) return true;
+    // Said more than once ("mesa mesa mesa"), or with a word around it ("mesa por favor"): a multi-word target
+    // ("los amigos") must appear whole; a one-word target counts when it is one of up to four words heard.
+    const ws = r.split(" ");
+    if (ws.length > 4) return false;
+    // Also a word the phone split in two ("me sa" for "mesa").
+    return ok.some((v) => r.replace(/ /g, "") === v.replace(/ /g, "") || (v.includes(" ") ? ` ${r} `.includes(` ${v} `) : ws.includes(v)));
+  });
 }
 
 /** Did any reading say this word? */
@@ -295,6 +304,8 @@ export function letterScore(letter: Letter, readings: string[], confidence: numb
   const other = letter.other;
   if (other && rs.some((r) => other.heard.map(normA).some((o) => r === o || r.endsWith(` ${o}`)))) return { score: 40, heard: raw[0]!, note: other.note };
   const names = letter.heard.map(normA);
-  const near = Math.min(...rs.flatMap((r) => names.map((n) => lev(r, n) / Math.max(r.length, n.length, 1))));
+  // The closest of the whole reading, its words, and the reading run together ("me sa" for "mesa").
+  const pieces = (r: string) => [r, r.replace(/ /g, ""), ...r.split(" ")].filter(Boolean);
+  const near = Math.min(...rs.flatMap((r) => pieces(r).flatMap((p) => names.map((n) => lev(p, n) / Math.max(p.length, n.length, 1)))));
   return { score: Math.max(10, Math.round(45 * (1 - near))), heard: raw[0]! };
 }

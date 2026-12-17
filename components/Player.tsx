@@ -78,7 +78,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   const [offline, setOffline] = useState<"" | "saving" | "saved" | "failed">("");
   const [starred, setStarred] = useState(false);
   // The screen stays on while the lesson plays (a locked screen stops the mic on Android).
-  useEffect(() => (status === "playing" ? keepAwake() : undefined), [status]);
+  useEffect(() => (status === "playing" ? keepAwake(() => pause()) : undefined), [status]);
   const [android, setAndroid] = useState(false);
   useEffect(() => setAndroid(/Android/i.test(navigator.userAgent)), []);
   const statusRef = useRef(status);
@@ -256,7 +256,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         // for the recogniser's first guess.
         const readings = h.alts.length ? h.alts : [said];
         const scored = readings
-          .map((t) => scoreAttempt({ lessonId: lesson.id, prompt: asPrompt, heard: t, ms: take.voicedMs || h.ms, pauses: take.pauses, rhythm, speed: s.speed }))
+          .map((t) => scoreAttempt({ lessonId: lesson.id, prompt: asPrompt, heard: t, ms: take.voicedMs || h.speechMs || h.ms, pauses: take.pauses, rhythm, speed: s.speed }))
           .sort((x, y) => y.scores.overall - x.scores.overall)[0]!;
         // What the sound itself shows (espeak, a dropped -s), which the transcript may have tidied away.
         const heardFlags = acousticFlags({ target: scored.target, heard: said, levels: h.levels, zcr: h.zcr }).filter((f) => !scored.flags.some((x) => x.tag === f.tag));

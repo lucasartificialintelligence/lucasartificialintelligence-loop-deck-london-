@@ -55,4 +55,47 @@ describe("listening on Android phones (17 Dec: 'it keeps saying I don't understa
     for (const f of ["components/Player.tsx", "components/AlphabetPlayer.tsx", "components/SpanishPlayer.tsx"]) expect(readFileSync(f, "utf8"), f).toContain("keepAwake(");
     expect(readFileSync("components/Player.tsx", "utf8")).toContain('android ? "Escuchando · deja la pantalla encendida"');
   });
+
+  it("doesn't beep in a loop: a recogniser that keeps ending at once is restarted at most six times", async () => {
+    const starts = fakeAndroid([{ error: "no-speech" }]);
+    const { listen } = await import("../lib/listen");
+    const h = await listen({ ms: 60000, signal: new AbortController().signal });
+    expect(h.text).toBe("");
+    expect(starts.length).toBeLessThanOrEqual(6);
+  });
+
+  it("doesn't start the mic at all when the learner has left the app", async () => {
+    const starts = fakeAndroid([{ text: "hola" }]);
+    Object.defineProperty(globalThis, "document", { value: { visibilityState: "hidden" }, configurable: true });
+    const { listen } = await import("../lib/listen");
+    const h = await listen({ ms: 3000, signal: new AbortController().signal });
+    expect(starts.length).toBe(0);
+    expect(h.error).toBe("hidden");
+    delete (globalThis as Record<string, unknown>).document;
+  });
+
+  it("stops the lesson when you leave the app on Android (17 Dec: 'it keeps on beeping')", () => {
+    expect(readFileSync("components/Player.tsx", "utf8")).toContain("keepAwake(() => pause())");
+    for (const f of ["components/AlphabetPlayer.tsx", "components/SpanishPlayer.tsx"]) expect(readFileSync(f, "utf8"), f).toContain("keepAwake(() => stop())");
+    expect(readFileSync("lib/awake.ts", "utf8")).toMatch(/else if \(onLeave && \/Android\/i/);
+  });
+});
+
+describe("fairer scoring for sounds and letters (17 Dec: 'I'm an English speaker and I'm getting 10%')", () => {
+  it("counts a word said twice or inside a short phrase, and scores near misses by the closest word", async () => {
+    const { SOUNDS } = await import("../lib/sounds");
+    const { letterScore } = await import("../lib/alphabet");
+    const all = SOUNDS.es.flatMap((g) => g.letters);
+    const mesa = all.find((l) => l.ch === "mesa")!;
+    const amigos = all.find((l) => l.ch === "los amigos")!;
+    expect(letterScore(mesa, ["mesa mesa mesa"], 0.8).score).toBeGreaterThanOrEqual(70);
+    expect(letterScore(mesa, ["la mesa"], 0.8).score).toBeGreaterThanOrEqual(70);
+    expect(letterScore(mesa, ["me sa"], 0.8).score).toBeGreaterThanOrEqual(70);
+    expect(letterScore(amigos, ["los amigos"], 0.8).score).toBeGreaterThanOrEqual(70);
+    expect(letterScore(amigos, ["amigos"], 0.8).score).toBeLessThan(70);
+    // A near miss inside a phrase is "nearly", not the 10% floor.
+    expect(letterScore(mesa, ["it was messa I think so"], 0.8).score).toBeGreaterThanOrEqual(30);
+    // Something unrelated still scores low.
+    expect(letterScore(mesa, ["television"], 0.8).score).toBeLessThan(30);
+  });
 });
