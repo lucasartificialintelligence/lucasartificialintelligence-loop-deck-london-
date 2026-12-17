@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_CRASH, TIP_PAIRS5, TIP_IT, TIP_OPINION, TIP_AL, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
+import { ES_TIPS, TIP_FIVE2, TIP_CRASH, TIP_PAIRS5, TIP_IT, TIP_OPINION, TIP_AL, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -591,7 +591,7 @@ describe("hints & tips: a year of Spanish in 90 seconds", () => {
   const all = TIP_CRASH.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes after the 5 pairs, with the 5-rule card pointing back to each full hack", () => {
-    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh22"]);
+    expect(ES_TIPS.map((l) => l.id)[21]).toBe("esh22");
     expect(TIP_CRASH.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "commands", "es-esta", "questions", "lo-la", "90-second-hack"]));
     expect(TIP_CRASH.card?.rows).toHaveLength(5);
     expect(TIP_CRASH.card!.rules!.join(" ")).toContain("COM-pra-lo");
@@ -617,5 +617,34 @@ describe("hints & tips: a year of Spanish in 90 seconds", () => {
 describe("tip cards", () => {
   it("never number their own rows (the list numbers them already)", () => {
     for (const l of ES_TIPS) for (const c of [l.card, l.card2]) for (const r of c?.rows ?? []) expect(`${r.say} ${r.means}`, l.id).not.toMatch(/(^|\s)\d\.\s/);
+  });
+});
+
+describe("hints & tips: 5 more rules (words running together, and I will)", () => {
+  const q = (id: string) => TIP_FIVE2.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_FIVE2.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes after the crash course, with both new rules first and an honest note", () => {
+    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh23"]);
+    expect(TIP_FIVE2.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "connected-speech", "future-will-hack", "would-hack", "que-tan", "hace", "al", "1-minute-hack"]));
+    expect(TIP_FIVE2.card?.rows.map((r) => r.means.split(":")[0])).toEqual(["new", "new", "refresher", "refresher", "refresher"]);
+    const rules = TIP_FIVE2.card!.rules!.join(" ");
+    for (const w of ["silent", "Latin America", "checks your words", "tendré"]) expect(rules).toContain(w);
+  });
+
+  it("plays dondestá and mijo slow then fast, and drills caminaré vs caminaría", () => {
+    const says = TIP_FIVE2.segments.filter((s) => s.kind === "say" && s.lang === "es") as { text: string; rate?: number }[];
+    expect(says.some((s) => s.text === "¿Dónde está?" && s.rate === 0.8)).toBe(true);
+    expect(says.some((s) => s.text === "¿Dónde está?" && s.rate === 1.15)).toBe(true);
+    expect(says.some((s) => s.text === "Mi hijo." && s.rate === 1.15)).toBe(true);
+    for (const a of ["¿Dónde está?", "Mi hijo", "Caminaré", "Caminaría", "¿Qué tan grande es?", "Hace tres semanas", "Fui al parque"]) expect(all).toContain(a);
+  });
+
+  it("names will / would swaps, and stays jargon-free", () => {
+    expect(gradeEs(q("p04"), ["caminaría"]).traps.map((t) => t.tag)).toContain("would");
+    expect(gradeEs(q("p05"), ["caminaré"]).traps.map((t) => t.tag)).toContain("would");
+    expect(gradeEs(q("p04"), ["caminaré"]).score).toBeGreaterThanOrEqual(85);
+    const text = JSON.stringify({ ...TIP_FIVE2, tags: [] }).toLowerCase();
+    for (const w of ["synalepha", "conditional", "future tense", "inflection"]) expect(text).not.toContain(w);
   });
 });

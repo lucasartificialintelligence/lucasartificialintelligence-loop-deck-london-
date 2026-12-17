@@ -1324,4 +1324,61 @@ export const TIP_CRASH: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH];
+/** Five more rules: two new (words running together, and -é for "I will"), three refreshers (qué tan, hace, al). */
+const fast = (id: string, text: string): EsSegment => ({ id, kind: "say", lang: "es", text, rate: 1.15 });
+const slow = (id: string, text: string): EsSegment => ({ id, kind: "say", lang: "es", text, rate: 0.8 });
+export const TIP_FIVE2: EsLesson = {
+  id: "esh23",
+  module: 0,
+  title: "5 more Spanish rules your teacher hasn't taught you (words running together, and \"I will\")",
+  goal: "Why natives sound so fast (dondestá, mijo), and caminaré for I will next to caminaría for I would. Plus qué tan, hace and al again.",
+  trains: "words running together, the whole word + -é for I will, -ía for I would, ¿qué tan…?, hace + time, al",
+  minutes: 8,
+  tags: ["beginner", "hints-and-tips", "connected-speech", "future-will-hack", "would-hack", "que-tan", "hace", "al", "1-minute-hack"],
+  card: {
+    title: "5 more rules",
+    rows: [
+      { say: "dondestá · mijo", means: "new: when one word ends how the next begins, they run together", then: "¿dónde está? → dondestá · mi hijo → mijo" },
+      { say: "caminaré · caminaría", means: "new: I will is the whole word + -é; I would is + -ía", then: "caminar → caminaré, caminaría" },
+      { say: "¿qué tan…?", means: "refresher: how + big, expensive", then: "¿qué tan grande es? · in Spain: ¿cómo de grande es?" },
+      { say: "hace + time", means: "refresher: ago", then: "hace tres semanas" },
+      { say: "a + el = al", means: "refresher: never a el", then: "fui al parque" },
+    ],
+    rules: [
+      "Mi hijo becomes mijo because the h is silent: the i of mi meets the i of hijo. You'll hear mijo mostly in Latin America, but words run together like this everywhere.",
+      "Honest note: the phone writes dondestá as ¿dónde está?, so it checks your words, not the run-together sound. Copy the fast version: that's what you'll hear on the street.",
+      "Will and would both keep the whole word: caminaré, caminaría. A few everyday ones break it (tendré, haré, podré).",
+    ],
+  },
+  segments: [
+    g("s01", "Five more rules your teacher hasn't taught you. Two are new: why native speakers sound so fast, and how to say I will. Three are quick refreshers."),
+
+    g("s02", "New rule: words running together. When one word ends with the sound the next one starts with, they melt into one. Listen: slow, then fast."),
+    slow("s03", "¿Dónde está?"),
+    fast("s04", "¿Dónde está?"),
+    g("s05", "Dondestá. Say it fast, like one word."),
+    { id: "p01", kind: "prompt", cue: "Where is it? Fast, like one word: dondestá.", answers: ["¿Dónde está?"], think: 2 },
+    g("s06", "Now mi hijo, my son. The h is silent, so the two i sounds meet: mijo."),
+    slow("s07", "Mi hijo."),
+    fast("s08", "Mi hijo."),
+    { id: "p02", kind: "prompt", cue: "My son. Run it together: mijo.", answers: ["Mi hijo"], think: 2 },
+    fast("s09", "¿Dónde está mi hijo?"),
+    { id: "p03", kind: "prompt", cue: "Where's my son? All of it, fast.", answers: ["¿Dónde está mi hijo?"], think: 3 },
+
+    g("s10", "New rule: I will. Like I would, there's no separate word. Keep the whole doing word and glue on -é. Caminar: caminaré, I will walk. And caminaría, I would walk."),
+    es("s11", "Caminaré. Caminaría."),
+    { id: "p04", kind: "prompt", cue: "I will walk.", answers: ["Caminaré"], think: 3, watch: [{ said: "caminaria", tag: "would", fix: "I will is -é: caminaré. Caminaría is I would." }] },
+    { id: "p05", kind: "prompt", cue: "I would walk.", answers: ["Caminaría"], think: 3, watch: [{ said: "caminare", tag: "would", fix: "I would is -ía: caminaría. Caminaré is I will." }] },
+    { id: "p06", kind: "prompt", cue: "I will eat. From comer.", answers: ["Comeré"], think: 3, watch: [{ said: "comeria", tag: "would", fix: "I will is -é: comeré." }] },
+    { id: "p07", kind: "prompt", cue: "I will speak Spanish. From hablar.", answers: ["Hablaré español"], think: 3 },
+    { id: "p08", kind: "prompt", cue: "I would live in Spain. From vivir.", answers: ["Viviría en España"], think: 4, watch: [{ said: "vivire en", tag: "would", fix: "I would is -ía: viviría." }] },
+
+    g("s12", "Quick refreshers. How big is it?"),
+    { id: "p09", kind: "prompt", cue: "How big is it?", answers: ["¿Qué tan grande es?", "¿Cómo de grande es?"], think: 3, watch: [{ said: "como es grande", tag: "how", fix: "¿Qué tan grande es?, or in Spain ¿cómo de grande es?" }] },
+    { id: "p10", kind: "prompt", cue: "Three weeks ago.", answers: ["Hace tres semanas"], think: 3, watch: [{ said: "tres semanas hace", tag: "hace", fix: "Hace goes first: hace tres semanas." }] },
+    { id: "p11", kind: "prompt", cue: "I went to the park.", answers: ["Fui al parque"], think: 3, watch: [{ said: "a el parque", tag: "al", fix: "A + el melts: fui al parque." }] },
+    g("s13", "Five rules: words run together, -é for will, -ía for would, qué tan, hace, and al. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2];
