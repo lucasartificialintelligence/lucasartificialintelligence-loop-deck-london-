@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EXTENSIONS, ROLEPLAYS, rolePlay } from "@/content/roleplays";
-import { EN_TIPS } from "@/content/english-tips";
-import { ES_TIPS } from "@/content/spanish-tips";
+import { cueFor } from "@/lib/roleplay";
 import LessonHero from "@/components/LessonHero";
 import RolePlay from "@/components/RolePlay";
 
@@ -19,9 +18,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function RolePlayPage({ params }: { params: Promise<{ id: string }> }) {
   const found = rolePlay((await params).id);
   if (!found) notFound();
-  // A hack's scene: its toolkit is the hack's own formula card, and "back" goes to the hack.
-  const hackLesson = found.hack ? (found.lang === "en" ? EN_TIPS : ES_TIPS).find((l) => l.id === found.hack) : undefined;
-  const r = hackLesson?.card ? { ...found, toolkit: hackLesson.card.rows.slice(0, 4).map((x) => ({ say: x.say, means: x.means })) } : found;
+  // A hack's scene: its toolkit is one real phrase per turn with what it's for (17 Dec: formula chips such as
+  // "-ar → -a" didn't tell anyone what to say), and "back" goes to the hack.
+  const r = found.hack ? { ...found, toolkit: found.turns.map((t) => ({ say: cueFor(t).examples[0]!, means: cueFor(t).goal })) } : found;
   const es = r.ui === "es";
   const backTo = r.hack ? { href: r.lang === "en" ? `/lesson/${r.hack}` : `/spanish/${r.hack}`, label: es ? "Volver al truco" : "Back to the hack" } : es ? { href: "/", label: "Inicio" } : { href: "/spanish", label: "Spanish" };
   return (
