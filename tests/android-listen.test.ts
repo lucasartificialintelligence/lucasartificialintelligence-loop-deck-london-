@@ -110,3 +110,35 @@ describe("fairer scoring for sounds and letters (17 Dec: 'I'm an English speaker
     expect(micReason("weird-thing", "en")).toContain("weird-thing");
   });
 });
+
+describe("the microphone on customers' phones (17 Dec: 'it is imperative that it is fixed')", () => {
+  it("tries again when the phone briefly takes the mic back, instead of giving up", async () => {
+    const starts = fakeAndroid([{ error: "aborted" }, { text: "hola buenos días" }]);
+    const { listen } = await import("../lib/listen");
+    const h = await listen({ ms: 5000, signal: new AbortController().signal, lang: "es-ES" });
+    expect(h.text).toBe("hola buenos días");
+    expect(starts.length).toBe(2);
+  });
+
+  it("quietens the app's own audio while listening, and brings it back", () => {
+    const s = readFileSync("lib/listen.ts", "utf8");
+    expect(s).toContain("const restore = await quietForMic();");
+    expect(s).toMatch(/finally \{[\s\S]*restore\(\);/);
+    expect(s).toContain("c!.suspend()");
+    expect(readFileSync("components/Player.tsx", "utf8")).toContain("trackMedia(silence.current)");
+  });
+
+  it("switches a phone to words-only listening after two voice-but-no-words answers", () => {
+    const s = readFileSync("lib/listen.ts", "utf8");
+    expect(s).toMatch(/if \(n >= 2\) s\.setItem\(WORDS_ONLY, "1"\)/);
+    expect(s).toContain('store()?.getItem(WORDS_ONLY) === "1"');
+  });
+
+  it("explains the lesson and offers a mic test before every player starts", () => {
+    for (const f of ["components/Player.tsx", "components/SpanishPlayer.tsx", "components/AlphabetPlayer.tsx"]) expect(readFileSync(f, "utf8"), f).toContain("<MicCheck ");
+    const m = readFileSync("components/MicCheck.tsx", "utf8");
+    expect(m).toContain("micReason(state.reason, ui)");
+    expect(m).not.toMatch(/no se envía a ningún sitio|nothing is sent/i);
+  });
+});
+

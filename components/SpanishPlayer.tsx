@@ -18,6 +18,7 @@ import Pips from "./Pips";
 import VoicePicker from "./VoicePicker";
 import { noteTrouble } from "@/lib/trouble";
 import { keepAwake } from "@/lib/awake";
+import MicCheck from "./MicCheck";
 
 const KEY = "loopdeck.es.attempts";
 type Row = { id: string; cue: string; result: EsResult | null; self?: number };
@@ -200,6 +201,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
   const lockedN = rows.filter((r) => mastery[r.id] && locked(mastery[r.id]!)).length;
   return (
     <div lang="en">
+      {!running && !rows.length && <MicCheck ui="en" lang="es-ES" />}
       <div className="row" style={{ alignItems: "center", gap: 12 }}>
         {running ? (
           <button className="btn" onClick={stop}>

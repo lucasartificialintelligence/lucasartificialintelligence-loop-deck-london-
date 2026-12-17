@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Attempt, DecodeSegment, Lesson, PairSegment, PeelSegment, PromptSegment, RhythmSegment, Segment, ShadowSegment, StreetSegment, SubtextSegment, Tag, Voice } from "@/lib/types";
 import { beat, chime, ding, duckBed, envelopeOfUrl, onInterrupt, onMic, playStem, setBed, setVolumes, sfx, speak, wait } from "@/lib/audio";
 import { browserKind, listenNote, micHelp, type BrowserKind } from "@/lib/browser";
-import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
+import { audioSession, canRecognise, listen, releaseMic, trackMedia } from "@/lib/listen";
 import { isSavedOffline, prefetch, saveForOffline } from "@/lib/offline";
 import { send } from "@/lib/outbox";
 import InstallPrompt from "./InstallPrompt";
@@ -24,6 +24,7 @@ import { PLACEMENT_ID, checkpoint, placement } from "@/lib/placement";
 import { history, isPeriodic } from "@/lib/periodic";
 import { dueNow, review } from "@/lib/recall";
 import { keepAwake } from "@/lib/awake";
+import MicCheck from "./MicCheck";
 import { DEFAULTS, PAUSE_X, deviceId, getCapsule, loadAttempts, loadSettings, putCapsule, saveAttempt, saveSettings, type Settings } from "@/lib/store";
 import dynamic from "next/dynamic";
 import { tierOf } from "@/lib/drill";
@@ -751,6 +752,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
     if (s.autoListen) audioSession("play-and-record");
     if (!silence.current) {
       silence.current = new Audio(SILENCE);
+      trackMedia(silence.current);
       silence.current.loop = true;
     }
     void silence.current.play().catch(() => {});
@@ -1028,6 +1030,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
             }}
           />
         )}
+        {status === "idle" && <MicCheck ui="es" lang="en-GB" />}
         <button
           className={`big ${status === "playing" ? "on" : ""}`}
           // While it listens, a ring that breathes with your voice: a glance tells you the mic is on.

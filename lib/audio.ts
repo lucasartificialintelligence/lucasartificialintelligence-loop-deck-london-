@@ -19,11 +19,21 @@ export function setVolumes(v: { voice?: number; fx?: number; haptics?: boolean }
   Object.assign(vol, v);
 }
 
+/** Told about every audio element the app makes, so the mic can quieten them while it listens. */
+const mediaMade = new Set<(m: HTMLMediaElement) => void>();
+export function onMediaMade(f: (m: HTMLMediaElement) => void): void {
+  mediaMade.add(f);
+}
+
 /** Told when iOS interrupts the audio (a call, Siri) and when it comes back. */
 const interruptListeners = new Set<(on: boolean) => void>();
 export function onInterrupt(f: (on: boolean) => void): () => void {
   interruptListeners.add(f);
   return () => interruptListeners.delete(f);
+}
+/** The audio engine if it exists, without starting one (the mic quietens it while it listens). */
+export function currentCtx(): AudioContext | null {
+  return ctx;
 }
 export function audioCtx(): AudioContext {
   if (!ctx) {
@@ -160,6 +170,7 @@ export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flav
 export function playStem(url: string, o: { rate: number; signal: AbortSignal; who?: Voice }): Promise<void> {
   return new Promise((res, rej) => {
     const a = new Audio(url);
+    mediaMade.forEach((f) => f(a));
     a.playbackRate = o.rate;
     a.preservesPitch = true;
     a.volume = vol.voice;

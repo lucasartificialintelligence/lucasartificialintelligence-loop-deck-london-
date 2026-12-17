@@ -5,7 +5,7 @@
  * when the window closes, only the numbers and the recognised text are kept. A browser without speech recognition
  * (Firefox) still gets pace and rhythm, and is told the words can't be checked there.
  */
-import { audioCtx, emitMic } from "./audio";
+import { audioCtx, currentCtx, emitMic, onMediaMade } from "./audio";
 import { pitchOf } from "./pitch";
 
 type Alt = { transcript: string; confidence?: number };
@@ -76,13 +76,72 @@ export function audioSession(kind: "play-and-record" | "playback"): void {
  * nothing. So on Android the recogniser gets the mic to itself: no loudness meter, no recording, no rhythm reading,
  * just the words, which is what scoring needs. iPhone and computers keep everything as before.
  */
-export const speechOnly = (): boolean => typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent || "") && canRecognise();
+const WORDS_ONLY = "loopdeck.wordsOnly";
+const MISSES = "loopdeck.wordsMisses";
+const store = (): Storage | null => {
+  try {
+    return typeof localStorage !== "undefined" ? localStorage : null;
+  } catch {
+    return null;
+  }
+};
+export const speechOnly = (): boolean =>
+  typeof navigator !== "undefined" && canRecognise() && (/Android/i.test(navigator.userAgent || "") || store()?.getItem(WORDS_ONLY) === "1");
+/**
+ * Self-healing (the owner, 17 Dec: "the microphone is not picking up the sound of customers… it is imperative").
+ * On any phone, if the meter hears a voice but the recogniser returns no words twice in a row, this phone switches to
+ * words-only listening for good (the recogniser alone, as on Android). Words found resets the count.
+ */
+function noteWordsResult(voice: boolean, words: boolean): void {
+  const s = store();
+  if (!s) return;
+  if (words) return void s.removeItem(MISSES);
+  if (!voice) return;
+  const n = Number(s.getItem(MISSES) || "0") + 1;
+  s.setItem(MISSES, String(n));
+  if (n >= 2) s.setItem(WORDS_ONLY, "1");
+}
+
+/**
+ * Everything the app plays goes quiet while the recogniser listens, and comes back after. On Android the recogniser
+ * needs the audio to itself: our looping silence track (for the lock screen), the café bed and the chime's audio
+ * engine all hold the phone's audio, and with them running it often hears nothing. A short wait first lets the
+ * "your turn" chime finish.
+ */
+async function quietForMic(): Promise<() => void> {
+  if (typeof document === "undefined" || typeof document.querySelectorAll !== "function") return () => {};
+  await new Promise((r) => setTimeout(r, 300));
+  const paused: HTMLMediaElement[] = [];
+  document.querySelectorAll("audio, video").forEach((el) => {
+    const m = el as HTMLMediaElement;
+    if (!m.paused) {
+      m.pause();
+      paused.push(m);
+    }
+  });
+  // The app's own audio elements, made with new Audio() and never added to the page.
+  for (const m of liveMedia) if (!m.paused) (m.pause(), paused.push(m));
+  const c = currentCtx();
+  const wasRunning = c?.state === "running";
+  if (wasRunning) await c!.suspend().catch(() => {});
+  return () => {
+    if (wasRunning) void c!.resume().catch(() => {});
+    paused.forEach((m) => void m.play().catch(() => {}));
+  };
+}
+/** Audio elements the app made with new Audio(), so the mic can quieten them (see trackMedia in the players). */
+const liveMedia = new Set<HTMLMediaElement>();
+export function trackMedia(m: HTMLMediaElement): void {
+  liveMedia.add(m);
+}
+onMediaMade(trackMedia);
 
 type Opts = { ms: number; signal: AbortSignal; keepAudio?: boolean; done?: AbortSignal; hold?: boolean; lang?: string };
 
 /** The recogniser alone, for the whole window: restarted if Android ends it early on silence (thinking time). */
 async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
   releaseMic();
+  const restore = await quietForMic();
   const started = performance.now();
   let text = "";
   let alts: string[] = [];
@@ -141,7 +200,8 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
         rec.onerror = (e) => {
           recError = e?.error || "error";
           // Mic refused or missing: no point restarting.
-          if (recError === "not-allowed" || recError === "service-not-allowed" || recError === "audio-capture" || recError === "aborted" || recError === "network") stop = true;
+          // A brief "aborted" (the phone took the mic back for a moment) is tried again; these can't be.
+          if (recError === "not-allowed" || recError === "service-not-allowed" || recError === "audio-capture" || recError === "network") stop = true;
         };
         rec.onend = () => {
           clearTimeout(safety);
@@ -166,6 +226,7 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
     clearTimeout(timer);
     clearInterval(pulse);
     emitMic(0);
+    restore();
   }
   const n = text ? text.split(/\s+/).length : 0;
   return {
@@ -278,6 +339,7 @@ export async function listen(o: Opts): Promise<Heard> {
   // Recognition results arrive just after stop.
   await new Promise((r) => setTimeout(r, 450));
   src.disconnect();
+  if (rec && !o.signal.aborted) noteWordsResult(spoke > 10, !!text.trim());
   const samples = new Float32Array(levels.length * 4);
   // Expand the levels into a small signal envelopeOf can read at 200 "samples" a second.
   levels.forEach((v, i) => samples.fill(v, i * 4, i * 4 + 4));

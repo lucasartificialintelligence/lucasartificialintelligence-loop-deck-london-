@@ -17,6 +17,7 @@ import Pips from "./Pips";
 import VoicePicker from "./VoicePicker";
 import { noteTrouble } from "@/lib/trouble";
 import { keepAwake } from "@/lib/awake";
+import MicCheck from "./MicCheck";
 
 const T = {
   es: { start: "Empezar", stop: "Parar", again: "Otra vez", say: "Ahora tú: dila en voz alta.", listening: "🎙️ Te escucho…", next: "Siguiente letra →", retry: "Probar otra vez", hear: "🔊 Oírla otra vez", spell: "Ahora escucha estas letras y di la palabra.", word: "¿Qué palabra es?", done: "Sesión terminada", avg: "de media", nextSession: "Siguiente sesión →", speed: "Velocidad de la voz", auto: "Seguir solo, sin pulsar", heard: "Oímos", nothing: "No te oímos. Acércate al micrófono y prueba otra vez.", meter: "Pronunciación (estimación del móvil)", self: "¿Cómo te ha salido?", good: "Bien", bad: "Otra vez", great: "Claro.", close: "Casi.", far: "Todavía no.", heardP: "Oímos", clean: "Bien hecho:", nearly: "Casi:", tryThis: "Prueba así:", details: "Detalles de la sesión", voice: "Voz", guideVoice: "Voz del guía", voiceAuto: "Automática", clear: "Claro", nearlyL: "Casi", notyet: "Todavía no", intro: (n: number) => `Sesión ${n}. Vamos despacio, una letra cada vez. Escucha, y luego tú.`, table: ["Letra", "Mejor", "Intentos", "Lo que oímos"], examples: "Unas palabras con ella. Escucha:", letterAgain: "Y otra vez la letra:", guided: "Escucha y repite", recall: "De memoria", pause: "Pausa", resume: "Seguir", teach: "Explícame cada letra nueva", tipB: "💡 Consejo", whyB: "¿Por qué importa?", exB: "+ Ejemplos", sylB: "🐢 Por sílabas", againB: "🔊 Otra vez", wrap: "Dos de memoria, para terminar.", lockedL: "Fijadas", keep: "Para repasar", intro2: "Cascos puestos. La oyes una vez y la dices tú." },
@@ -351,6 +352,7 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
   const lockedN = g.letters.filter((l) => mastery[l.ch] && locked(mastery[l.ch]!)).length;
   return (
     <div lang={v.ui}>
+      {!running && !done && <MicCheck ui={v.ui} lang={v.rec} />}
       <div className="row" style={{ alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         {running ? (
           <>
