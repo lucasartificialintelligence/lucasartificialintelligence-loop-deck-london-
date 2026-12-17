@@ -1075,7 +1075,7 @@ export const TIP_AL: EsLesson = {
   goal: "Fui al parque, not fui a el parque: a and el melt into al. A la stays as it is. And de + el is del.",
   trains: "a + el = al, a la stays, de + el = del",
   minutes: 5,
-  tags: ["beginner", "hints-and-tips", "al", "contractions", "articles", "1-minute-hack"],
+  tags: ["beginner", "hints-and-tips", "al", "al-contraction", "el-vs-la", "to-the-in-spanish", "contractions", "articles", "1-minute-hack"],
   card: {
     title: "The melt rule",
     rows: [
@@ -1111,6 +1111,11 @@ export const TIP_AL: EsLesson = {
     es("s07", "Salgo del parque."),
     { id: "p09", kind: "prompt", cue: "I'm leaving the park. I'm leaving: salgo de.", answers: ["Salgo del parque"], think: 4, watch: [al("de el parque", "De + el melts: salgo del parque.")] },
     { id: "p10", kind: "prompt", cue: "I'm coming from the stadium. I'm coming: vengo de.", answers: ["Vengo del estadio"], think: 4, watch: [al("de el estadio", "De + el melts: vengo del estadio.")] },
+    g("s08", "Combine or keep separate? I give you the pieces; you say it the right way."),
+    { id: "p11", kind: "prompt", cue: "Fui a, plus la playa.", answers: ["Fui a la playa"], think: 3, watch: [{ said: "fui al playa", tag: "al", fix: "La word: a la stays apart. Fui a la playa." }] },
+    { id: "p12", kind: "prompt", cue: "Fui a, plus el parque.", answers: ["Fui al parque"], think: 3, watch: [{ said: "fui a el parque", tag: "al", fix: "A and el melt: fui al parque." }] },
+    { id: "p13", kind: "prompt", cue: "Voy a, plus el estadio.", answers: ["Voy al estadio"], think: 3, watch: [{ said: "voy a el estadio", tag: "al", fix: "A and el melt: voy al estadio." }] },
+    { id: "p14", kind: "prompt", cue: "Fui a, plus la fiesta.", answers: ["Fui a la fiesta"], think: 3 },
     g("s07b", "That's it: a and el make al, de and el make del, and a la stays as it is."),
   ],
 };

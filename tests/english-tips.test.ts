@@ -185,3 +185,11 @@ describe("module 47: who it's for goes after (English hack 17 completed)", () =>
   });
 });
 
+describe("module 49: al and a la are both to the (English hack 19 completed)", () => {
+  it("has all four of the spec's sentences", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh19")!;
+    const ans = l.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["I went to the beach", "I went to the party", "I went to the park", "I am going to the stadium"]) expect(ans).toContain(a);
+  });
+});
+
