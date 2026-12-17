@@ -61,13 +61,19 @@ const ES_LANG: Record<Flavour, string[]> = {
   spain: ["es-ES", "es"],
 };
 
+const CLEAR_ES = /M[oó]nica|Marisol|Paulina|Jorge|Juan|Luc[ií]a|Elvira|Helena|Laura|Google espa[nñ]ol|Microsoft.*(Elvira|Alvaro|Helena|Laura|Pablo)|Siri/i;
+const NOVELTY = /Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Albert|Fred|Junior|Kathy|Ralph/i;
+
 /** The device's voices, picked once: en-GB for the English voices (different ones for the Guide, Ana and Diego). */
 export function pickVoice(lang: Lang, who: Voice, flavour: Flavour): SpeechSynthesisVoice | null {
   const all = typeof speechSynthesis !== "undefined" ? speechSynthesis.getVoices() : [];
   if (lang === "es") {
     for (const tag of ES_LANG[flavour]) {
-      const v = all.find((x) => x.lang.toLowerCase().startsWith(tag.toLowerCase()));
-      if (v) return v;
+      const here = all.filter((x) => x.lang.toLowerCase().replace("_", "-").startsWith(tag.toLowerCase()));
+      // Clear, full voices first (the owner, 17 Dec: "I can hardly hear the Spanish woman"): the well-known natural
+      // ones by name, never the novelty voices some computers list first (Eddy, Grandma, Rocko…).
+      const good = here.find((x) => CLEAR_ES.test(x.name)) ?? here.find((x) => !NOVELTY.test(x.name));
+      if (good) return good;
     }
     return null;
   }
@@ -109,7 +115,8 @@ export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flav
     u.lang = v?.lang || (o.lang === "es" ? "es-419" : "en-GB");
     u.rate = o.rate * (o.voice === "b" ? 0.95 : 1);
     u.volume = vol.voice;
-    u.pitch = o.voice === "a" ? 1.1 : o.voice === "b" ? 0.95 : o.voice === "local" ? 0.9 : 1;
+    // Spanish voices at their natural pitch: raised, they sound thinner and quieter.
+    u.pitch = o.lang === "es" ? 1 : o.voice === "a" ? 1.1 : o.voice === "b" ? 0.95 : o.voice === "local" ? 0.9 : 1;
     u.onstart = () => emitVoice(0.7, o.voice);
     u.onboundary = (e) => emitVoice(1, o.voice, visemesOf(wordAt(text, e.charIndex)));
     u.onend = () => (emitVoice(0, null), res());

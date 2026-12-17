@@ -11,8 +11,8 @@ import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
 import { chime, speak, wait } from "@/lib/audio";
 
 const T = {
-  es: { start: "Empezar", stop: "Parar", again: "Otra vez", say: "Ahora tú: dila en voz alta.", listening: "🎙️ Te escucho…", next: "Siguiente letra →", retry: "Probar otra vez", hear: "🔊 Oírla otra vez", spell: "Ahora escucha estas letras y di la palabra.", word: "¿Qué palabra es?", done: "Sesión terminada", avg: "de media", nextSession: "Siguiente sesión →", speed: "Velocidad de la voz", auto: "Seguir solo, sin pulsar", heard: "Oímos", nothing: "No te oímos. Acércate al micrófono y prueba otra vez.", meter: "Pronunciación (estimación del móvil)", self: "¿Cómo te ha salido?", good: "Bien", bad: "Otra vez", great: "¡Muy bien!", close: "Casi.", far: "Todavía no.", intro: (n: number) => `Sesión ${n}. Vamos despacio, una letra cada vez. Escucha, y luego tú.`, table: ["Letra", "Mejor", "Intentos", "Lo que oímos"] },
-  en: { start: "Start", stop: "Stop", again: "Again", say: "Now you: say it out loud.", listening: "🎙️ Listening…", next: "Next letter →", retry: "Try again", hear: "🔊 Hear it again", spell: "Now listen to these letters and say the word.", word: "What's the word?", done: "Session done", avg: "average", nextSession: "Next session →", speed: "Voice speed", auto: "Keep going by itself", heard: "We heard", nothing: "We didn't hear you. Get closer to the mic and try again.", meter: "Pronunciation (the phone's estimate)", self: "How did it go?", good: "Good", bad: "Again", great: "Very good!", close: "Nearly.", far: "Not yet.", intro: (n: number) => `Session ${n}. Slowly, one letter at a time. Listen first, then you.`, table: ["Letter", "Best", "Tries", "What we heard"] },
+  es: { start: "Empezar", stop: "Parar", again: "Otra vez", say: "Ahora tú: dila en voz alta.", listening: "🎙️ Te escucho…", next: "Siguiente letra →", retry: "Probar otra vez", hear: "🔊 Oírla otra vez", spell: "Ahora escucha estas letras y di la palabra.", word: "¿Qué palabra es?", done: "Sesión terminada", avg: "de media", nextSession: "Siguiente sesión →", speed: "Velocidad de la voz", auto: "Seguir solo, sin pulsar", heard: "Oímos", nothing: "No te oímos. Acércate al micrófono y prueba otra vez.", meter: "Pronunciación (estimación del móvil)", self: "¿Cómo te ha salido?", good: "Bien", bad: "Otra vez", great: "¡Muy bien!", close: "Casi.", far: "Todavía no.", intro: (n: number) => `Sesión ${n}. Vamos despacio, una letra cada vez. Escucha, y luego tú.`, table: ["Letra", "Mejor", "Intentos", "Lo que oímos"], examples: "Unas palabras con ella. Escucha:", letterAgain: "Y otra vez la letra:" },
+  en: { start: "Start", stop: "Stop", again: "Again", say: "Now you: say it out loud.", listening: "🎙️ Listening…", next: "Next letter →", retry: "Try again", hear: "🔊 Hear it again", spell: "Now listen to these letters and say the word.", word: "What's the word?", done: "Session done", avg: "average", nextSession: "Next session →", speed: "Voice speed", auto: "Keep going by itself", heard: "We heard", nothing: "We didn't hear you. Get closer to the mic and try again.", meter: "Pronunciation (the phone's estimate)", self: "How did it go?", good: "Good", bad: "Again", great: "Very good!", close: "Nearly.", far: "Not yet.", intro: (n: number) => `Session ${n}. Slowly, one letter at a time. Listen first, then you.`, table: ["Letter", "Best", "Tries", "What we heard"], examples: "Some words with it. Listen:", letterAgain: "And the letter once more:" },
 };
 
 function Meter({ score, label }: { score: number; label: string }) {
@@ -47,6 +47,7 @@ export default function AlphabetPlayer({ lang, group }: { lang: AlphaLang; group
   const [auto, setAuto] = useState(false);
   const [choice, setChoice] = useState<((c: "next" | "retry" | "hear") => void) | null>(null);
   const [ask, setAsk] = useState<((ok: boolean) => void) | null>(null);
+  const [example, setExample] = useState<string | null>(null);
   const ctl = useRef<AbortController | null>(null);
   useEffect(() => () => ctl.current?.abort(), []);
 
@@ -79,11 +80,25 @@ export default function AlphabetPlayer({ lang, group }: { lang: AlphaLang; group
     return letterScore(l, [h.text, ...h.alts], h.confidence);
   };
 
+  // Hear it several times: the name twice, why it matters, a few words with it (each said slowly, with its own
+  // pause), then the name once more, and only then your turn.
   const letterTurn = async (l: Letter, s: AbortSignal) => {
     setBig({ ch: l.ch, hint: l.hint });
     setLast(null);
+    setExample(null);
+    await model(l.name, s);
     await model(l.name, s);
     await guide(l.hint, s);
+    if (l.why) await guide(l.why, s);
+    if (l.ex?.length) {
+      await guide(t.examples, s);
+      for (const w of l.ex) {
+        setExample(w);
+        await model(w, s);
+      }
+      setExample(null);
+    }
+    await guide(t.letterAgain, s);
     await model(l.name, s);
     for (;;) {
       const r = await tryLetter(l, s);
@@ -198,6 +213,11 @@ export default function AlphabetPlayer({ lang, group }: { lang: AlphaLang; group
             {big.ch}
           </div>
           {big.hint && <p className="note">{big.hint}</p>}
+          {example && (
+            <p className="alpha-ex" lang={v.speak}>
+              {example}
+            </p>
+          )}
         </section>
       )}
       {say && <p className="alpha-say">{say}</p>}

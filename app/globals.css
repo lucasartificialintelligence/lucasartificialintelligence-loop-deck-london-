@@ -133,3 +133,4 @@ a.startcard small { color: var(--soft); }
 .alpha-meter-bar span { display: block; height: 100%; border-radius: 999px; transition: width .5s; }
 table.alpha-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
 table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.alpha-ex { font-size: 30px; font-weight: 700; margin: 8px 0 0; color: var(--acc); }

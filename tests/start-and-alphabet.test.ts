@@ -77,3 +77,13 @@ describe("saying a letter the other language's way", () => {
     expect(letterScore(A, ["a"], 0.9).score).toBeGreaterThanOrEqual(90);
   });
 });
+
+describe("each letter explained, with examples", () => {
+  it("gives every letter in both alphabets a reason and words to hear", () => {
+    for (const lang of ["en", "es"] as const)
+      for (const l of ALPHABET[lang].flatMap((g) => g.letters)) {
+        expect(l.why, `${lang} ${l.ch}`).toBeTruthy();
+        expect(l.ex?.length, `${lang} ${l.ch}`).toBeGreaterThanOrEqual(2);
+      }
+  });
+});

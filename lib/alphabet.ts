@@ -14,7 +14,7 @@
 export type AlphaLang = "en" | "es";
 /** `other`: what the recogniser writes when the learner says the letter the other language's way (an English "ay" for
  * the Spanish A), with the note that explains it: a real, common slip, not a failure to be understood. */
-export type Letter = { ch: string; name: string; hint: string; heard: string[]; other?: { heard: string[]; note: string } };
+export type Letter = { ch: string; name: string; hint: string; heard: string[]; other?: { heard: string[]; note: string }; why?: string; ex?: string[] };
 export type AlphaGroup = { n: number; title: string; letters: Letter[]; words: { word: string; spelt: string[] }[] };
 
 const L = (ch: string, name: string, hint: string, heard: string[], other?: Letter["other"]): Letter => ({ ch, name, hint, heard: [ch.toLowerCase(), ...heard], ...(other ? { other } : {}) });
@@ -175,7 +175,73 @@ const ES: AlphaGroup[] = [
   },
 ];
 
-export const ALPHABET: Record<AlphaLang, AlphaGroup[]> = { en: EN, es: ES };
+/**
+ * Why each letter matters, and a few words that use it (the owner, 17 Dec: "say why it is important, then give a few
+ * examples… if you can hear her a few times, then it's easier to repeat it"). The reason is in the learner's language;
+ * the examples are said by the target-language voice, slowly, one at a time.
+ */
+const WHY: Record<AlphaLang, Record<string, [string, string[]]>> = {
+  es: {
+    A: ["Spanish has only five vowel sounds, and they never change. Get A right and every word with it sounds right.", ["casa", "mapa", "agua"]],
+    E: ["English speakers tend to turn E into 'ay'. Keep it short, like the e in 'bed'.", ["mesa", "leche", "tres"]],
+    I: ["Always 'ee', and short. Never 'eye'.", ["sí", "vino", "cinco"]],
+    O: ["A pure o, lips round. No 'oh-oo' slide at the end.", ["hola", "todo", "ocho"]],
+    U: ["Always 'oo'. Never 'you'.", ["uno", "luna", "azul"]],
+    B: ["In Spanish, b and v make the same sound, so you only need one. Between vowels it goes softer, the lips nearly touching.", ["bueno", "beber", "vaca"]],
+    C: ["Before a, o and u, c is a k. Before e and i it's 'th' in Spain, or 's' in Latin America.", ["casa", "cena", "cine"]],
+    D: ["Between vowels, d goes soft, close to the 'th' in 'this'.", ["dos", "nada", "ciudad"]],
+    F: ["Just like the English f.", ["feliz", "café", "fuego"]],
+    G: ["Before a, o and u it's the g in 'go'. Before e and i it's a rough h from the throat.", ["gato", "agua", "gente"]],
+    H: ["The h is always silent. Hola is said 'ola', hotel is 'otel'.", ["hola", "hotel", "ahora"]],
+    J: ["A rough h from the back of the throat, stronger than the English h.", ["jamón", "ajo", "julio"]],
+    K: ["Rare: only in words borrowed from other languages.", ["kilo", "kiwi"]],
+    L: ["A clear l, the tongue just behind the top teeth.", ["luna", "sol", "libro"]],
+    M: ["Just like the English m.", ["mamá", "mesa", "cama"]],
+    N: ["Just like the English n.", ["no", "nada", "mano"]],
+    Ñ: ["A letter of its own: 'ny', as in canyon. Without the wavy line it's a different word, so it matters.", ["año", "niño", "España"]],
+    P: ["Like the English p, but without the puff of air after it.", ["pan", "papá", "peso"]],
+    Q: ["Always followed by u, and that u is silent: que is 'keh'.", ["que", "queso", "quince"]],
+    R: ["One r between vowels is a quick tap of the tongue. At the start of a word, or written rr, it's rolled. Pero means but; perro means dog.", ["pero", "perro", "rojo"]],
+    S: ["Always a clean s, never a z.", ["sí", "casa", "mes"]],
+    T: ["The tongue on the back of the top teeth, and no puff of air.", ["tú", "taza", "gato"]],
+    V: ["The same sound as b. Vaca sounds just like it starts with a b.", ["vaca", "vino", "uva"]],
+    W: ["Only in borrowed words, said like an English w.", ["wifi", "web"]],
+    X: ["Usually 'ks'. In the word México it's a rough h.", ["taxi", "examen", "México"]],
+    Y: ["Like the y in 'yes'. On its own, y means 'and', and it's said 'ee'.", ["yo", "playa", "y"]],
+    Z: ["'th' as in 'think' in Spain, 's' in Latin America.", ["zapato", "luz", "azul"]],
+  },
+  en: {
+    A: ["Su nombre es «ei». Importa porque al deletrear tu nombre o tu email la dirás así, y es la letra que más se confunde.", ["day", "name", "cake"]],
+    B: ["Como la b española, pero con los labios bien cerrados al empezar.", ["bus", "bed", "baby"]],
+    C: ["Se llama «si». Delante de e o i suena s; delante de otras letras, k.", ["city", "cat", "cup"]],
+    D: ["La lengua detrás de los dientes de arriba, y más fuerte que en español.", ["dog", "day", "red"]],
+    E: ["Se dice «i» larga. Al deletrear, los hispanohablantes la confunden con la I: fíjate bien.", ["me", "see", "tree"]],
+    F: ["Igual que en español.", ["fish", "five", "coffee"]],
+    G: ["Se llama «dyi». Delante de e o i suele sonar «dy»; si no, como la g de «gato».", ["go", "gym", "orange"]],
+    H: ["En inglés la h se pronuncia: un soplo de aire suave. Sin ella, «hungry» se oye «angry», enfadado.", ["hello", "house", "happy"]],
+    I: ["Se dice «ai», como «eye». No es la i española.", ["I", "time", "nice"]],
+    J: ["Se llama «dyei» y suena «dy», como en «jeans». Nunca como la jota española.", ["job", "June", "jam"]],
+    K: ["Como la k española.", ["key", "kind", "cake"]],
+    L: ["Al final de una palabra, la l inglesa es más oscura, con la lengua más atrás.", ["love", "hello", "milk"]],
+    M: ["Igual que en español.", ["man", "mum", "time"]],
+    N: ["Igual que en español.", ["no", "nine", "sun"]],
+    O: ["Se dice «ou», una o que se desliza hacia la u.", ["go", "home", "phone"]],
+    P: ["Con un soplo de aire después: pon la mano delante de la boca y lo notarás.", ["pen", "please", "happy"]],
+    Q: ["Casi siempre va con u, y suena «kw».", ["queen", "quick", "question"]],
+    R: ["No vibra: la lengua no toca nada. Al final de palabra, en Londres casi ni se oye.", ["red", "room", "car"]],
+    S: ["Sin e delante: «speak», nunca «espeak».", ["sun", "speak", "street"]],
+    T: ["Con un soplo de aire. En Londres, en medio de una palabra, a veces se corta.", ["tea", "time", "water"]],
+    U: ["Se llama «iu», como «you».", ["use", "music", "you"]],
+    V: ["Los dientes de arriba sobre el labio de abajo, y que vibre. No es la b.", ["very", "van", "love"]],
+    W: ["Labios redondos, como una u rápida.", ["water", "we", "one"]],
+    X: ["Suena «ks».", ["box", "six", "taxi"]],
+    Y: ["Al principio de palabra, como una i rápida: «yes».", ["yes", "you", "yellow"]],
+    Z: ["Una s que vibra, como el zumbido de una abeja.", ["zoo", "zero", "crazy"]],
+  },
+};
+const withWhy = (lang: AlphaLang, gs: AlphaGroup[]): AlphaGroup[] => gs.map((g) => ({ ...g, letters: g.letters.map((l) => ({ ...l, why: WHY[lang][l.ch]?.[0], ex: WHY[lang][l.ch]?.[1] })) }));
+
+export const ALPHABET: Record<AlphaLang, AlphaGroup[]> = { en: withWhy("en", EN), es: withWhy("es", ES) };
 
 /** Lower case, no accents or punctuation (ñ kept). */
 export const normA = (s: string) =>
