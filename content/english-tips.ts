@@ -319,7 +319,7 @@ export const ENH13 = T(13, "One word for you", "Tú, te y ti: una sola palabra",
   ]);
 
 export const ENH14 = T(14, "You are", "Eres y estás: you're", "Una sola forma: you're. Y con trabajos, el a se queda: you're a pilot.", 5,
-  { title: "Una sola forma", rows: [{ say: "you're", means: "eres y estás", then: "you're a pilot · you're tired · you're in London" }], rules: ["Con trabajos, nunca quites el a: you're a teacher, I was a pilot."] },
+  { title: "Una sola forma", rows: [{ say: "you're", means: "eres y estás", then: "you're a pilot · you're tired · you're in London" }], rules: ["Con trabajos, nunca quites el a: you're a teacher, I was a pilot.", "Con un hombre o una mujer, a, no one: you're a man, you're a woman."] },
   [
     g("s01", "Eres y estás: los dos son you're. Pero con trabajos, el a no se quita."),
     P("p01", "Eres piloto.", ["You're a pilot", "You are a pilot"], ["weak-form"], 3, slip("You are pilot.", "Con trabajos, el a se queda: you're a pilot.")),
@@ -327,7 +327,20 @@ export const ENH14 = T(14, "You are", "Eres y estás: you're", "Una sola forma: 
     P("p03", "Estás en Londres.", ["You're in London", "You are in London"], ["weak-form"], 3),
     P("p04", "Eres profesora.", ["You're a teacher", "You are a teacher"], ["weak-form"], 3),
     P("p05", "Era piloto.", ["I was a pilot"], ["weak-form"], 3, slip("I was pilot.", "El a se queda: I was a pilot.")),
-    g("s02", "Una forma, you're, y el a con los trabajos. " + CLOSE),
+    g("s03", "Los siete del truco español. Quién eres: you're a."),
+    P("p06", "Eres profesor.", ["You're a teacher", "You are a teacher"], ["weak-form"], 3, slip("You are teacher.", "El a se queda: you're a teacher.")),
+    P("p07", "Eres un hombre.", ["You're a man", "You are a man"], ["weak-form"], 3, slip("You are one man.", "Un hombre: a man, no one man.")),
+    P("p08", "Eres una mujer.", ["You're a woman", "You are a woman"], ["weak-form"], 3, slip("You are one woman.", "Una mujer: a woman.")),
+    g("s04", "Cómo estás, dónde estás, qué haces: you're, sin más."),
+    P("p09", "Estás feliz.", ["You're happy", "You are happy"], ["silent-h"], 3),
+    P("p10", "Estás en España.", ["You're in Spain", "You are in Spain"], ["weak-form"], 3, slip("You are on Spain.", "Un país: in Spain.")),
+    P("p11", "Estás caminando.", ["You're walking", "You are walking"], ["dark-l"], 3, slip("You are walk.", "Lo que haces ahora: -ing. You're walking.")),
+    g("s05", "Rellena el hueco: ¿you're, o you're a? Di la frase entera."),
+    P("p12", "Hueco, pilot. Eres piloto.", ["You're a pilot"], ["weak-form"], 3),
+    P("p13", "Hueco, happy. Estás feliz.", ["You're happy"], ["silent-h"], 3),
+    P("p14", "Hueco, woman. Eres una mujer.", ["You're a woman"], ["weak-form"], 3),
+    P("p15", "Hueco, in Spain. Estás en España.", ["You're in Spain"], ["weak-form"], 3),
+    g("s02", "Una forma, you're, y el a con los trabajos y las personas. " + CLOSE),
   ]);
 
 export const ENH15 = T(15, "Drop myself", "Me, te, se: quítalos en inglés", "Me afeité: I shaved. Me desperté: I woke up. Sin myself.", 5,

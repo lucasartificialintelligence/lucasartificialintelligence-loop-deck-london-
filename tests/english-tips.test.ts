@@ -145,3 +145,12 @@ describe("module 43: tú, te, ti are all you (English hack 13 completed)", () =>
   });
 });
 
+describe("module 44: eres and estás are both you're (English hack 14 completed)", () => {
+  it("has all seven of the spec's sentences and a gap round", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh14")!;
+    const ans = l.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["You are a pilot", "You are a teacher", "You are a man", "You are a woman", "You are happy", "You are in Spain", "You are walking"]) expect(ans).toContain(a);
+    expect(new Set(l.segments.map((s) => s.id)).size).toBe(l.segments.length);
+  });
+});
+

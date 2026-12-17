@@ -875,7 +875,7 @@ export const TIP_YOUARE: EsLesson = {
   goal: "Eres for who or what someone is; estás for how they are, where they are, and what they're doing right now.",
   trains: "eres for who or what, estás for how, where and doing, no un / una before a job",
   minutes: 6,
-  tags: ["beginner", "hints-and-tips", "ser-vs-estar", "eres-estas", "1-minute-hack"],
+  tags: ["beginner", "hints-and-tips", "ser-vs-estar", "eres-estas", "eres-vs-estas", "you-are", "1-minute-hack"],
   card: {
     title: "Two ways to say \"you are\"",
     rows: [
