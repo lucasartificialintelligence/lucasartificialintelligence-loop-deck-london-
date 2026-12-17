@@ -174,3 +174,14 @@ describe("module 46: statement to question (English hack 16 completed)", () => {
   });
 });
 
+describe("module 47: who it's for goes after (English hack 17 completed)", () => {
+  it("builds the sentence, then adds the person after the action, without to", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh17")!;
+    const ps = l.segments.filter((s): s is PromptSegment => s.kind === "prompt");
+    const ans = ps.flatMap((p) => p.answers.map((a) => a.text));
+    for (const a of ["I bought the beer", "I bought him the beer", "I gave the sweets", "I gave them the sweets", "I bought her the beer", "He bought us the beer"]) expect(ans).toContain(a);
+    expect(ps.some((p) => p.mistakes?.some((m) => m.said === "I bought to him the beer."))).toBe(true);
+    expect(new Set(l.segments.map((s) => s.id)).size).toBe(l.segments.length);
+  });
+});
+

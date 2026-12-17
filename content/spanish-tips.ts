@@ -1024,7 +1024,7 @@ export const TIP_FOR: EsLesson = {
   goal: "I bought him the beer, I gave them the sweets: pick the person's little word and put it in front of the doing word.",
   trains: "me, te, le, nos, les in front of the doing word; le for him or her; le or les",
   minutes: 6,
-  tags: ["beginner", "hints-and-tips", "me-te-le-nos-les", "word-order", "1-minute-hack"],
+  tags: ["beginner", "hints-and-tips", "me-te-le-nos-les", "indirect-object-hack", "word-order-hack", "word-order", "1-minute-hack"],
   card: {
     title: "Who it's for: the little word goes in front",
     rows: [
