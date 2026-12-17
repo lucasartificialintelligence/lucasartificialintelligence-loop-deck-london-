@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { rolePlay } from "../content/roleplays";
 import { ALPHABET, heardLetter, heardWord, normA } from "../lib/alphabet";
 import { ALL_LESSONS } from "../lib/lessons-list";
 import { ES_ALL } from "../content/spanish";
@@ -38,6 +39,8 @@ describe("where a learner starts", () => {
     if (lesson) return ALL_LESSONS.some((l) => l.id === lesson);
     const es = /^\/spanish\/(.+)$/.exec(href)?.[1];
     if (es) return ES_ALL.some((l) => l.id === es);
+    const rp = /^\/roleplay\/(.+)$/.exec(href)?.[1];
+    if (rp) return !!rolePlay(rp);
     const snd = /^\/sounds\/(en|es)\/(\d)$/.exec(href);
     if (snd) return SOUNDS[snd[1] as "en" | "es"].some((g) => String(g.n) === snd[2]);
     return /^\/(alphabet\/(en|es)\/\d|practice$|test\/month$)/.test(href);

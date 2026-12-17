@@ -930,8 +930,65 @@ export const ENH39 = T(39, "Entiendo and comprendo in English: I understand, I g
     g("s06", "I understand, I get it, y really o completely para el comprendo. Nada de comprehend. " + CLOSE),
   ]);
 
-/** In the blueprint's order (1–39). */
-export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37, ENH38, ENH39];
+export const ENH40 = T(40, "Buy thinking time: well, let me think, the thing is, I mean", "Gana tiempo para pensar en inglés: well, let me think, the thing is, I mean", "En B1 y B2 el problema no son las palabras: es quedarte en blanco. Cinco arranques que usan los nativos para pensar sin callarse.", 5,
+  { title: "No te quedes en blanco", lead: "Los nativos tampoco contestan al instante: rellenan con esto.", rows: [
+    { say: "Well… · Let me think…", means: "Bueno… · A ver…", then: "Well, I don't know · Let me think…" },
+    { say: "The thing is…", means: "Es que…", then: "The thing is, I don't have time" },
+    { say: "I mean… · Kind of", means: "O sea… · Más o menos", then: "I mean, it's not bad · Well, kind of" },
+    { say: "Let's say… · It depends", means: "Digamos… · Depende", then: "Let's say about twenty pounds · Well, it depends" },
+  ], rules: [
+    "Nunca «it is that…» para es que: the thing is…",
+    "Like… lo oirás mucho entre jóvenes en Londres; en el trabajo, mejor well o let me think.",
+    "Uno por frase: si los encadenas, suenas nervioso.",
+  ] },
+  [
+    g("s01", "En B1 y B2 el problema no son las palabras: es quedarte en blanco mientras montas la frase. Cinco arranques para ganar tiempo."),
+    local("s02", "Well… Let me think… The thing is… I mean… Let's say…"),
+    g("s03", "Primero, para empezar a contestar."),
+    P("p01", "Bueno, no sé.", ["Well I don't know", "Well I'm not sure"], ["weak-form"], 3),
+    P("p02", "A ver, déjame pensar.", ["Let me think", "Let me see", "Let's see"], ["weak-form"], 2),
+    P("p03", "Bueno, depende.", ["Well it depends"], ["stress"], 2, slip("Well, depends.", "Con it: Well, it depends.")),
+    g("s04", "Es que: the thing is. Así empieza cualquier excusa."),
+    P("p04", "Es que no tengo tiempo.", ["The thing is I don't have time", "The thing is I haven't got time"], ["th"], 4, slip("It's that I don't have time.", "Es que: The thing is, I don't have time.")),
+    P("p05", "Es que había mucho tráfico.", ["The thing is there was a lot of traffic", "The thing is there was loads of traffic"], ["th"], 4),
+    g("s05", "I mean para reformular, let's say para calcular a ojo."),
+    P("p06", "O sea, no está mal.", ["I mean it's not bad", "I mean it isn't bad"], ["glottal-t"], 3),
+    P("p07", "Digamos unos veinte euros.", ["Let's say about twenty euros", "Let's say around twenty euros"], ["glottal-t"], 3),
+    P("p08", "¿Te gustó la peli? Pues, más o menos.", ["Well kind of", "Well sort of", "Well more or less"], ["weak-form"], 3),
+    g("s06", "Well, the thing is, I mean, let's say: adiós al silencio. " + CLOSE),
+  ]);
+
+export const ENH41 = T(41, "Fix a mix-up politely: sorry, I think there's a mistake", "Arregla un error con educación: el plato equivocado, la cuenta mal", "Sorry, I think there's a mistake; this isn't what I ordered; could you change it?: protesta sin ponerte nervioso.", 5,
+  { title: "Arréglalo con educación", lead: "Empieza suave, di qué falla y pide la solución.", rows: [
+    { say: "Sorry, I think there's a mistake", means: "Perdona, creo que hay un error", then: "En Londres, sorry aunque la culpa no sea tuya" },
+    { say: "This isn't what I ordered", means: "Esto no es lo que pedí", then: "I ordered the fish, not the beef" },
+    { say: "Could you change it?", means: "¿Me lo podrías cambiar?", then: "Could I swap it? · could es más suave que can" },
+    { say: "Could you check the bill?", means: "¿Puedes revisar la cuenta?", then: "We didn't have the wine" },
+  ], rules: [
+    "Empieza con sorry: en inglés suena educado, no débil.",
+    "Pedir en un restaurante es order: I ordered the fish. Nunca «I asked the fish».",
+    "Revisar la cuenta: check the bill. Revise es repasar para un examen.",
+  ] },
+  [
+    g("s01", "Te traen el plato equivocado o la cuenta está mal. En B1 y B2 lo arreglas con calma, en tres pasos: empieza suave, di qué falla y pide la solución."),
+    local("s02", "Sorry, I think there's a mistake. This isn't what I ordered. Could you change it, please?"),
+    g("s03", "Empieza suave."),
+    P("p01", "Perdona, creo que hay un error.", ["Sorry I think there's a mistake", "Excuse me I think there's a mistake", "Sorry I think there's been a mistake"], ["th"], 3),
+    g("s04", "Di qué falla."),
+    P("p02", "Esto no es lo que pedí.", ["This isn't what I ordered", "This is not what I ordered"], ["th"], 3, slip("This is not what I asked.", "Pedir comida: order. This isn't what I ordered.")),
+    P("p03", "Pedí el pescado, no la carne.", ["I ordered the fish not the beef", "I ordered the fish not the meat"], ["final-consonant"], 4, slip("I asked the fish.", "En un restaurante: order. I ordered the fish.")),
+    P("p04", "No tomamos el vino.", ["We didn't have the wine", "We didn't order the wine"], ["final-consonant"], 3),
+    g("s05", "Pide la solución. Could es más suave que can."),
+    P("p05", "¿Me lo podrías cambiar?", ["Could you change it", "Could I swap it", "Could you change it please", "Could I swap it please"], ["weak-form"], 3),
+    P("p06", "¿Puedes revisar la cuenta?", ["Could you check the bill", "Can you check the bill", "Could you check the bill please"], ["weak-form"], 3, slip("Can you revise the bill?", "Revisar: check. Revise es repasar para un examen.")),
+    P("p07", "No pasa nada, puede pasar.", ["No worries it happens", "Don't worry it happens", "No problem it happens"], ["glottal-t"], 3),
+    g("s06", "Todo junto."),
+    P("p08", "Perdona, creo que hay un error: pedí el pescado, no la carne.", ["Sorry I think there's a mistake I ordered the fish not the beef", "Sorry I think there's a mistake I ordered the fish not the meat"], ["th"], 6),
+    g("s07", "Sorry, what's wrong, and could you…? " + CLOSE),
+  ]);
+
+/** In the blueprint's order (1–41). */
+export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37, ENH38, ENH39, ENH40, ENH41];
 
 /** The 30, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall of cards). */
 export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: number[] }[] = [
@@ -939,5 +996,5 @@ export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color:
   { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29, 31, 32] },
   { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22, 35, 38] },
   { title: "Sonidos y pronunciación", tag: "Pronunciación", icon: "👄", color: "#f472b6", ids: [2, 24, 28] },
-  { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30, 37, 39] },
+  { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30, 37, 39, 40, 41] },
 ];

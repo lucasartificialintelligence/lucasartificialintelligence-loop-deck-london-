@@ -42,9 +42,13 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       // Trucos y consejos (17 Dec): the English hints & tips; the start path shows only the next one (FoundationPath).
       for (const t of EN_TIPS) steps.push({ title: `Trucos: ${t.titleEs}`, href: `/lesson/${t.id}`, note: t.goalEs });
     } else if (p.level === "intermediate") {
-      steps.push({ title: "Prueba de nivel (1 minuto)", href: "/lesson/placement", note: "Para saber por qué módulo empezar." });
-      steps.push({ title: "Módulo 1: pedir en un café", href: "/lesson/l01", note: "Rápido para ti, pero con el ritmo de Londres." });
-      steps.push({ title: "Repaso de sonidos (opcional)", href: "/sounds/en/1", note: "Vocales cortas y largas, th, h, v: lo que más se nota." });
+      // B1–B2 (17 Dec, the owner's review: "intermediate" was repeating café basics). Real-life friction and storytelling.
+      steps.push({ title: "1. Gana tiempo y no te quedes en blanco", href: "/lesson/enh40", note: "Well, let me think, the thing is, I mean: pensar sin callarte." });
+      steps.push({ title: "2. Historias y planes que cambian", href: "/lesson/enh30", note: "First, I was going to, in the end; he told me, I told him." });
+      steps.push({ title: "3. Errores y quejas, con educación", href: "/lesson/enh41", note: "Sorry, I think there's a mistake; could you check the bill?" });
+      steps.push({ title: "4. Opiniones con matices", href: "/lesson/enh20", note: "I agree, for me, I think, in my opinion: sin sonar a libro." });
+      steps.push({ title: "5. Inglés rápido y la escena final", href: "/lesson/lab-mle", note: "El inglés rápido de Londres; luego, la cena con imprevistos." });
+      steps.push({ title: "Escena de final de nivel: salir a cenar", href: "/roleplay/dinner-en", note: "Pide, resuelve los imprevistos y paga, en voz alta." });
     } else {
       steps.push({ title: "Jefes finales de pronunciación", href: "/practice", note: "Un hábito cada vez: th, la t de Londres, la h, la s." });
       steps.push({ title: "Entender a los nativos: el MLE y el teléfono", href: "/lesson/lab-mle", note: "El inglés rápido de Londres, para entenderlo." });
@@ -97,16 +101,19 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       steps.push({ title: "Hints & tips: 10 everyday commands", href: "/spanish/esh32", note: "Venga, fíjate, olvídalo, apúrate… with -te and -lo on the end." });
       steps.push({ title: "Hints & tips: entiendo vs comprendo", href: "/spanish/esh33", note: "Entiendo every day; comprendo, and te comprendo, when it runs deeper." });
     } else if (p.level === "intermediate") {
-      steps.push({ title: "Replies and repair phrases", href: "/spanish/esf7", note: "A quick warm-up: más despacio, otra vez, no entiendo." });
-      steps.push({ title: "Your first conversation: a coffee near the station", href: "/spanish/es01", note: "Clean Spanish vowels, in a real exchange." });
-      steps.push({ title: "Real speech: catching fast Spanish", href: "/spanish/esrs", note: "The same sentence slowly, then at natural speed." });
-      steps.push({ title: "Conversation 1: ordering and paying at a café", href: "/spanish/es10", note: "Quiero, ¿cuánto es?, and polite repair phrases." });
+      // B1–B2 (17 Dec, the owner's review: "intermediate" was repeating café basics). Real-life friction and storytelling.
+      steps.push({ title: "1. Buy thinking time and keep the floor", href: "/spanish/esh34", note: "A ver, bueno, es que, o sea, digamos: no more freezing." });
+      steps.push({ title: "2. Stories and changing plans", href: "/spanish/esh26", note: "Primero, iba a, al final; me dijo, le dije: what happened instead." });
+      steps.push({ title: "3. Mix-ups and polite pushback", href: "/spanish/esh35", note: "Creo que hay un error, esto no es lo que pedí, ¿puedes revisar la cuenta?" });
+      steps.push({ title: "4. Opinions with nuance", href: "/spanish/esh19", note: "Agree or not, then para mí, pienso que, en mi opinión." });
+      steps.push({ title: "5. Fast speech", href: "/spanish/esrs", note: "Catch linked words and fillers at natural speed." });
+      steps.push({ title: "End-of-level scene: going out for dinner", href: "/roleplay/dinner-es", note: "Order, cope with the curveballs, and pay, out loud." });
     } else {
       steps.push({ title: "Real speech: catching fast Spanish", href: "/spanish/esrs", note: "Linked words and fillers at natural speed." });
       steps.push({ title: "Small talk and everyday mix-ups", href: "/spanish/es03", note: "False friends inside real sentences: embarazada, actualmente, excitado." });
       steps.push({ title: "Viewing a flat and chatting about where you live", href: "/spanish/es02", note: "Ser and estar, and words agreeing: the slips that last longest." });
     }
-    if (p.level !== "beginner") steps.push({ title: "Sounds refresher (optional)", href: "/sounds/es/3", note: "The rolled r, j, ll, ñ, qu and gu." });
+    if (p.level === "advanced") steps.push({ title: "Sounds refresher (optional)", href: "/sounds/es/3", note: "The rolled r, j, ll, ñ, qu and gu." });
   }
   return steps;
 }

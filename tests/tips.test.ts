@@ -705,7 +705,7 @@ describe("hints & tips: tell a story and share gossip", () => {
   const all = TIP_STORY.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes after should / could have, with the 3-part formula card", () => {
-    expect(ES_TIPS.map((l) => l.id).slice(-7)).toEqual(["esh26", "esh28", "esh29", "esh30", "esh31", "esh32", "esh33"]);
+    expect(ES_TIPS.map((l) => l.id).slice(-9)).toEqual(["esh26", "esh28", "esh29", "esh30", "esh31", "esh32", "esh33", "esh34", "esh35"]);
     expect(TIP_STORY.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "storytelling", "past-tense", "me-dijo-le-dije", "1-minute-hack"]));
     expect(TIP_STORY.card?.rows.map((r) => r.say)).toEqual(["primero · después · al final", "fui a · estaba · iba a", "me dijo · le dije"]);
     expect(TIP_STORY.card!.rules!.join(" ")).toContain("¡Qué locura!");

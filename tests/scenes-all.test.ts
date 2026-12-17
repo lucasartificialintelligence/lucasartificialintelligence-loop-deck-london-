@@ -127,3 +127,23 @@ describe("Module 60: entiendo vs comprendo (17 Dec)", () => {
     expect(sceneFor("enh39")?.setting).toBe("cafe");
   });
 });
+
+describe("Intermediate (B1–B2) paths (17 Dec): friction and storytelling, not café basics", () => {
+  it("both tracks follow the 5 steps and end on the dinner scene, with no beginner basics", async () => {
+    const { pathFor } = await import("../lib/profile");
+    const es = pathFor({ learn: "es", level: "intermediate", goal: "conversation" }).map((s) => s.href);
+    expect(es).toEqual(["/spanish/esh34", "/spanish/esh26", "/spanish/esh35", "/spanish/esh19", "/spanish/esrs", "/roleplay/dinner-es"]);
+    const en = pathFor({ learn: "en", level: "intermediate", goal: "conversation" }).map((s) => s.href);
+    expect(en.slice(0, 6)).toEqual(["/lesson/enh40", "/lesson/enh30", "/lesson/enh41", "/lesson/enh20", "/lesson/lab-mle", "/roleplay/dinner-en"]);
+    for (const h of ["/spanish/esf7", "/spanish/es01", "/spanish/es10", "/sounds/es/3", "/lesson/l01", "/sounds/en/1"]) {
+      expect(es).not.toContain(h);
+      expect(en).not.toContain(h);
+    }
+  });
+  it("the two new B1–B2 skills exist on both tracks with scenes", () => {
+    for (const id of ["esh34", "esh35"]) expect(ES_TIPS.some((l) => l.id === id)).toBe(true);
+    for (const id of ["enh40", "enh41"]) expect(EN_TIPS.some((l) => l.id === id)).toBe(true);
+    expect(sceneFor("esh35")?.turns.some((t) => t.curve)).toBe(true);
+    expect(sceneFor("enh41")?.setting).toBe("restaurant");
+  });
+});

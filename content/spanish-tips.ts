@@ -1904,12 +1904,100 @@ export const TIP_GET: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN, TIP_GET];
+/** B1–B2 (17 Dec, intermediate path): buy thinking time instead of freezing. */
+export const TIP_FILLERS: EsLesson = {
+  id: "esh34",
+  module: 0,
+  title: "Buy thinking time in Spanish: a ver, bueno, es que, o sea, digamos",
+  goal: "Don't go silent while you build a sentence: five little starters that keep the floor and sound natural.",
+  trains: "a ver, bueno, pues, es que, o sea, digamos, depende",
+  minutes: 5,
+  tags: ["intermediate", "hints-and-tips", "fillers", "buying-time", "b1-b2"],
+  card: {
+    title: "Keep the floor",
+    lead: "Natives don't answer instantly either. They fill the gap with these.",
+    rows: [
+      { say: "A ver… · Bueno… · Pues…", means: "Let's see… · Well… · Well, so…", then: "bueno, no sé · pues depende" },
+      { say: "Es que…", means: "The thing is…", then: "es que no tengo tiempo: the classic start to an excuse" },
+      { say: "O sea…", means: "I mean…", then: "o sea, no está mal: to rephrase or soften" },
+      { say: "Digamos…", means: "Let's say…", then: "digamos unos veinte euros: a rough guess" },
+    ],
+    rules: [
+      "One per sentence. Stack them all and you sound nervous, not fluent.",
+      "Pues is everywhere in Spain; in Mexico you'll also hear este… while people think.",
+      "Depende (it depends) is the perfect honest answer to a hard question, followed by de: depende del día.",
+    ],
+  },
+  segments: [
+    g("s01", "At B1 and B2 the problem isn't the words. It's freezing while you build the sentence. Here are five little starters natives use to buy time."),
+    es("s02", "A ver… Bueno… Es que… O sea… Digamos…"),
+    g("s03", "First, starting a reply. A ver, bueno, pues."),
+    { id: "p01", kind: "prompt", cue: "Let's see… what time is it?", answers: ["A ver, ¿qué hora es?"], think: 3 },
+    { id: "p02", kind: "prompt", cue: "Well, I don't know.", answers: ["Bueno, no sé", "Pues no sé", "Pues, no lo sé", "Bueno, no lo sé"], think: 3 },
+    { id: "p03", kind: "prompt", cue: "Well, it depends.", answers: ["Bueno, depende", "Pues depende", "Pues, depende"], think: 2 },
+    g("s04", "Es que: the thing is. The way everyone starts an excuse."),
+    { id: "p04", kind: "prompt", cue: "The thing is, I don't have time.", answers: ["Es que no tengo tiempo"], think: 3 },
+    { id: "p05", kind: "prompt", cue: "The thing is, I was going to come, but I was tired.", answers: ["Es que iba a venir, pero estaba cansado", "Es que iba a venir, pero estaba cansada"], think: 5 },
+    g("s05", "O sea to rephrase, digamos for a rough guess."),
+    { id: "p06", kind: "prompt", cue: "I mean, it's not bad.", answers: ["O sea, no está mal"], think: 3 },
+    { id: "p07", kind: "prompt", cue: "Let's say about twenty euros.", answers: ["Digamos unos veinte euros", "Digamos veinte euros"], think: 3 },
+    g("s06", "Real moments. Buy a second, then answer."),
+    { id: "p08", kind: "prompt", cue: "Someone asks why you're late. The thing is, there was a lot of traffic.", answers: ["Es que había mucho tráfico"], think: 4 },
+    { id: "p09", kind: "prompt", cue: "Did you like the film? Well, more or less.", answers: ["Bueno, más o menos", "Pues, más o menos", "A ver, más o menos"], think: 3 },
+    { id: "p10", kind: "prompt", cue: "How much is a flat here? Let's see… let's say a thousand euros.", answers: ["A ver, digamos mil euros", "A ver, digamos unos mil euros", "Digamos mil euros"], think: 4 },
+    g("s07", "A ver, bueno, es que, o sea, digamos: no more freezing. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** B1–B2 (17 Dec, intermediate path): a wrong order or a wrong bill, fixed politely. */
+export const TIP_FIX: EsLesson = {
+  id: "esh35",
+  module: 0,
+  title: "Politely fix a mix-up in Spanish: the wrong dish, the wrong bill",
+  goal: "Perdona, creo que hay un error; esto no es lo que pedí; ¿me lo podrías cambiar?: push back without getting flustered.",
+  trains: "creo que hay un error, lo que pedí, ¿me lo podrías cambiar?, ¿puedes revisar la cuenta?",
+  minutes: 5,
+  tags: ["intermediate", "hints-and-tips", "complaints", "mix-ups", "polite-pushback", "b1-b2"],
+  card: {
+    title: "Fix it, politely",
+    lead: "Soft start, say what's wrong, ask for the fix.",
+    rows: [
+      { say: "Perdona, creo que hay un error", means: "Sorry, I think there's a mistake", then: "perdone, with a stranger you'd call usted" },
+      { say: "Esto no es lo que pedí", means: "This isn't what I ordered", then: "pedí el pescado, no la carne" },
+      { say: "¿Me lo podrías cambiar?", means: "Could you change it for me?", then: "podrías (could you) is softer than puedes (can you)" },
+      { say: "¿Puedes revisar la cuenta?", means: "Could you check the bill?", then: "no tomamos el vino: we didn't have the wine" },
+    ],
+    rules: [
+      "Perdona and creo que soften everything: you're pointing out a mistake, not starting a fight.",
+      "Lo que pedí: what I ordered. Keep the little lo.",
+      "Finish friendly: no pasa nada. It happens.",
+    ],
+  },
+  segments: [
+    g("s01", "The waiter brings the wrong dish, or the bill's too high. At B1 and B2 you want to fix it calmly, in three steps: a soft start, what's wrong, and the fix."),
+    es("s02", "Perdona, creo que hay un error. Esto no es lo que pedí. ¿Me lo podrías cambiar?"),
+    g("s03", "The soft start."),
+    { id: "p01", kind: "prompt", cue: "Sorry, I think there's a mistake.", answers: ["Perdona, creo que hay un error", "Perdone, creo que hay un error"], think: 3 },
+    g("s04", "What's wrong."),
+    { id: "p02", kind: "prompt", cue: "This isn't what I ordered.", answers: ["Esto no es lo que pedí"], think: 3, watch: [{ said: "no es que pedi", tag: "lo-la", fix: "Keep the little lo: esto no es lo que pedí." }] },
+    { id: "p03", kind: "prompt", cue: "I ordered the fish, not the meat.", answers: ["Pedí el pescado, no la carne"], think: 3 },
+    { id: "p04", kind: "prompt", cue: "We didn't have the wine.", answers: ["No tomamos el vino", "No pedimos el vino"], think: 3 },
+    g("s05", "The fix. Podrías is softer than puedes."),
+    { id: "p05", kind: "prompt", cue: "Could you change it for me?", answers: ["¿Me lo podrías cambiar?", "¿Me lo puedes cambiar?", "¿Podrías cambiármelo?"], think: 3 },
+    { id: "p06", kind: "prompt", cue: "Could you check the bill?", answers: ["¿Puedes revisar la cuenta?", "¿Podrías revisar la cuenta?"], think: 3 },
+    { id: "p07", kind: "prompt", cue: "No problem, it happens.", answers: ["No pasa nada", "No pasa nada, puede pasar"], think: 2 },
+    g("s06", "All together now."),
+    { id: "p08", kind: "prompt", cue: "Sorry, I think there's a mistake: I ordered the fish, not the meat.", answers: ["Perdona, creo que hay un error: pedí el pescado, no la carne", "Perdone, creo que hay un error: pedí el pescado, no la carne"], think: 6 },
+    g("s07", "Soft start, what's wrong, the fix. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN, TIP_GET, TIP_FILLERS, TIP_FIX];
 
 /** The hints & tips, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall). */
 export const ES_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: string[] }[] = [
   { title: "Doing words and time", tag: "Verbs", icon: "⏱️", color: "#14b8a6", ids: ["esh1", "esh7", "esh9", "esh11", "esh14", "esh15", "esh22", "esh23", "esh24", "esh25", "esh27", "esh29", "esh32"] },
   { title: "The small words that matter", tag: "Key words", icon: "🔑", color: "#f59e0b", ids: ["esh2", "esh4", "esh6", "esh10", "esh12", "esh13", "esh17", "esh18", "esh20", "esh30"] },
   { title: "Word pairs not to confuse", tag: "Word pairs", icon: "🧩", color: "#8b7bff", ids: ["esh5", "esh21", "esh28"] },
-  { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26", "esh31", "esh33"] },
+  { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26", "esh31", "esh33", "esh34", "esh35"] },
 ];
