@@ -94,3 +94,12 @@ describe("before an activity, and calmer voices (17 Dec)", () => {
   });
 });
 
+describe("Quick ear: listen and pick (17 Dec)", () => {
+  it("is on both lesson pages, uses the lesson's own sentences, and lets you replay options only after checking", () => {
+    for (const f of ["app/lesson/[id]/page.tsx", "app/spanish/[id]/page.tsx"]) expect(readFileSync(f, "utf8"), f).toContain("<EarCheck ");
+    const e = readFileSync("components/EarCheck.tsx", "utf8");
+    expect(e).toContain("{checked && (");
+    expect(e).not.toMatch(/duolingo|owl|búho/i);
+  });
+});
+

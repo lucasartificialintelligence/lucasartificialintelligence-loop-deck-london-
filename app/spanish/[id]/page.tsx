@@ -8,6 +8,7 @@ import { ES_TIPS } from "@/content/spanish-tips";
 import TipCard from "@/components/TipCard";
 import LessonHero, { NextCard } from "@/components/LessonHero";
 import LessonPlan from "@/components/LessonPlan";
+import EarCheck from "@/components/EarCheck";
 import { tipLook } from "@/lib/tip-look";
 
 export function generateStaticParams() {
@@ -61,6 +62,7 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
           <div className="lessonlearn">
             <TipCard card={l.card} />
             {l.card2 && <TipCard card={l.card2} />}
+            <EarCheck phrases={l.segments.flatMap((x) => (x.kind === "prompt" ? [x.answers[0]!] : []))} lang="es" ui="en" />
             {l.trains && <p className="note">Trains: {l.trains}</p>}
           </div>
         )}
