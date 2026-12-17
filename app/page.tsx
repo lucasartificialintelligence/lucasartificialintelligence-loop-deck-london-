@@ -3,6 +3,8 @@ import { listLessons } from "@/lib/lessons";
 import Continue from "@/components/Continue";
 import DirectionSwitch from "@/components/DirectionSwitch";
 import FoundationPath from "@/components/FoundationPath";
+import Horizon from "@/components/Horizon";
+import TroubleCard from "@/components/TroubleCard";
 import { RESCUES } from "@/lib/lessons-list";
 
 export const dynamic = "force-dynamic";
@@ -36,9 +38,11 @@ export default async function Home() {
         <strong>¿Primera vez? Empieza por aquí →</strong>
         <small>Elige tu nivel y lo que quieres conseguir. Si empiezas de cero, vamos paso a paso: primero los sonidos, luego las letras y los bloques básicos.</small>
       </a>
-      <h2>Los primeros pasos: 8 pasos</h2>
+      <TroubleCard lang="en" />
+      <h2 id="base">Los primeros pasos: 8 pasos</h2>
       <p className="note">De cero a tu primera conversación, sin prisas.</p>
       <FoundationPath lang="en" />
+      <Horizon lang="en" />
       <p className="note">Auriculares puestos, móvil en el bolsillo. Escuchas, piensas y respondes en voz alta. Tu respuesta se comprueba en tu móvil y te decimos una sola cosa para mejorar.</p>
       <Continue />
       <p className="note">

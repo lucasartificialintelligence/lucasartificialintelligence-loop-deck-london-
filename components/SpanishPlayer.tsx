@@ -11,6 +11,7 @@ import { feedbackEs, gradeEs, type EsAttempt } from "@/lib/spanish";
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
 import { chime, speak, wait } from "@/lib/audio";
 import VoicePicker from "./VoicePicker";
+import { noteTrouble } from "@/lib/trouble";
 
 const KEY = "loopdeck.es.attempts";
 type Row = { id: string; cue: string; result: EsResult | null; self?: number };
@@ -40,6 +41,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
   const [done, setDone] = useState(false);
   const ctl = useRef<AbortController | null>(null);
   const [speed, setSpeed] = useState(0.85);
+  const [ways, setWays] = useState<{ label: string; text: string }[]>([]);
 
   useEffect(() => () => ctl.current?.abort(), []);
 
@@ -58,6 +60,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     });
 
   const turn = async (p: EsPrompt, signal: AbortSignal) => {
+    setWays([]);
     if (p.tip) await say(p.tip, "en", signal);
     await say(p.cue, "en", signal);
     const recognise = canRecognise();
@@ -78,7 +81,17 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
         setRows((xs) => [...xs.filter((x) => x.id !== p.id), { id: p.id, cue: p.cue, result }]);
         await say(feedbackEs(r), "en", signal, 1.05);
         await say(r.target, "es", signal, r.score < 60 ? 0.85 : speed);
-        if (r.score >= 60) break;
+        if (r.score >= 60) {
+          // Other ways to answer: steer a real exchange (simple, polite, ask to clarify).
+          if (p.ways?.length) {
+            await say("Or:", "en", signal, 1);
+            for (const w of p.ways) {
+              setWays((xs) => [...xs.filter((x) => x.text !== w.text), w]);
+              await say(w.text, "es", signal);
+            }
+          }
+          break;
+        }
         if (attempt === 0) await say("Now you, once more.", "en", signal);
       } else {
         setStatus("Say it out loud, then listen.");
@@ -93,6 +106,9 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
       }
     }
     if (result) saveAttempt({ lessonId: lesson.id, promptId: p.id, score: result.score, at: new Date().toISOString(), traps: result.traps.map((t) => t.tag) });
+    // In the warm-up, prompts carry their home lesson in the id ("es10-p02"), so improving there clears the original.
+    const [lid, pid] = lesson.id === "review" ? (p.id.split("-") as [string, string]) : [lesson.id, p.id];
+    if (result && result.heard) noteTrouble({ key: `phrase:es:${lid}:${pid}`, kind: "phrase", lang: "es", label: p.answers[0]!, href: `/spanish/${lid}`, lessonId: lid, promptId: pid }, result.score);
   };
 
   const start = async () => {
@@ -105,7 +121,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     try {
       for (const seg of lesson.segments) {
         if (c.signal.aborted) break;
-        if (seg.kind === "say") await say(seg.text, seg.lang, c.signal);
+        if (seg.kind === "say") await say(seg.text, seg.lang, c.signal, seg.rate ?? speed);
         else await turn(seg, c.signal);
       }
       if (!c.signal.aborted) setDone(true);
@@ -160,6 +176,18 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
         </section>
       )}
       {status && <p className="flag">{status}</p>}
+      {ways.length > 0 && (
+        <section className="card" lang="es">
+          <small className="note" lang="en">
+            Other ways to say it
+          </small>
+          {ways.map((w) => (
+            <p key={w.text} style={{ margin: "4px 0" }}>
+              <strong lang="en">{w.label}:</strong> {w.text}
+            </p>
+          ))}
+        </section>
+      )}
       {selfGrade && (
         <div className="row">
           <button className="btn" onClick={() => selfGrade(90)}>

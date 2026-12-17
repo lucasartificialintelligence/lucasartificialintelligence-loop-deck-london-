@@ -11,6 +11,7 @@ import { SOUNDS } from "@/lib/sounds";
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
 import { chime, speak, wait } from "@/lib/audio";
 import VoicePicker from "./VoicePicker";
+import { noteTrouble } from "@/lib/trouble";
 
 const T = {
   es: { start: "Empezar", stop: "Parar", again: "Otra vez", say: "Ahora tú: dila en voz alta.", listening: "🎙️ Te escucho…", next: "Siguiente letra →", retry: "Probar otra vez", hear: "🔊 Oírla otra vez", spell: "Ahora escucha estas letras y di la palabra.", word: "¿Qué palabra es?", done: "Sesión terminada", avg: "de media", nextSession: "Siguiente sesión →", speed: "Velocidad de la voz", auto: "Seguir solo, sin pulsar", heard: "Oímos", nothing: "No te oímos. Acércate al micrófono y prueba otra vez.", meter: "Pronunciación (estimación del móvil)", self: "¿Cómo te ha salido?", good: "Bien", bad: "Otra vez", great: "Claro.", close: "Casi.", far: "Todavía no.", heardP: "Oímos", clean: "Bien hecho:", nearly: "Casi:", tryThis: "Prueba así:", details: "Detalles de la sesión", voice: "Voz", guideVoice: "Voz del guía", voiceAuto: "Automática", clear: "Claro", nearlyL: "Casi", notyet: "Todavía no", intro: (n: number) => `Sesión ${n}. Vamos despacio, una letra cada vez. Escucha, y luego tú.`, table: ["Letra", "Mejor", "Intentos", "Lo que oímos"], examples: "Unas palabras con ella. Escucha:", letterAgain: "Y otra vez la letra:" },
@@ -132,6 +133,7 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
       const r = await tryLetter(l, s);
       setLast({ ...r, hint: l.hint });
       setBest((b) => ({ ...b, [l.ch]: Math.max(b[l.ch] ?? 0, r.score) }));
+      if (r.heard) noteTrouble({ key: `${set}:${lang}:${l.ch}`, kind: set === "sounds" ? "sound" : "letter", lang, label: l.ch, href: `/${set}/${lang}/${g.n}` }, r.score);
       setLog((x) => ({ ...x, [l.ch]: [...(x[l.ch] || []), { score: r.score, heard: r.heard }] }));
       await guide(r.heard === "" && canRecognise() ? t.nothing : "note" in r && r.note ? r.note : r.score >= 75 ? t.great : r.score >= 45 ? `${t.close} ${l.hint}` : `${t.far} ${l.hint}`, s);
       if (auto) {

@@ -166,3 +166,16 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .pillctl { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 80%, transparent); font-size: 14px; color: var(--soft); }
 .pillctl select { background: transparent; color: var(--ink); border: 0; font: inherit; }
 .alpha-chip { width: 30px; height: 30px; font-size: 13px; }
+/* Legible quiet steps; trouble spots; the horizon */
+.fstep.later { opacity: 1; }
+.fstep.later .fnum { opacity: .7; }
+.trouble { border: 1px solid color-mix(in srgb, var(--near) 50%, transparent); }
+.trouble-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.trouble-chip { padding: 4px 12px; border-radius: 999px; background: color-mix(in srgb, var(--near) 18%, transparent); color: var(--ink); text-decoration: none; font-weight: 700; }
+.horizon { margin: 30px 0 10px; }
+.horizon-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.hstage { display: grid; gap: 4px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 70%, transparent); color: var(--ink); text-decoration: none; }
+.hstage small { color: var(--soft); }
+.hstage.soon { border-style: dashed; }
+.hband { justify-self: start; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--acc); color: #fff; }
+@media (max-width: 640px) { .horizon-row { grid-template-columns: 1fr; } }

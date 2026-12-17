@@ -35,10 +35,13 @@ export type EsPrompt = {
   answers: string[];
   think?: number;
   watch?: { said: string; tag: EsTrap; fix: string }[];
+  /** Other ways to answer (Gemini, 17 Dec: steer a real exchange): heard and shown after the model, e.g. simple, polite, ask to clarify. */
+  ways?: { label: string; text: string }[];
 };
-export type EsSay = { id: string; kind: "say"; lang: "en" | "es"; text: string };
+/** A line said. `rate`: natural speed for real-speech lines (the player's speed otherwise). */
+export type EsSay = { id: string; kind: "say"; lang: "en" | "es"; text: string; rate?: number };
 export type EsSegment = EsPrompt | EsSay;
-export type EsLesson = { id: string; module: number; title: string; goal: string; minutes: number; segments: EsSegment[] };
+export type EsLesson = { id: string; module: number; title: string; goal: string; minutes: number; segments: EsSegment[]; trains?: string };
 
 const UNITS = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve"];
 const TENS = ["", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"];

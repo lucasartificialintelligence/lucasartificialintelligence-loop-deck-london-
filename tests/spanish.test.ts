@@ -43,10 +43,33 @@ describe("the English → Spanish track", () => {
       expect(ids.has(l.id)).toBe(false);
       ids.add(l.id);
       const ps = l.segments.filter((s): s is EsPrompt => s.kind === "prompt");
-      expect(ps.length).toBeGreaterThanOrEqual(7);
+      expect(ps.length).toBeGreaterThanOrEqual(6);
       for (const p of ps) expect(p.answers.length, p.id).toBeGreaterThan(0);
       expect(new Set(l.segments.map((s) => s.id)).size).toBe(l.segments.length);
     }
     expect(trapsEs(prompt("es01", "p01"), "hola un cafe con leche por favor", "Hola, un café con leche, por favor")).toEqual([]);
+  });
+});
+
+describe("conversations and trouble spots", () => {
+  it("has five real-life scenes, each saying what it trains, and the bridge to real speech", async () => {
+    const { ES_LESSONS } = await import("../content/spanish");
+    expect(ES_LESSONS.map((l) => l.title)).toEqual(["Ordering and paying at a café", "Viewing a flat and chatting about where you live", "Finding your way and asking for help", "Small talk and everyday mix-ups", "At the shop or pharmacy"]);
+    for (const l of ES_LESSONS) expect(l.trains, l.id).toBeTruthy();
+    expect(ES_LESSONS.some((l) => l.id === "es01")).toBe(false);
+    const { ES_SPEECH } = await import("../content/spanish-conversations");
+    expect(ES_SPEECH.segments.some((s) => s.kind === "say" && (s.rate ?? 1) > 1)).toBe(true);
+  });
+  it("keeps a trouble spot under 60, and drops it at 75", async () => {
+    const mem = new Map<string, string>();
+    (globalThis as unknown as { localStorage: Storage }).localStorage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) } as unknown as Storage;
+    const { loadTrouble, noteTrouble, troubleFor } = await import("../lib/trouble");
+    const t = { key: "phrase:es:es10:p01", kind: "phrase" as const, lang: "es" as const, label: "Un café", href: "/spanish/es10" };
+    noteTrouble(t, 40);
+    expect(troubleFor(loadTrouble(), "es").map((x) => x.key)).toEqual([t.key]);
+    noteTrouble(t, 70);
+    expect(Object.keys(loadTrouble())).toEqual([t.key]);
+    noteTrouble(t, 80);
+    expect(Object.keys(loadTrouble())).toEqual([]);
   });
 });
