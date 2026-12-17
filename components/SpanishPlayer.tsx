@@ -2,14 +2,19 @@
 /**
  * The player for the English → Spanish track (lib/spanish.ts). The Guide speaks English; you answer in Spanish, out
  * loud; the phone listens in Spanish (es-ES), scores the words and names any trap; then you hear the Spanish said
- * properly. Below 60, you hear it slower and say it once more. Without speech recognition (some browsers), you grade
- * yourself after hearing the model. Your voice stays on the phone; only scores are kept, on this device.
+ * properly. Drilled the lib/drill.ts way: your first answer to the English cue is from memory. Clean (85+): a ding and a
+ * green flash, no words, next. Otherwise one short cue on screen, the Spanish said properly, and one retry. Two clean
+ * hits lock a phrase in (● ●); the last minute is a quick round from memory for anything not locked in yet. "Other ways
+ * to say it" are shown, and heard only if you tap. Without speech recognition (some browsers), you grade yourself after
+ * hearing the model. Your voice stays on the phone; only scores are kept, on this device.
  */
 import { useEffect, useRef, useState } from "react";
 import type { EsLesson, EsPrompt, EsResult } from "@/lib/spanish";
 import { feedbackEs, gradeEs, type EsAttempt } from "@/lib/spanish";
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
-import { chime, speak, wait } from "@/lib/audio";
+import { chime, ding, speak, wait } from "@/lib/audio";
+import { PHRASE, count, cue, fresh, locked, tierOf, wrapPick, type Mastery, type Rep, type Tier } from "@/lib/drill";
+import Pips from "./Pips";
 import VoicePicker from "./VoicePicker";
 import { noteTrouble } from "@/lib/trouble";
 
@@ -42,6 +47,14 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
   const ctl = useRef<AbortController | null>(null);
   const [speed, setSpeed] = useState(0.85);
   const [ways, setWays] = useState<{ label: string; text: string }[]>([]);
+  const [mastery, setMastery] = useState<Record<string, Mastery>>({});
+  const [cueLine, setCueLine] = useState("");
+  const [flash, setFlash] = useState(0);
+  const [wrapping, setWrapping] = useState(false);
+  const mRef = useRef<Record<string, Mastery>>({});
+  const bestRef = useRef<Record<string, number>>({});
+  // "Hear them": the other ways, played before the next line (never over your answer).
+  const hearWays = useRef<{ label: string; text: string }[] | null>(null);
 
   useEffect(() => () => ctl.current?.abort(), []);
 
@@ -59,13 +72,25 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
       });
     });
 
-  const turn = async (p: EsPrompt, signal: AbortSignal) => {
+  /** Clean, nearly, or not yet. A trap (a false friend, a wrong gender…) is never "clean", whatever the words score. */
+  const tierFor = (r: EsResult): Tier => (!r.heard ? "miss" : r.traps.length ? (r.score >= PHRASE.near ? "near" : "miss") : tierOf(r.score));
+  const mark = (id: string, tier: Tier, rep: Rep) => {
+    const m = count(mRef.current[id] ?? fresh(), tier, rep);
+    mRef.current = { ...mRef.current, [id]: m };
+    setMastery(mRef.current);
+  };
+
+  /** `wrap`: the quick round from memory at the end — the cue only, one go, no retry. */
+  const turn = async (p: EsPrompt, signal: AbortSignal, wrap = false) => {
     setWays([]);
-    if (p.tip) await say(p.tip, "en", signal);
+    setCueLine("");
+    if (p.tip && !wrap) await say(p.tip, "en", signal);
     await say(p.cue, "en", signal);
     const recognise = canRecognise();
     let result: EsResult | null = null;
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < (wrap ? 1 : 2); attempt++) {
+      // The first answer to the English cue is from memory; a retry right after hearing the Spanish is a heard rep.
+      const rep: Rep = attempt === 0 ? "recall" : "guided";
       if (recognise) {
         setStatus("🎙️ Say it in Spanish…");
         audioSession("play-and-record");
@@ -78,21 +103,22 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
         }
         const r = gradeEs(p, [heard.text, ...heard.alts]);
         if (!result || r.score > result.score) result = r;
+        bestRef.current[p.id] = Math.max(bestRef.current[p.id] ?? 0, r.score);
         setRows((xs) => [...xs.filter((x) => x.id !== p.id), { id: p.id, cue: p.cue, result }]);
-        await say(feedbackEs(r), "en", signal, 1.05);
-        await say(r.target, "es", signal, r.score < 60 ? 0.85 : speed);
-        if (r.score >= 60) {
-          // Other ways to answer: steer a real exchange (simple, polite, ask to clarify).
-          if (p.ways?.length) {
-            await say("Or:", "en", signal, 1);
-            for (const w of p.ways) {
-              setWays((xs) => [...xs.filter((x) => x.text !== w.text), w]);
-              await say(w.text, "es", signal);
-            }
-          }
+        const tier = tierFor(r);
+        mark(p.id, tier, rep);
+        if (tier === "clean") {
+          // No words: a ding, a flash, and the next line. Other ways are shown; heard only on a tap.
+          ding();
+          setFlash((f) => f + 1);
+          setCueLine("");
+          if (p.ways?.length) setWays(p.ways);
+          await wait(500, signal);
           break;
         }
-        if (attempt === 0) await say("Now you, once more.", "en", signal);
+        // One short cue on screen, the Spanish said properly (slower after a miss), then straight back to you.
+        setCueLine(cue(feedbackEs(r)));
+        await say(r.target, "es", signal, tier === "miss" ? 0.85 : speed);
       } else {
         setStatus("Say it out loud, then listen.");
         await wait(((p.think ?? 4) + 3) * 1000, signal);
@@ -100,6 +126,8 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
         setStatus("How did yours sound?");
         const n = await askSelf();
         setStatus("");
+        mark(p.id, tierOf(n), rep);
+        bestRef.current[p.id] = Math.max(bestRef.current[p.id] ?? 0, n);
         setRows((xs) => [...xs.filter((x) => x.id !== p.id), { id: p.id, cue: p.cue, result: null, self: n }]);
         saveAttempt({ lessonId: lesson.id, promptId: p.id, score: n, at: new Date().toISOString(), traps: [] });
         return;
@@ -111,6 +139,13 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     if (result && result.heard) noteTrouble({ key: `phrase:es:${lid}:${pid}`, kind: "phrase", lang: "es", label: p.answers[0]!, href: `/spanish/${lid}`, lessonId: lid, promptId: pid }, result.score);
   };
 
+  const playWays = async (signal: AbortSignal) => {
+    const w = hearWays.current;
+    hearWays.current = null;
+    if (!w) return;
+    for (const x of w) await say(x.text, "es", signal);
+  };
+
   const start = async () => {
     ctl.current?.abort();
     const c = new AbortController();
@@ -118,11 +153,27 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     setRunning(true);
     setDone(false);
     setRows([]);
+    mRef.current = {};
+    bestRef.current = {};
+    setMastery({});
+    setWrapping(false);
     try {
       for (const seg of lesson.segments) {
         if (c.signal.aborted) break;
+        await playWays(c.signal);
         if (seg.kind === "say") await say(seg.text, seg.lang, c.signal, seg.rate ?? speed);
         else await turn(seg, c.signal);
+      }
+      await playWays(c.signal);
+      // The last minute: up to three phrases not locked in yet, from memory, so you leave on a win.
+      const prompts = lesson.segments.filter((x): x is EsPrompt => x.kind !== "say");
+      const again = wrapPick(prompts.map((p) => ({ item: p, m: mRef.current[p.id] ?? fresh(), best: bestRef.current[p.id] ?? 0 })), 3);
+      if (again.length && !c.signal.aborted) {
+        setWrapping(true);
+        setWays([]);
+        await say("Quick recall, from memory.", "en", c.signal, 1);
+        for (const p of again) await turn(p, c.signal, true);
+        setWrapping(false);
       }
       if (!c.signal.aborted) setDone(true);
     } catch {
@@ -132,6 +183,8 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
       setRunning(false);
       setStatus("");
       setLine(null);
+      setCueLine("");
+      setWrapping(false);
     }
   };
   const stop = () => {
@@ -141,6 +194,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
 
   const scored = rows.map((r) => r.result?.score ?? r.self ?? 0);
   const avg = scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) : null;
+  const lockedN = rows.filter((r) => mastery[r.id] && locked(mastery[r.id]!)).length;
   return (
     <div lang="en">
       <div className="row" style={{ alignItems: "center", gap: 12 }}>
@@ -165,8 +219,9 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
         </label>
       </div>
       {!running && !rows.length && <p className="note">Headphones on. Press Start, listen, and answer out loud in Spanish. Your voice is checked on this phone and never leaves it.</p>}
+      {wrapping && <p className="alpha-rep recall">From memory</p>}
       {line && (
-        <section className="card" aria-live="polite">
+        <section key={flash} className={`card alpha-big${flash ? " flash" : ""}`} style={{ padding: 16, textAlign: "left" }} aria-live="polite">
           {line.en && <p style={{ fontSize: 20, margin: 0 }}>{line.en}</p>}
           {line.es && (
             <p lang="es" style={{ fontSize: 24, margin: 0, fontWeight: 700 }}>
@@ -175,12 +230,18 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
           )}
         </section>
       )}
+      {cueLine && <p className="alpha-cue">{cueLine}</p>}
       {status && <p className="flag">{status}</p>}
       {ways.length > 0 && (
         <section className="card" lang="es">
-          <small className="note" lang="en">
-            Other ways to say it
-          </small>
+          <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+            <small className="note" lang="en">
+              Other ways to say it
+            </small>
+            <button className="btn ghost" lang="en" style={{ padding: "4px 10px", fontSize: 14 }} onClick={() => (hearWays.current = ways)}>
+              🔊 Hear them
+            </button>
+          </div>
           {ways.map((w) => (
             <p key={w.text} style={{ margin: "4px 0" }}>
               <strong lang="en">{w.label}:</strong> {w.text}
@@ -205,6 +266,12 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
         <section className="card">
           <strong className="bigstat">{avg}%</strong>
           <p>
+            <strong>
+              Locked in: {lockedN} of {rows.length}
+            </strong>{" "}
+            <span className="note">(two clean answers, one from memory)</span>
+          </p>
+          <p>
             Lesson done. {avg >= 80 ? "Excellent." : avg >= 60 ? "Good work: do it again tomorrow and watch it climb." : "A solid start: the second time is always easier."}
           </p>
         </section>
@@ -214,7 +281,10 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
           {rows.map((r) => (
             <div key={r.id} className="seg">
               <div>
-                <div>{r.cue}</div>
+                <div>
+                  {r.cue}
+                  <Pips m={mastery[r.id]} />
+                </div>
                 {r.result && (
                   <small lang="es">
                     {r.result.words.map((w, i) => (

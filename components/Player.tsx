@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Attempt, DecodeSegment, Lesson, PairSegment, PeelSegment, PromptSegment, RhythmSegment, Segment, ShadowSegment, StreetSegment, SubtextSegment, Tag, Voice } from "@/lib/types";
-import { beat, chime, duckBed, envelopeOfUrl, onInterrupt, onMic, playStem, setBed, setVolumes, sfx, speak, wait } from "@/lib/audio";
+import { beat, chime, ding, duckBed, envelopeOfUrl, onInterrupt, onMic, playStem, setBed, setVolumes, sfx, speak, wait } from "@/lib/audio";
 import { browserKind, listenNote, micHelp, type BrowserKind } from "@/lib/browser";
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
 import { isSavedOffline, prefetch, saveForOffline } from "@/lib/offline";
@@ -25,6 +25,7 @@ import { history, isPeriodic } from "@/lib/periodic";
 import { dueNow, review } from "@/lib/recall";
 import { DEFAULTS, PAUSE_X, deviceId, getCapsule, loadAttempts, loadSettings, putCapsule, saveAttempt, saveSettings, type Settings } from "@/lib/store";
 import dynamic from "next/dynamic";
+import { tierOf } from "@/lib/drill";
 // The score card (with its pitch curve and video maker) loads only once there is a score to show.
 const ScoreCard = dynamic(() => import("./ScoreCard"), { ssr: false });
 import { TAG_ES } from "@/lib/tags-es";
@@ -358,6 +359,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   const feedback = useCallback(
     async (a: Scored | null, signal: AbortSignal) => {
       if (!a) return;
+      // Silent by default (lib/drill.ts): a clean answer gets a ding, no words; the score is on screen.
+      if (tierOf(a.scores.overall) === "clean") return void ding();
       const fb = spokenFeedback(a);
       // Rapid fire: just the score.
       await sayLine({ id: "feedback", text: s.feedback === "rapid" ? `${a.scores.overall}.` : fb.en, lang: "en", voice: "guide" }, signal, 1.05);
@@ -388,8 +391,10 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
       const attempt = await ask({ ...p, es }, signal, p.id, "prompt", queueAs);
       // Diego's mistake, and the Guide's correction. With several, the one matching the learner's weakest sound first,
       // otherwise a different one each time. Off when the learner has turned Diego down (Ajustes).
+      // A clean answer: no Diego, no model replay, no lecture. A ding, the London form if there is one, and on.
+      const clean = !!attempt && tierOf(attempt.scores.overall) === "clean";
       const pool = [...(p.mistake ? [{ ...p.mistake, k: 0 }] : []), ...(p.mistakes || []).map((m, i) => ({ ...m, k: i + 1 }))];
-      if (pool.length && s.diego !== "solo") {
+      if (pool.length && s.diego !== "solo" && !clean) {
         const pick = pool.find((m) => "tag" in m && m.tag && m.tag === weak) ?? pool[Math.floor(Math.random() * pool.length)]!;
         const sfx = pick.k ? String(pick.k + 1) : "";
         if (s.diego !== "quick") await sayLine({ id: `${p.id}.b${sfx}`, text: pick.said, lang: "en", voice: "b" }, signal);
@@ -398,9 +403,9 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
       // The model answer, then the London form if there is one.
       const clear = p.answers.find((a) => !a.street) || p.answers[0]!;
       const street = p.answers.find((a) => a.street);
-      await sayLine({ id: p.id, text: clear.text, lang: "en", voice: "a" }, signal);
+      if (!clean) await sayLine({ id: p.id, text: clear.text, lang: "en", voice: "a" }, signal);
       if (street) {
-        await sayLine({ id: `${p.id}.lon.es`, text: "Y en Londres:", lang: "es", voice: "guide" }, signal);
+        if (!clean) await sayLine({ id: `${p.id}.lon.es`, text: "Y en Londres:", lang: "es", voice: "guide" }, signal);
         await sayLine({ id: `${p.id}.lon`, text: street.text, lang: "en", voice: "a" }, signal);
       }
       await feedback(attempt, signal);
@@ -435,7 +440,9 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         for (const [k, g] of p.grow.entries()) {
           const id = `${p.id}.g${k + 1}`;
           const a = await ask({ id, es: g.es, answers: g.answers, tags: p.tags, think: (p.think ?? 3.5) + k * 0.7 }, signal, id);
-          await sayLine({ id, text: g.answers[0]!.text, lang: "en", voice: "a" }, signal);
+          const gClean = !!a && tierOf(a.scores.overall) === "clean";
+          if (gClean) ding();
+          else await sayLine({ id, text: g.answers[0]!.text, lang: "en", voice: "a" }, signal);
           const lon = g.answers.find((x) => x.street);
           if (lon) await sayLine({ id: `${id}.lon`, text: lon.text, lang: "en", voice: "a" }, signal);
           if (a && a.scores.overall < 60) await feedback(a, signal);
@@ -832,6 +839,19 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
           await sayLine({ id: "soon", text: "Una de hace un rato:", lang: "es", voice: "guide" }, c.signal);
           await prompt(back.p, c.signal, back.p);
           soonQueue.current = soonQueue.current.filter((x) => x.times < 2);
+        }
+      }
+      // The wrap (lib/drill.ts): two from memory, the weakest of this walk, so you leave on a win and they get a second hit.
+      if (list === lesson.segments && !c.signal.aborted) {
+        const best = new Map<string, number>();
+        for (const x of session.current.scores) best.set(x.id, Math.max(best.get(x.id) ?? 0, x.score));
+        const two = list
+          .filter((x): x is PromptSegment => x.kind === "prompt" && best.has(x.id))
+          .sort((a, b) => best.get(a.id)! - best.get(b.id)!)
+          .slice(0, 2);
+        if (two.length === 2) {
+          await sayLine({ id: "wrap", text: "Dos rápidas, de memoria.", lang: "es", voice: "guide" }, c.signal);
+          for (const p of two) await prompt({ ...p, grow: undefined, reset: undefined, mistake: undefined, mistakes: undefined }, c.signal, p);
         }
       }
       if (list === lesson.segments && lesson.episode) await sayLine({ id: "ep.after", text: lesson.episode.afterEs, lang: "es", voice: "guide" }, c.signal);

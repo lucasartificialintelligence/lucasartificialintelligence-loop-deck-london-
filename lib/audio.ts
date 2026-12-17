@@ -191,6 +191,24 @@ export function chime(): void {
   });
 }
 
+/** The "got it" sound for a clean answer: one soft, warm bell, different from the mic chime. No words. */
+export function ding(): void {
+  const c = audioCtx();
+  [659.25, 987.77].forEach((f, i) => {
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.frequency.value = f;
+    o.type = "triangle";
+    const t = c.currentTime + i * 0.07;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.12 * vol.fx, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+    o.connect(g).connect(c.destination);
+    o.start(t);
+    o.stop(t + 0.55);
+  });
+}
+
 /**
  * A soft rim-click on every beat, louder on the stressed ones: the groove the stressed syllables land on. `onTimes` gets
  * when each beat will be heard, on the performance.now() clock (output latency included), for the beat-grid scorer.
