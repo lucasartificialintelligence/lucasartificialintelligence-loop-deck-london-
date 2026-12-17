@@ -118,3 +118,12 @@ describe("module 40: que is what, than, that or so in English", () => {
   });
 });
 
+describe("module 41: he sido and he estado are both I've been (hack 11, English completed)", () => {
+  it("has all six of the spec's sentences, the a-before-a-job trap, and a gap round", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh11")!;
+    const ans = l.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["I have been a teacher", "I have been a pilot", "I have been a singer", "I have been happy", "I have been in Colombia", "I have been studying English"]) expect(ans).toContain(a);
+    expect(new Set(l.segments.map((s) => s.id)).size).toBe(l.segments.length);
+  });
+});
+

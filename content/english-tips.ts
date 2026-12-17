@@ -247,15 +247,25 @@ export const ENH10 = T(10, "How expensive! What a day!", "¡Qué…!: how, so y 
   ]);
 
 export const ENH11 = T(11, "I have been", "He sido y he estado: una sola frase", "Buena noticia: he sido y he estado son lo mismo en inglés: I've been.", 5,
-  { title: "Una sola frase", rows: [{ say: "I've been", means: "he sido y he estado", then: "I've been a teacher · I've been tired · I've been to London" }], rules: ["Con trabajos, el a no se quita: I've been a teacher.", "He estado en Londres (de visita) suele ser I've been to London."] },
+  { title: "Una sola frase", rows: [{ say: "I've been", means: "he sido y he estado", then: "I've been a teacher · I've been tired · I've been to London" }, { say: "I've been a + trabajo", means: "he sido + profesión", then: "I've been a teacher · a pilot · a singer" }], rules: ["Con trabajos, el a no se quita: I've been a teacher.", "He estado en Londres (de visita) suele ser I've been to London."] },
   [
     g("s01", "Buena noticia: he sido y he estado, en inglés, son lo mismo. I've been."),
     P("p01", "He sido profesor.", ["I've been a teacher", "I have been a teacher"], ["weak-form"], 3, slip("I've been teacher.", "Con trabajos, el a se queda: a teacher.")),
     P("p02", "He estado cansado.", ["I've been tired", "I have been tired"], ["weak-form"], 3),
     P("p03", "He estado en Londres.", ["I've been to London", "I've been in London", "I have been to London"], ["weak-form"], 3),
-    P("p04", "He estado feliz.", ["I've been happy"], ["silent-h"], 3),
-    P("p05", "He estado estudiando inglés.", ["I've been studying English"], ["weak-form"], 4),
-    g("s02", "Una frase para las dos: I've been. " + CLOSE),
+    P("p06", "He sido piloto.", ["I've been a pilot", "I have been a pilot"], ["weak-form"], 3, slip("I've been pilot.", "Con trabajos, el a se queda: a pilot.")),
+    P("p07", "He sido cantante.", ["I've been a singer", "I have been a singer"], ["weak-form"], 3, slip("I've been singer.", "Con trabajos, el a se queda: a singer.")),
+    P("p04", "He estado feliz.", ["I've been happy", "I have been happy"], ["silent-h"], 3),
+    P("p08", "He estado en Colombia.", ["I've been to Colombia", "I've been in Colombia", "I have been in Colombia", "I have been to Colombia"], ["weak-form"], 3, slip("I've been on Colombia.", "Un país: in Colombia, o de visita, to Colombia.")),
+    P("p05", "He estado estudiando inglés.", ["I've been studying English", "I have been studying English"], ["weak-form"], 4, slip("I've been study English.", "Haciendo algo: -ing. I've been studying.")),
+    g("s03", "Rellena el hueco: ¿I've been, o I've been a? Di la frase entera."),
+    P("p09", "Hueco, teacher. He sido profesor.", ["I've been a teacher"], ["weak-form"], 3),
+    P("p10", "Hueco, happy. He estado feliz.", ["I've been happy"], ["silent-h"], 3),
+    P("p11", "Hueco, singer. He sido cantante.", ["I've been a singer"], ["weak-form"], 3),
+    P("p12", "Hueco, in Colombia. He estado en Colombia.", ["I've been in Colombia"], ["weak-form"], 3),
+    P("p13", "Hueco, pilot. He sido piloto.", ["I've been a pilot"], ["weak-form"], 3),
+    P("p14", "Hueco, studying English. He estado estudiando inglés.", ["I've been studying English"], ["weak-form"], 4),
+    g("s02", "Una frase para las dos: I've been. Y con un trabajo, a delante. " + CLOSE),
   ]);
 
 export const ENH12 = T(12, "I've been doing it for…", "Llevo… -ando: I've been …ing for…", "Llevo dos semanas trabajando aquí: I've been working here for two weeks.", 5,

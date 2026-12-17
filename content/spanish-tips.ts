@@ -726,7 +726,7 @@ export const TIP_BEEN: EsLesson = {
   goal: "He sido for who or what you've been; he estado for how you've been, where you've been, and what you've been doing.",
   trains: "he sido for jobs and who you are, he estado for how, where and what you've been doing",
   minutes: 6,
-  tags: ["beginner", "hints-and-tips", "he-sido", "he-estado", "present-perfect", "1-minute-hack"],
+  tags: ["beginner", "hints-and-tips", "he-sido", "he-estado", "he-sido-vs-he-estado", "i-have-been", "present-perfect", "1-minute-hack"],
   card: {
     title: "Two ways to say \"I have been\"",
     rows: [
