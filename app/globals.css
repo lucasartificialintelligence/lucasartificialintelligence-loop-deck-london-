@@ -737,3 +737,4 @@ body.rp-playing .rp-intro { display: none; }
 .recap li b { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #fcd34d; }
 .recap li.ojo { background: color-mix(in srgb, #f472b6 12%, transparent); }
 .recap li.ojo b { color: #f9a8d4; }
+.links .stepmeta { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--soft); }

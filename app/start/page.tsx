@@ -17,14 +17,16 @@ const JUMP: Record<"en" | "es", { href: string; label: string }[]> = {
     { href: "/roleplay/scene-esh35", label: "🍽️ The wrong dish" },
     { href: "/roleplay/scene-esh34", label: "🎉 Tough questions at a party" },
     { href: "/roleplay/scene-esh33", label: "☕ A waiter who talks too fast" },
-    { href: "/roleplay/scene-esh26", label: "🎉 Gossip from the party" },
+    { href: "/roleplay/scene-esh37", label: "📅 Plans change at the last minute" },
+    { href: "/roleplay/scene-esh36", label: "🧭 What do you mean?" },
     { href: "/roleplay/dinner-es", label: "🍽️ Dinner, with curveballs" },
   ],
   en: [
     { href: "/roleplay/scene-enh41", label: "🍽️ El plato equivocado" },
     { href: "/roleplay/scene-enh40", label: "🎉 Preguntas difíciles en una fiesta" },
     { href: "/roleplay/scene-enh39", label: "☕ Un camarero que habla rapidísimo" },
-    { href: "/roleplay/scene-enh30", label: "🎉 El cotilleo de la fiesta" },
+    { href: "/roleplay/scene-enh43", label: "📅 Cambio de planes a última hora" },
+    { href: "/roleplay/scene-enh42", label: "🧭 ¿Qué quieres decir?" },
     { href: "/roleplay/dinner-en", label: "🍽️ Una cena con imprevistos" },
   ],
 };
@@ -130,6 +132,7 @@ export default function Start() {
                 </strong>
                 <small>{s.note}</small>
                 {s.focus && <em className="stepfocus">🎯 {s.focus}</em>}
+                {s.meta && <span className="stepmeta">⏱️ {s.meta}</span>}
               </a>
             </li>
           ))}

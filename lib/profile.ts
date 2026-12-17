@@ -9,6 +9,9 @@
 import type { AlphaLang } from "./alphabet";
 import { FOUNDATION } from "./foundation";
 import { EN_TIPS } from "@/content/english-tips";
+import { ES_ALL } from "@/content/spanish";
+import { ALL_LESSONS } from "./lessons-list";
+import { rolePlay, sceneFor } from "@/content/roleplays";
 
 export type Level = "beginner" | "intermediate" | "advanced";
 export type Goal = "conversation" | "fluent" | "travel" | "work" | "pronunciation";
@@ -30,7 +33,7 @@ export const GOALS: Record<Goal, { es: string; en: string }> = {
   pronunciation: { es: "Mejorar la pronunciación", en: "Better pronunciation" },
 };
 
-export type Step = { title: string; href: string; note: string; /** Why this step is B1–B2 (17 Dec): the skill it trains, in one line. */ focus?: string };
+export type Step = { title: string; href: string; note: string; /** Why this step is B1–B2 (17 Dec): the skill it trains, in one line. */ focus?: string; /** How long, how many turns, and whether it throws a curveball. */ meta?: string };
 
 /** The path for a profile: a few steps, in the reader's language, every one a real page. */
 export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
@@ -45,8 +48,8 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       // B1–B2 (17 Dec, the owner's review: "intermediate" was repeating café basics). Real-life friction and storytelling.
       steps.push({ title: "Gana tiempo y no te quedes en blanco", href: "/lesson/enh40", note: "Well, let me think, the thing is, I mean: pensar sin callarte.", focus: "Objetivo: no quedarte en blanco mientras piensas" });
       steps.push({ title: "Historias y planes que cambian", href: "/lesson/enh30", note: "First, I was going to, in the end; he told me, I told him.", focus: "Objetivo: contar lo que ibas a hacer y lo que pasó al final" });
-      steps.push({ title: "Errores y quejas, con educación", href: "/lesson/enh41", note: "Sorry, I think there's a mistake; could you check the bill?", focus: "Objetivo: protestar con educación, sin sonar brusco" });
-      steps.push({ title: "Opiniones con matices", href: "/lesson/enh20", note: "I agree, for me, I think, in my opinion: sin sonar a libro.", focus: "Objetivo: discrepar y matizar, no solo decir que sí" });
+      steps.push({ title: "Errores y quejas, con educación", href: "/lesson/enh41", note: "Sorry, I think there's a mistake. Could you check the bill?", focus: "Objetivo: protestar con educación, sin sonar brusco" });
+      steps.push({ title: "Opiniones con matices", href: "/lesson/enh20", note: "Primero I agree o I don't agree; luego for me, I think o in my opinion, sin sonar a libro.", focus: "Objetivo: discrepar y matizar, no solo decir que sí" });
       steps.push({ title: "Inglés rápido y la escena final", href: "/lesson/lab-mle", note: "El inglés rápido de Londres; luego, la cena con imprevistos.", focus: "Objetivo: entender la velocidad real, no la del libro" });
       steps.push({ title: "Escena de final de nivel: salir a cenar", href: "/roleplay/dinner-en", note: "Pide, resuelve los imprevistos y paga, en voz alta.", focus: "Objetivo: adaptarte cuando el plan cambia a mitad de la charla" });
     } else {
@@ -104,8 +107,8 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       // B1–B2 (17 Dec, the owner's review: "intermediate" was repeating café basics). Real-life friction and storytelling.
       steps.push({ title: "Buy thinking time and keep the floor", href: "/spanish/esh34", note: "A ver, bueno, es que, o sea, digamos: no more freezing.", focus: "Focus: holding the floor while you build a sentence" });
       steps.push({ title: "Stories and changing plans", href: "/spanish/esh26", note: "Primero, iba a, al final; me dijo, le dije: what happened instead.", focus: "Focus: telling what you planned vs what really happened" });
-      steps.push({ title: "Mix-ups and polite pushback", href: "/spanish/esh35", note: "Creo que hay un error, esto no es lo que pedí, ¿puedes revisar la cuenta?", focus: "Focus: pushing back politely without sounding harsh" });
-      steps.push({ title: "Opinions with nuance", href: "/spanish/esh19", note: "Agree or not, then para mí, pienso que, en mi opinión.", focus: "Focus: disagreeing and softening, not just saying yes" });
+      steps.push({ title: "Mix-ups and polite pushback", href: "/spanish/esh35", note: "Creo que hay un error; esto no es lo que pedí. ¿Puedes revisar la cuenta?", focus: "Focus: pushing back politely without sounding harsh" });
+      steps.push({ title: "Opinions with nuance", href: "/spanish/esh19", note: "Agree or disagree first, then add para mí, pienso que or en mi opinión.", focus: "Focus: disagreeing and softening, not just saying yes" });
       steps.push({ title: "Fast speech", href: "/spanish/esrs", note: "Catch linked words and fillers at natural speed.", focus: "Focus: catching real speed, not textbook speed" });
       steps.push({ title: "End-of-level scene: going out for dinner", href: "/roleplay/dinner-es", note: "Order, cope with the curveballs, and pay, out loud.", focus: "Focus: adapting when the plan changes mid-conversation" });
     } else {
@@ -115,5 +118,28 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
     }
     if (p.level === "advanced") steps.push({ title: "Sounds refresher (optional)", href: "/sounds/es/3", note: "The rolled r, j, ll, ñ, qu and gu." });
   }
+  // B1–B2 steps say how long they take and what's in them (17 Dec: learners pick by the time they have).
+  const ui = p.learn === "en" ? "es" : "en";
+  for (const s of steps) if (s.focus) s.meta = stepMeta(s.href, ui);
   return steps;
+}
+
+/** "~6 min · 12 spoken turns · curveball scene" for a lesson, hack or scene link. */
+export function stepMeta(href: string, ui: "en" | "es"): string | undefined {
+  const rp = /^\/roleplay\/(.+)$/.exec(href)?.[1];
+  if (rp) {
+    const r = rolePlay(rp);
+    if (!r) return undefined;
+    const curves = r.turns.filter((t) => t.curve).length;
+    return ui === "es" ? `~${r.minutes} min · ${r.turns.length} turnos · ${curves} imprevistos` : `~${r.minutes} min · ${r.turns.length} turns · ${curves} curveballs`;
+  }
+  const id = /^\/(?:lesson|spanish)\/(.+)$/.exec(href)?.[1];
+  if (!id) return undefined;
+  const l: { minutes: number; segments: { kind: string }[] } | undefined = ALL_LESSONS.find((x) => x.id === id) ?? ES_ALL.find((x) => x.id === id);
+  if (!l) return undefined;
+  const n = l.segments.filter((x) => x.kind === "prompt").length;
+  const scene = !!sceneFor(id);
+  return ui === "es"
+    ? `~${l.minutes} min · ${n} frases en voz alta${scene ? " · escena con imprevisto" : ""}`
+    : `~${l.minutes} min · ${n} spoken turns${scene ? " · scene with a curveball" : ""}`;
 }

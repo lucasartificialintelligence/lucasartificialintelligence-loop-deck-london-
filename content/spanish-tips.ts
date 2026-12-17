@@ -2002,14 +2002,104 @@ export const TIP_FIX: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN, TIP_GET, TIP_FILLERS, TIP_FIX];
+/** B1–B2 (17 Dec): check what they mean, and get back on track after a tangent. */
+export const TIP_TRACK: EsLesson = {
+  id: "esh36",
+  module: 0,
+  title: "Keep the conversation on track: ¿te refieres a…?, a lo que iba, el caso es que",
+  goal: "Check what someone means instead of just saying no entiendo, and pull a story back to the point after a tangent.",
+  trains: "¿te refieres a…?, o sea, ¿lo que quieres decir es que…?, a lo que iba, el caso es que, total, que",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "clarifying", "back-on-track", "b1-b2"],
+  card: {
+    title: "On the same page, and back on track",
+    lead: "Two jobs: check what they mean, and get back to your point.",
+    rows: [
+      { say: "¿Te refieres a…?", means: "Do you mean…?", then: "¿te refieres al sábado?" },
+      { say: "O sea, ¿lo que quieres decir es que…?", means: "So what you're saying is…?", then: "o sea, ¿que no vienes?" },
+      { say: "Bueno, a lo que iba…", means: "Anyway, as I was saying…", then: "back to your point after a tangent" },
+      { say: "El caso es que… · Total, que…", means: "The point is… · So anyway…", then: "total, que me fui a casa" },
+    ],
+    rules: [
+      "Checking what they mean beats no entiendo: it shows you got most of it.",
+      "Total, que… is very spoken: perfect for wrapping up a long story.",
+      "O sea, like digamos, is a filler: one now and then sounds natural; in every sentence it's too much.",
+    ],
+  },
+  segments: [
+    g("s01", "At B1 and B2 you understand most of it. Now: check what they really mean, and get the conversation back on track."),
+    es("s02", "¿Te refieres al sábado? O sea, ¿que no vienes? Bueno, a lo que iba…"),
+    g("s03", "Check what they mean."),
+    { id: "p01", kind: "prompt", cue: "Do you mean Saturday?", answers: ["¿Te refieres al sábado?"], think: 3, watch: [{ said: "te refieres a el", tag: "al", fix: "A + el melts into al: ¿te refieres al sábado?" }] },
+    { id: "p02", kind: "prompt", cue: "Do you mean the new restaurant?", answers: ["¿Te refieres al restaurante nuevo?"], think: 4 },
+    { id: "p03", kind: "prompt", cue: "So what you're saying is that you're not coming?", answers: ["O sea, ¿lo que quieres decir es que no vienes?", "O sea, ¿que no vienes?"], think: 5 },
+    { id: "p04", kind: "prompt", cue: "So you're not coming? Short and spoken.", answers: ["O sea, ¿no vienes?", "O sea, ¿que no vienes?"], think: 3 },
+    g("s04", "Now get back on track."),
+    { id: "p05", kind: "prompt", cue: "Anyway, as I was saying…", answers: ["Bueno, a lo que iba", "A lo que iba"], think: 3 },
+    { id: "p06", kind: "prompt", cue: "The point is, I lost my keys.", answers: ["El caso es que perdí las llaves", "El caso es que perdí mis llaves"], think: 4 },
+    { id: "p07", kind: "prompt", cue: "So anyway, I went home.", answers: ["Total, que me fui a casa", "Total, que fui a casa"], think: 3 },
+    g("s05", "Curveball: your friend goes off on a tangent about their cat. Bring it back to the party."),
+    { id: "p08", kind: "prompt", cue: "Anyway, as I was saying: the party.", answers: ["Bueno, a lo que iba: la fiesta", "Bueno, a lo que iba, la fiesta", "A lo que iba, la fiesta"], think: 4 },
+    g("s06", "Two tones: a friend, then a colleague."),
+    { id: "p09", kind: "prompt", cue: "To a friend: wait, what do you mean?", answers: ["Espera, ¿qué quieres decir?", "¿Qué quieres decir?"], think: 3 },
+    { id: "p10", kind: "prompt", cue: "To a colleague: sorry, could you explain what you mean?", answers: ["Perdona, ¿me puedes explicar qué quieres decir?", "Perdona, ¿me podrías explicar qué quieres decir?", "Perdone, ¿podría explicar a qué se refiere?"], think: 5 },
+    g("s07", "Check what they mean, then back to your point. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** B1–B2 (17 Dec): plans change, and advice. */
+export const TIP_PLANS: EsLesson = {
+  id: "esh37",
+  module: 0,
+  title: "When plans change: me ha surgido algo, ¿lo dejamos para…?, yo que tú…",
+  goal: "Cancel or move a plan without sounding abrupt, and give advice like a native: yo que tú, lo mejor sería.",
+  trains: "me ha surgido algo, ¿lo dejamos para…?, ¿podemos cambiarlo a…?, yo que tú + -ía, lo mejor sería",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "changing-plans", "giving-advice", "b1-b2"],
+  card: {
+    title: "Plans change",
+    lead: "Cancel softly, offer another day, and give advice.",
+    rows: [
+      { say: "Me ha surgido algo", means: "Something's come up", then: "no details needed: that's normal" },
+      { say: "¿Lo dejamos para…? · ¿Podemos cambiarlo a…?", means: "Shall we leave it till…? · Can we move it to…?", then: "¿lo dejamos para el lunes?" },
+      { say: "Yo que tú…", means: "If I were you…", then: "yo que tú, iría al médico" },
+      { say: "Lo mejor sería…", means: "The best thing would be…", then: "lo mejor sería llamar antes" },
+    ],
+    rules: [
+      "Me ha surgido algo is the Spain way; in Latin America you'll often hear me surgió algo.",
+      "After yo que tú, use the -ía word, I would: iría, llamaría, compraría (hack 9).",
+      "Lo siento muchísimo softens any change of plan.",
+    ],
+  },
+  segments: [
+    g("s01", "Plans change. At B1 and B2 you want to cancel or move a plan without sounding abrupt, and give advice like a native."),
+    es("s02", "Lo siento, me ha surgido algo. ¿Lo dejamos para el lunes? Yo que tú, iría al médico."),
+    g("s03", "Cancel softly, then offer another day."),
+    { id: "p01", kind: "prompt", cue: "Sorry, something's come up.", answers: ["Lo siento, me ha surgido algo", "Perdona, me ha surgido algo", "Lo siento, me surgió algo"], think: 3 },
+    { id: "p02", kind: "prompt", cue: "Shall we leave it till Monday?", answers: ["¿Lo dejamos para el lunes?"], think: 3 },
+    { id: "p03", kind: "prompt", cue: "Can we move it to Friday?", answers: ["¿Podemos cambiarlo al viernes?", "¿Lo podemos cambiar al viernes?"], think: 4 },
+    { id: "p04", kind: "prompt", cue: "I'm going to be ten minutes late.", answers: ["Voy a llegar diez minutos tarde", "Llego diez minutos tarde"], think: 4 },
+    g("s04", "Now advice. Yo que tú, then the -ía word."),
+    { id: "p05", kind: "prompt", cue: "If I were you, I'd go to the doctor.", answers: ["Yo que tú, iría al médico"], think: 4, watch: [{ said: "yo que tu voy", tag: "would", fix: "After yo que tú, the -ía word: iría." }] },
+    { id: "p06", kind: "prompt", cue: "If I were you, I'd call first.", answers: ["Yo que tú, llamaría antes", "Yo que tú, llamaría primero"], think: 4 },
+    { id: "p07", kind: "prompt", cue: "The best thing would be to take a taxi.", answers: ["Lo mejor sería coger un taxi", "Lo mejor sería tomar un taxi"], think: 4 },
+    g("s05", "Curveball: your friend can't do Monday either."),
+    { id: "p08", kind: "prompt", cue: "So when suits you?", tip: "Suits you: te viene bien.", answers: ["Entonces, ¿cuándo te viene bien?", "¿Cuándo te viene bien?"], think: 3 },
+    g("s06", "Two tones: a friend, then your boss."),
+    { id: "p09", kind: "prompt", cue: "To a friend: I can't make it, something's come up.", answers: ["No puedo, me ha surgido algo", "No puedo ir, me ha surgido algo"], think: 4 },
+    { id: "p10", kind: "prompt", cue: "To your boss: I'm so sorry, could we move the meeting?", answers: ["Lo siento mucho, ¿podríamos cambiar la reunión?", "Disculpe, ¿podríamos cambiar la reunión?"], think: 5 },
+    g("s07", "Cancel softly, offer a new day, and give advice. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN, TIP_GET, TIP_FILLERS, TIP_FIX, TIP_TRACK, TIP_PLANS];
 
 /** The hints & tips, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall). */
 export const ES_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: string[] }[] = [
   { title: "Doing words and time", tag: "Verbs", icon: "⏱️", color: "#14b8a6", ids: ["esh1", "esh7", "esh9", "esh11", "esh14", "esh15", "esh22", "esh23", "esh24", "esh25", "esh27", "esh29", "esh32"] },
   { title: "The small words that matter", tag: "Key words", icon: "🔑", color: "#f59e0b", ids: ["esh2", "esh4", "esh6", "esh10", "esh12", "esh13", "esh17", "esh18", "esh20", "esh30"] },
   { title: "Word pairs not to confuse", tag: "Word pairs", icon: "🧩", color: "#8b7bff", ids: ["esh5", "esh21", "esh28"] },
-  { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26", "esh31", "esh33", "esh34", "esh35"] },
+  { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26", "esh31", "esh33", "esh34", "esh35", "esh36", "esh37"] },
 ];
 
 /** B1–B2 pocket cheat sheets (17 Dec): the steps of the intermediate path. */
@@ -2017,6 +2107,8 @@ const RECAPS: Record<string, import("@/lib/types").Recap> = {
   esh34: { formula: "Es que + your reason: es que no tengo tiempo.", natural: "Fast speech: a ver sounds like one word, «aver»; o sea runs into «osea».", ojo: "One filler per sentence. Bueno, pues, o sea all at once sounds nervous, not fluent." },
   esh35: { formula: "Perdona, creo que hay un error + what's wrong + ¿me lo podrías cambiar?", natural: "Fast speech: ¿me lo podrías…? runs together: «melopodrías».", ojo: "Lo que pedí, what I ordered: keep the little lo." },
   esh26: { formula: "Primero… después… al final: three beats for any story.", natural: "Fast speech: me dijo que blends into «medijoque».", ojo: "I told him is le dije. Le dijo means he told him." },
+  esh36: { formula: "¿Te refieres a…? · o sea, ¿lo que quieres decir es que…?", natural: "Fast speech: a lo que iba runs into «alokiba».", ojo: "A + el = al: ¿te refieres al sábado?, never a el." },
+  esh37: { formula: "Me ha surgido algo + ¿lo dejamos para…?", natural: "Fast speech: yo que tú runs into «yoketú».", ojo: "Yo que tú + the -ía word: iría, llamaría. Never yo que tú voy." },
   esh19: { formula: "(No) estoy de acuerdo + para mí / pienso que / en mi opinión.", natural: "Soften it: depende, or por un lado… por otro lado.", ojo: "Estoy de acuerdo, never soy de acuerdo." },
 };
 for (const l of ES_TIPS) if (RECAPS[l.id]) l.recap = RECAPS[l.id];

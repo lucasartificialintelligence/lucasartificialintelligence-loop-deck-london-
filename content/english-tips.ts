@@ -997,8 +997,68 @@ export const ENH41 = T(41, "Fix a mix-up politely: sorry, I think there's a mist
     g("s07", "Sorry, what's wrong, and could you…? " + CLOSE),
   ]);
 
-/** In the blueprint's order (1–41). */
-export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37, ENH38, ENH39, ENH40, ENH41];
+export const ENH42 = T(42, "Keep the conversation on track: do you mean…?, anyway, as I was saying", "Mantén la conversación en su sitio: do you mean…?, so what you're saying is…, anyway", "Comprueba lo que quieren decir en vez de soltar «I don't understand», y vuelve al tema después de irte por las ramas.", 6,
+  { title: "En la misma onda, y de vuelta al tema", lead: "Dos trabajos: comprobar lo que quieren decir y volver a lo tuyo.", rows: [
+    { say: "Do you mean…?", means: "¿Te refieres a…?", then: "Do you mean Saturday?" },
+    { say: "So what you're saying is…?", means: "O sea, ¿lo que quieres decir es…?", then: "So you're not coming?" },
+    { say: "Anyway, as I was saying…", means: "Bueno, a lo que iba…", then: "para volver al tema" },
+    { say: "The point is… · So anyway…", means: "El caso es que… · Total, que…", then: "So anyway, I went home" },
+  ], rules: [
+    "Nunca «do you refer to…?» en una charla: do you mean…?",
+    "Anyway… es la palabra mágica para volver al tema.",
+    "So what you're saying is… demuestra que lo entendiste casi todo.",
+  ] },
+  [
+    g("s01", "En B1 y B2 lo entiendes casi todo. Ahora: comprueba lo que quieren decir y vuelve al tema."),
+    local("s02", "Do you mean Saturday? So what you're saying is, you're not coming? Anyway, as I was saying…"),
+    g("s03", "Comprueba lo que quieren decir."),
+    P("p01", "¿Te refieres al sábado?", ["Do you mean Saturday", "Do you mean on Saturday"], ["weak-form"], 3, slip("Do you refer to Saturday?", "En una charla: Do you mean Saturday?")),
+    P("p02", "¿Te refieres al restaurante nuevo?", ["Do you mean the new restaurant"], ["weak-form"], 3),
+    P("p03", "O sea, ¿lo que quieres decir es que no vienes?", ["So what you're saying is you're not coming", "So you're not coming"], ["weak-form"], 5),
+    g("s04", "Ahora, vuelve al tema."),
+    P("p04", "Bueno, a lo que iba…", ["Anyway as I was saying", "Anyway where was I"], ["weak-form"], 3),
+    P("p05", "El caso es que perdí las llaves.", ["The point is I lost my keys", "The thing is I lost my keys"], ["th"], 4),
+    P("p06", "Total, que me fui a casa.", ["So anyway I went home", "Anyway I went home", "So in the end I went home"], ["weak-form"], 3),
+    g("s05", "Imprevisto: tu amigo se va por las ramas hablando de su gato. Vuelve a la fiesta."),
+    P("p07", "Bueno, a lo que iba: la fiesta.", ["Anyway as I was saying the party", "Anyway back to the party"], ["weak-form"], 4),
+    g("s06", "Dos tonos: a un amigo y a un compañero de trabajo."),
+    P("p08", "A un amigo: espera, ¿qué quieres decir?", ["Wait what do you mean", "Hang on what do you mean"], ["weak-form"], 3),
+    P("p09", "A un compañero: perdona, ¿podrías explicar a qué te refieres?", ["Sorry could you explain what you mean", "Sorry could you clarify what you mean"], ["weak-form"], 5),
+    g("s07", "Comprueba lo que quieren decir, y vuelve a lo tuyo. " + CLOSE),
+  ]);
+
+export const ENH43 = T(43, "When plans change: something's come up, if I were you", "Cuando cambian los planes: something's come up, can we move it?, if I were you", "Cancela o cambia un plan sin sonar brusco, y da consejos como un nativo: if I were you, I'd…", 6,
+  { title: "Los planes cambian", lead: "Cancela con suavidad, propón otro día y da consejos.", rows: [
+    { say: "Something's come up", means: "Me ha surgido algo", then: "no hace falta explicar más" },
+    { say: "Can we move it to…? · Shall we do… instead?", means: "¿Podemos cambiarlo a…? · ¿Lo dejamos para…?", then: "Shall we do Monday instead?" },
+    { say: "If I were you, I'd…", means: "Yo que tú…", then: "If I were you, I'd go to the doctor" },
+    { say: "You'd be better off… · The best thing would be…", means: "Lo mejor sería…", then: "You'd be better off getting a taxi" },
+  ], rules: [
+    "Yo que tú: if I were you, I'd… Nunca «I that you».",
+    "Llegar tarde: I'm running late. «I'm going to arrive late» suena raro.",
+    "Something's come up no necesita explicación: es lo normal.",
+  ] },
+  [
+    g("s01", "Los planes cambian. En B1 y B2 quieres cancelar o mover un plan sin sonar brusco, y dar consejos como un nativo."),
+    local("s02", "Sorry, something's come up. Can we move it to Friday? If I were you, I'd go to the doctor."),
+    g("s03", "Cancela con suavidad y propón otro día."),
+    P("p01", "Lo siento, me ha surgido algo.", ["Sorry something's come up", "Sorry something has come up", "I'm sorry something's come up"], ["weak-form"], 3),
+    P("p02", "¿Lo dejamos para el lunes?", ["Shall we leave it till Monday", "Shall we do Monday instead", "Can we do Monday instead"], ["weak-form"], 3),
+    P("p03", "¿Podemos cambiarlo al viernes?", ["Can we move it to Friday", "Could we move it to Friday"], ["weak-form"], 3),
+    P("p04", "Voy a llegar diez minutos tarde.", ["I'm running ten minutes late", "I'll be ten minutes late"], ["glottal-t"], 4, slip("I'm going to arrive ten minutes late.", "Lo natural: I'm running ten minutes late.")),
+    g("s04", "Ahora, consejos: if I were you, I'd…"),
+    P("p05", "Yo que tú, iría al médico.", ["If I were you I'd go to the doctor", "If I were you I would go to the doctor", "If I were you I'd see a doctor"], ["weak-form"], 4, slip("I that you would go to the doctor.", "Yo que tú: If I were you, I'd…")),
+    P("p06", "Lo mejor sería coger un taxi.", ["The best thing would be to get a taxi", "You'd be better off getting a taxi", "The best thing would be to take a taxi"], ["th"], 4),
+    g("s05", "Imprevisto: tu amigo tampoco puede el lunes."),
+    P("p07", "Entonces, ¿cuándo te viene bien?", ["So when works for you", "So when suits you", "When's good for you then"], ["weak-form"], 3),
+    g("s06", "Dos tonos: a un amigo y a tu jefe."),
+    P("p08", "A un amigo: no puedo ir, me ha surgido algo.", ["I can't make it something's come up", "Sorry I can't make it something's come up"], ["glottal-t"], 4),
+    P("p09", "A tu jefe: lo siento mucho, ¿podríamos cambiar la reunión?", ["I'm so sorry could we move the meeting", "I'm really sorry could we reschedule the meeting", "Sorry could we reschedule the meeting"], ["weak-form"], 5),
+    g("s07", "Cancela con suavidad, propón otro día y da consejos. " + CLOSE),
+  ]);
+
+/** In the blueprint's order (1–43). */
+export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37, ENH38, ENH39, ENH40, ENH41, ENH42, ENH43];
 
 /** The 30, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall of cards). */
 export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: number[] }[] = [
@@ -1006,7 +1066,7 @@ export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color:
   { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29, 31, 32] },
   { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22, 35, 38] },
   { title: "Sonidos y pronunciación", tag: "Pronunciación", icon: "👄", color: "#f472b6", ids: [2, 24, 28] },
-  { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30, 37, 39, 40, 41] },
+  { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30, 37, 39, 40, 41, 42, 43] },
 ];
 
 /** B1–B2 pocket cheat sheets (17 Dec): the steps of the intermediate path. */
@@ -1014,6 +1074,8 @@ const RECAPS: Record<string, import("@/lib/types").Recap> = {
   enh40: { formula: "The thing is + tu motivo: The thing is, I don't have time.", natural: "Inglés rápido: let me suena «lemme»; kind of, «kinda».", ojo: "Nunca «it's that…» para es que: the thing is…" },
   enh41: { formula: "Sorry, I think there's a mistake + lo que falla + could you…?", natural: "Inglés rápido: could you suena «cudja».", ojo: "Pedir en un restaurante es order: I ordered the fish. Nunca «I asked the fish»." },
   enh30: { formula: "First… afterwards… in the end: tres tiempos para cualquier historia.", natural: "Inglés rápido: I was going to suena «I was gonna».", ojo: "Con persona, told: he told me. Nunca «he said me»." },
+  enh42: { formula: "Do you mean…? · So what you're saying is…?", natural: "Inglés rápido: what you're saying suena «wotcha sayin».", ojo: "Nunca «do you refer to…?» en una charla: do you mean…?" },
+  enh43: { formula: "Something's come up + can we move it to…?", natural: "Inglés rápido: could we suena «cudwee»; I'd, «aid».", ojo: "Yo que tú: if I were you, I'd… Nunca «I that you»." },
   enh20: { formula: "I (don't) agree + for me / I think / in my opinion.", natural: "Suaviza: it depends, kind of, I'd say…", ojo: "I agree, nunca «I am agree»." },
 };
 for (const l of EN_TIPS) if (RECAPS[l.id]) l.recap = RECAPS[l.id];

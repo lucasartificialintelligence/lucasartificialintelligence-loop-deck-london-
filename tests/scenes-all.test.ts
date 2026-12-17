@@ -165,3 +165,22 @@ describe("B1–B2 lesson flow (17 Dec): focus tags, jump-to, curveball, two tone
     expect(readFileSync("app/spanish/[id]/page.tsx", "utf8")).toContain("<PocketRecap");
   });
 });
+
+describe("B1–B2 polish (17 Dec, night)", () => {
+  it("steps show time and turns, copy is clean, the new situations exist on both tracks with scenes", async () => {
+    const { pathFor } = await import("../lib/profile");
+    const es = pathFor({ learn: "es", level: "intermediate", goal: "fluent" });
+    expect(es[0]!.meta).toMatch(/^~\d+ min · \d+ spoken turns/);
+    expect(es[5]!.meta).toMatch(/turns · \d+ curveballs$/);
+    expect(es.find((s) => s.href === "/spanish/esh19")!.note).not.toMatch(/not, then para/);
+    expect(es.find((s) => s.href === "/spanish/esh35")!.note).toContain("pedí. ¿Puedes");
+    const en = pathFor({ learn: "en", level: "intermediate", goal: "fluent" });
+    expect(en[0]!.meta).toMatch(/frases en voz alta/);
+    for (const id of ["esh36", "esh37"]) expect(sceneFor(id)?.turns.some((t) => t.curve), id).toBe(true);
+    for (const id of ["enh42", "enh43"]) expect(sceneFor(id)?.turns.some((t) => t.curve), id).toBe(true);
+    const start = readFileSync("app/start/page.tsx", "utf8");
+    expect(start).toContain("scene-esh37");
+    expect(start).toContain("scene-enh42");
+    expect(start).not.toContain("Gossip from the party");
+  });
+});
