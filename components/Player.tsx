@@ -1030,7 +1030,6 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
             }}
           />
         )}
-        {status === "idle" && <MicCheck ui="es" lang="en-GB" />}
         <button
           className={`big ${status === "playing" ? "on" : ""}`}
           // While it listens, a ring that breathes with your voice: a glance tells you the mic is on.
@@ -1054,6 +1053,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         <p className="state">
           {listening ? "🎙️ Te escucho…" : status === "playing" ? (android ? "Escuchando · deja la pantalla encendida" : "Escuchando · puedes bloquear el móvil") : status === "paused" ? "En pausa" : status === "done" ? "¡Lección terminada!" : "Pulsa play, ponte los auriculares y guarda el móvil"}
         </p>
+        {status === "idle" && <MicCheck ui="es" lang="en-GB" />}
         {status === "playing" && s.autoListen && <p className="note">¿Te quedaste en blanco? Di «otra vez». Con los auriculares: doble toque = ya estoy listo, triple toque = repetir.</p>}
         {(shadow || s.shadow) && <p className="note">Modo sombra: lo dices en la pausa, escuchas el modelo y tocas cómo te salió.</p>}
         {s.autoListen && listenNote(browser, recognises) && <p className="note">{listenNote(browser, recognises)}</p>}

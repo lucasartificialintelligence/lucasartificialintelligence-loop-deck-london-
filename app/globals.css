@@ -397,3 +397,5 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 @media (min-width: 1000px) {
   .lessonlayout:not(.solo) .lessonplay { padding: 18px 18px 22px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--c) 35%, var(--line)); background: linear-gradient(170deg, color-mix(in srgb, var(--c) 8%, var(--card)), transparent); }
 }
+/* On computers the lesson page keeps clear of the fixed control bar at the bottom. */
+@media (min-width: 1000px) { main:has(.lessonlayout) { padding-bottom: 140px; } .lessonplay .miccheck { margin-top: 14px; } }
