@@ -372,3 +372,28 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
   .lhero { padding: 24px 28px 26px; }
   .lhero-icon { width: 76px; height: 76px; font-size: 40px; border-radius: 22px; }
 }
+
+/* The tip card and practice panel, redesigned (17 Dec: "how can you improve the layout further"). */
+.lessonlayout { --c: var(--acc); }
+.lessonlayout .tipcard { border: 1px solid color-mix(in srgb, var(--c) 45%, var(--line)); background: linear-gradient(170deg, color-mix(in srgb, var(--c) 10%, var(--card)), var(--card)); padding: 18px 18px 16px; border-radius: 20px; }
+.tipcard-head { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.tipcard-badge { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; background: color-mix(in srgb, var(--c, var(--acc)) 28%, transparent); }
+.tipcard-head small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--c, var(--acc)) 65%, var(--soft)); }
+.tipcard-head strong { font-size: 19px; }
+.tipcard-lead { margin: 0 0 12px; color: var(--soft); }
+.tipcard .tiprows { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.tipcard .tiprows > li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 5%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
+.tiprow-n { flex: none; width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; font-size: 13px; font-weight: 900; color: #14112b; background: var(--c, var(--acc)); margin-top: 2px; }
+.tiprow-body { display: grid; gap: 4px; min-width: 0; }
+.tipcard .tiprows strong { font-size: 21px; line-height: 1.2; color: color-mix(in srgb, var(--c, var(--acc)) 45%, #fff); }
+.tipcard .tipmeans { color: var(--soft); font-size: 15px; }
+.tipchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.tipchip { font-size: 13.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--c, var(--acc)) 16%, transparent); border: 1px solid color-mix(in srgb, var(--c, var(--acc)) 35%, transparent); }
+.tipsound { font-size: 13.5px; color: var(--soft); }
+.tiprules-box { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, #f59e0b 10%, transparent); border: 1px solid color-mix(in srgb, #f59e0b 35%, transparent); }
+.tiprules-box > strong { font-size: 14px; color: #fbbf24; }
+.tiprules-box .tiprules { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.lessonplay-title { margin: 0 0 10px; font-size: 18px; }
+@media (min-width: 1000px) {
+  .lessonlayout:not(.solo) .lessonplay { padding: 18px 18px 22px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--c) 35%, var(--line)); background: linear-gradient(170deg, color-mix(in srgb, var(--c) 8%, var(--card)), transparent); }
+}

@@ -54,7 +54,7 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
         icon={look?.icon ?? (step ? "🧱" : "💬")}
         color={look?.color}
       />
-      <div className={`lessonlayout${l.card ? "" : " solo"}`}>
+      <div className={`lessonlayout${l.card ? "" : " solo"}`} style={look ? { ["--c" as string]: look.color } : undefined}>
         {l.card && (
           <div className="lessonlearn">
             <TipCard card={l.card} />
@@ -63,6 +63,7 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
           </div>
         )}
         <div className="lessonplay">
+          <h2 className="lessonplay-title">🎧 Your practice</h2>
           {!l.card && l.trains && <p className="note">Trains: {l.trains}</p>}
           <SpanishPlayer lesson={l} />
         </div>

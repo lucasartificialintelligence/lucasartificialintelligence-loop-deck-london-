@@ -28,7 +28,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
         icon={look?.icon}
         color={look?.color}
       />
-      <div className={`lessonlayout${l.card ? "" : " solo"}`}>
+      <div className={`lessonlayout${l.card ? "" : " solo"}`} style={look ? { ["--c" as string]: look.color } : undefined}>
         {l.card && (
           <div className="lessonlearn">
             <TipCard card={l.card} lang="en" />
@@ -36,6 +36,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
           </div>
         )}
         <div className="lessonplay">
+          <h2 className="lessonplay-title">🎧 Tu práctica</h2>
           <Player lesson={l} stems={found.stems} />
         </div>
       </div>

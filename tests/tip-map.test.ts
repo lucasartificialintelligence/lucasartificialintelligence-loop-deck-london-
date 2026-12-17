@@ -72,3 +72,12 @@ describe("inside a lesson (17 Dec: 'improve the layout and design when entering 
   });
 });
 
+describe("the tip card, redesigned (17 Dec)", () => {
+  it("shows examples as chips, rules in a box, and labels in the learner's own language", () => {
+    const t = readFileSync("components/TipCard.tsx", "utf8");
+    expect(t).toContain('className="tipchip"');
+    expect(t).toContain('className="tiprules-box"');
+    expect(t).toMatch(/en: \{ formula: "La fórmula", sayIt: "Pronúncialo:"/);
+  });
+});
+
