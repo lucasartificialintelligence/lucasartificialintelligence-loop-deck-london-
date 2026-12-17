@@ -44,6 +44,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   const [status, setStatus] = useState<"idle" | "playing" | "paused" | "done">("idle");
   const [line, setLine] = useState<{ es?: string; en?: string; who?: string } | null>(null);
   const [listening, setListening] = useState(false);
+  /** The Spanish sentence being answered, on screen to glance back at (17 Dec: "no visible Spanish prompt line"). */
+  const [cue, setCue] = useState<string | null>(null);
   const [last, setLast] = useState<(Attempt & { take?: string | null; model?: string | null }) | null>(null);
   const [drill, setDrill] = useState<Tag | null>(null);
   const [carry, setCarry] = useState<string | null>(null);
@@ -426,6 +428,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         await sayLine({ id: `reset.${weak}`, text: RESET_ES[weak]!, lang: "es", voice: "guide" }, signal).finally(() => setMouth(null));
       }
       lastPrompt.current = queueAs ?? p;
+      setCue(es);
       setStarred(false);
       const attempt = await ask({ ...p, es }, signal, p.id, "prompt", queueAs);
       // Diego's mistake, and the Guide's correction. With several, the one matching the learner's weakest sound first,
@@ -1090,8 +1093,13 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
           </p>
         )}
         <p className="state">
-          {listening ? "🎙️ Te escucho…" : status === "playing" ? (android ? "Escuchando · deja la pantalla encendida" : "Escuchando · puedes bloquear el móvil") : status === "paused" ? "En pausa" : status === "done" ? "¡Lección terminada!" : "Pulsa play, ponte los auriculares y guarda el móvil"}
+          {gate === "speak" ? "Tu turno" : gate === "next" ? "Tu resultado" : listening ? "🎙️ Te escucho…" : status === "playing" ? (android ? "Escuchando · deja la pantalla encendida" : "Escuchando · puedes bloquear el móvil") : status === "paused" ? "En pausa" : status === "done" ? "¡Lección terminada!" : "Pulsa play, ponte los auriculares y guarda el móvil"}
         </p>
+        {cue && status !== "idle" && (
+          <p className="stepcue" lang="es">
+            <span>Di en inglés:</span> {cue}
+          </p>
+        )}
         {gate === "speak" && (
           <div className="stepgate" role="group" aria-label="Tu turno">
             <button className="btn big-step" onClick={() => gateRes.current?.("go")} autoFocus>

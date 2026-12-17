@@ -454,3 +454,5 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .stepgate { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; margin: 14px 0 6px; padding: 14px; border-radius: 16px; border: 2px solid var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
 .stepgate small { flex-basis: 100%; text-align: center; color: var(--soft); }
 .btn.big-step { font-size: 18px; padding: 12px 22px; background: var(--ok); color: #14112b; border-color: var(--ok); }
+.stepcue { margin: 10px auto 0; max-width: 520px; padding: 10px 14px; border-radius: 14px; font-size: 20px; font-weight: 800; text-align: center; background: color-mix(in srgb, var(--acc) 14%, transparent); border: 1px solid color-mix(in srgb, var(--acc) 40%, transparent); }
+.stepcue span { display: block; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); margin-bottom: 2px; }

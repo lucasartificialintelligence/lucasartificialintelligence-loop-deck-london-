@@ -145,3 +145,12 @@ describe("step by step: nothing moves behind the learner's back (17 Dec)", () =>
   });
 });
 
+describe("the Spanish sentence stays on screen (17 Dec)", () => {
+  it("shows the cue being answered and says Tu turno while waiting", () => {
+    const p = readFileSync("components/Player.tsx", "utf8");
+    expect(p).toContain("setCue(es);");
+    expect(p).toContain("<span>Di en inglés:</span> {cue}");
+    expect(p).toContain('gate === "speak" ? "Tu turno"');
+  });
+});
+
