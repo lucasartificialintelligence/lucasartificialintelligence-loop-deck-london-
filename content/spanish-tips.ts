@@ -1438,4 +1438,56 @@ export const TIP_WAS: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS];
+/** I should have / I could have: debería haber, podría haber + -ado / -ido. */
+const ado = (said: string, fix: string) => ({ said, tag: "ado" as const, fix });
+/** Should have: debería haber, or (Spain, just as common) tendría que haber. */
+const should = (x: string) => [`Debería haber ${x}`, `Tendría que haber ${x}`];
+export const TIP_SHOULD: EsLesson = {
+  id: "esh25",
+  module: 0,
+  title: "How to say \"I should have\" and \"I could have\" in under 60 seconds (debería haber / podría haber)",
+  goal: "Debería haber for I should have, podría haber for I could have. Then the doing word with -ado or -ido: ganado, respondido.",
+  trains: "debería haber, podría haber, -ar → -ado, -er / -ir → -ido",
+  minutes: 6,
+  tags: ["beginner", "hints-and-tips", "deberia-haber", "podria-haber", "ado-ido", "1-minute-hack"],
+  card: {
+    title: "Should have, could have",
+    rows: [
+      { say: "debería haber…", means: "I should have…", then: "debería haber ganado" },
+      { say: "podría haber…", means: "I could have…", then: "podría haber ganado" },
+      { say: "-ar → -ado", means: "the doing word, after haber", then: "ganar → ganado" },
+      { say: "-er / -ir → -ido", means: "the doing word, after haber", then: "responder → respondido · vivir → vivido" },
+    ],
+    rules: [
+      "Start from the to… form: ganar, swap -ar for -ado: ganado. Responder, swap -er for -ido: respondido.",
+      "Debería and podría end in -ía, like caminaría from the 5 rules hack. Just treat debería haber and podría haber as ready-made starters.",
+      "In Spain you'll hear tendría que haber as often as debería haber: tendría que haber ganado. Both count here.",
+      "Most doing words follow -ado / -ido. A few common ones don't (hacer → hecho, decir → dicho): you'll pick them up as you go.",
+    ],
+  },
+  segments: [
+    g("s01", "Here's how to talk about missed chances. Two starters: debería haber, I should have. Podría haber, I could have. Then the doing word with a new ending."),
+    g("s02", "The ending: start from the to form. -ar becomes -ado. -er or -ir becomes -ido. Ganar, ganado. Responder, respondido."),
+    es("s03", "Ganar, ganado. Responder, respondido."),
+
+    g("s04", "First, just the swap."),
+    { id: "p01", kind: "prompt", cue: "Ganar, to win. Swap -ar for -ado.", answers: ["Ganado"], think: 3 },
+    { id: "p02", kind: "prompt", cue: "Responder, to respond. Swap -er for -ido.", answers: ["Respondido"], think: 3 },
+
+    g("s05", "Now with the starters."),
+    es("s06", "Debería haber ganado. Podría haber ganado."),
+    { id: "p03", kind: "prompt", cue: "I should have won.", answers: should("ganado"), think: 4, watch: [ado("haber ganar", "After haber, -ado: debería haber ganado.")] },
+    { id: "p04", kind: "prompt", cue: "I could have won.", answers: ["Podría haber ganado"], think: 4, watch: [ado("haber ganar", "After haber, -ado: podría haber ganado.")] },
+    { id: "p05", kind: "prompt", cue: "I should have responded.", answers: should("respondido"), think: 4, watch: [ado("haber responder", "After haber, -ido: debería haber respondido.")] },
+    { id: "p06", kind: "prompt", cue: "I could have responded.", answers: ["Podría haber respondido"], think: 4, watch: [ado("haber responder", "After haber, -ido: podría haber respondido.")] },
+
+    g("s07", "Now new words, on the fly."),
+    { id: "p07", kind: "prompt", cue: "I should have studied. From estudiar.", answers: should("estudiado"), think: 4, watch: [ado("haber estudiar", "After haber, -ado: estudiado.")] },
+    { id: "p08", kind: "prompt", cue: "I could have eaten more. From comer. More: más.", answers: ["Podría haber comido más"], think: 4, watch: [ado("haber comer", "After haber, -ido: comido.")] },
+    { id: "p09", kind: "prompt", cue: "I should have left earlier. From salir. Earlier: antes.", answers: should("salido antes"), think: 5, watch: [ado("haber salir", "After haber, -ido: salido.")] },
+    { id: "p10", kind: "prompt", cue: "I could have lived in Spain. From vivir.", answers: ["Podría haber vivido en España"], think: 5, watch: [ado("haber vivir", "After haber, -ido: vivido.")] },
+    g("s08", "That's it: debería haber, podría haber, and -ado or -ido. Now you can talk about every missed chance."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD];

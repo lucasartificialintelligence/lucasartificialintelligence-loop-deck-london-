@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_WAS, TIP_FIVE2, TIP_CRASH, TIP_PAIRS5, TIP_IT, TIP_OPINION, TIP_AL, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
+import { ES_TIPS, TIP_SHOULD, TIP_WAS, TIP_FIVE2, TIP_CRASH, TIP_PAIRS5, TIP_IT, TIP_OPINION, TIP_AL, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_FOR, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -654,7 +654,7 @@ describe("hints & tips: 4 ways to say I was", () => {
   const all = TIP_WAS.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes after the 5 more rules, with the grid card and the durante / por note", () => {
-    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh24"]);
+    expect(ES_TIPS.map((l) => l.id)[23]).toBe("esh24");
     expect(TIP_WAS.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "past-tense", "ser-vs-estar", "era-fui-estaba-estuve", "1-minute-hack"]));
     expect(TIP_WAS.card?.rows.map((r) => r.say)).toEqual(["Era", "Fui", "Estaba", "Estuve"]);
     const rules = TIP_WAS.card!.rules!.join(" ");
@@ -673,5 +673,29 @@ describe("hints & tips: 4 ways to say I was", () => {
     expect(gradeEs(q("p06"), ["era en colombia"]).traps.map((t) => t.tag)).toContain("ser-estar");
     const text = JSON.stringify({ ...TIP_WAS, tags: [] }).toLowerCase();
     for (const w of ["preterite", "imperfect", "aspect", "tense"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: I should have, I could have", () => {
+  const q = (id: string) => TIP_SHOULD.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_SHOULD.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes after I was, with the formula card and its notes", () => {
+    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh25"]);
+    expect(TIP_SHOULD.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "deberia-haber", "podria-haber", "ado-ido", "1-minute-hack"]));
+    expect(TIP_SHOULD.card?.rows.map((r) => r.say)).toEqual(["debería haber…", "podría haber…", "-ar → -ado", "-er / -ir → -ido"]);
+    const rules = TIP_SHOULD.card!.rules!.join(" ");
+    for (const w of ["to… form", "-ía", "tendría que haber", "hecho"]) expect(rules).toContain(w);
+  });
+
+  it("drills the swap, all four examples, then new words", () => {
+    for (const a of ["Ganado", "Respondido", "Debería haber ganado", "Podría haber ganado", "Debería haber respondido", "Podría haber respondido", "Podría haber comido más", "Podría haber vivido en España"]) expect(all).toContain(a);
+    expect(gradeEs(q("p03"), ["tendría que haber ganado"]).score).toBeGreaterThanOrEqual(85);
+  });
+
+  it("names the unchanged word after haber, and stays jargon-free", () => {
+    expect(gradeEs(q("p03"), ["debería haber ganar"]).traps.map((t) => t.tag)).toContain("ado");
+    const text = JSON.stringify({ ...TIP_SHOULD, tags: [] }).toLowerCase();
+    for (const w of ["participle", "conditional perfect", "auxiliary", "tense"]) expect(text).not.toContain(w);
   });
 });
