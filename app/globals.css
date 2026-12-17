@@ -415,29 +415,34 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
   .lplan-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* Quick ear: listen, pick what you heard (17 Dec). Our own design. */
-.earcheck { margin-top: 16px; padding: 16px 18px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--c, var(--acc)) 40%, var(--line)); background: linear-gradient(170deg, color-mix(in srgb, var(--c, var(--acc)) 9%, var(--card)), var(--card)); }
-.earcheck-head { display: flex; gap: 12px; align-items: center; }
-.earcheck-head > span:nth-child(2) { display: grid; gap: 2px; flex: 1; }
-.earcheck-head strong { font-size: 18px; }
-.earcheck-head small { color: var(--soft); }
-.earcheck-badge { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; background: color-mix(in srgb, var(--c, var(--acc)) 28%, transparent); }
-.earcheck-score { font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
-.earcheck-controls { margin: 12px 0 4px; }
-.earcheck-options { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
-.earcheck-options li { display: flex; gap: 8px; align-items: stretch; }
-.earopt { flex: 1; display: flex; gap: 10px; align-items: center; text-align: left; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); padding: 12px 14px; border-radius: 14px; cursor: pointer;
-  background: color-mix(in srgb, var(--ink) 5%, transparent); border: 2px solid color-mix(in srgb, var(--ink) 12%, transparent); transition: border-color .12s, background .12s, transform .12s; }
-.earopt:hover:not(:disabled) { border-color: var(--c, var(--acc)); transform: translateY(-1px); }
-.earopt-n { flex: none; width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; font-weight: 900; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+/* Quick ear: listen and select (17 Dec, the owner's mock-up). Choices on show from the start, each with a speaker,
+   a full-width check bar that turns into the verdict. Our own design. */
+.earcheck { margin-top: 16px; padding: 16px; border-radius: 20px; border: 2px solid color-mix(in srgb, var(--ok) 55%, var(--line)); background: linear-gradient(170deg, color-mix(in srgb, var(--ok) 7%, var(--card)), var(--card)); }
+.earcheck-head { display: flex; gap: 10px; align-items: center; padding: 8px 12px; margin: -4px -4px 12px; border-radius: 14px; background: color-mix(in srgb, var(--ok) 14%, transparent); border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); }
+.earcheck-head strong { flex: 1; font-size: 16px; color: color-mix(in srgb, var(--ok) 55%, #fff); }
+.earcheck-head strong span { font-weight: 600; color: var(--ink); }
+.earcheck-badge { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; background: color-mix(in srgb, var(--ok) 25%, transparent); }
+.earcheck-score { font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--ok) 22%, transparent); color: var(--ok); }
+.earcheck-listen { display: grid; gap: 6px; margin-bottom: 10px; }
+.earcheck-listen small { font-weight: 800; color: var(--soft); }
+.earcheck-play { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 14px; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; text-align: left; background: color-mix(in srgb, var(--ink) 6%, transparent); border: 1px solid var(--line); }
+.earcheck-play:hover { border-color: var(--ok); }
+.earcheck-spk { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--acc) 30%, transparent); }
+.earcheck-options { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.earopt { display: flex; align-items: stretch; border-radius: 14px; border: 2px solid color-mix(in srgb, var(--ink) 14%, transparent); background: color-mix(in srgb, var(--ink) 4%, transparent); overflow: hidden; transition: border-color .12s, background .12s; }
+.earopt:hover { border-color: color-mix(in srgb, var(--ok) 60%, transparent); }
+.earopt-spk { flex: none; width: 46px; font-size: 16px; cursor: pointer; background: transparent; border: 0; border-right: 1px solid var(--line); color: var(--ink); }
+.earopt-pick { flex: 1; display: flex; gap: 10px; align-items: center; text-align: left; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); padding: 11px 12px; background: transparent; border: 0; cursor: pointer; }
+.earopt-pick:disabled { cursor: default; }
+.earopt-n { flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; font-weight: 900; background: color-mix(in srgb, var(--ink) 14%, transparent); }
 .earopt-text { flex: 1; }
-.earopt.picked { border-color: var(--c, var(--acc)); background: color-mix(in srgb, var(--c, var(--acc)) 18%, transparent); }
+.earopt-mark { flex: none; width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center; font-weight: 900; color: #14112b; }
+.earopt.picked { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 16%, transparent); }
 .earopt.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 18%, transparent); }
-.earopt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 16%, transparent); }
-.earopt:disabled { cursor: default; }
-.earopt-play { flex: none; width: 48px; border-radius: 14px; font-size: 18px; cursor: pointer; color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); border: 1px solid var(--line); }
-.earcheck-foot { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.earcheck-foot p { margin: 0; flex: 1; font-weight: 700; }
-.earcheck-ok { color: var(--ok); }
-.earcheck-bad { color: var(--near); }
-@media (prefers-reduced-motion: reduce) { .earopt:hover:not(:disabled) { transform: none; } }
+.earopt.right .earopt-n, .earopt.right .earopt-mark { background: var(--ok); color: #14112b; }
+.earopt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.earopt.wrong .earopt-mark { background: var(--bad); }
+.earcheck-bar { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 13px 16px; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 900; letter-spacing: .03em; text-transform: uppercase; cursor: pointer; border: 0; color: #14112b; background: var(--ok); box-shadow: 0 4px 0 color-mix(in srgb, var(--ok) 55%, #000); }
+.earcheck-bar:disabled { cursor: default; opacity: .45; box-shadow: none; }
+.earcheck-bar.lost { background: var(--near); box-shadow: 0 4px 0 color-mix(in srgb, var(--near) 55%, #000); }
+.earcheck-verdict { text-transform: none; letter-spacing: 0; font-weight: 800; }

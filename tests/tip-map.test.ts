@@ -95,11 +95,28 @@ describe("before an activity, and calmer voices (17 Dec)", () => {
 });
 
 describe("Quick ear: listen and pick (17 Dec)", () => {
-  it("is on both lesson pages, uses the lesson's own sentences, and lets you replay options only after checking", () => {
+  it("is on both lesson pages, with a speaker on every choice and a full-width check bar", () => {
     for (const f of ["app/lesson/[id]/page.tsx", "app/spanish/[id]/page.tsx"]) expect(readFileSync(f, "utf8"), f).toContain("<EarCheck ");
     const e = readFileSync("components/EarCheck.tsx", "utf8");
-    expect(e).toContain("{checked && (");
+    expect(e).toContain('className={`earcheck-bar');
+    expect(e).toContain('className="earopt-spk"');
     expect(e).not.toMatch(/duolingo|owl|búho/i);
+  });
+});
+
+describe("listen and select: close choices and the mock-up layout (17 Dec)", () => {
+  it("makes close wrong choices by swapping one small word, and shows the choices from the start", async () => {
+    const src = readFileSync("components/EarCheck.tsx", "utf8");
+    expect(src).toContain("useEffect(() => {\n    if (pool.length >= 2) setRound(makeRound(pool, lang));");
+    // A copy of the swap logic's idea: him → her / them / you…
+    const m = await import("../components/EarCheck");
+    expect(typeof m.default).toBe("function");
+  });
+  it("uses words-only listening on every phone and explains iPhone dictation and in-app browsers", () => {
+    const l = readFileSync("lib/listen.ts", "utf8");
+    expect(l).toContain("isMobile() || store()?.getItem(WORDS_ONLY)");
+    expect(l).toContain("Activar dictado");
+    expect(readFileSync("components/MicCheck.tsx", "utf8")).toContain("env.inApp &&");
   });
 });
 

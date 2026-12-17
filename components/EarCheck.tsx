@@ -1,17 +1,47 @@
 "use client";
 /**
- * Quick ear: a listening check beside the formula card (the owner, 17 Dec, from a Gemini sketch: make the left column
- * active, "press to hear the voice, pick which one you heard"). Our own design: no competitor's names, mascots or
- * wording. The voice says one of the lesson's own sentences; you pick it from up to four close options (the other
- * sentences of the same lesson, so "him / her / them" really have to be heard); Check marks it; only then can you
- * play each option to hear the difference. Scores stay in this tab, nothing is saved.
+ * Listen and select, beside the formula card (the owner, 17 Dec, with a mock-up: "press to hear the voice, pick which
+ * one you heard", the choices on show from the start, each with a speaker, and a full-width check bar). Our own
+ * design and words (no competitor's name or mascot).
+ * The voice says one sentence; you pick it from four. The wrong choices are the same sentence with one small word
+ * swapped (him / her / them / you, era / fui / estaba…) when the sentence has one, else the lesson's closest other
+ * sentences, so you really have to listen. Each choice can be played with its 🔊 (tap-to-compare). Nothing saved.
  */
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ding, speak } from "@/lib/audio";
 
 const T = {
-  es: { title: "Oído rápido", lead: "Escucha y elige la frase que oyes.", play: "▶ Escuchar", again: "🔊 Otra vez", check: "Comprobar", next: "Siguiente →", right: "¡Bien oído!", wrong: "Casi: era la verde. Toca 🔊 para oír la diferencia.", score: (a: number, b: number) => `${a} de ${b} bien`, first: "Primero, escucha." },
-  en: { title: "Quick ear", lead: "Listen, then pick the sentence you heard.", play: "▶ Listen", again: "🔊 Again", check: "Check", next: "Next →", right: "Well heard!", wrong: "Nearly: it was the green one. Tap 🔊 to hear the difference.", score: (a: number, b: number) => `${a} of ${b} right`, first: "Listen first." },
+  es: { title: "Oído rápido", sub: "Escucha y selecciona", hear: "Escucha la voz:", press: "Pulsa para escuchar", again: "Otra vez", check: "Comprobar", next: "Siguiente →", right: "¡Correcto!", wrong: "Era la marcada en verde.", pick: "Elige una frase", score: (a: number, b: number) => `${a}/${b}` },
+  en: { title: "Quick ear", sub: "Listen and select", hear: "Listen to the voice:", press: "Press to listen", again: "Again", check: "Check", next: "Next →", right: "Correct!", wrong: "It was the one in green.", pick: "Pick a sentence", score: (a: number, b: number) => `${a}/${b}` },
+};
+
+/** Small words that change the meaning: swap one for another to make a close wrong choice. */
+const GROUPS: Record<"en" | "es", string[][]> = {
+  en: [
+    ["him", "her", "them", "you", "me", "us"],
+    ["he", "she", "they", "we"],
+    ["is", "are", "was", "were"],
+    ["do", "does", "did"],
+    ["good", "well", "bad", "badly"],
+    ["this", "that", "these", "those"],
+    ["a", "the"],
+    ["for", "to", "since"],
+    ["best", "worst", "better"],
+  ],
+  es: [
+    ["le", "les", "me", "te", "nos"],
+    ["lo", "la", "los", "las"],
+    ["el", "la"],
+    ["era", "fui", "estaba", "estuve"],
+    ["para", "por"],
+    ["bueno", "bien", "malo", "mal"],
+    ["tú", "te", "ti"],
+    ["eres", "estás"],
+    ["mejor", "peor", "mejores"],
+    ["hay", "había", "habrá", "habría"],
+    ["he", "has", "ha"],
+    ["al", "a la", "del"],
+  ],
 };
 
 function shuffle<X>(xs: X[]): X[] {
@@ -23,23 +53,46 @@ function shuffle<X>(xs: X[]): X[] {
   return a;
 }
 const words = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, " ").split(/\s+/).filter(Boolean);
-/** How alike two sentences are (shared words), so the wrong options are the close ones. */
 const alike = (a: string, b: string) => {
   const A = new Set(words(a));
   return words(b).filter((w) => A.has(w)).length / Math.max(A.size, 1);
 };
+const keepCase = (orig: string, w: string) => (orig[0] && orig[0] === orig[0].toUpperCase() && orig[0] !== orig[0].toLowerCase() ? w[0]!.toUpperCase() + w.slice(1) : w);
+
+/** The sentence with one small word swapped, for each other word in its group (first group that matches). */
+function swaps(target: string, lang: "en" | "es"): string[] {
+  for (const g of GROUPS[lang]) {
+    for (const w of g) {
+      const re = new RegExp(`(^|[\\s¿¡,])(${w})(?=[\\s.,!?]|$)`, "i");
+      const m = re.exec(target);
+      if (!m) continue;
+      return g.filter((x) => x !== w.toLowerCase()).map((x) => target.slice(0, m.index + m[1]!.length) + keepCase(m[2]!, x) + target.slice(m.index + m[0].length));
+    }
+  }
+  return [];
+}
+
+function makeRound(pool: string[], lang: "en" | "es"): { target: string; options: string[] } {
+  const target = pool[Math.floor(Math.random() * pool.length)]!;
+  const close = shuffle(swaps(target, lang)).slice(0, 3);
+  const others = pool.filter((p) => p !== target && !close.includes(p)).sort((a, b) => alike(target, b) - alike(target, a));
+  const options = shuffle([target, ...[...close, ...others].slice(0, 3)]);
+  return { target, options };
+}
 
 export default function EarCheck({ phrases, lang, ui }: { phrases: string[]; lang: "en" | "es"; ui: "en" | "es" }) {
   const t = T[ui];
-  // Short enough to hear and compare: drop the long "say it all" lines.
-  const pool = useMemo(() => [...new Set(phrases.map((p) => p.trim()).filter((p) => p && words(p).length <= 12))], [phrases]);
+  const pool = useMemo(() => [...new Set(phrases.map((p) => p.trim().replace(/[.]+$/, "")).filter((p) => p && words(p).length <= 12))], [phrases]);
   const [round, setRound] = useState<{ target: string; options: string[] } | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
-  const [heard, setHeard] = useState(false);
   const [score, setScore] = useState({ ok: 0, n: 0 });
   const ctl = useRef<AbortController | null>(null);
-  if (pool.length < 3) return null;
+  // The choices are on show from the start (made after load, so the server's page and the phone's agree).
+  useEffect(() => {
+    if (pool.length >= 2) setRound(makeRound(pool, lang));
+  }, [pool, lang]);
+  if (pool.length < 2) return null;
 
   const say = (text: string) => {
     ctl.current?.abort();
@@ -47,15 +100,12 @@ export default function EarCheck({ phrases, lang, ui }: { phrases: string[]; lan
     ctl.current = c;
     void speak(text, { lang, voice: "a", flavour: "spain", rate: 0.9, signal: c.signal }).catch(() => {});
   };
-  const newRound = () => {
-    const target = pool[Math.floor(Math.random() * pool.length)]!;
-    const others = pool.filter((p) => p !== target).sort((a, b) => alike(target, b) - alike(target, a));
-    const options = shuffle([target, ...others.slice(0, 3)]);
-    setRound({ target, options });
+  const next = () => {
+    const r = makeRound(pool, lang);
+    setRound(r);
     setPicked(null);
     setChecked(false);
-    setHeard(true);
-    say(target);
+    say(r.target);
   };
   const check = () => {
     if (!round || !picked) return;
@@ -64,70 +114,52 @@ export default function EarCheck({ phrases, lang, ui }: { phrases: string[]; lan
     if (ok) ding();
     setScore((s) => ({ ok: s.ok + (ok ? 1 : 0), n: s.n + 1 }));
   };
+  const won = checked && picked === round?.target;
 
   return (
-    <section className="earcheck card" aria-label={t.title}>
+    <section className="earcheck card" aria-label={`${t.title}: ${t.sub}`}>
       <header className="earcheck-head">
         <span className="earcheck-badge" aria-hidden="true">
           🎧
         </span>
-        <span>
-          <strong>{t.title}</strong>
-          <small>{t.lead}</small>
-        </span>
-        {score.n > 0 && <span className="earcheck-score">{t.score(score.ok, score.n)}</span>}
+        <strong>
+          {t.title} · <span>{t.sub}</span>
+        </strong>
+        {score.n > 0 && <span className="earcheck-score">✓ {t.score(score.ok, score.n)}</span>}
       </header>
-      <div className="earcheck-controls">
-        {!round ? (
-          <button className="btn" onClick={newRound}>
-            {t.play}
-          </button>
-        ) : (
-          <button className="btn ghost" onClick={() => say(round.target)}>
-            {t.again}
-          </button>
-        )}
+      <div className="earcheck-listen">
+        <small>{t.hear}</small>
+        <button className="earcheck-play" onClick={() => round && say(round.target)} disabled={!round}>
+          <span className="earcheck-spk" aria-hidden="true">
+            🔊
+          </span>
+          {t.press}
+        </button>
       </div>
       {round && (
-        <>
-          <ul className="earcheck-options" role="radiogroup" lang={lang}>
-            {round.options.map((o, i) => {
-              const state = checked ? (o === round.target ? "right" : o === picked ? "wrong" : "") : o === picked ? "picked" : "";
-              return (
-                <li key={o}>
-                  <button role="radio" aria-checked={o === picked} className={`earopt ${state}`} disabled={checked} onClick={() => setPicked(o)}>
-                    <span className="earopt-n">{i + 1}</span>
-                    <span className="earopt-text">{o}</span>
-                    {state === "right" && <span aria-hidden="true">✓</span>}
-                    {state === "wrong" && <span aria-hidden="true">✗</span>}
-                  </button>
-                  {checked && (
-                    <button className="earopt-play" aria-label={`🔊 ${o}`} onClick={() => say(o)}>
-                      🔊
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          <div className="earcheck-foot">
-            {!checked ? (
-              <button className="btn" disabled={!picked || !heard} onClick={check}>
-                {t.check}
-              </button>
-            ) : (
-              <>
-                <p className={picked === round.target ? "earcheck-ok" : "earcheck-bad"} role="status">
-                  {picked === round.target ? t.right : t.wrong}
-                </p>
-                <button className="btn" onClick={newRound}>
-                  {t.next}
+        <ul className="earcheck-options" role="radiogroup" aria-label={t.pick} lang={lang}>
+          {round.options.map((o, i) => {
+            const state = checked ? (o === round.target ? "right" : o === picked ? "wrong" : "") : o === picked ? "picked" : "";
+            return (
+              <li key={o} className={`earopt ${state}`}>
+                <button className="earopt-spk" aria-label={`🔊 ${o}`} onClick={() => say(o)}>
+                  🔊
                 </button>
-              </>
-            )}
-          </div>
-        </>
+                <button role="radio" aria-checked={o === picked} className="earopt-pick" disabled={checked} onClick={() => setPicked(o)}>
+                  <span className="earopt-n">{i + 1}</span>
+                  <span className="earopt-text">{o}</span>
+                  {state === "right" && <span className="earopt-mark">✓</span>}
+                  {state === "wrong" && <span className="earopt-mark">✗</span>}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       )}
+      <button className={`earcheck-bar ${checked ? (won ? "won" : "lost") : ""}`} disabled={!checked && !picked} onClick={checked ? next : check}>
+        <span>{checked ? t.next : t.check}</span>
+        {checked && <span className="earcheck-verdict">{won ? t.right : t.wrong}</span>}
+      </button>
     </section>
   );
 }

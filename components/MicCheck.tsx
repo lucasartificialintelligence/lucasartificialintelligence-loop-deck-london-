@@ -7,7 +7,8 @@
  */
 import { useState } from "react";
 import { chime } from "@/lib/audio";
-import { canRecognise, listen, micReason } from "@/lib/listen";
+import { canRecognise, inAppBrowser, listen, micReason } from "@/lib/listen";
+import { useEffect } from "react";
 
 const T = {
   en: {
@@ -23,6 +24,7 @@ const T = {
     none: "We didn't hear any words.",
     tips: "Check the browser allowed the microphone (the 🔒 or ⓘ next to the address), close other apps using it, and try again.",
     noRec: "This browser can't check words. Use Chrome or Safari for scoring; you can still practise and mark yourself.",
+    inApp: "You've opened Loop Deck inside another app, and its browser can't hear you. Tap ⋯ (or the share icon) and choose “Open in Chrome” or “Open in Safari”.",
   },
   es: {
     how: "Cómo funciona",
@@ -37,12 +39,16 @@ const T = {
     none: "No hemos oído ninguna palabra.",
     tips: "Mira que el navegador tenga permiso para el micrófono (el 🔒 o ⓘ junto a la dirección), cierra otras apps que lo usen y prueba otra vez.",
     noRec: "Este navegador no puede comprobar palabras. Usa Chrome o Safari para la nota; puedes practicar igual y puntuarte tú.",
+    inApp: "Has abierto Loop Deck dentro de otra app y su navegador no puede oírte. Toca ⋯ (o el icono de compartir) y elige «Abrir en Chrome» o «Abrir en Safari».",
   },
 };
 
 export default function MicCheck({ ui, lang }: { ui: "en" | "es"; lang: string }) {
   const t = T[ui];
   const [state, setState] = useState<"idle" | "listening" | { heard: string; reason: string | null }>("idle");
+  // Read after load, so the server's page and the phone's agree.
+  const [env, setEnv] = useState<{ rec: boolean; inApp: boolean }>({ rec: true, inApp: false });
+  useEffect(() => setEnv({ rec: canRecognise(), inApp: inAppBrowser() }), []);
   const test = async () => {
     setState("listening");
     chime();
@@ -61,7 +67,8 @@ export default function MicCheck({ ui, lang }: { ui: "en" | "es"; lang: string }
           <li key={s}>{s}</li>
         ))}
       </ol>
-      {!canRecognise() ? (
+      {env.inApp && <p className="flag">{t.inApp}</p>}
+      {!env.rec ? (
         <p className="note">{t.noRec}</p>
       ) : (
         <div className="miccheck-test">

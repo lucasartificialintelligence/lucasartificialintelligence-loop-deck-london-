@@ -85,8 +85,22 @@ const store = (): Storage | null => {
     return null;
   }
 };
-export const speechOnly = (): boolean =>
-  typeof navigator !== "undefined" && canRecognise() && (/Android/i.test(navigator.userAgent || "") || store()?.getItem(WORDS_ONLY) === "1");
+/** A phone or tablet: Android, iPhone, iPad (an iPad reports itself as a Mac with a touch screen). */
+export const isMobile = (): boolean => {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  return /Android|iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+};
+/**
+ * Words-only listening (the recogniser alone, no meter or recording alongside it): on every phone and tablet, and on any
+ * computer that has shown the two clash (the owner, 17 Dec: "complaints coming from all over the world. It's the same
+ * thing"). Phones handle two users of the one microphone badly: Android's recogniser hears nothing, iPhone's reports
+ * "audio-capture". Words are what scoring needs; the rhythm reading is the price.
+ */
+export const speechOnly = (): boolean => typeof navigator !== "undefined" && canRecognise() && (isMobile() || store()?.getItem(WORDS_ONLY) === "1");
+
+/** Opened inside another app (WhatsApp, Instagram, Facebook, TikTok…): their built-in browsers can't recognise speech. */
+export const inAppBrowser = (): boolean => typeof navigator !== "undefined" && /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|TikTok|musical_ly|Snapchat|Line\/|LinkedInApp|GSA\/|\bwv\)/i.test(navigator.userAgent || "");
 /**
  * Self-healing (the owner, 17 Dec: "the microphone is not picking up the sound of customers… it is imperative").
  * On any phone, if the meter hears a voice but the recogniser returns no words twice in a row, this phone switches to
@@ -351,6 +365,10 @@ export async function listen(o: Opts): Promise<Heard> {
  * The recogniser's own reason, so the learner (and we) can tell the voice from the mic or the phone's settings.
  */
 export function micReason(error: string, ui: "en" | "es"): string {
+  // On iPhone, "service-not-allowed" means Dictation is off, not that the site is blocked.
+  const ios = typeof navigator !== "undefined" && /iPhone|iPad|iPod/.test(navigator.userAgent || "");
+  if (ios && error === "service-not-allowed")
+    return ui === "es" ? "Activa el dictado del iPhone: Ajustes › General › Teclado › Activar dictado. Luego vuelve a cargar la página." : "Turn on iPhone Dictation: Settings › General › Keyboard › Enable Dictation. Then reload the page.";
   const en: Record<string, string> = {
     "no-speech": "The phone heard silence: start speaking just after its beep.",
     network: "The phone's speech service needs an internet connection.",
