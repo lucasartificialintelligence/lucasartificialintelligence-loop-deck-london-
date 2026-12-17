@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_BEST, TIP_HABER, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
+import { ES_TIPS, TIP_BEST, TIP_COMMANDS, TIP_HABER, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -157,7 +157,7 @@ describe("hints & tips: para or por", () => {
   const all = TIP_PARA.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes sixth, with the quick-decision card first", () => {
-    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6"]);
+    expect(ES_TIPS.map((l) => l.id).slice(0, 6)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6"]);
     expect(TIP_PARA.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "para-vs-por", "prepositions", "1-minute-hack"]));
     expect(TIP_PARA.card?.rows.map((r) => r.say)).toEqual(["para", "por", "por"]);
     expect(TIP_PARA.card?.lead).toMatch(/When in doubt, para/);
@@ -175,5 +175,31 @@ describe("hints & tips: para or por", () => {
     expect(gradeEs(q("p04"), ["caminé dos horas"]).score).toBeGreaterThanOrEqual(85);
     const text = JSON.stringify({ ...TIP_PARA, tags: [] }).toLowerCase();
     for (const w of ["preposition", "preterite", "duration", "exchange"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: quick commands", () => {
+  const q = (id: string) => TIP_COMMANDS.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_COMMANDS.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes seventh, with the quick-swap card, por favor and the honest caveat", () => {
+    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7"]);
+    expect(TIP_COMMANDS.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "commands", "verbs", "30-second-hack"]));
+    expect(TIP_COMMANDS.card?.rows.map((r) => r.say)).toEqual(["-ar → -a", "-er / -ir → -e"]);
+    const rules = TIP_COMMANDS.card!.rules!.join(" ");
+    expect(rules).toContain("por favor");
+    expect(rules).toMatch(/ven, pon, haz/);
+  });
+
+  it("opens with the full hook, drills each swap and the door, then new words", () => {
+    expect((TIP_COMMANDS.segments[0] as { text: string }).text).toMatch(/^Here's how to tell people to do things in Spanish in under 30 seconds/);
+    for (const a of ["Mira", "Escucha", "Come", "Abre", "Abre la puerta", "Habla", "Bebe", "Escribe"]) expect(all).toContain(a);
+  });
+
+  it("names the unchanged word, and stays jargon-free", () => {
+    expect(gradeEs(q("p01"), ["mirar"]).traps.map((t) => t.tag)).toContain("command");
+    expect(gradeEs(q("p05"), ["abre la puerta"]).score).toBeGreaterThanOrEqual(85);
+    const text = JSON.stringify({ ...TIP_COMMANDS, tags: [] }).toLowerCase();
+    for (const w of ["imperative", "infinitive", "affirmative", "tú form", "verb"]) expect(text).not.toContain(w);
   });
 });

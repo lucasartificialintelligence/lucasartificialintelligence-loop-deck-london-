@@ -66,6 +66,7 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       steps.push({ title: "Hints & tips: the best and the worst", href: "/spanish/esh4", note: "El, la or lo with mejor and peor: six phrases from one idea." });
       steps.push({ title: "Hints & tips: 4 pairs of words not to confuse", href: "/spanish/esh5", note: "Tiempo or vez, tomar or llevar, salir or dejar, cualquier or cualquiera." });
       steps.push({ title: "Hints & tips: para or por in under a minute", href: "/spanish/esh6", note: "Para by default; por for how long and how much." });
+      steps.push({ title: "Hints & tips: quick commands in 30 seconds", href: "/spanish/esh7", note: "-ar to -a, -er and -ir to -e: mira, escucha, come, abre." });
     } else if (p.level === "intermediate") {
       steps.push({ title: "Replies and repair phrases", href: "/spanish/esf7", note: "A quick warm-up: más despacio, otra vez, no entiendo." });
       steps.push({ title: "Your first conversation: a coffee near the station", href: "/spanish/es01", note: "Clean Spanish vowels, in a real exchange." });

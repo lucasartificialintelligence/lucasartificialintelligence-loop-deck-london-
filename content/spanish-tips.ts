@@ -476,4 +476,52 @@ export const TIP_PARA: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA];
+/** The seventh hack: tell someone to do something. -ar → -a, -er / -ir → -e. */
+const cmd = (said: string, fix: string) => ({ said, tag: "command" as const, fix });
+export const TIP_COMMANDS: EsLesson = {
+  id: "esh7",
+  module: 0,
+  title: "Tell someone to do something in under 30 seconds (quick commands)",
+  goal: "Look! Listen! Eat! Open the door! Swap one ending on the doing word and you can tell anyone what to do.",
+  trains: "-ar → -a, -er / -ir → -e, por favor to keep it polite",
+  minutes: 5,
+  tags: ["beginner", "hints-and-tips", "commands", "verbs", "30-second-hack"],
+  card: {
+    title: "The quick-swap formula",
+    lead: "Take the doing word as you'd find it in the dictionary, and swap the ending:",
+    rows: [
+      { say: "-ar → -a", means: "the a stays", then: "mirar → ¡mira! · escuchar → ¡escucha!" },
+      { say: "-er / -ir → -e", means: "it shifts to e", then: "comer → ¡come! · abrir → ¡abre!" },
+    ],
+    rules: [
+      "Add por favor to keep it warm and polite: abre la puerta, por favor.",
+      "This is the friendly way, for friends, family and kids.",
+      "It works for most doing words. A few everyday ones break it (ven, pon, haz): you'll pick those up as you go.",
+    ],
+  },
+  segments: [
+    g("s01", "Here's how to tell people to do things in Spanish in under 30 seconds. Take the doing word and swap one ending."),
+    g("s02", "Words ending in -ar: swap it for -a. The a stays. Words ending in -er or -ir: swap it for -e."),
+    es("s03", "Mirar, mira. Escuchar, escucha. Comer, come. Abrir, abre."),
+
+    g("s04", "The -ar words first. Mirar, to look."),
+    { id: "p01", kind: "prompt", cue: "Look!", answers: ["Mira"], think: 3, watch: [cmd("mirar", "Swap -ar for -a: ¡mira!")] },
+    { id: "p02", kind: "prompt", cue: "Listen! From escuchar.", answers: ["Escucha"], think: 3, watch: [cmd("escuchar", "Swap -ar for -a: ¡escucha!")] },
+
+    g("s05", "Now -er and -ir: swap for -e. Comer, to eat. Abrir, to open."),
+    { id: "p03", kind: "prompt", cue: "Eat! From comer.", answers: ["Come"], think: 3, watch: [cmd("comer", "Swap -er for -e: ¡come!")] },
+    { id: "p04", kind: "prompt", cue: "Open! From abrir.", answers: ["Abre"], think: 3, watch: [cmd("abrir", "Swap -ir for -e: ¡abre!"), cmd("abra", "For a friend, swap -ir for -e: ¡abre!")] },
+    { id: "p05", kind: "prompt", cue: "Open the door.", tip: "The door: la puerta.", answers: ["Abre la puerta"], think: 3, watch: [cmd("abrir la puerta", "Swap -ir for -e: abre la puerta.")] },
+    { id: "p06", kind: "prompt", cue: "Open the door, please.", answers: ["Abre la puerta, por favor"], think: 4 },
+
+    g("s06", "Now words you haven't swapped yet. Same trick, on the fly."),
+    { id: "p07", kind: "prompt", cue: "Talk! From hablar.", answers: ["Habla"], think: 3, watch: [cmd("hablar", "Swap -ar for -a: ¡habla!")] },
+    { id: "p08", kind: "prompt", cue: "Drink! From beber.", answers: ["Bebe"], think: 3, watch: [cmd("beber", "Swap -er for -e: ¡bebe!")] },
+    { id: "p09", kind: "prompt", cue: "Write! From escribir.", answers: ["Escribe"], think: 3, watch: [cmd("escribir", "Swap -ir for -e: ¡escribe!")] },
+    { id: "p10", kind: "prompt", cue: "Look at this, please. This: esto.", answers: ["Mira esto, por favor"], think: 4 },
+    { id: "p11", kind: "prompt", cue: "Listen to me, please. To me: me, on the end.", answers: ["Escúchame, por favor", "Escúchame por favor"], think: 4 },
+    g("s07", "That's it: -ar to -a, -er and -ir to -e, and por favor to keep it friendly."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS];
