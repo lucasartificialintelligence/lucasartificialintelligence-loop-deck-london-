@@ -7,8 +7,8 @@ import { EXTRA_LESSONS } from "../lib/lessons-list";
 import type { PromptSegment } from "../lib/types";
 
 describe("trucos y consejos: the English mirror of the hints & tips", () => {
-  it("has all 34, in the blueprint's order, each a valid lesson with a card", () => {
-    expect(EN_TIPS.map((l) => l.id)).toEqual(Array.from({ length: 34 }, (_, i) => `enh${i + 1}`));
+  it("has all 35, in the blueprint's order, each a valid lesson with a card", () => {
+    expect(EN_TIPS.map((l) => l.id)).toEqual(Array.from({ length: 35 }, (_, i) => `enh${i + 1}`));
     for (const l of EN_TIPS) {
       const r = checkLesson(l);
       expect("error" in r ? r.error : "", l.id).toBe("");
@@ -88,6 +88,15 @@ describe("module 37: para and por are mostly for (already hack 6; English comple
     const ans = l.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
     for (const a of ["A table for two", "It's for my father", "It's for my friend", "I walked for two hours", "I bought the beer for three dollars", "I came to see you"]) expect(ans).toContain(a);
     expect(new Set(l.segments.map((s) => s.id)).size).toBe(l.segments.length);
+  });
+});
+
+describe("module 38: commands in 30 seconds", () => {
+  it("drills the five commands, the please version, and a gap round", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh35")!;
+    const ans = l.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["Look", "Listen", "Eat", "Open", "Open the door", "Open the door please"]) expect(ans).toContain(a);
+    expect(JSON.stringify(l)).not.toMatch(/imperativo|infinitivo|conjuga/i);
   });
 });
 

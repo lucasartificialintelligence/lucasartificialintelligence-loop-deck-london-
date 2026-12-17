@@ -491,7 +491,7 @@ export const TIP_COMMANDS: EsLesson = {
   goal: "Look! Listen! Eat! Open the door! Swap one ending on the doing word and you can tell anyone what to do.",
   trains: "-ar → -a, -er / -ir → -e, por favor to keep it polite",
   minutes: 5,
-  tags: ["beginner", "hints-and-tips", "commands", "verbs", "30-second-hack"],
+  tags: ["beginner", "hints-and-tips", "commands", "commands-in-spanish", "verbs", "30-second-hack"],
   card: {
     title: "The quick-swap formula",
     lead: "Take the doing word as you'd find it in the dictionary, and swap the ending:",

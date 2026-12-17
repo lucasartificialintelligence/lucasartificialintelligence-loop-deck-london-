@@ -671,14 +671,41 @@ export const ENH34 = T(34, "Time, take, leave, any", "Tiempo/vez, tomar/llevar, 
     g("s08", "Time, take, leave, any. Cuatro dudas menos. " + CLOSE),
   ]);
 
-/** In the blueprint's order (1–34). */
-export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34];
+export const ENH35 = T(35, "Commands in 30 seconds", "Cómo dar órdenes sencillas en inglés en menos de 30 segundos", "En español miras si acaba en -ar o en -er / -ir. En inglés, más fácil: la palabra tal cual, sin you delante.", 4,
+  { title: "Órdenes en 30 segundos", lead: "Ni terminaciones ni you: la palabra tal cual.", rows: [
+    { say: "Look! · Listen!", means: "¡Mira! · ¡Escucha!" },
+    { say: "Eat! · Open!", means: "¡Come! · ¡Abre!" },
+    { say: "Open the door!", means: "¡Abre la puerta!", then: "Más amable: Open the door, please · Could you open the door?" },
+  ], rules: [
+    "Nunca you open the door para una orden: así suena a lo que haces, no a lo que pides.",
+    "Con desconocidos, añade please, o empieza con could you…: en Londres suena mucho más amable.",
+  ] },
+  [
+    g("s01", "Órdenes en inglés en treinta segundos: la palabra tal cual. Sin cambiar nada y sin you delante."),
+    local("s02", "Look! Listen! Eat! Open! Open the door!"),
+    P("p01", "¡Mira!", ["Look"], ["final-consonant"], 2, slip("You look!", "Sin you: Look!")),
+    P("p02", "¡Escucha!", ["Listen"], ["silent-letter"], 2, slip("Listens!", "Tal cual, sin s: Listen!")),
+    P("p03", "¡Come!", ["Eat"], ["glottal-t"], 2),
+    P("p04", "¡Abre!", ["Open"], ["schwa"], 2),
+    P("p05", "¡Abre la puerta!", ["Open the door"], ["th"], 3, slip("You open the door!", "Sin you: Open the door!")),
+    g("s03", "Y para sonar amable, please al final."),
+    P("p06", "Abre la puerta, por favor.", ["Open the door please", "Could you open the door please", "Can you open the door please"], ["th"], 4),
+    g("s04", "Ahora rellena el hueco. Te digo la orden en español; tú, la palabra en inglés."),
+    P("p07", "Hueco, the door. Abre la puerta.", ["Open the door"], ["th"], 3),
+    P("p08", "Hueco! Mira.", ["Look"], ["final-consonant"], 2),
+    P("p09", "Hueco! Escucha.", ["Listen"], ["silent-letter"], 2),
+    P("p10", "Hueco! Come.", ["Eat"], ["glottal-t"], 2),
+    g("s05", "La palabra tal cual, y please si quieres ser amable. " + CLOSE),
+  ]);
+
+/** In the blueprint's order (1–35). */
+export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35];
 
 /** The 30, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall of cards). */
 export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: number[] }[] = [
   { title: "Lo básico que lo cambia todo", tag: "Palabras clave", icon: "🔑", color: "#f59e0b", ids: [4, 5, 7, 13, 14, 19, 21, 25, 33, 34] },
   { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29, 31, 32] },
-  { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22] },
+  { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22, 35] },
   { title: "Sonidos y pronunciación", tag: "Pronunciación", icon: "👄", color: "#f472b6", ids: [2, 24, 28] },
   { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30] },
 ];
