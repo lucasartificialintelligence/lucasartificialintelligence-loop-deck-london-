@@ -1381,4 +1381,61 @@ export const TIP_FIVE2: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2];
+/** Four ways to say "I was": who / how-where-doing (as he sido / he estado) × no set time / a set stretch (durante…). */
+const was = (said: string, fix: string) => ({ said, tag: "was" as const, fix });
+const se3 = (said: string, fix: string) => ({ said, tag: "ser-estar" as const, fix });
+/** "for two years": durante, por, or nothing (Spain often drops it). */
+const forTime = (start: string, time: string) => [`${start} durante ${time}`, `${start} por ${time}`, `${start} ${time}`];
+export const TIP_WAS: EsLesson = {
+  id: "esh24",
+  module: 0,
+  title: "4 ways to say \"I was\" in Spanish (era, fui, estaba, estuve)",
+  goal: "Who you were, or how, where and what you were doing; and whether you say how long. Four words, one simple grid.",
+  trains: "era / fui for who you were, estaba / estuve for how, where and doing, durante + a set stretch of time",
+  minutes: 8,
+  tags: ["beginner", "hints-and-tips", "past-tense", "ser-vs-estar", "era-fui-estaba-estuve", "1-minute-hack"],
+  card: {
+    title: "The \"I was\" grid",
+    lead: "Same split as he sido / he estado and eres / estás. Then one switch: do you say how long?",
+    rows: [
+      { say: "Era", means: "who or what you were: no set time", then: "era piloto · era estudiante" },
+      { say: "Fui", means: "who or what you were: for a set stretch", then: "fui piloto durante dos años" },
+      { say: "Estaba", means: "how, where, or doing: no set time", then: "estaba feliz · estaba en Colombia · estaba caminando" },
+      { say: "Estuve", means: "how, where, or doing: for a set stretch", then: "estuve en Colombia durante seis semanas" },
+    ],
+    rules: [
+      "The signal is durante + how long: durante dos años, durante cinco minutos. Hear it and pick fui or estuve.",
+      "Por dos horas works too (from the para or por hack), and in Spain people often drop it: estuve dos horas. Durante is the clearest.",
+      "No un or una before a job, like eres piloto: era piloto. Estaba caminando uses -ando from the past in 1 minute hack.",
+    ],
+  },
+  segments: [
+    g("s01", "Four ways to say I was. Don't panic: it's the split you know from he sido and he estado, plus one switch. Did you say how long?"),
+    g("s02", "Who you were: era, or fui when you say how long. How, where, or doing: estaba, or estuve when you say how long. The signal is durante, for, plus a stretch of time."),
+
+    g("s03", "Who you were. No set time: era."),
+    { id: "p01", kind: "prompt", cue: "I was a pilot.", answers: ["Era piloto"], think: 3, watch: [se3("estaba piloto", "A job: era piloto.")] },
+    { id: "p02", kind: "prompt", cue: "I was a student.", answers: ["Era estudiante"], think: 3, watch: [se3("estaba estudiante", "Who you were: era estudiante.")] },
+    g("s04", "Now say how long, with durante: fui."),
+    { id: "p03", kind: "prompt", cue: "I was a pilot for two years.", answers: forTime("Fui piloto", "dos años"), think: 5, watch: [was("era piloto durante", "A set stretch, so fui: fui piloto durante dos años.")] },
+    { id: "p04", kind: "prompt", cue: "I was a student for five months.", answers: forTime("Fui estudiante", "cinco meses"), think: 5, watch: [was("era estudiante durante", "A set stretch, so fui: fui estudiante durante cinco meses.")] },
+
+    g("s05", "How, where, or doing. No set time: estaba."),
+    { id: "p05", kind: "prompt", cue: "I was happy.", answers: ["Estaba feliz"], think: 3 },
+    { id: "p06", kind: "prompt", cue: "I was in Colombia.", answers: ["Estaba en Colombia"], think: 3, watch: [se3("era en colombia", "Where you were: estaba en Colombia.")] },
+    { id: "p07", kind: "prompt", cue: "I was walking.", answers: ["Estaba caminando"], think: 3, watch: [se3("era caminando", "What you were doing: estaba caminando.")] },
+    g("s06", "Now say how long: estuve."),
+    { id: "p08", kind: "prompt", cue: "I was happy for five minutes.", answers: forTime("Estuve feliz", "cinco minutos"), think: 5, watch: [was("estaba feliz durante", "A set stretch, so estuve: estuve feliz durante cinco minutos.")] },
+    { id: "p09", kind: "prompt", cue: "I was in Colombia for six weeks.", answers: forTime("Estuve en Colombia", "seis semanas"), think: 5, watch: [was("estaba en colombia durante", "A set stretch, so estuve: estuve en Colombia durante seis semanas.")] },
+    { id: "p10", kind: "prompt", cue: "I was walking for two hours.", answers: forTime("Estuve caminando", "dos horas"), think: 5, watch: [was("estaba caminando durante", "A set stretch, so estuve: estuve caminando durante dos horas.")] },
+
+    g("s07", "Now twins. The same sentence, with and without how long. Listen for durante."),
+    { id: "p11", kind: "prompt", cue: "I was a teacher.", answers: ["Era profesor", "Era profesora"], think: 3 },
+    { id: "p12", kind: "prompt", cue: "I was a teacher for ten years.", tip: "Ten: diez.", answers: [...forTime("Fui profesor", "diez años"), ...forTime("Fui profesora", "diez años")], think: 5, watch: [was("era profesor durante", "A set stretch, so fui."), was("era profesora durante", "A set stretch, so fui.")] },
+    { id: "p13", kind: "prompt", cue: "I was in Madrid.", answers: ["Estaba en Madrid"], think: 3 },
+    { id: "p14", kind: "prompt", cue: "I was in Madrid for three days.", answers: forTime("Estuve en Madrid", "tres días"), think: 5, watch: [was("estaba en madrid durante", "A set stretch, so estuve.")] },
+    g("s08", "That's the grid. Who, or how, where, doing. Then: did you say how long? Era, fui, estaba, estuve."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS];
