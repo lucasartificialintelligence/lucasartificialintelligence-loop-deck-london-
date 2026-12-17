@@ -879,7 +879,7 @@ export const TIP_YOUARE: EsLesson = {
     rules: [
       "No un or una before a job: eres piloto, not eres un piloto. Other words keep it: eres un hombre, eres una mujer.",
       "The same split as he sido and he estado: who or what, or how, where and doing.",
-      "Estás caminando uses the -ando / -iendo word from the past-tense hack. And tú is dropped: eres, not tú eres.",
+      "Estás caminando uses the -ando / -iendo word from the past-tense hack. And tú is usually left out: eres is enough.",
     ],
   },
   segments: [
