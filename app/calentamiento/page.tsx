@@ -6,8 +6,7 @@
  */
 import { useEffect, useState } from "react";
 import FadeOut from "@/components/FadeOut";
-import { markFixed, topTags, trapsFor, type Trap } from "@/lib/traps";
-import { TRAP_EN } from "@/lib/spanish";
+import { markFixed, trapsFor, type Trap } from "@/lib/traps";
 
 export default function Calentamiento() {
   const [course, setCourse] = useState<"en" | "es" | null>(null);
@@ -19,7 +18,6 @@ export default function Calentamiento() {
   }, []);
   if (!course) return null;
   const es = course === "en"; // the English course is for Spanish speakers: Spanish labels
-  const tags = topTags(traps).map((g) => (course === "es" ? (TRAP_EN as Record<string, string>)[g] ?? g : g));
   return (
     <div lang={es ? "es" : "en"}>
       <header className="lhero" style={{ ["--c" as string]: "#fb923c" }}>
@@ -50,19 +48,11 @@ export default function Calentamiento() {
         </section>
       ) : (
         <>
-          {tags.length > 0 && (
-            <p className="trap-tags">
-              {es ? "Lo que más se te resiste:" : "What trips you up most:"}{" "}
-              {tags.map((g) => (
-                <span key={g}>{g}</span>
-              ))}
-            </p>
-          )}
           <FadeOut
             items={traps.map((x) => ({ key: x.key, cue: x.cue, answer: x.answer, answers: x.answers }))}
             lang={course}
             ui={es ? "es" : "en"}
-            title={es ? `${traps.length} trampas, de memoria` : `${traps.length} traps, from memory`}
+            title={es ? (traps.length === 1 ? "1 trampa, de memoria" : `${traps.length} trampas, de memoria`) : traps.length === 1 ? "1 trap, from memory" : `${traps.length} traps, from memory`}
             onCold={(key) => markFixed(key)}
           />
         </>
