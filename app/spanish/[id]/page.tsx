@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SpanishPlayer from "@/components/SpanishPlayer";
 import { ES_ALL, ES_LESSONS, esLesson } from "@/content/spanish";
@@ -8,6 +9,11 @@ import TipCard from "@/components/TipCard";
 
 export function generateStaticParams() {
   return ES_ALL.map((l) => ({ id: l.id }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const l = esLesson((await params).id);
+  return l ? { title: `${l.title} · Loop Deck Spanish`, description: l.goal } : {};
 }
 
 export default async function SpanishLesson({ params }: { params: Promise<{ id: string }> }) {
