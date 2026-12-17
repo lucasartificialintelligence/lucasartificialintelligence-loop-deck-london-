@@ -780,11 +780,10 @@ main:has(.hmap) { max-width: 1100px; }
 .hmap-dialogue span { font-size: 12px; color: var(--soft); }
 .hmap-node details summary { cursor: pointer; font-size: 12px; color: var(--soft); }
 @media (min-width: 900px) {
-  .hmap-grid { grid-template-columns: 1fr 1.1fr 1fr; grid-template-areas: "a b c" "d hub e" "f hub g"; }
-  .hmap-grid .n1 { grid-area: a; } .hmap-grid .n2 { grid-area: c; } .hmap-grid .n3 { grid-area: d; }
-  .hmap-grid .n4 { grid-area: e; } .hmap-grid .n5 { grid-area: f; } .hmap-grid .n6 { grid-area: g; }
-  .hmap-hub { grid-area: hub; align-self: center; min-height: 220px; align-content: center; }
-  .hmap-grid::before { content: ""; grid-area: b; }
+  .hmap-grid { grid-template-columns: 1fr 0.9fr 1fr; grid-template-areas: "a hub b" "c hub d" "e hub f"; align-items: start; }
+  .hmap-grid .n1 { grid-area: a; } .hmap-grid .n2 { grid-area: b; } .hmap-grid .n3 { grid-area: c; }
+  .hmap-grid .n4 { grid-area: d; } .hmap-grid .n5 { grid-area: e; } .hmap-grid .n6 { grid-area: f; }
+  .hmap-hub { grid-area: hub; align-self: center; min-height: 260px; align-content: center; box-shadow: 0 0 0 10px color-mix(in srgb, var(--c) 10%, transparent), 0 0 0 22px color-mix(in srgb, var(--c) 5%, transparent); }
 }
 @media print {
   .noprint, header.top, nav { display: none !important; }
@@ -793,8 +792,8 @@ main:has(.hmap) { max-width: 1100px; }
   .hmap-node, .hmap-hub { background: #fff; color: #111; break-inside: avoid; }
   .hmap-node details > *:not(summary) { display: block; }
   .hmap-node details summary { display: none; }
-  .hmap-grid { grid-template-columns: 1fr 1.1fr 1fr; grid-template-areas: "a b c" "d hub e" "f hub g"; }
-  .hmap-grid .n1 { grid-area: a; } .hmap-grid .n2 { grid-area: c; } .hmap-grid .n3 { grid-area: d; }
-  .hmap-grid .n4 { grid-area: e; } .hmap-grid .n5 { grid-area: f; } .hmap-grid .n6 { grid-area: g; }
-  .hmap-hub { grid-area: hub; }
+  .hmap-grid { grid-template-columns: 1fr 0.9fr 1fr; grid-template-areas: "a hub b" "c hub d" "e hub f"; }
+  .hmap-grid .n1 { grid-area: a; } .hmap-grid .n2 { grid-area: b; } .hmap-grid .n3 { grid-area: c; }
+  .hmap-grid .n4 { grid-area: d; } .hmap-grid .n5 { grid-area: e; } .hmap-grid .n6 { grid-area: f; }
+  .hmap-hub { grid-area: hub; align-self: center; box-shadow: none; }
 }
