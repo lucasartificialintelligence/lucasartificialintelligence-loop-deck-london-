@@ -9,6 +9,7 @@
  */
 import { useEffect, useState } from "react";
 import { onVoice } from "@/lib/audio";
+import { wrap } from "@/lib/roleplay";
 import type { Voice } from "@/lib/types";
 import type { Setting } from "@/content/roleplays-types";
 
@@ -33,6 +34,7 @@ const STAFF: Record<Setting, string> = { restaurant: "#1f2230", cafe: "#2f6b4f",
 
 export type Mood = "idle" | "happy" | "puzzled" | "nod";
 
+
 export default function DinnerScene({
   waiterVoice,
   companionVoice,
@@ -50,7 +52,8 @@ export default function DinnerScene({
   companion: "woman" | "man";
   waiterMood: Mood;
   companionMood: Mood;
-  bubble: string | null;
+  /** What's being said, in a speech bubble by the speaker's head (17 Dec: keep the eye on the scene). */
+  bubble: { text: string; who: "waiter" | "companion" } | null;
   /** How far the meal has gone: 0 menu, 1 drinks, 2 food, 3 bill, 4 card machine. */
   stage: number;
   place: "london" | "spain";
@@ -82,7 +85,7 @@ export default function DinnerScene({
       <path d="M-6,0 Q0,4 6,0" stroke="#5b1f24" strokeWidth="3" fill="none" strokeLinecap="round" />
     );
   return (
-    <svg className="dscene" viewBox="0 0 640 360" role="img" aria-label={LABEL[setting][place === "london" ? 0 : 1]}>
+    <svg className="dscene" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label={LABEL[setting][place === "london" ? 0 : 1]}>
       <defs>
         <linearGradient id="ds-wall" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={WALL[setting][place][0]} />
@@ -335,16 +338,27 @@ export default function DinnerScene({
         </g>
       )}
 
-      {/* The companion's gentle word */}
-      {bubble && (
-        <g className="ds-pop" transform="translate(470,64)">
-          <rect x="-110" y="-30" width="220" height="44" rx="14" fill="#ffffff" />
-          <path d="M-6,14 L6,14 L0,26 Z" fill="#ffffff" />
-          <text x="0" y="-2" textAnchor="middle" fontSize="15" fontWeight="700" fill="#2a1b2f">
-            {bubble.length > 30 ? bubble.slice(0, 29) + "…" : bubble}
-          </text>
-        </g>
-      )}
+      {/* What's being said, by the speaker's head */}
+      {bubble && (() => {
+        const lines = wrap(bubble.text, 24, 3);
+        const w = Math.max(...lines.map((l) => l.length)) * 8.4 + 30;
+        const h = lines.length * 20 + 16;
+        const byWaiter = bubble.who === "waiter" && third;
+        const cx = byWaiter ? 225 : 440;
+        const bottom = byWaiter ? 92 : 114;
+        const tipX = byWaiter ? 170 : 470;
+        return (
+          <g className="ds-pop" key={bubble.text}>
+            <rect x={cx - w / 2} y={bottom - h} width={w} height={h} rx="14" fill="#ffffff" opacity=".96" />
+            <path d={`M${tipX - 8},${bottom - 1} L${tipX + 8},${bottom - 1} L${tipX},${bottom + 12} Z`} fill="#ffffff" opacity=".96" />
+            {lines.map((l, i) => (
+              <text key={i} x={cx} y={bottom - h + 26 + i * 20} textAnchor="middle" fontSize="15" fontWeight="700" fill="#2a1b2f">
+                {l}
+              </text>
+            ))}
+          </g>
+        );
+      })()}
     </svg>
   );
 }

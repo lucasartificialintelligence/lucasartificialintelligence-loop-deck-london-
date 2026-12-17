@@ -25,6 +25,7 @@ export default async function RolePlayPage({ params }: { params: Promise<{ id: s
   const backTo = r.hack ? { href: r.lang === "en" ? `/lesson/${r.hack}` : `/spanish/${r.hack}`, label: es ? "Volver al truco" : "Back to the hack" } : es ? { href: "/", label: "Inicio" } : { href: "/spanish", label: "Spanish" };
   return (
     <div lang={r.ui}>
+      <div className="rp-intro">
       <LessonHero
         back={backTo}
         kicker={[r.hack ? (es ? "🎬 Escena" : "🎬 Scene") : es ? "Juego de rol" : "Roleplay", r.where, `~${r.minutes} min`]}
@@ -62,6 +63,7 @@ export default async function RolePlayPage({ params }: { params: Promise<{ id: s
           </li>
         </ol>
       </section>
+      </div>
       <RolePlay play={r} />
     </div>
   );

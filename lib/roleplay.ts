@@ -38,3 +38,39 @@ export function cueFor(turn: { whisper: string; answers: string[] }): { goal: st
   });
   return { goal, examples: examples.slice(0, 3) };
 }
+
+/**
+ * An example answer cut into pieces, with the turn's key words marked (17 Dec: "bold the reusable formula words", e.g.
+ * **Llevo** tres horas trabajando). Accents and capitals don't matter for the match.
+ */
+export function boldKeys(text: string, keys: string[]): { text: string; key: boolean }[] {
+  const norm = (w: string) => w.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9']/g, "");
+  const ks = new Set(keys.map(norm).filter(Boolean));
+  const out: { text: string; key: boolean }[] = [];
+  for (const piece of text.split(/(\s+)/)) {
+    const key = !!piece.trim() && ks.has(norm(piece));
+    const last = out[out.length - 1];
+    if (last && last.key === key) last.text += piece;
+    else out.push({ text: piece, key });
+  }
+  return out;
+}
+
+/** Words onto lines of at most `width` characters, at most `max` lines (the last one ends in … if cut). */
+export function wrap(text: string, width: number, max: number): string[] {
+  const out: string[] = [];
+  let cur = "";
+  for (const w of text.split(/\s+/)) {
+    if ((cur + " " + w).trim().length > width && cur) {
+      out.push(cur);
+      cur = w;
+    } else cur = (cur + " " + w).trim();
+  }
+  if (cur) out.push(cur);
+  if (out.length > max) {
+    const kept = out.slice(0, max);
+    kept[max - 1] = kept[max - 1]!.replace(/\s*\S*$/, "") + "…";
+    return kept;
+  }
+  return out;
+}

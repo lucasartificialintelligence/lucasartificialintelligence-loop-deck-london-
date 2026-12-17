@@ -33,3 +33,31 @@ describe("an animated scene for every hack (17 Dec)", () => {
     expect(sceneFor("enh1")?.setting).toBe("cafe");
   });
 });
+
+describe("scene polish (17 Dec, later)", () => {
+  it("every example answer in every scene has its meaning in the learner's language", async () => {
+    const { MEANS } = await import("../content/scene-meanings");
+    const { ROLEPLAYS } = await import("../content/roleplays");
+    const { cueFor } = await import("../lib/roleplay");
+    for (const p of [...ROLEPLAYS, ...EXTENSIONS]) for (const t of p.turns) for (const x of cueFor(t).examples) expect(MEANS[p.lang][x], `${p.id}: «${x}»`).toBeTruthy();
+  });
+  it("bolds the key words, whatever the accents and capitals", async () => {
+    const { boldKeys } = await import("../lib/roleplay");
+    expect(boldKeys("Llevo tres horas trabajando", ["llevo"])).toEqual([
+      { text: "Llevo", key: true },
+      { text: " tres horas trabajando", key: false },
+    ]);
+    expect(boldKeys("Mira, está ahí", ["mira"])[0]).toEqual({ text: "Mira,", key: true });
+  });
+  it("wraps the speech bubble onto at most three lines", async () => {
+    const { wrap } = await import("../lib/roleplay");
+    expect(wrap("Pareces cansado. ¿Qué pasa?", 24, 3)).toEqual(["Pareces cansado. ¿Qué", "pasa?"]);
+    const long = wrap("Oh, I'm so sorry, we're out of chicken today. Would you like the beef or the fish?", 24, 3);
+    expect(long).toHaveLength(3);
+    expect(long[2]!.endsWith("…")).toBe(true);
+  });
+  it("folds the intro once the scene starts", () => {
+    expect(readFileSync("app/roleplay/[id]/page.tsx", "utf8")).toContain('className="rp-intro"');
+    expect(readFileSync("app/globals.css", "utf8")).toContain("body.rp-playing .rp-intro { display: none; }");
+  });
+});
