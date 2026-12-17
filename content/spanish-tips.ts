@@ -503,6 +503,7 @@ export const TIP_COMMANDS: EsLesson = {
       "Add por favor to keep it warm and polite: abre la puerta, por favor.",
       "This is the friendly way, for friends, family and kids.",
       "It works for most doing words. A few everyday ones break it (ven, pon, haz): you'll pick those up as you go.",
+      "Next step: snap lo or la onto the end for \"it\": míralo, cómelo, ábrela. That's hack 22.",
     ],
   },
   segments: [
