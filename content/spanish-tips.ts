@@ -571,4 +571,82 @@ export const TIP_COSA: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA];
+/** The ninth hack: five patterns English speakers translate word for word, and get wrong. */
+export const TIP_FIVE: EsLesson = {
+  id: "esh9",
+  module: 0,
+  title: "5 Spanish rules your teacher hasn't taught you",
+  goal: "Ago, how big, the little a before a person, I've been doing it for, and I would: five patterns that sound natural straight away.",
+  trains: "hace + time, ¿qué tan…? / ¿cómo de…?, a before a person, llevo + time + -ando / -iendo, the whole word + -ía",
+  minutes: 9,
+  tags: ["beginner", "hints-and-tips", "hace", "personal-a", "llevo", "would-hack", "1-minute-hack"],
+  card: {
+    title: "The 5 rules",
+    rows: [
+      { say: "hace + time", means: "ago: hace goes first", then: "hace una semana: a week ago" },
+      { say: "¿qué tan…? · ¿cómo de…?", means: "how + big, expensive, far…", then: "¿qué tan grande es? · in Spain: ¿cómo de grande es?" },
+      { say: "doing word + a + person", means: "a little a before a person", then: "invité a mi hermana · ayudé a mi hermano" },
+      { say: "llevo + time + -ando / -iendo", means: "I've been doing it for…", then: "llevo dos semanas trabajando" },
+      { say: "whole doing word + -ía", means: "I would…", then: "caminar → caminaría · comer → comería" },
+    ],
+    rules: [
+      "¿Qué tan…? is what most of Latin America says, and everyone understands it. In Spain you'll mostly hear ¿cómo de grande es?, and for price, ¿cuánto cuesta? All three count here.",
+      "Think of the little a as a speed bump between the doing word and the person.",
+      "-ando / -iendo is the same swap as the past-tense hack: trabajar → trabajando, estudiar → estudiando.",
+      "For would, don't chop the ending off: keep the whole word and glue -ía on. A few everyday ones break it (tendría, haría, podría).",
+    ],
+  },
+  segments: [
+    g("s01", "Five rules that stop you translating word for word. Each one takes a few seconds."),
+
+    g("s02", "Rule one: ago. Spanish puts hace first, then the time. A week ago: hace una semana."),
+    es("s03", "Hace una semana."),
+    { id: "p01", kind: "prompt", cue: "A week ago.", answers: ["Hace una semana"], think: 3, watch: [{ said: "una semana hace", tag: "hace", fix: "Hace goes first: hace una semana." }] },
+    { id: "p02", kind: "prompt", cue: "Two days ago.", tip: "Days: días.", answers: ["Hace dos días"], think: 3, watch: [{ said: "dos dias hace", tag: "hace", fix: "Hace goes first: hace dos días." }] },
+
+    g("s04", "Rule two: how big, how expensive. Not cómo on its own: qué tan. In Spain you'll also hear cómo de. Both count."),
+    es("s05", "¿Qué tan grande es? ¿Cómo de grande es?"),
+    {
+      id: "p03",
+      kind: "prompt",
+      cue: "How big is it?",
+      answers: ["¿Qué tan grande es?", "¿Cómo de grande es?"],
+      think: 3,
+      watch: [{ said: "como es grande", tag: "how", fix: "For how big: ¿qué tan grande es?, or in Spain ¿cómo de grande es?" }],
+    },
+    {
+      id: "p04",
+      kind: "prompt",
+      cue: "How expensive is it?",
+      tip: "Expensive: caro.",
+      answers: ["¿Qué tan caro es?", "¿Cómo de caro es?", "¿Cuánto cuesta?"],
+      think: 3,
+      watch: [{ said: "como es caro", tag: "how", fix: "For how expensive: ¿qué tan caro es?, or in Spain ¿cuánto cuesta?" }],
+    },
+
+    g("s06", "Rule three: when a doing word lands on a person, put a little a in between, like a speed bump. I invited: invité. I helped: ayudé."),
+    es("s07", "Invité a mi hermana. Ayudé a mi hermano."),
+    { id: "p05", kind: "prompt", cue: "I invited my sister.", answers: ["Invité a mi hermana"], think: 4, watch: [{ said: "invite mi hermana", tag: "personal-a", fix: "A person, so the little a: invité a mi hermana." }] },
+    { id: "p06", kind: "prompt", cue: "I helped my brother.", answers: ["Ayudé a mi hermano"], think: 4, watch: [{ said: "ayude mi hermano", tag: "personal-a", fix: "A person, so the little a: ayudé a mi hermano." }] },
+    { id: "p07", kind: "prompt", cue: "I invited my friend.", answers: ["Invité a mi amigo", "Invité a mi amiga"], think: 4, watch: [{ said: "invite mi amig", tag: "personal-a", fix: "A person, so the little a: invité a mi amigo." }] },
+
+    g("s08", "Rule four: I've been doing something for a while. Llevo, then the time, then the -ando or -iendo word you made in the past-tense hack."),
+    es("s09", "Llevo dos semanas trabajando. Llevo tres horas estudiando."),
+    { id: "p08", kind: "prompt", cue: "I've been working for two weeks.", tip: "Trabajar → trabajando.", answers: ["Llevo dos semanas trabajando", "Llevo trabajando dos semanas"], think: 5 },
+    { id: "p09", kind: "prompt", cue: "I've been studying for three hours.", tip: "Estudiar → estudiando.", answers: ["Llevo tres horas estudiando", "Llevo estudiando tres horas"], think: 5 },
+    { id: "p10", kind: "prompt", cue: "I've been waiting for an hour.", tip: "Esperar → esperando.", answers: ["Llevo una hora esperando", "Llevo esperando una hora"], think: 5 },
+
+    g("s10", "Rule five: I would. No separate word for would. Keep the whole doing word, don't chop anything, and glue -ía on the end."),
+    es("s11", "Caminar, caminaría. Comer, comería."),
+    { id: "p11", kind: "prompt", cue: "I would walk. From caminar.", answers: ["Caminaría"], think: 3, watch: [{ said: "caminia", tag: "would", fix: "Keep the whole word: caminar + ía = caminaría." }] },
+    { id: "p12", kind: "prompt", cue: "I would eat. From comer.", answers: ["Comería"], think: 3, watch: [{ said: "comia", tag: "would", fix: "Keep the whole word: comer + ía = comería." }] },
+    { id: "p13", kind: "prompt", cue: "A new one. I would live. From vivir.", answers: ["Viviría"], think: 3 },
+
+    g("s12", "Now mix them."),
+    { id: "p14", kind: "prompt", cue: "A week ago I invited my sister.", answers: ["Hace una semana invité a mi hermana", "Invité a mi hermana hace una semana"], think: 5 },
+    { id: "p15", kind: "prompt", cue: "I'd eat, but I've been working for three hours.", tip: "But: pero.", answers: ["Comería, pero llevo tres horas trabajando", "Comería pero llevo tres horas trabajando"], think: 6 },
+    g("s13", "Five rules: hace first, qué tan or cómo de, the little a, llevo plus time, and the whole word plus -ía. Your teacher will be impressed."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE];

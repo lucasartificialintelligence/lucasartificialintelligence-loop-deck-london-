@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_HABER, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
+import { ES_TIPS, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_HABER, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_STEER } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -209,7 +209,7 @@ describe("hints & tips: the la cosa hack", () => {
   const all = TIP_COSA.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes eighth, with the two templates, the -a note and the para link", () => {
-    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8"]);
+    expect(ES_TIPS.map((l) => l.id).slice(0, 8)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8"]);
     expect(TIP_COSA.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "speaking-hack", "vocabulary-shortcut", "cosa", "1-minute-hack"]));
     expect(TIP_COSA.card?.rows.map((r) => r.say)).toEqual(["la cosa + what it's like", "la cosa para + action word"]);
     const rules = TIP_COSA.card!.rules!.join(" ");
@@ -228,5 +228,33 @@ describe("hints & tips: the la cosa hack", () => {
     expect(gradeEs(q("p03"), ["la cosa para comer"]).score).toBeGreaterThanOrEqual(85);
     const text = JSON.stringify({ ...TIP_COSA, tags: [] }).toLowerCase();
     for (const w of ["circumlocution", "noun", "infinitive", "adjective"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: 5 rules your teacher hasn't taught you", () => {
+  const q = (id: string) => TIP_FIVE.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_FIVE.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes ninth, with the 5-rule card and its notes", () => {
+    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8", "esh9"]);
+    expect(TIP_FIVE.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "hace", "personal-a", "llevo", "would-hack", "1-minute-hack"]));
+    expect(TIP_FIVE.card?.rows).toHaveLength(5);
+    const rules = TIP_FIVE.card!.rules!.join(" ");
+    for (const w of ["¿cómo de grande es?", "speed bump", "trabajando", "don't chop"]) expect(rules).toContain(w);
+  });
+
+  it("drills all 8 examples", () => {
+    for (const a of ["Hace una semana", "¿Qué tan grande es?", "¿Qué tan caro es?", "Invité a mi hermana", "Ayudé a mi hermano", "Llevo dos semanas trabajando", "Llevo tres horas estudiando", "Caminaría", "Comería"]) expect(all).toContain(a);
+  });
+
+  it("accepts Spain's way, and names each slip", () => {
+    expect(gradeEs(q("p03"), ["¿cómo de grande es?"]).score).toBeGreaterThanOrEqual(85);
+    expect(gradeEs(q("p04"), ["¿cuánto cuesta?"]).score).toBeGreaterThanOrEqual(85);
+    expect(gradeEs(q("p08"), ["llevo trabajando dos semanas"]).score).toBeGreaterThanOrEqual(85);
+    expect(gradeEs(q("p05"), ["invité mi hermana"]).traps.map((t) => t.tag)).toContain("personal-a");
+    expect(gradeEs(q("p01"), ["una semana hace"]).traps.map((t) => t.tag)).toContain("hace");
+    expect(gradeEs(q("p11"), ["caminía"]).traps.map((t) => t.tag)).toContain("would");
+    const text = JSON.stringify({ ...TIP_FIVE, tags: [] }).toLowerCase();
+    for (const w of ["conditional", "infinitive", "adjective", "direct object", "gerund"]) expect(text).not.toContain(w);
   });
 });

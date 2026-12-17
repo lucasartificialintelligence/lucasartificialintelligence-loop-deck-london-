@@ -17,7 +17,7 @@ export const DIRECTIONS: Record<Direction, { uiLang: "es" | "en"; target: "en" |
 
 export const DIRECTION_KEY = "loopdeck.direction";
 
-export type EsTrap = "false-friend" | "ser-estar" | "gender" | "age" | "hay" | "ing" | "never-changes" | "mejores" | "el-la-lo" | "before" | "pair" | "para-por" | "command";
+export type EsTrap = "false-friend" | "ser-estar" | "gender" | "age" | "hay" | "ing" | "never-changes" | "mejores" | "el-la-lo" | "before" | "pair" | "para-por" | "command" | "personal-a" | "hace" | "how" | "would";
 export const TRAP_EN: Record<EsTrap, string> = {
   "false-friend": "a false friend",
   "ser-estar": "ser or estar",
@@ -32,6 +32,10 @@ export const TRAP_EN: Record<EsTrap, string> = {
   pair: "the other word of the pair",
   "para-por": "para or por",
   command: "the -a or -e ending",
+  "personal-a": "the little a before a person",
+  hace: "hace before the time, for ago",
+  how: "how big, how expensive",
+  would: "the whole word, then -ía",
 };
 
 /** One thing to say, in English, and its Spanish. `watch`: a slip English speakers make here, and the fix. */
