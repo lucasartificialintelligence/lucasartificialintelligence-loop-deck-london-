@@ -134,3 +134,14 @@ describe("misheard answers aren't scored (17 Dec: 'Oí: Delete character', 0% wo
   });
 });
 
+describe("step by step: nothing moves behind the learner's back (17 Dec)", () => {
+  it("waits for Hablar before listening and for Siguiente / Repetir after the result, on computers by default", () => {
+    const p = readFileSync("components/Player.tsx", "utf8");
+    expect(p).toContain('if (stepRef.current && kind === "prompt") await waitGate("speak", signal);');
+    expect(p).toContain('const v = await waitGate("next", signal);');
+    expect(p).toContain("stepRef.current = s.stepMode ?? desk;");
+    expect(p).toContain("🎙️ Hablar");
+    expect(p).toContain("↺ Repetir");
+  });
+});
+

@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Attempt, DecodeSegment, Lesson, PairSegment, PeelSegment, PromptSegment, RhythmSegment, Segment, ShadowSegment, StreetSegment, SubtextSegment, Tag, Voice } from "@/lib/types";
 import { beat, chime, ding, duckBed, envelopeOfUrl, onInterrupt, onMic, playStem, setBed, setVolumes, sfx, speak, wait } from "@/lib/audio";
 import { browserKind, listenNote, micHelp, type BrowserKind } from "@/lib/browser";
-import { audioSession, canRecognise, listen, releaseMic, trackMedia } from "@/lib/listen";
+import { audioSession, canRecognise, isMobile, listen, releaseMic, trackMedia } from "@/lib/listen";
 import { isSavedOffline, prefetch, saveForOffline } from "@/lib/offline";
 import { send } from "@/lib/outbox";
 import InstallPrompt from "./InstallPrompt";
@@ -147,6 +147,29 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   const isCmd = (x: Heard): x is Cmd => typeof x === "string";
   /** One "didn't catch that" per prompt; a second miss is scored as it is, so nobody loops forever. */
   const unclearOnce = useRef(false);
+  /*
+   * Step by step (the owner, 17 Dec, with Gemini: "the flow is fighting the learner… nothing should auto-advance behind
+   * the user's back"). On computers by default, and for anyone in Ajustes: after each sentence is asked, the mic waits
+   * for 🎙️ Hablar; after the result and the right answer, nothing moves until Siguiente or Repetir. Phones keep the
+   * hands-free flow for earphones in a pocket, unless switched on.
+   */
+  const [desk, setDesk] = useState(false);
+  useEffect(() => setDesk(!isMobile()), []);
+  const stepRef = useRef(false);
+  stepRef.current = s.stepMode ?? desk;
+  const [gate, setGate] = useState<null | "speak" | "next">(null);
+  const gateRes = useRef<((v: "go" | "again") => void) | null>(null);
+  const waitGate = (kind: "speak" | "next", signal: AbortSignal) =>
+    new Promise<"go" | "again">((res, rej) => {
+      setGate(kind);
+      gateRes.current = (v) => {
+        gateRes.current = null;
+        setGate(null);
+        res(v);
+      };
+      signal.addEventListener("abort", () => (gateRes.current = null, setGate(null), rej(new DOMException("stopped", "AbortError"))), { once: true });
+    });
+  const promptRef = useRef<((p: PromptSegment, signal: AbortSignal, queueAs?: PromptSegment) => Promise<void>) | null>(null);
   const SKIP = /^(skip|next|salta|s[aá]ltala|siguiente|paso)\b/i;
   const SAVE = /^(save this|save it|gu[aá]rda(la)?( esta)?|gu[aá]rdala)\b/i;
   const AGAIN = /^(again|repeat|one more time|sorry|pardon|what|otra vez|repite|rep[ií]telo|de nuevo|otra)\b/i;
@@ -206,6 +229,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
       } catch (e) {
         if ((e as Error).name === "AbortError") throw e;
       }
+      if (stepRef.current && kind === "prompt") await waitGate("speak", signal);
       setListening(true);
       duckBed(true);
       const r = new AbortController();
@@ -424,6 +448,11 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         await sayLine({ id: `${p.id}.lon`, text: street.text, lang: "en", voice: "a" }, signal);
       }
       await feedback(attempt, signal);
+      // Step by step: the result and the right answer stay on screen until the learner moves on, or tries again.
+      if (stepRef.current && attempt) {
+        const v = await waitGate("next", signal);
+        if (v === "again" && promptRef.current) return void (await promptRef.current(p, signal, queueAs));
+      }
       const target = clear.text;
       const n = words(target).length;
       // Backchaining: a long sentence that didn't come out is rebuilt from the end (…in a conversation → …more confidence
@@ -466,6 +495,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
     },
     [ask, feedback, hear, s.diego, s.flavour, sayLine],
   );
+  promptRef.current = prompt;
 
   /** A street turn: the Londoner speaks, the learner answers in their own words, and it branches. */
   const street = useCallback(
@@ -1062,6 +1092,25 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         <p className="state">
           {listening ? "🎙️ Te escucho…" : status === "playing" ? (android ? "Escuchando · deja la pantalla encendida" : "Escuchando · puedes bloquear el móvil") : status === "paused" ? "En pausa" : status === "done" ? "¡Lección terminada!" : "Pulsa play, ponte los auriculares y guarda el móvil"}
         </p>
+        {gate === "speak" && (
+          <div className="stepgate" role="group" aria-label="Tu turno">
+            <button className="btn big-step" onClick={() => gateRes.current?.("go")} autoFocus>
+              🎙️ Hablar
+            </button>
+            <small>Cuando estés listo, pulsa y di la frase en inglés.</small>
+          </div>
+        )}
+        {gate === "next" && (
+          <div className="stepgate" role="group" aria-label="Tu resultado">
+            <button className="btn big-step" onClick={() => gateRes.current?.("go")} autoFocus>
+              Siguiente →
+            </button>
+            <button className="btn ghost" onClick={() => gateRes.current?.("again")}>
+              ↺ Repetir
+            </button>
+            <small>Mira tu resultado con calma. Nada avanza hasta que tú lo digas.</small>
+          </div>
+        )}
         {status === "idle" && <MicCheck ui="es" lang="en-GB" />}
         {status === "playing" && s.autoListen && <p className="note">¿Te quedaste en blanco? Di «otra vez». Con los auriculares: doble toque = ya estoy listo, triple toque = repetir.</p>}
         {(shadow || s.shadow) && <p className="note">Modo sombra: lo dices en la pausa, escuchas el modelo y tocas cómo te salió.</p>}
@@ -1298,6 +1347,10 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
 
       <details className="card settings">
         <summary>Ajustes</summary>
+        <label className="row" style={{ gap: 8 }}>
+          <input type="checkbox" checked={s.stepMode ?? desk} onChange={(e) => update({ stepMode: e.target.checked })} />
+          Paso a paso: tú decides cuándo hablar y cuándo seguir (si no, todo sigue solo, para ir con el móvil en el bolsillo)
+        </label>
         <label>
           Tu español
           <select value={s.flavour} onChange={(e) => update({ flavour: e.target.value as Settings["flavour"] })}>

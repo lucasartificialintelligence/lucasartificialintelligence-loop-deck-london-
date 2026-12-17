@@ -449,3 +449,8 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .earcheck-brief { margin: 0 0 10px; font-size: 14px; color: var(--soft); }
 .earopt-pick { color: #fff; }
 .earopt-spk, .earopt-n { opacity: 1; }
+
+/* Step by step: the learner's own pace (17 Dec). */
+.stepgate { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; margin: 14px 0 6px; padding: 14px; border-radius: 16px; border: 2px solid var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.stepgate small { flex-basis: 100%; text-align: center; color: var(--soft); }
+.btn.big-step { font-size: 18px; padding: 12px 22px; background: var(--ok); color: #14112b; border-color: var(--ok); }

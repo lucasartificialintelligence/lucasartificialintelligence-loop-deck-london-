@@ -9,6 +9,8 @@ export type Settings = {
   speed: 0.7 | 0.85 | 1 | 1.15;
   bed: Bed;
   autoListen: boolean;
+  /** Step by step: the learner taps to speak and to move on (default on computers; unset = by device). */
+  stepMode?: boolean;
   showText: boolean;
   keepTake: boolean;
   share: boolean;
