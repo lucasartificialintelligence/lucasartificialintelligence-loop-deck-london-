@@ -46,6 +46,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   const [listening, setListening] = useState(false);
   /** The Spanish sentence being answered, on screen to glance back at (17 Dec: "no visible Spanish prompt line"). */
   const [cue, setCue] = useState<string | null>(null);
+  /** Which sentence of the lesson this is ("Frase 3 de 6"), counted over its prompts. */
+  const [pos, setPos] = useState<{ n: number; of: number } | null>(null);
   const [last, setLast] = useState<(Attempt & { take?: string | null; model?: string | null }) | null>(null);
   const [drill, setDrill] = useState<Tag | null>(null);
   const [carry, setCarry] = useState<string | null>(null);
@@ -429,6 +431,11 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
       }
       lastPrompt.current = queueAs ?? p;
       setCue(es);
+      {
+        const ids = lesson.segments.filter((x) => x.kind === "prompt").map((x) => x.id);
+        const n = ids.indexOf(p.id);
+        setPos(n >= 0 ? { n: n + 1, of: ids.length } : null);
+      }
       setStarred(false);
       const attempt = await ask({ ...p, es }, signal, p.id, "prompt", queueAs);
       // Diego's mistake, and the Guide's correction. With several, the one matching the learner's weakest sound first,
@@ -1097,7 +1104,17 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         </p>
         {cue && status !== "idle" && (
           <p className="stepcue" lang="es">
-            <span>Di en inglés:</span> {cue}
+            <span>
+              {pos ? `Frase ${pos.n} de ${pos.of} · ` : ""}Di en inglés:
+            </span>{" "}
+            {cue}
+            {pos && (
+              <span className="stepdots" aria-hidden="true">
+                {Array.from({ length: pos.of }, (_, k) => (
+                  <i key={k} className={k < pos.n - 1 ? "done" : k === pos.n - 1 ? "now" : ""} />
+                ))}
+              </span>
+            )}
           </p>
         )}
         {gate === "speak" && (

@@ -109,8 +109,11 @@ describe("listen and select: close choices and the mock-up layout (17 Dec)", () 
     const src = readFileSync("components/EarCheck.tsx", "utf8");
     expect(src).toContain("useEffect(() => {\n    if (pool.length >= 2) setRound(makeRound(pool, lang));");
     const { swaps, makeRound } = await import("../lib/earcheck");
-    expect(swaps("I bought him the beer", "en")).toEqual(expect.arrayContaining(["I bought her the beer", "I bought them the beer", "I bought you the beer"]));
+    expect(swaps("I bought him the beer", "en")).toEqual(expect.arrayContaining(["I bought her the beer", "I bought them the beer", "I bought us the beer"]));
+    // Never ungrammatical choices (17 Dec: "Are it okay to eat here").
+    expect(swaps("Is it okay to eat here", "en")).not.toContain("Are it okay to eat here");
     expect(swaps("Le compré la cerveza", "es")).toEqual(expect.arrayContaining(["Les compré la cerveza", "Te compré la cerveza"]));
+    expect(swaps("El mejor coche", "es")).not.toContain("La mejor coche");
     const r = makeRound(["I bought him the beer", "Tell me"], "en");
     expect(r.options).toContain(r.target);
     expect(new Set(r.options).size).toBe(r.options.length);
@@ -149,8 +152,15 @@ describe("the Spanish sentence stays on screen (17 Dec)", () => {
   it("shows the cue being answered and says Tu turno while waiting", () => {
     const p = readFileSync("components/Player.tsx", "utf8");
     expect(p).toContain("setCue(es);");
-    expect(p).toContain("<span>Di en inglés:</span> {cue}");
+    expect(p).toMatch(/Di en inglés:\s*<\/span>\{" "\}\s*\{cue\}/);
     expect(p).toContain('gate === "speak" ? "Tu turno"');
+  });
+});
+
+describe("where you are, and one control bar (17 Dec)", () => {
+  it("shows 'Frase n de N' with dots, and hides the thumb bar on computers", () => {
+    expect(readFileSync("components/Player.tsx", "utf8")).toContain("`Frase ${pos.n} de ${pos.of} · `");
+    expect(readFileSync("app/globals.css", "utf8")).toContain("main:has(.lessonlayout) .transport { display: none; }");
   });
 });
 

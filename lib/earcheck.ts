@@ -1,30 +1,24 @@
 /** The listening game's choices (components/EarCheck.tsx): the target plus close wrong ones. */
 /** Small words that change the meaning: swap one for another to make a close wrong choice. */
 const GROUPS: Record<"en" | "es", string[][]> = {
+  // Only swaps that leave a correct sentence with a different meaning (17 Dec: "Are it okay to eat here" isn't
+  // English). Who it's for, what it is, best or worst; never is/are, a/the or he/they, which break the grammar.
   en: [
-    ["him", "her", "them", "you", "me", "us"],
-    ["he", "she", "they", "we"],
-    ["is", "are", "was", "were"],
-    ["do", "does", "did"],
-    ["good", "well", "bad", "badly"],
-    ["this", "that", "these", "those"],
-    ["a", "the"],
-    ["for", "to", "since"],
-    ["best", "worst", "better"],
+    ["him", "her", "them", "me", "us"],
+    ["this", "that"],
+    ["best", "worst"],
+    ["always", "never"],
+    ["here", "there"],
   ],
   es: [
     ["le", "les", "me", "te", "nos"],
-    ["lo", "la", "los", "las"],
-    ["el", "la"],
-    ["era", "fui", "estaba", "estuve"],
+    ["lo", "la"],
+    ["era", "estaba"],
+    ["fui", "estuve"],
     ["para", "por"],
-    ["bueno", "bien", "malo", "mal"],
-    ["tú", "te", "ti"],
-    ["eres", "estás"],
-    ["mejor", "peor", "mejores"],
     ["hay", "había", "habrá", "habría"],
-    ["he", "has", "ha"],
-    ["al", "a la", "del"],
+    ["mejor", "peor"],
+    ["aquí", "allí"],
   ],
 };
 

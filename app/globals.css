@@ -456,3 +456,9 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .btn.big-step { font-size: 18px; padding: 12px 22px; background: var(--ok); color: #14112b; border-color: var(--ok); }
 .stepcue { margin: 10px auto 0; max-width: 520px; padding: 10px 14px; border-radius: 14px; font-size: 20px; font-weight: 800; text-align: center; background: color-mix(in srgb, var(--acc) 14%, transparent); border: 1px solid color-mix(in srgb, var(--acc) 40%, transparent); }
 .stepcue span { display: block; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); margin-bottom: 2px; }
+.stepdots { display: flex; justify-content: center; gap: 5px; margin-top: 8px; }
+.stepdots i { width: 22px; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 15%, transparent); }
+.stepdots i.done { background: var(--ok); }
+.stepdots i.now { background: var(--acc); }
+/* On computers the big button in the practice panel is the control; the thumb bar is for phones (pocket mode has its own). */
+@media (min-width: 1000px) { main:has(.lessonlayout) .transport { display: none; } main:has(.lessonlayout) { padding-bottom: 60px; } }
