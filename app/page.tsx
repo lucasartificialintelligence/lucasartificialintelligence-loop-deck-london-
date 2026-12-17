@@ -68,7 +68,7 @@ export default async function Home() {
         <span className="sechead-icon">⚡</span>
         <div>
           <h2>Trucos y consejos para principiantes</h2>
-          <p>Atajos de un minuto. Desliza cada fila. Mejor después del paso 5.</p>
+          <p>Atajos de un minuto.<span className="swipehint"> Desliza cada fila.</span> Mejor después del paso 5.</p>
         </div>
       </div>
       <TipList

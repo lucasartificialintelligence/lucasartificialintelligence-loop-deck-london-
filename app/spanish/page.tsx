@@ -59,7 +59,7 @@ export default function SpanishHome() {
         <span className="sechead-icon">⚡</span>
         <div>
           <h2>Hints &amp; tips for beginners</h2>
-          <p>One-minute shortcuts. Swipe each row.</p>
+          <p>One-minute shortcuts.<span className="swipehint"> Swipe each row.</span></p>
         </div>
       </div>
       <TipList

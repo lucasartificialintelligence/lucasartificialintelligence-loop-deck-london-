@@ -308,3 +308,4 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 @media (min-width: 1400px) {
   main:has(.homehero) { max-width: 1400px; }
 }
+@media (min-width: 1000px) { .swipehint { display: none; } }
