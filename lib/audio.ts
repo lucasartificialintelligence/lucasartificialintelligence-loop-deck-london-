@@ -62,11 +62,12 @@ const ES_LANG: Record<Flavour, string[]> = {
 };
 
 const CLEAR_ES = /M[oó]nica|Marisol|Paulina|Jorge|Juan|Luc[ií]a|Elvira|Helena|Laura|Google espa[nñ]ol|Microsoft.*(Elvira|Alvaro|Helena|Laura|Pablo)|Siri/i;
-const NOVELTY = /Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Albert|Fred|Junior|Kathy|Ralph/i;
+const CLEAR_EN = /Daniel|Serena|Kate|Oliver|Arthur|Martha|Stephanie|Jamie|Google UK English|Microsoft.*(Libby|Ryan|Sonia|Thomas|Maisie|George|Hazel|Susan)/i;
+const NOVELTY = /Eddy|\bFlo\b|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Good News|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Albert|Fred|Junior|Kathy|Ralph/i;
 
 /** The device's voices, picked once: en-GB for the English voices (different ones for the Guide, Ana and Diego). */
 /** The learner's own choice of voice for a language (the model voice), kept on the phone. */
-export function setPreferredVoice(lang: Lang, name: string | null): void {
+export function setPreferredVoice(lang: Lang | `${Lang}.guide`, name: string | null): void {
   try {
     if (name) localStorage.setItem(`loopdeck.voice.${lang}`, name);
     else localStorage.removeItem(`loopdeck.voice.${lang}`);
@@ -74,7 +75,7 @@ export function setPreferredVoice(lang: Lang, name: string | null): void {
     /* private mode */
   }
 }
-export function preferredVoice(lang: Lang): string | null {
+export function preferredVoice(lang: Lang | `${Lang}.guide`): string | null {
   try {
     return localStorage.getItem(`loopdeck.voice.${lang}`);
   } catch {
@@ -86,8 +87,8 @@ const NATURAL = /Premium|Enhanced|Siri|Natural|Neural|Online/i;
 
 export function pickVoice(lang: Lang, who: Voice, flavour: Flavour): SpeechSynthesisVoice | null {
   const all = typeof speechSynthesis !== "undefined" ? speechSynthesis.getVoices() : [];
-  // The model voice (Spanish, or "a" in English) follows the learner's own choice when they've made one.
-  const own = lang === "es" || who === "a" ? preferredVoice(lang) : null;
+  // The learner's own choices, when made: the model voice for each language, and the guide's voice.
+  const own = who === "guide" ? preferredVoice(`${lang}.guide`) ?? (lang === "es" ? preferredVoice(lang) : null) : lang === "es" || who === "a" ? preferredVoice(lang) : null;
   if (own) {
     const v = all.find((x) => x.name === own);
     if (v) return v;
@@ -102,8 +103,12 @@ export function pickVoice(lang: Lang, who: Voice, flavour: Flavour): SpeechSynth
     }
     return null;
   }
-  const gb = all.filter((x) => /^en[-_]GB/i.test(x.lang));
-  const pool = gb.length ? gb : all.filter((x) => /^en/i.test(x.lang));
+  // British voices, natural ones first, never the novelty voices (the owner, 17 Dec: the man "sounds so electronic…
+  // so uninviting": some computers list Eddy, Rocko or Grandpa first, and the guide was getting one of them).
+  const gb = all.filter((x) => /^en[-_]GB/i.test(x.lang) && !NOVELTY.test(x.name));
+  const pool0 = gb.length ? gb : all.filter((x) => /^en/i.test(x.lang) && !NOVELTY.test(x.name));
+  const rank = (x: SpeechSynthesisVoice) => (NATURAL.test(x.name) ? 0 : CLEAR_EN.test(x.name) ? 1 : 2);
+  const pool = [...pool0].sort((a, b) => rank(a) - rank(b));
   const i = who === "guide" ? 0 : who === "a" ? 1 : who === "b" ? 2 : 3;
   return pool[i % Math.max(1, pool.length)] || null;
 }

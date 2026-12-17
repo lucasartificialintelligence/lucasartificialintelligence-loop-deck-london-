@@ -10,6 +10,7 @@ import type { EsLesson, EsPrompt, EsResult } from "@/lib/spanish";
 import { feedbackEs, gradeEs, type EsAttempt } from "@/lib/spanish";
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
 import { chime, speak, wait } from "@/lib/audio";
+import VoicePicker from "./VoicePicker";
 
 const KEY = "loopdeck.es.attempts";
 type Row = { id: string; cue: string; result: EsResult | null; self?: number };
@@ -136,6 +137,8 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
             ▶ {rows.length ? "Start again" : "Start"}
           </button>
         )}
+        <VoicePicker lang="es" role="model" label="Spanish voice" auto="Automatic" sample="Hola, ¿qué tal?" />
+        <VoicePicker lang="en" role="guide" label="Guide's voice" auto="Automatic" sample="Hello, I'm your guide." />
         <label className="note">
           Speed{" "}
           <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>

@@ -9,11 +9,12 @@ import { useEffect, useRef, useState } from "react";
 import { ALPHABET, ALPHA_VOICE, heardWord, letterScore, type AlphaLang, type Letter } from "@/lib/alphabet";
 import { SOUNDS } from "@/lib/sounds";
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
-import { chime, preferredVoice, setPreferredVoice, speak, wait } from "@/lib/audio";
+import { chime, speak, wait } from "@/lib/audio";
+import VoicePicker from "./VoicePicker";
 
 const T = {
-  es: { start: "Empezar", stop: "Parar", again: "Otra vez", say: "Ahora tú: dila en voz alta.", listening: "🎙️ Te escucho…", next: "Siguiente letra →", retry: "Probar otra vez", hear: "🔊 Oírla otra vez", spell: "Ahora escucha estas letras y di la palabra.", word: "¿Qué palabra es?", done: "Sesión terminada", avg: "de media", nextSession: "Siguiente sesión →", speed: "Velocidad de la voz", auto: "Seguir solo, sin pulsar", heard: "Oímos", nothing: "No te oímos. Acércate al micrófono y prueba otra vez.", meter: "Pronunciación (estimación del móvil)", self: "¿Cómo te ha salido?", good: "Bien", bad: "Otra vez", great: "Claro.", close: "Casi.", far: "Todavía no.", heardP: "Oímos", clean: "Bien hecho:", nearly: "Casi:", tryThis: "Prueba así:", details: "Detalles de la sesión", voice: "Voz", voiceAuto: "Automática", clear: "Claro", nearlyL: "Casi", notyet: "Todavía no", intro: (n: number) => `Sesión ${n}. Vamos despacio, una letra cada vez. Escucha, y luego tú.`, table: ["Letra", "Mejor", "Intentos", "Lo que oímos"], examples: "Unas palabras con ella. Escucha:", letterAgain: "Y otra vez la letra:" },
-  en: { start: "Start", stop: "Stop", again: "Again", say: "Now you: say it out loud.", listening: "🎙️ Listening…", next: "Next letter →", retry: "Try again", hear: "🔊 Hear it again", spell: "Now listen to these letters and say the word.", word: "What's the word?", done: "Session done", avg: "average", nextSession: "Next session →", speed: "Voice speed", auto: "Keep going by itself", heard: "We heard", nothing: "We didn't hear you. Get closer to the mic and try again.", meter: "Pronunciation (the phone's estimate)", self: "How did it go?", good: "Good", bad: "Again", great: "Clear.", close: "Nearly.", far: "Not yet.", heardP: "Heard", clean: "Nicely done:", nearly: "Nearly:", tryThis: "Try it like this:", details: "Session details", voice: "Voice", voiceAuto: "Automatic", clear: "Clear", nearlyL: "Nearly", notyet: "Not yet", intro: (n: number) => `Session ${n}. Slowly, one letter at a time. Listen first, then you.`, table: ["Letter", "Best", "Tries", "What we heard"], examples: "Some words with it. Listen:", letterAgain: "And the letter once more:" },
+  es: { start: "Empezar", stop: "Parar", again: "Otra vez", say: "Ahora tú: dila en voz alta.", listening: "🎙️ Te escucho…", next: "Siguiente letra →", retry: "Probar otra vez", hear: "🔊 Oírla otra vez", spell: "Ahora escucha estas letras y di la palabra.", word: "¿Qué palabra es?", done: "Sesión terminada", avg: "de media", nextSession: "Siguiente sesión →", speed: "Velocidad de la voz", auto: "Seguir solo, sin pulsar", heard: "Oímos", nothing: "No te oímos. Acércate al micrófono y prueba otra vez.", meter: "Pronunciación (estimación del móvil)", self: "¿Cómo te ha salido?", good: "Bien", bad: "Otra vez", great: "Claro.", close: "Casi.", far: "Todavía no.", heardP: "Oímos", clean: "Bien hecho:", nearly: "Casi:", tryThis: "Prueba así:", details: "Detalles de la sesión", voice: "Voz", guideVoice: "Voz del guía", voiceAuto: "Automática", clear: "Claro", nearlyL: "Casi", notyet: "Todavía no", intro: (n: number) => `Sesión ${n}. Vamos despacio, una letra cada vez. Escucha, y luego tú.`, table: ["Letra", "Mejor", "Intentos", "Lo que oímos"], examples: "Unas palabras con ella. Escucha:", letterAgain: "Y otra vez la letra:" },
+  en: { start: "Start", stop: "Stop", again: "Again", say: "Now you: say it out loud.", listening: "🎙️ Listening…", next: "Next letter →", retry: "Try again", hear: "🔊 Hear it again", spell: "Now listen to these letters and say the word.", word: "What's the word?", done: "Session done", avg: "average", nextSession: "Next session →", speed: "Voice speed", auto: "Keep going by itself", heard: "We heard", nothing: "We didn't hear you. Get closer to the mic and try again.", meter: "Pronunciation (the phone's estimate)", self: "How did it go?", good: "Good", bad: "Again", great: "Clear.", close: "Nearly.", far: "Not yet.", heardP: "Heard", clean: "Nicely done:", nearly: "Nearly:", tryThis: "Try it like this:", details: "Session details", voice: "Voice", guideVoice: "Guide's voice", voiceAuto: "Automatic", clear: "Clear", nearlyL: "Nearly", notyet: "Not yet", intro: (n: number) => `Session ${n}. Slowly, one letter at a time. Listen first, then you.`, table: ["Letter", "Best", "Tries", "What we heard"], examples: "Some words with it. Listen:", letterAgain: "And the letter once more:" },
 };
 
 const SOUNDS_T = {
@@ -57,16 +58,7 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
   const [ask, setAsk] = useState<((ok: boolean) => void) | null>(null);
   const [example, setExample] = useState<string | null>(null);
   const [syl, setSyl] = useState<number | null>(null);
-  const [voices, setVoices] = useState<string[]>([]);
-  const [voice, setVoice] = useState<string>("");
-  useEffect(() => {
-    const load = () => setVoices(speechSynthesis.getVoices().filter((x) => x.lang.toLowerCase().startsWith(v.speak)).map((x) => x.name));
-    if (typeof speechSynthesis === "undefined") return;
-    load();
-    speechSynthesis.addEventListener("voiceschanged", load);
-    setVoice(preferredVoice(v.speak) || "");
-    return () => speechSynthesis.removeEventListener("voiceschanged", load);
-  }, [v.speak]);
+
   const ctl = useRef<AbortController | null>(null);
   useEffect(() => () => ctl.current?.abort(), []);
 
@@ -238,25 +230,8 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
             <option value={1}>1×</option>
           </select>
         </label>
-        {voices.length > 1 && (
-          <label className="pillctl">
-            {t.voice}
-            <select
-              value={voice}
-              onChange={(e) => {
-                setVoice(e.target.value);
-                setPreferredVoice(v.speak, e.target.value || null);
-              }}
-            >
-              <option value="">{t.voiceAuto}</option>
-              {voices.map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+        <VoicePicker lang={v.speak} role="model" label={t.voice} auto={t.voiceAuto} sample={v.speak === "es" ? "Hola, ¿qué tal?" : "Hello, how are you?"} />
+        <VoicePicker lang={v.ui} role="guide" label={t.guideVoice} auto={t.voiceAuto} sample={v.ui === "es" ? "Hola, soy tu guía." : "Hello, I'm your guide."} />
         <label className="pillctl">
           <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> {t.auto}
         </label>
