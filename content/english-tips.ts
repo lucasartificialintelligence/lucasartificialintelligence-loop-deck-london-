@@ -469,8 +469,11 @@ export const ENH21 = T(21, "It", "Lo y la: it, detrás", "Quiero comprarlo, quie
   { title: "Un solo it", rows: [{ say: "it", means: "lo y la", then: "I want to buy it · buy it! · I like it" }], rules: ["Nada de pegarlo al final: va detrás, como palabra suelta.", "En inglés el it no se puede quitar: I like it, no I like."] },
   [
     g("s01", "Lo y la, en inglés, son lo mismo: it. Y va detrás, como palabra suelta."),
-    P("p01", "Quiero comprarlo. El piso.", ["I want to buy it", "I wanna buy it"], ["wanna"], 3),
-    P("p02", "Quiero comprarla. La casa.", ["I want to buy it", "I wanna buy it"], ["wanna"], 3),
+    g("s03", "Primero con la cosa; luego cámbiala por it."),
+    P("p07", "Quiero comprar el apartamento.", ["I want to buy the apartment", "I want to buy the flat", "I wanna buy the flat"], ["wanna"], 4),
+    P("p01", "Ahora con it: quiero comprarlo.", ["I want to buy it", "I wanna buy it"], ["wanna"], 3, slip("I want to buy him.", "Una cosa, nunca him: it.")),
+    P("p08", "Quiero comprar la casa.", ["I want to buy the house", "I wanna buy the house"], ["wanna", "silent-h"], 4),
+    P("p02", "Ahora con it: quiero comprarla.", ["I want to buy it", "I wanna buy it"], ["wanna"], 3, slip("I want to buy her.", "Una cosa, nunca her: it.")),
     P("p03", "Lo compro.", ["I'll buy it", "I'll take it"], ["linking"], 2),
     P("p04", "¡Cómpralo!", ["Buy it"], ["linking"], 2),
     P("p05", "Me gusta.", ["I like it"], ["linking"], 2, slip("I like.", "El it no se quita: I like it.")),

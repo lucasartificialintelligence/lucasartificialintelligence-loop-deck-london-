@@ -203,3 +203,14 @@ describe("module 50: give your opinion (English hack 20 completed)", () => {
   });
 });
 
+describe("module 51: lo and la are both it (English hack 21 completed)", () => {
+  it("swaps the thing for it, and catches him / her for a thing", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh21")!;
+    const ps = l.segments.filter((s): s is PromptSegment => s.kind === "prompt");
+    const ans = ps.flatMap((p) => p.answers.map((a) => a.text));
+    for (const a of ["I want to buy the apartment", "I want to buy the house", "I want to buy it"]) expect(ans).toContain(a);
+    expect(ps.some((p) => p.mistakes?.some((m) => m.said === "I want to buy her."))).toBe(true);
+    expect(new Set(l.segments.map((s) => s.id)).size).toBe(l.segments.length);
+  });
+});
+

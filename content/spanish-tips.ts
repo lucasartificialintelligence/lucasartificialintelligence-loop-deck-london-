@@ -1190,7 +1190,7 @@ export const TIP_IT: EsLesson = {
   goal: "Quiero comprarlo, quiero comprarla: drop the thing and glue -lo or -la onto the doing word. El thing, -lo; la thing, -la.",
   trains: "-lo for an el thing, -la for a la thing, glued onto the unchanged doing word; lo / la in front with one doing word",
   minutes: 6,
-  tags: ["beginner", "hints-and-tips", "lo-la", "pronouns", "gender", "1-minute-hack"],
+  tags: ["beginner", "hints-and-tips", "lo-la", "lo-vs-la", "saying-it-in-spanish", "direct-object-hack", "pronouns", "gender", "1-minute-hack"],
   card: {
     title: "Two ways to say \"it\"",
     rows: [
