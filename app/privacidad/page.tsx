@@ -10,7 +10,7 @@ export default function Privacy() {
       <section className="card">
         <h3>Lo corto</h3>
         <ul>
-          <li>Tu voz se comprueba en tu móvil. No se envía a ningún servidor.</li>
+          <li>Loop Deck no guarda ni sube grabaciones de tu voz a sus servidores. Para pasar tu voz a palabras usamos el reconocimiento de voz de tu navegador (en Chrome, el de Google; en Safari, el de Apple), que puede procesarla en sus propios servidores según sus condiciones. La nota se calcula en tu móvil.</li>
           <li>No hay cuentas, ni correo, ni contraseñas.</li>
           <li>No usamos rastreadores ni publicidad.</li>
         </ul>

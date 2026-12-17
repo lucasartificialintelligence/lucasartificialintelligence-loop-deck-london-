@@ -199,7 +199,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
       try {
         if (!localStorage.getItem("loopdeck.micExplained")) {
           localStorage.setItem("loopdeck.micExplained", "1");
-          await sayLine({ id: "mic.why", text: "Ahora te voy a escuchar. El móvil te pedirá el micrófono: tu voz se comprueba en el teléfono y no se envía a ningún sitio.", lang: "es", voice: "guide" }, signal);
+          await sayLine({ id: "mic.why", text: "Ahora te voy a escuchar. El móvil te pedirá el micrófono: Loop Deck no guarda grabaciones de tu voz.", lang: "es", voice: "guide" }, signal);
         }
       } catch (e) {
         if ((e as Error).name === "AbortError") throw e;

@@ -59,7 +59,7 @@ export default function SoundCheck() {
       </section>
       <section className="card">
         <h3>2. Micrófono</h3>
-        <p className="note">Ahora el móvil te pedirá el micrófono. Tu voz se comprueba en el teléfono y no se envía a ningún sitio. Cuando aparezca el aviso, di: «Hello, London».</p>
+        <p className="note">Ahora el móvil te pedirá el micrófono. Loop Deck no guarda grabaciones de tu voz. Cuando aparezca el aviso, di: «Hello, London».</p>
         <button className="btn" onClick={() => void mic()}>
           🎙️ Probar el micrófono
         </button>

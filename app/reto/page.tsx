@@ -29,7 +29,7 @@ export default async function Reto({ searchParams }: { searchParams: Promise<{ l
   return (
     <>
       <h1>{n ? `Tu amigo sacó un ${n}%. ¿Le ganas?` : "¿Te atreves?"}</h1>
-      <p className="note">Una frase en inglés de Londres. Auriculares, toca empezar y dila en voz alta. Tu voz se comprueba en tu móvil y no sale de él.</p>
+      <p className="note">Una frase en inglés de Londres. Auriculares, toca empezar y dila en voz alta. Loop Deck no guarda grabaciones de tu voz.</p>
       <Player lesson={lesson} stems={found.stems} />
       <p className="note">
         <a href="/">Empieza el curso gratis →</a>

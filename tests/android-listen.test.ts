@@ -142,3 +142,12 @@ describe("the microphone on customers' phones (17 Dec: 'it is imperative that it
   });
 });
 
+describe("honest about the voice (17 Dec)", () => {
+  it("never claims the voice never leaves the phone, since the browser's speech service may process it on its servers", () => {
+    for (const f of ["app/reto/page.tsx", "app/sound-check/page.tsx", "app/privacidad/page.tsx", "app/capsule/page.tsx", "components/SpanishPlayer.tsx", "components/Player.tsx", "components/MicCheck.tsx"]) {
+      expect(readFileSync(f, "utf8"), f).not.toMatch(/no se envía a ningún|on this phone and never leaves|no sale de él|ningún servidor/);
+    }
+    expect(readFileSync("app/privacidad/page.tsx", "utf8")).toContain("reconocimiento de voz de tu navegador");
+  });
+});
+

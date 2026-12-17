@@ -6,7 +6,8 @@
  * green flash, no words, next. Otherwise one short cue on screen, the Spanish said properly, and one retry. Two clean
  * hits lock a phrase in (● ●); the last minute is a quick round from memory for anything not locked in yet. "Other ways
  * to say it" are shown, and heard only if you tap. Without speech recognition (some browsers), you grade yourself after
- * hearing the model. Your voice stays on the phone; only scores are kept, on this device.
+ * hearing the model. Loop Deck keeps no recordings; only scores are kept, on this device (the browser's own speech
+ * service turns the voice into words, and may do that on its servers).
  */
 import { useEffect, useRef, useState } from "react";
 import type { EsLesson, EsPrompt, EsResult } from "@/lib/spanish";
@@ -223,7 +224,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
           </select>
         </label>
       </div>
-      {!running && !rows.length && <p className="note">Headphones on. Press Start, listen, and answer out loud in Spanish. Your voice is checked on this phone and never leaves it.</p>}
+      {!running && !rows.length && <p className="note">Headphones on. Press Start, listen, and answer out loud in Spanish. Your score is worked out on this phone, and Loop Deck keeps no recordings of your voice.</p>}
       {wrapping && <p className="alpha-rep recall">From memory</p>}
       {line && (
         <section key={flash} className={`card alpha-big${flash ? " flash" : ""}`} style={{ padding: 16, textAlign: "left" }} aria-live="polite">

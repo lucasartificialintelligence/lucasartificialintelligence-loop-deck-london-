@@ -357,7 +357,7 @@ export default function CapsulePage() {
       </section>
       <section className="card">
         <h3>Privacidad</h3>
-        <p className="note">Tu voz se comprueba en el móvil y no sale de él. No hay cuentas ni rastreadores. <a href="/privacidad">Más detalles</a></p>
+        <p className="note">Loop Deck no guarda grabaciones de tu voz (las de esta cápsula se quedan en tu móvil). No hay cuentas ni rastreadores. <a href="/privacidad">Más detalles</a></p>
         <label className="row">
           PIN para esta página
           <input type="password" inputMode="numeric" value={newPin} onChange={(e) => setNewPin(e.target.value)} placeholder="4 o más cifras" />
