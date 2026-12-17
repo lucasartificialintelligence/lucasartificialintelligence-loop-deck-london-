@@ -539,7 +539,7 @@ export const TIP_COSA: EsLesson = {
   goal: "Forgot the word, or never knew it? Say la cosa, the thing, and describe it, or say what it's for.",
   trains: "la cosa + what it looks like or where it is, la cosa para + action word",
   minutes: 6,
-  tags: ["beginner", "hints-and-tips", "speaking-hack", "vocabulary-shortcut", "cosa", "1-minute-hack"],
+  tags: ["beginner", "hints-and-tips", "speaking-hack", "vocabulary-shortcut", "cosa", "la-cosa", "circumlocution-hack", "1-minute-hack"],
   card: {
     title: "Work smart, not hard: la cosa",
     lead: "You don't need thousands of words before you speak. When one's missing, say la cosa, the thing, and keep going:",

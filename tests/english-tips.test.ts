@@ -100,3 +100,12 @@ describe("module 38: commands in 30 seconds", () => {
   });
 });
 
+describe("module 39: the thing (already hack 8; English completed)", () => {
+  it("has all four descriptions and a guess-the-word round", () => {
+    const l = EN_TIPS.find((x) => x.id === "enh8")!;
+    const ans = l.segments.flatMap((s) => (s.kind === "prompt" ? s.answers.map((a) => a.text) : []));
+    for (const a of ["The big thing in the forest", "The black and white thing with milk", "The thing for eating", "The thing for drinking", "A tree", "A cow", "A fork", "A straw"]) expect(ans).toContain(a);
+    expect(new Set(l.segments.map((s) => s.id)).size).toBe(l.segments.length);
+  });
+});
+
