@@ -17,13 +17,14 @@ export const DIRECTIONS: Record<Direction, { uiLang: "es" | "en"; target: "en" |
 
 export const DIRECTION_KEY = "loopdeck.direction";
 
-export type EsTrap = "false-friend" | "ser-estar" | "gender" | "age" | "hay";
+export type EsTrap = "false-friend" | "ser-estar" | "gender" | "age" | "hay" | "ing";
 export const TRAP_EN: Record<EsTrap, string> = {
   "false-friend": "a false friend",
   "ser-estar": "ser or estar",
   gender: "masculine or feminine",
   age: "age with tener",
   hay: "hay (there is)",
+  ing: "the -ing word after estaba",
 };
 
 /** One thing to say, in English, and its Spanish. `watch`: a slip English speakers make here, and the fix. */
@@ -41,7 +42,9 @@ export type EsPrompt = {
 /** A line said. `rate`: natural speed for real-speech lines (the player's speed otherwise). */
 export type EsSay = { id: string; kind: "say"; lang: "en" | "es"; text: string; rate?: number };
 export type EsSegment = EsPrompt | EsSay;
-export type EsLesson = { id: string; module: number; title: string; goal: string; minutes: number; segments: EsSegment[]; trains?: string };
+/** A quick-reference card shown above a lesson (hints & tips): the formula before the drill. */
+export type EsCard = { title: string; rows: { say: string; means: string; then: string }[]; rule?: { from: string; to: string; ex: string }[]; note?: string };
+export type EsLesson = { id: string; module: number; title: string; goal: string; minutes: number; segments: EsSegment[]; trains?: string; card?: EsCard; tags?: string[] };
 
 const UNITS = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve"];
 const TENS = ["", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"];

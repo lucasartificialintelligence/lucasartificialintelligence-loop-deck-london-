@@ -110,7 +110,9 @@ describe("sounds first, and the eight-step Spanish foundation", () => {
     expect(FOUNDATION_STEPS.map((s) => s.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(FOUNDATION_STEPS[7]!.href).toBe("/spanish/es01");
     const steps = pathFor({ learn: "es", level: "beginner", goal: "fluent" });
-    expect(steps).toHaveLength(8);
+    // The 8 foundation steps, then the hints & tips hack (like English adds a goal step after its 8).
+    expect(steps.slice(0, 8).map((s) => s.href)).toEqual(FOUNDATION_STEPS.map((s) => s.href));
+    expect(steps.slice(8).map((s) => s.href)).toEqual(["/spanish/esh1"]);
   });
 });
 
