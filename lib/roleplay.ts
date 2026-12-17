@@ -20,3 +20,21 @@ export function judge(turn: RoleTurn, heard: string): { score: number; best: str
   return { score, best };
 }
 export const OK = 0.6;
+
+/**
+ * What to say next, before you speak (the owner, 17 Dec: "the tiny chips don't tell a learner what to say next"):
+ * the goal in the learner's own language, taken from the whisper's first half ("Tell them to eat it: «Cómelo.»" →
+ * "Tell them to eat it"), and up to three ways to say it to tap and hear.
+ */
+export function cueFor(turn: { whisper: string; answers: string[] }): { goal: string; examples: string[] } {
+  const i = turn.whisper.indexOf(": «");
+  const goal = (i > 0 ? turn.whisper.slice(0, i) : turn.whisper).trim();
+  const seen = new Set<string>();
+  const examples = turn.answers.filter((a) => {
+    const k = a.toLowerCase();
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  return { goal, examples: examples.slice(0, 3) };
+}

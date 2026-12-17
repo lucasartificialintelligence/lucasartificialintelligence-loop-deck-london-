@@ -620,3 +620,27 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .dailypair { display: grid; gap: 10px; margin: 14px 0 0; }
 .dailypair .lnext { margin: 0; }
 @media (min-width: 760px) { .dailypair { grid-template-columns: 1fr 1fr; } }
+
+/* The scene and your answer stay on screen together (17 Dec): no chat log growing down the page. */
+.rp-live { align-items: start; }
+.rp-side { display: grid; gap: 12px; align-content: start; }
+.rp-stagecol { position: sticky; top: 0; z-index: 2; background: var(--card); padding-bottom: 6px; }
+.rp-stagecol .dscene { max-height: 38dvh; object-fit: contain; }
+.rp-now { padding: 12px 16px; border-radius: 16px; border-bottom-left-radius: 4px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.rp-now small { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--soft); }
+.rp-now small em { color: #fbbf24; font-style: normal; }
+.rp-now p { margin: 2px 0 0; font-size: 21px; font-weight: 700; }
+.rp-cue { display: grid; gap: 6px; padding: 12px 14px; border-radius: 16px; border: 1px dashed color-mix(in srgb, #f472b6 55%, var(--line)); background: color-mix(in srgb, #f472b6 6%, transparent); }
+.rp-cue small { color: var(--soft); font-size: 13px; }
+.rp-goal { margin: 0; font-size: 16px; }
+.rp-goal b { color: #f9a8d4; }
+.rp-ideas { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-heard { margin: 0 0 4px; color: var(--soft); font-size: 15px; }
+.rp-history summary { cursor: pointer; color: var(--soft); font-weight: 700; font-size: 14px; }
+.rp-history .rp-chat { margin-top: 8px; }
+.rp-history .rp-msg p { font-size: 15px; }
+@media (min-width: 1000px) {
+  .rp-live { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; }
+  .rp-stagecol { top: 16px; padding: 0; background: none; }
+  .rp-stagecol .dscene { max-height: calc(100dvh - 60px); }
+}
