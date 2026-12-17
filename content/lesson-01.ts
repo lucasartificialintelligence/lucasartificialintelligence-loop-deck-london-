@@ -1,15 +1,15 @@
 import type { Lesson } from "@/lib/types";
 
 /**
- * Lesson 1: "Can I get a flat white?" The Guide teaches in Spanish; Student A answers confidently; Student B makes the
+ * Lesson 1: "Can I get a tea with milk?" The Guide teaches in Spanish; Student A answers confidently; Student B makes the
  * mistakes Spanish speakers make, and is corrected kindly, so the listener learns from them without being judged.
  * No notes. Every English answer lists the clear British form and, where London uses one, the street form.
  */
 export const LESSON_01: Lesson = {
   id: "l01",
   module: 1,
-  title: "Can I get a flat white?",
-  titleEs: "¿Me das un flat white?",
+  title: "Can I get a tea with milk?",
+  titleEs: "¿Me pones un té con leche?",
   goalEs: "Pedir en un café de Londres, decir lo que quieres y tu edad, y usar cientos de palabras que ya sabes.",
   minutes: 18,
   segments: [
@@ -71,25 +71,25 @@ export const LESSON_01: Lesson = {
       tags: ["linking", "glottal-t"],
     },
     {
-      id: "x01",
+      id: "x01t",
       kind: "xray",
-      fast: "C'n I ge' a fla' whi'?",
-      slow: "Can I – get a – flat – white?",
-      full: "Can I get a flat white?",
-      es: "¿Me das un flat white?",
+      fast: "C'n I ge' a tea wi' milk?",
+      slow: "Can I – get a – tea – with milk?",
+      full: "Can I get a tea with milk?",
+      es: "¿Me pones un té con leche?",
       tags: ["glottal-t", "linking"],
     },
-    { id: "s10", kind: "say", voice: "guide", lang: "es", text: "¿Lo oyes? La t de 'get', 'flat' y 'white' casi no suena. Es un pequeño corte en la garganta. Eso es muy de Londres." },
+    { id: "s10t", kind: "say", voice: "guide", lang: "es", text: "¿Lo oyes? La t de 'get a' casi no suena, y 'with milk' va todo junto. Es un pequeño corte en la garganta. Eso es muy de Londres." },
     {
-      id: "p06",
+      id: "p06t",
       kind: "prompt",
-      es: "¿Me das un flat white?",
-      answers: [{ text: "Can I get a flat white" }, { text: "Can I have a flat white" }],
+      es: "¿Me pones un té con leche?",
+      answers: [{ text: "Can I get a tea with milk" }, { text: "Can I have a tea with milk" }, { text: "Can I get a cup of tea with milk" }],
       think: 3.5,
       tags: ["glottal-t", "linking"],
     },
-    { id: "r02", kind: "rhythm", chunk: "can i GET a flat WHITE", bpm: 90, tags: ["stress", "glottal-t"] },
-    { id: "s11", kind: "say", voice: "b", lang: "en", text: "Can I get a flat white, please? And… I have twenty-five years." },
+    { id: "r02t", kind: "rhythm", chunk: "can i GET a tea with MILK", bpm: 90, tags: ["stress", "glottal-t"] },
+    { id: "s11t", kind: "say", voice: "b", lang: "en", text: "Can I get a tea with milk, please? And… I have twenty-five years." },
     { id: "s12", kind: "say", voice: "guide", lang: "es", text: "Diego, casi. En inglés no 'tienes' años: los 'eres'. I'm twenty-five." },
     {
       id: "p07",
@@ -135,10 +135,10 @@ export const LESSON_01: Lesson = {
     },
     { id: "s14", kind: "say", voice: "guide", lang: "es", text: "'You alright?' no es una pregunta sobre tu salud. Es 'hola'. Respondes: 'Yeah, good thanks' y pides." },
     {
-      id: "p11",
+      id: "p11t",
       kind: "prompt",
-      es: "Bien, gracias. ¿Me das un flat white?",
-      answers: [{ text: "Yeah good thanks can I get a flat white" }, { text: "Good thanks can I get a flat white" }],
+      es: "Bien, gracias. ¿Me pones un té con leche?",
+      answers: [{ text: "Yeah good thanks can I get a tea with milk" }, { text: "Good thanks can I get a tea with milk" }],
       think: 4.5,
       tags: ["glottal-t", "linking"],
     },

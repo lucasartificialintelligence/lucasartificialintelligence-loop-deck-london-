@@ -18,7 +18,7 @@ export type ModuleOutline = {
 };
 
 export const CURRICULUM: ModuleOutline[] = [
-  { n: 1, title: "Can I get a flat white?", titleEs: "¿Me das un flat white?", canSay: ["I want…", "I want to…", "Can I get…?", "I'm 25", "-tion words"], london: ["wanna", "glottal t in get a / flat white", "schwa in -tion"], habit: "Adding e- before s (espeak); “I have 25 years”", scene: "A café in Soho" },
+  { n: 1, title: "Can I get a tea with milk?", titleEs: "¿Me pones un té con leche?", canSay: ["I want…", "I want to…", "Can I get…?", "I'm 25", "-tion words"], london: ["wanna", "glottal t in get a / with milk", "schwa in -tion"], habit: "Adding e- before s (espeak); “I have 25 years”", scene: "A café in Soho" },
   { n: 2, title: "I'm gonna…", titleEs: "Voy a…", canSay: ["I'm going to…", "I'm not going to…", "Are you going to…?", "-dad → -ty words"], london: ["gonna", "linking consonant to vowel", "weak 'to'"], habit: "Pronouncing every syllable the same length", scene: "Planning a Saturday" },
   { n: 3, title: "I need to… / I have to…", titleEs: "Necesito… / Tengo que…", canSay: ["I need to…", "I have to → I've got to", "Do I need to…?", "-mente → -ly words"], london: ["hafta / gotta", "dropped h in fast speech", "dark l in 'really'"], habit: "Silent h said strongly, or real h dropped", scene: "The doctor's and the chemist" },
   { n: 4, title: "Street simulation: the café rush", titleEs: "Simulación: el café a tope", canSay: ["Everything from 1–3, at street speed"], london: ["You alright?", "Eat in or take away?", "Card's fine"], habit: "Freezing at full speed", scene: "A busy café, branching", street: true },

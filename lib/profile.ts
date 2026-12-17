@@ -61,11 +61,13 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       for (const f of FOUNDATION.es) steps.push({ title: f.title, href: f.href, note: f.note });
     } else if (p.level === "intermediate") {
       steps.push({ title: "Replies and repair phrases", href: "/spanish/esf7", note: "A quick warm-up: más despacio, otra vez, no entiendo." });
-      steps.push({ title: "Lesson 1: a coffee near the station", href: "/spanish/es01", note: "Clean Spanish vowels, in a real exchange." });
-      steps.push({ title: "Lesson 2: ser, estar and agreement", href: "/spanish/es02", note: "The two verbs for 'to be', said out loud." });
+      steps.push({ title: "Your first conversation: a coffee near the station", href: "/spanish/es01", note: "Clean Spanish vowels, in a real exchange." });
+      steps.push({ title: "Real speech: catching fast Spanish", href: "/spanish/esrs", note: "The same sentence slowly, then at natural speed." });
+      steps.push({ title: "Conversation 1: ordering and paying at a café", href: "/spanish/es10", note: "Quiero, ¿cuánto es?, and polite repair phrases." });
     } else {
-      steps.push({ title: "Lesson 3: false friends", href: "/spanish/es03", note: "Embarazada, actualmente, excitado: the classic traps." });
-      steps.push({ title: "Lesson 2: ser, estar and agreement", href: "/spanish/es02", note: "Check the slips that last longest." });
+      steps.push({ title: "Real speech: catching fast Spanish", href: "/spanish/esrs", note: "Linked words and fillers at natural speed." });
+      steps.push({ title: "Small talk and everyday mix-ups", href: "/spanish/es03", note: "False friends inside real sentences: embarazada, actualmente, excitado." });
+      steps.push({ title: "Viewing a flat and chatting about where you live", href: "/spanish/es02", note: "Ser and estar, and words agreeing: the slips that last longest." });
     }
     if (p.level !== "beginner") steps.push({ title: "Sounds refresher (optional)", href: "/sounds/es/3", note: "The rolled r, j, ll, ñ, qu and gu." });
   }
