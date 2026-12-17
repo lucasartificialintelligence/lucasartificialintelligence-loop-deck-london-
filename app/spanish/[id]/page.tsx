@@ -8,6 +8,7 @@ import { ES_TIPS } from "@/content/spanish-tips";
 import TipCard from "@/components/TipCard";
 import LessonHero, { NextCard } from "@/components/LessonHero";
 import LessonPlan from "@/components/LessonPlan";
+import SceneBanner from "@/components/SceneBanner";
 import EarCheck from "@/components/EarCheck";
 import WordBuilder from "@/components/WordBuilder";
 import FadeOut from "@/components/FadeOut";
@@ -59,6 +60,7 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
         icon={look?.icon ?? (step ? "🧱" : "💬")}
         color={look?.color}
       />
+      {sceneFor(l.id) && <SceneBanner scene={sceneFor(l.id)!} ui="en" />}
       <LessonPlan ui="en" goal={l.goal} prompts={l.segments.filter((x) => x.kind === "prompt").length} minutes={l.minutes} hasCard={!!l.card} />
       <div className={`lessonlayout${l.card ? "" : " solo"}`} style={look ? { ["--c" as string]: look.color } : undefined}>
         {l.card && (

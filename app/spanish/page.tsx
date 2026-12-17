@@ -51,6 +51,15 @@ export default function SpanishHome() {
             <span>The sentences you miss come round again until you get them right.</span>
           </li>
         </ul>
+        <a className="scenebanner" href="/escenas?c=es">
+          <span className="scenebanner-art" aria-hidden="true">🎬</span>
+          <span className="scenebanner-body">
+            <small>New · a scene for every hack</small>
+            <strong>🎬 Animated scenes: practise every hack by talking in a scene</strong>
+            <span>Café, bar, party, park or restaurant: you answer out loud.</span>
+          </span>
+          <span className="scenebanner-go" aria-hidden="true">▶</span>
+        </a>
         <div className="homehero-chips">
           <span>8 steps</span>
           <span>{ES_TIPS.length} hacks</span>

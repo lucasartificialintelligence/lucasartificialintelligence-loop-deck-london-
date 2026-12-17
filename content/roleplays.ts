@@ -5,22 +5,10 @@
  * `means` is it in the learner's language; `answers` are what counts (best match wins), `keys` any one of which also
  * counts (the curveball's beef / fish); `whisper` is the rescue in the learner's language.
  */
-export type RoleTurn = { /** Who says it: the waiter (default) or your companion. */ by?: "companion"; say: string; means: string; answers: string[]; keys?: string[]; whisper: string; curve?: boolean; /** The companion's gentle aside after the waiter's line (the language learnt). */ aside?: string };
-export type RolePlay = {
-  id: string;
-  /** A scene extension of one hack: its toolkit comes from the hack's formula card. */
-  hack?: string;
-  lang: "en" | "es";
-  ui: "en" | "es";
-  title: string;
-  goal: string;
-  where: string;
-  minutes: number;
-  icon: string;
-  toolkit: { say: string; means: string }[];
-  turns: RoleTurn[];
-  bye: string;
-};
+import type { RolePlay, RoleTurn } from "./roleplays-types";
+import { EN_SCENES } from "./scenes-en";
+import { ES_SCENES } from "./scenes-es";
+export type { RolePlay, RoleTurn, Setting } from "./roleplays-types";
 
 export const ROLEPLAYS: RolePlay[] = [
   {
@@ -96,7 +84,7 @@ const ext = (id: string, hack: string, lang: "en" | "es", title: string, goal: s
 });
 const C = "companion" as const;
 
-export const EXTENSIONS: RolePlay[] = [
+const FIRST_SCENES: RolePlay[] = [
   ext("scene-esh1", "esh1", "es", "In scene: talking about yesterday", "Use fui a, estaba and iba a in a real chat over dinner.", [
     { by: C, say: "¿Qué hiciste ayer?", means: "What did you do yesterday?", answers: ["Fui al cine", "Fui a la playa", "Fui a trabajar", "Fui al parque"], keys: ["fui"], whisper: "Say where you went with «Fui a…»: «Fui al cine.»" },
     { by: C, say: "¿Y qué estabas haciendo cuando te llamé?", means: "And what were you doing when I called you?", answers: ["Estaba comiendo", "Estaba trabajando", "Estaba caminando", "Estaba hablando con mi amigo"], keys: ["estaba"], whisper: "What you were doing: «Estaba» + -ando / -iendo: «Estaba comiendo.»" },
@@ -146,6 +134,9 @@ export const EXTENSIONS: RolePlay[] = [
     { by: C, say: "Is it better than your mum's cooking?", means: "¿Está mejor que lo que cocina tu madre?", answers: ["It's better than my mum's", "No, my mum's is better", "Yes, it's better than my mum's"], keys: ["better"], whisper: "Compara con than: «It's better than my mum's.»" },
   ], "Ha! Don't tell her!"),
 ];
+
+/** Every hack's scene (17 Dec: one per hack), the first eight at the dinner table, the rest in their own places. */
+export const EXTENSIONS: RolePlay[] = [...FIRST_SCENES, ...EN_SCENES, ...ES_SCENES];
 
 /** The scene extension for a hack, if it has one. */
 export const sceneFor = (hack: string) => EXTENSIONS.find((r) => r.hack === hack);

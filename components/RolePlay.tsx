@@ -154,6 +154,8 @@ export default function RolePlay({ play }: { play: Play }) {
       bubble={bubble}
       stage={play.hack ? 2 : k >= play.turns.length ? 4 : Math.max(0, stage)}
       place={play.lang === "en" ? "london" : "spain"}
+      setting={play.setting ?? "restaurant"}
+      third={(play.setting ?? "restaurant") === "restaurant" || play.turns.some((x) => !x.by)}
     />
   );
   const picker = (

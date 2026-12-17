@@ -1,3 +1,4 @@
+import { EXTENSIONS, ROLEPLAYS } from "@/content/roleplays";
 import type { MetadataRoute } from "next";
 import { ALL_LESSONS } from "@/lib/lessons-list";
 
@@ -16,10 +17,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/sounds/es` },
     { url: `${base}/alphabet/es` },
     ...["esf4", "esf5", "esf6", "esf7", "es01", "esrs", "es10", "es02", "es11", "es03", "es12", "esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8", "esh9", "esh10", "esh11", "esh12", "esh13", "esh14", "esh15", "esh16", "esh17", "esh18", "esh19", "esh20", "esh21", "esh22", "esh23", "esh24", "esh25", "esh26", "esh27", "esh28", "esh29", "esh30"].map((id) => ({ url: `${base}/spanish/${id}` })),
+    { url: `${base}/escenas` },
+    { url: `${base}/escenas?c=es` },
     { url: `${base}/calentamiento` },
     { url: `${base}/calentamiento?c=es` },
     { url: `${base}/spanish/trayecto` },
-    ...["dinner-en", "dinner-es", "scene-esh1", "scene-esh7", "scene-esh6", "scene-esh10", "scene-enh26", "scene-enh35", "scene-enh6", "scene-enh36"].map((id) => ({ url: `${base}/roleplay/${id}` })),
+    ...[...ROLEPLAYS, ...EXTENSIONS].map((r) => ({ url: `${base}/roleplay/${r.id}` })),
     { url: `${base}/como-puntuamos` },
     { url: `${base}/privacidad` },
     ...PAISES.map((p) => ({ url: `${base}/para/${p}` })),

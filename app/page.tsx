@@ -64,6 +64,15 @@ export default async function Home() {
             <span>Las frases que fallas salen otra vez, hasta que te salen bien.</span>
           </li>
         </ul>
+        <a className="scenebanner" href="/escenas">
+          <span className="scenebanner-art" aria-hidden="true">🎬</span>
+          <span className="scenebanner-body">
+            <small>Nuevo · una escena por truco</small>
+            <strong>🎬 Escenas animadas: practica cada truco hablando en una escena</strong>
+            <span>Cafetería, pub, fiesta, parque o restaurante: tú contestas en voz alta.</span>
+          </span>
+          <span className="scenebanner-go" aria-hidden="true">▶</span>
+        </a>
         <div className="homehero-chips">
           <span>8 pasos</span>
           <span>{EN_TIPS.length} trucos</span>

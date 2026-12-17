@@ -47,6 +47,7 @@ export default function SiteHeader() {
         <LangSwitch on="es" />
         <nav>
           <a href="/spanish">Lessons</a>
+          <a href="/escenas?c=es">🎬 Scenes</a>
           <a href="/sounds/es">Sounds</a>
           <a href="/alphabet/es">Alphabet</a>
         </nav>
@@ -59,6 +60,7 @@ export default function SiteHeader() {
       </a>
       <LangSwitch on="en" />
       <nav>
+        <a href="/escenas">🎬 Escenas</a>
         <a href="/practice">Práctica</a>
         <a href="/capsule">Mi progreso</a>
         <a href="/mate">London Mate</a>

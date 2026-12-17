@@ -644,3 +644,25 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
   .rp-stagecol { top: 16px; padding: 0; background: none; }
   .rp-stagecol .dscene { max-height: calc(100dvh - 60px); }
 }
+
+/* Scenes you can't miss (17 Dec): a big card at the top of every hack, on the homes and on /escenas. */
+.scenebanner { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; margin: 14px 0; padding: 14px 16px; border-radius: 20px; text-decoration: none; color: var(--ink); border: 2px solid #f472b6; background: linear-gradient(120deg, color-mix(in srgb, #f472b6 22%, var(--card)), color-mix(in srgb, #a78bfa 16%, var(--card))); box-shadow: 0 6px 24px color-mix(in srgb, #f472b6 22%, transparent); }
+.scenebanner:hover { transform: translateY(-1px); }
+.scenebanner-art { position: relative; width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; font-size: 30px; background: color-mix(in srgb, #f472b6 30%, transparent); }
+.scenebanner-art small { position: absolute; right: -6px; bottom: -6px; font-size: 20px; }
+.scenebanner-body { display: grid; gap: 2px; min-width: 0; }
+.scenebanner-body small { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #f9a8d4; }
+.scenebanner-body strong { font-size: 18px; line-height: 1.25; }
+.scenebanner-body span { font-size: 14px; color: var(--soft); }
+.scenebanner-go { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; background: #f472b6; color: #2a0f1f; }
+.scenegrid { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+@media (min-width: 760px) { .scenegrid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .scenegrid { grid-template-columns: 1fr 1fr 1fr; } }
+.scenegrid a { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid color-mix(in srgb, var(--c) 45%, var(--line)); border-left: 5px solid var(--c); }
+.scenegrid a:hover { background: color-mix(in srgb, var(--c) 10%, var(--card)); }
+.scenegrid-icon { position: relative; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: color-mix(in srgb, var(--c) 22%, transparent); }
+.scenegrid-icon small { position: absolute; right: -6px; bottom: -6px; font-size: 16px; }
+.scenegrid-body { display: grid; gap: 2px; min-width: 0; }
+.scenegrid-body small { font-size: 12px; color: var(--soft); font-weight: 700; }
+.scenegrid-body strong { font-size: 16px; }
+.scenegrid-body span { font-size: 13px; color: var(--soft); }
