@@ -142,9 +142,11 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   /** What hearing an answer came to: a scored attempt; null (nothing to score, or the self-grade card is up); or
    * "again" (the learner asked for the prompt again, or said nothing at all), which is never held against them. */
   /** again: say it again; slower: again, slowly; lost: "I don't know" / "what does that mean?", so build a bridge. */
-  type Cmd = "again" | "slower" | "lost" | "skip" | "save";
+  type Cmd = "again" | "slower" | "lost" | "skip" | "save" | "unclear";
   type Heard = Scored | null | Cmd;
   const isCmd = (x: Heard): x is Cmd => typeof x === "string";
+  /** One "didn't catch that" per prompt; a second miss is scored as it is, so nobody loops forever. */
+  const unclearOnce = useRef(false);
   const SKIP = /^(skip|next|salta|s[aá]ltala|siguiente|paso)\b/i;
   const SAVE = /^(save this|save it|gu[aá]rda(la)?( esta)?|gu[aá]rdala)\b/i;
   const AGAIN = /^(again|repeat|one more time|sorry|pardon|what|otra vez|repite|rep[ií]telo|de nuevo|otra)\b/i;
@@ -259,6 +261,13 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         const scored = readings
           .map((t) => scoreAttempt({ lessonId: lesson.id, prompt: asPrompt, heard: t, ms: take.voicedMs || h.speechMs || h.ms, pauses: take.pauses, rhythm, speed: s.speed }))
           .sort((x, y) => y.scores.overall - x.scores.overall)[0]!;
+        // Not one word of the answer in what the phone heard ("Delete character", a cough, the TV): the phone misheard,
+        // so no score is kept and the learner is asked again (17 Dec: 0% words but 100% fluency looked broken).
+        if (scored.scores.accuracy === 0 && scored.scores.completeness === 0 && !unclearOnce.current) {
+          unclearOnce.current = true;
+          return "unclear";
+        }
+        unclearOnce.current = false;
         // What the sound itself shows (espeak, a dropped -s), which the transcript may have tidied away.
         const heardFlags = acousticFlags({ target: scored.target, heard: said, levels: h.levels, zcr: h.zcr }).filter((f) => !scored.flags.some((x) => x.tag === f.tag));
         const base = { ...scored, flags: [...scored.flags, ...heardFlags] };
@@ -351,7 +360,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
       if (isCmd(got)) {
         if (got === "lost") await bridge(p.answers[0]!.text, signal);
         else {
-          await sayLine({ id: "again", text: got === "slower" ? "Más despacio:" : "Otra vez:", lang: "es", voice: "guide" }, signal);
+          await sayLine({ id: got === "unclear" ? "unclear" : "again", text: got === "slower" ? "Más despacio:" : got === "unclear" ? "No te he entendido bien. Otra vez:" : "Otra vez:", lang: "es", voice: "guide" }, signal);
           await sayLine({ id: `${p.id}.q`, text: p.es, lang: "es", voice: "guide" }, signal, got === "slower" ? 0.85 : s.speed);
         }
         chime();
@@ -467,7 +476,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
       let first = await hear(g, signal, `${g.id}.good`, "street");
       // "Más despacio": the Londoner again, slowly. "No sé" / "What does that mean?" / silence: what it means and the
       // first bricks of an answer, whispered. Never left stranded.
-      if (first === "slower" || first === "again") {
+      if (first === "slower" || first === "again" || first === "unclear") {
         await sayLine({ id: g.id, text: g.line, lang: "en", voice: "local" }, signal, first === "slower" ? 0.8 : 1);
         chime();
         first = await hear(g, signal, `${g.id}.good`, "street");

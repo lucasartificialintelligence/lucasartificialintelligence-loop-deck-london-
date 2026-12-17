@@ -446,3 +446,6 @@ table.alpha-table th, table.alpha-table td { text-align: left; padding: 6px 8px;
 .earcheck-bar:disabled { cursor: default; opacity: .45; box-shadow: none; }
 .earcheck-bar.lost { background: var(--near); box-shadow: 0 4px 0 color-mix(in srgb, var(--near) 55%, #000); }
 .earcheck-verdict { text-transform: none; letter-spacing: 0; font-weight: 800; }
+.earcheck-brief { margin: 0 0 10px; font-size: 14px; color: var(--soft); }
+.earopt-pick { color: #fff; }
+.earopt-spk, .earopt-n { opacity: 1; }

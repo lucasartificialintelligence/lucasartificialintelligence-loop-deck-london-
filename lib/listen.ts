@@ -97,7 +97,9 @@ export const isMobile = (): boolean => {
  * thing"). Phones handle two users of the one microphone badly: Android's recogniser hears nothing, iPhone's reports
  * "audio-capture". Words are what scoring needs; the rhythm reading is the price.
  */
-export const speechOnly = (): boolean => typeof navigator !== "undefined" && canRecognise() && (isMobile() || store()?.getItem(WORDS_ONLY) === "1");
+/** Safari on a Mac: its dictation-based recogniser misheard badly with our meter on the mic ("Delete character"). */
+const macSafari = (): boolean => typeof navigator !== "undefined" && /Safari\//.test(navigator.userAgent || "") && !/Chrome\/|Chromium|Edg\/|Firefox\//.test(navigator.userAgent || "");
+export const speechOnly = (): boolean => typeof navigator !== "undefined" && canRecognise() && (isMobile() || macSafari() || store()?.getItem(WORDS_ONLY) === "1");
 
 /** Opened inside another app (WhatsApp, Instagram, Facebook, TikTok…): their built-in browsers can't recognise speech. */
 export const inAppBrowser = (): boolean => typeof navigator !== "undefined" && /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|TikTok|musical_ly|Snapchat|Line\/|LinkedInApp|GSA\/|\bwv\)/i.test(navigator.userAgent || "");

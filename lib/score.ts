@@ -164,7 +164,8 @@ export function scoreAttempt(o: { lessonId: string; prompt: PromptSegment; heard
     .sort((x, y) => y.acc - x.acc || rawAcc(y.a.text) - rawAcc(x.a.text))[0]!;
   const usedStaller = st.staller && best.h === st.rest ? st.staller : null;
   const wc = words(o.heard).length;
-  const flow = flowScore({ ms: o.ms, wordCount: wc, pauses: o.pauses, speed: o.speed });
+  // Fluency only counts when some of the answer was said: fast nonsense isn't fluent (17 Dec: 0% words, 100% fluency).
+  const flow = best.comp === 0 ? 0 : flowScore({ ms: o.ms, wordCount: wc, pauses: o.pauses, speed: o.speed });
   // The London bonus: only when the raw words match a London answer better than any clear one ("going to" ≠ "gonna").
   const clearBest = Math.max(0, ...o.prompt.answers.filter((a) => !a.street).map((a) => rawAcc(a.text)));
   const street = best.acc >= 70 && o.prompt.answers.some((a) => a.street && rawAcc(a.text) >= 70 && rawAcc(a.text) > clearBest);

@@ -12,8 +12,8 @@ import { ding, speak } from "@/lib/audio";
 import { makeRound, words } from "@/lib/earcheck";
 
 const T = {
-  es: { title: "Oído rápido", sub: "Escucha y selecciona", hear: "Escucha la voz:", press: "Pulsa para escuchar", again: "Otra vez", check: "Comprobar", next: "Siguiente →", right: "¡Correcto!", wrong: "Era la marcada en verde.", pick: "Elige una frase", score: (a: number, b: number) => `${a}/${b}` },
-  en: { title: "Quick ear", sub: "Listen and select", hear: "Listen to the voice:", press: "Press to listen", again: "Again", check: "Check", next: "Next →", right: "Correct!", wrong: "It was the one in green.", pick: "Pick a sentence", score: (a: number, b: number) => `${a}/${b}` },
+  es: { brief: "Un juego aparte para entrenar el oído: oyes una frase de esta lección en inglés y tocas la que has oído. Usa 🔊 para comparar.", title: "Oído rápido", sub: "Escucha y selecciona", hear: "Escucha la voz:", press: "Pulsa para escuchar", again: "Otra vez", check: "Comprobar", next: "Siguiente →", right: "¡Correcto!", wrong: "Era la marcada en verde.", pick: "Elige una frase", score: (a: number, b: number) => `${a}/${b}` },
+  en: { brief: "A separate game to train your ear: you hear a sentence from this lesson in Spanish and tap the one you heard. Use 🔊 to compare.", title: "Quick ear", sub: "Listen and select", hear: "Listen to the voice:", press: "Press to listen", again: "Again", check: "Check", next: "Next →", right: "Correct!", wrong: "It was the one in green.", pick: "Pick a sentence", score: (a: number, b: number) => `${a}/${b}` },
 };
 
 export default function EarCheck({ phrases, lang, ui }: { phrases: string[]; lang: "en" | "es"; ui: "en" | "es" }) {
@@ -63,6 +63,7 @@ export default function EarCheck({ phrases, lang, ui }: { phrases: string[]; lan
         </strong>
         {score.n > 0 && <span className="earcheck-score">✓ {t.score(score.ok, score.n)}</span>}
       </header>
+      <p className="earcheck-brief">{t.brief}</p>
       <div className="earcheck-listen">
         <small>{t.hear}</small>
         <button className="earcheck-play" onClick={() => round && say(round.target)} disabled={!round}>

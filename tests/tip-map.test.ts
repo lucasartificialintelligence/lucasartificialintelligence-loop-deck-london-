@@ -117,9 +117,20 @@ describe("listen and select: close choices and the mock-up layout (17 Dec)", () 
   });
   it("uses words-only listening on every phone and explains iPhone dictation and in-app browsers", () => {
     const l = readFileSync("lib/listen.ts", "utf8");
-    expect(l).toContain("isMobile() || store()?.getItem(WORDS_ONLY)");
+    expect(l).toContain("isMobile() || macSafari() || store()?.getItem(WORDS_ONLY)");
     expect(l).toContain("Activar dictado");
     expect(readFileSync("components/MicCheck.tsx", "utf8")).toContain("env.inApp &&");
+  });
+});
+
+describe("misheard answers aren't scored (17 Dec: 'Oí: Delete character', 0% words, 100% fluency)", () => {
+  it("asks again once when not one word matched, and fluency is 0 without any of the answer", async () => {
+    const p = readFileSync("components/Player.tsx", "utf8");
+    expect(p).toContain('return "unclear";');
+    expect(p).toContain("No te he entendido bien. Otra vez:");
+    const { scoreAttempt } = await import("../lib/score");
+    const a = scoreAttempt({ lessonId: "x", prompt: { id: "p", kind: "prompt", es: "x", answers: [{ text: "I gave them the sweets" }], tags: [], think: 3 } as never, heard: "Delete character", ms: 900, pauses: 0, rhythm: null });
+    expect(a.scores.flow).toBe(0);
   });
 });
 
