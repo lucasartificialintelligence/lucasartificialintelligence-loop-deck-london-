@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
+import { ES_TIPS, TIP_ASK, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_SELF, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -399,7 +399,7 @@ describe("hints & tips: me, te, se, nos", () => {
   const all = TIP_SELF.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes fifteenth, with the clarification card and its notes", () => {
-    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh15"]);
+    expect(ES_TIPS.map((l) => l.id)[14]).toBe("esh15");
     expect(TIP_SELF.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "reflexive-verbs", "me-te-se-nos", "1-minute-hack"]));
     expect(TIP_SELF.card?.rows.map((r) => r.say)).toEqual(["me", "te", "se", "nos"]);
     expect(TIP_SELF.card?.lead).toMatch(/who did you shave/);
@@ -417,5 +417,29 @@ describe("hints & tips: me, te, se, nos", () => {
     // The owner titled it with the grammar word; everything the learner hears and practises stays plain.
     const text = JSON.stringify({ ...TIP_SELF, tags: [], title: "" }).toLowerCase();
     for (const w of ["reflexive", "pronoun", "infinitive", "-se verb"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: why ¿, and how to ask questions", () => {
+  const all = TIP_ASK.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes sixteenth, with the why-¿ card and an honest note on what the phone can hear", () => {
+    expect(ES_TIPS.map((l) => l.id).slice(-1)).toEqual(["esh16"]);
+    expect(TIP_ASK.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "questions", "punctuation", "intonation", "1-minute-hack"]));
+    const rules = TIP_ASK.card!.rules!.join(" ");
+    for (const w of ["warns you at the start", "long questions", "texts", "can't hear the rise"]) expect(rules).toContain(w);
+    expect((TIP_ASK.segments[0] as { text: string }).text).toMatch(/come across upside-down question marks/);
+  });
+
+  it("drills both pairs as statement and question, then a long question and new ones", () => {
+    for (const a of ["Puedo jugar", "¿Puedo jugar?", "Tienes un perro", "¿Tienes un perro?", "¿Quieres venir a la fiesta conmigo esta noche?", "¿Tienes tiempo?"]) expect(all).toContain(a);
+    const text = JSON.stringify({ ...TIP_ASK, tags: [] }).toLowerCase();
+    for (const w of ["intonation", "inversion", "auxiliary", "interrogative"]) expect(text).not.toContain(w);
+  });
+
+  it("shows beginners only the next hint & tip on the start path, with a link to all", () => {
+    const fp = readFileSync("components/FoundationPath.tsx", "utf8");
+    expect(fp).toContain("nextTip");
+    expect(fp).toContain('href="/spanish#tips"');
   });
 });

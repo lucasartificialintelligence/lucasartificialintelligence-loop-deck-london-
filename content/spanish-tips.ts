@@ -955,4 +955,52 @@ export const TIP_SELF: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF];
+/** The sixteenth hack: questions are the same words with a rising voice, and ¿ warns you at the start. */
+export const TIP_ASK: EsLesson = {
+  id: "esh16",
+  module: 0,
+  title: "Why Spanish uses upside-down question marks (¿) and how to ask questions",
+  goal: "Same words, same order, a rising voice. The ¿ at the start tells you to ask, from the very first word.",
+  trains: "statement or question with the same words, a rising voice, why ¿ comes first",
+  minutes: 5,
+  tags: ["beginner", "hints-and-tips", "questions", "punctuation", "intonation", "1-minute-hack"],
+  card: {
+    title: "Why ¿ exists",
+    lead: "English flips the words (I can play → can I play?) or adds do (you have → do you have?). Spanish changes nothing but your voice:",
+    rows: [
+      { say: "Puedo jugar.", means: "I can play", sound: "flat, then down at the end" },
+      { say: "¿Puedo jugar?", means: "Can I play?", sound: "same words, voice rising at the end" },
+      { say: "Tienes un perro. · ¿Tienes un perro?", means: "You have a dog. · Do you have a dog?", then: "no do, no flip: just the voice" },
+    ],
+    rules: [
+      "With no flip and no do at the start, a reader wouldn't know it's a question until the last word. So ¿ warns you at the start: ask from word one.",
+      "It matters most in long questions: ¿Quieres venir a la fiesta conmigo esta noche?",
+      "In quick texts people sometimes skip the ¿. In proper writing, and when you read out loud, keep it.",
+      "Honest note: the phone checks your words, and it can't hear the rise in your voice yet. Copy the Spanish voice: that's what people will hear.",
+    ],
+  },
+  segments: [
+    g("s01", "You've probably come across upside-down question marks in Spanish. Here's why they're there, and how to ask any question in a second."),
+    g("s02", "English flips the words, or adds do. Spanish doesn't. Same words, same order: only your voice changes. It rises at the end."),
+    es("s03", "Puedo jugar."),
+    es("s04", "¿Puedo jugar?"),
+    g("s05", "Hear that? Same words. The second one goes up at the end. Say the statement, then the question."),
+    { id: "p01", kind: "prompt", cue: "I can play. A plain statement.", answers: ["Puedo jugar"], think: 3 },
+    { id: "p02", kind: "prompt", cue: "Can I play? Same words: lift your voice at the end.", answers: ["¿Puedo jugar?"], think: 3 },
+    es("s06", "Tienes un perro. ¿Tienes un perro?"),
+    { id: "p03", kind: "prompt", cue: "You have a dog.", answers: ["Tienes un perro"], think: 3 },
+    { id: "p04", kind: "prompt", cue: "Do you have a dog? No do in Spanish: just the rising voice.", answers: ["¿Tienes un perro?"], think: 3 },
+
+    g("s07", "So why the upside-down mark? Without a flip or a do at the start, you wouldn't know it's a question until the end. The ¿ tells you up front: start asking now. It matters most in long questions."),
+    es("s08", "¿Quieres venir a la fiesta conmigo esta noche?"),
+    { id: "p05", kind: "prompt", cue: "Do you want to come to the party with me tonight? Ask from the first word.", tip: "With me: conmigo. Tonight: esta noche.", answers: ["¿Quieres venir a la fiesta conmigo esta noche?"], think: 7 },
+
+    g("s09", "Now turn statements into questions, with words from earlier hacks."),
+    { id: "p06", kind: "prompt", cue: "Do you have time?", tip: "Tiempo, from the 4 pairs hack.", answers: ["¿Tienes tiempo?"], think: 3 },
+    { id: "p07", kind: "prompt", cue: "Is there a bar nearby?", tip: "Hay, from the 4 words hack. Nearby: cerca.", answers: ["¿Hay un bar cerca?"], think: 3 },
+    { id: "p08", kind: "prompt", cue: "Are you in Spain?", tip: "Estás, from eres or estás.", answers: ["¿Estás en España?"], think: 3 },
+    g("s10", "That's it: same words, rising voice, and the ¿ is your warning to ask from the start."),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK];

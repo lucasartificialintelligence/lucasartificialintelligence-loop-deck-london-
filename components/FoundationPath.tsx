@@ -28,6 +28,9 @@ function readProgress(): { sessions: Record<string, string>; answers: Record<str
   return { sessions, answers };
 }
 
+/** A hints & tips lesson (content/spanish-tips.ts): /spanish/esh1, esh2… */
+export const isTip = (href: string) => /^\/spanish\/esh\d+$/.test(href);
+
 export default function FoundationPath({ lang, after }: { lang: AlphaLang; after?: { title: string; href: string; note: string }[] }) {
   const steps = FOUNDATION[lang];
   const t = T[lang];
@@ -37,6 +40,12 @@ export default function FoundationPath({ lang, after }: { lang: AlphaLang; after
     setDone(stepsDone(lang, p.sessions, p.answers));
   }, [lang]);
   const next = steps.find((s) => !done.has(s.n));
+  // Hints & tips (the owner, 17 Dec): only the next one you haven't done, not the whole list, plus a link to all of them.
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  useEffect(() => setAnswers(readProgress().answers), []);
+  const tips = (after ?? []).filter((s) => isTip(s.href));
+  const nextTip = tips.find((s) => (answers[s.href.split("/").pop()!] ?? 0) < 3) ?? null;
+  const shown = [...(after ?? []).filter((s) => !isTip(s.href)), ...(nextTip ? [nextTip] : [])];
   const stages: Stage[] = ["letters", "blocks", "talk"];
   return (
     <div className="fpath" lang={lang === "es" ? "en" : "es"}>
@@ -64,10 +73,10 @@ export default function FoundationPath({ lang, after }: { lang: AlphaLang; after
             })}
         </section>
       ))}
-      {after && after.length > 0 && (
+      {shown.length > 0 && (
         <section className="fstage">
           <h3>{lang === "es" ? "After the foundation" : "Después de la base"}</h3>
-          {after.map((s) => (
+          {shown.map((s) => (
             <a key={s.href} href={s.href} className="fstep later">
               <span className="fnum">+</span>
               <span className="fbody">
@@ -76,6 +85,11 @@ export default function FoundationPath({ lang, after }: { lang: AlphaLang; after
               </span>
             </a>
           ))}
+          {tips.length > 1 && (
+            <a className="note" href="/spanish#tips">
+              All {tips.length} hints &amp; tips, any order →
+            </a>
+          )}
         </section>
       )}
       <p className="row">
