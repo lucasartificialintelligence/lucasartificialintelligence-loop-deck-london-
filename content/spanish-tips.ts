@@ -860,4 +860,51 @@ export const TIP_YOU: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU];
+/** The fourteenth hack: eres or estás. The same split as he sido / he estado, now for "you are". */
+const se2 = (said: string, fix: string) => ({ said, tag: "ser-estar" as const, fix });
+export const TIP_YOUARE: EsLesson = {
+  id: "esh14",
+  module: 0,
+  title: "Two ways to say \"you are\" in under 60 seconds (eres or estás)",
+  goal: "Eres for who or what someone is; estás for how they are, where they are, and what they're doing right now.",
+  trains: "eres for who or what, estás for how, where and doing, no un / una before a job",
+  minutes: 6,
+  tags: ["beginner", "hints-and-tips", "ser-vs-estar", "eres-estas", "1-minute-hack"],
+  card: {
+    title: "Two ways to say \"you are\"",
+    rows: [
+      { say: "Eres", means: "who or what someone is: a job, a role, who they are", then: "eres piloto · eres profesor · eres un hombre · eres una mujer" },
+      { say: "Estás", means: "how, where, or what they're doing now", then: "estás feliz · estás en España · estás caminando" },
+    ],
+    rules: [
+      "No un or una before a job: eres piloto, not eres un piloto. Other words keep it: eres un hombre, eres una mujer.",
+      "The same split as he sido and he estado: who or what, or how, where and doing.",
+      "Estás caminando uses the -ando / -iendo word from the past-tense hack. And tú is dropped: eres, not tú eres.",
+    ],
+  },
+  segments: [
+    g("s01", "Two ways to say you are. Eres for who or what someone is. Estás for how they are, where they are, or what they're doing right now. Same split as he sido and he estado."),
+    es("s02", "Eres piloto. Estás feliz."),
+
+    g("s03", "Eres: who or what. And for a job, no un or una: eres piloto, you are a pilot."),
+    { id: "p01", kind: "prompt", cue: "You are a pilot.", answers: ["Eres piloto"], think: 3, watch: [se2("estas piloto", "A job, so eres: eres piloto."), { said: "eres un piloto", tag: "job", fix: "No un before a job: eres piloto." }] },
+    { id: "p02", kind: "prompt", cue: "You are a teacher.", answers: ["Eres profesor", "Eres profesora"], think: 3, watch: [se2("estas profesor", "A job, so eres: eres profesor."), { said: "eres un profesor", tag: "job", fix: "No un before a job: eres profesor." }] },
+    { id: "p03", kind: "prompt", cue: "You are a man.", tip: "Not a job, so un stays.", answers: ["Eres un hombre"], think: 3, watch: [se2("estas un hombre", "Who you are, so eres.")] },
+    { id: "p04", kind: "prompt", cue: "You are a woman.", answers: ["Eres una mujer"], think: 3, watch: [se2("estas una mujer", "Who you are, so eres.")] },
+
+    g("s04", "Estás: how, where, or what someone's doing now."),
+    { id: "p05", kind: "prompt", cue: "You are happy.", answers: ["Estás feliz"], think: 3 },
+    { id: "p06", kind: "prompt", cue: "You are in Spain.", answers: ["Estás en España"], think: 3, watch: [se2("eres en", "Where you are, so estás: estás en España.")] },
+    { id: "p07", kind: "prompt", cue: "You are walking.", answers: ["Estás caminando"], think: 3, watch: [se2("eres caminando", "What you're doing, so estás: estás caminando.")] },
+
+    g("s05", "Now choose: eres or estás."),
+    { id: "p08", kind: "prompt", cue: "You are tired.", answers: ["Estás cansado", "Estás cansada"], think: 3, watch: [se2("eres cansad", "How you are right now: estás.")] },
+    { id: "p09", kind: "prompt", cue: "You are a singer.", answers: ["Eres cantante"], think: 3, watch: [se2("estas cantante", "A job, so eres."), { said: "eres un cantante", tag: "job", fix: "No un before a job: eres cantante." }] },
+    { id: "p10", kind: "prompt", cue: "You are at home.", tip: "At home: en casa.", answers: ["Estás en casa"], think: 3, watch: [se2("eres en", "Where you are: estás.")] },
+    { id: "p11", kind: "prompt", cue: "You are studying Spanish.", answers: ["Estás estudiando español"], think: 4, watch: [se2("eres estudiando", "What you're doing: estás.")] },
+    { id: "p12", kind: "prompt", cue: "You're a teacher, and you're in Madrid.", answers: ["Eres profesor y estás en Madrid", "Eres profesora y estás en Madrid"], think: 5 },
+    g("s06", "Eres: who or what. Estás: how, where, and doing. Hopefully that clears up eres and estás for good!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE];

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ES_TIPS, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_STEER, TIP_YOU } from "../content/spanish-tips";
+import { ES_TIPS, TIP_BEEN, TIP_BEST, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_GOOD, TIP_HABER, TIP_QUE, TIP_PAIRS, TIP_PARA, TIP_PAST, TIP_STEER, TIP_YOU, TIP_YOUARE } from "../content/spanish-tips";
 import { esLesson } from "../content/spanish";
 import { gradeEs, type EsPrompt } from "../lib/spanish";
 import { pathFor } from "../lib/profile";
@@ -344,7 +344,7 @@ describe("hints & tips: tú, te or ti", () => {
   const all = TIP_YOU.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
 
   it("comes thirteenth, with the 3-way card and its notes", () => {
-    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8", "esh9", "esh10", "esh11", "esh12", "esh13"]);
+    expect(ES_TIPS.map((l) => l.id).slice(0, 13)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8", "esh9", "esh10", "esh11", "esh12", "esh13"]);
     expect(TIP_YOU.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "pronouns", "tu-te-ti", "30-second-hack"]));
     expect(TIP_YOU.card?.rows.map((r) => r.say)).toEqual(["Tú", "Te", "Ti"]);
     const rules = TIP_YOU.card!.rules!.join(" ");
@@ -363,5 +363,33 @@ describe("hints & tips: tú, te or ti", () => {
     expect(gradeEs(q("p01"), ["caminas"]).score).toBeGreaterThanOrEqual(85);
     const text = JSON.stringify({ ...TIP_YOU, tags: [] }).toLowerCase();
     for (const w of ["pronoun", "subject", "object", "preposition"]) expect(text).not.toContain(w);
+  });
+});
+
+describe("hints & tips: eres or estás", () => {
+  const q = (id: string) => TIP_YOUARE.segments.find((s) => s.id === id) as EsPrompt;
+  const all = TIP_YOUARE.segments.filter((s): s is EsPrompt => s.kind === "prompt").flatMap((s) => s.answers);
+
+  it("comes fourteenth, with the two-way card and the job tip", () => {
+    expect(ES_TIPS.map((l) => l.id)).toEqual(["esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8", "esh9", "esh10", "esh11", "esh12", "esh13", "esh14"]);
+    expect(TIP_YOUARE.tags).toEqual(expect.arrayContaining(["beginner", "hints-and-tips", "ser-vs-estar", "eres-estas", "1-minute-hack"]));
+    expect(TIP_YOUARE.card?.rows.map((r) => r.say)).toEqual(["Eres", "Estás"]);
+    const rules = TIP_YOUARE.card!.rules!.join(" ");
+    for (const w of ["No un or una before a job", "he sido", "-ando"]) expect(rules).toContain(w);
+  });
+
+  it("drills all seven examples, a choosing round, and closes with the hook", () => {
+    for (const a of ["Eres piloto", "Eres profesor", "Eres un hombre", "Eres una mujer", "Estás feliz", "Estás en España", "Estás caminando"]) expect(all).toContain(a);
+    const last = TIP_YOUARE.segments[TIP_YOUARE.segments.length - 1] as { text: string };
+    expect(last.text).toMatch(/Hopefully that clears up eres and estás for good!/);
+  });
+
+  it("names the wrong one and 'un' before a job, and stays jargon-free", () => {
+    expect(gradeEs(q("p06"), ["eres en España"]).traps.map((t) => t.tag)).toContain("ser-estar");
+    expect(gradeEs(q("p01"), ["eres un piloto"]).traps.map((t) => t.tag)).toContain("job");
+    expect(gradeEs(q("p03"), ["eres un hombre"]).traps).toEqual([]);
+    expect(gradeEs(q("p07"), ["estás caminando"]).score).toBeGreaterThanOrEqual(85);
+    const text = JSON.stringify({ ...TIP_YOUARE, tags: [] }).toLowerCase();
+    for (const w of ["copula", "permanent", "temporary", "progressive"]) expect(text).not.toContain(w);
   });
 });
