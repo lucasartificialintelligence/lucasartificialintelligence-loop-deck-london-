@@ -27,3 +27,26 @@ export function callSummary(results: ("memory" | "helped" | "missed")[], ui: "en
   if (ui === "es") return m === n ? `${m} de ${n} de memoria. ¡Llamada perfecta!` : `${m} de ${n} de memoria. Las otras, con ayuda: repítelas en la escena.`;
   return m === n ? `${m} of ${n} from memory. A perfect call!` : `${m} of ${n} from memory. The others needed help: try them again in the scene.`;
 }
+
+/** How the last call for this hack went, kept on this phone (18 Dec): the lesson page shows it, and a return visit hides the starter pill. */
+export type CallRecord = { memory: number; of: number; at: string };
+const key = (id: string) => `loopdeck.call.${id}`;
+export function loadCall(id: string): CallRecord | null {
+  try {
+    return JSON.parse(localStorage.getItem(key(id)) || "null") as CallRecord | null;
+  } catch {
+    return null;
+  }
+}
+export function saveCall(id: string, r: CallRecord): void {
+  try {
+    const prev = loadCall(id);
+    // Keep the best call, so one bad day on the bus doesn't wipe a 3/3.
+    if (!prev || r.memory >= prev.memory) localStorage.setItem(key(id), JSON.stringify(r));
+  } catch {
+    /* private mode */
+  }
+}
+
+/** A recogniser error that won't fix itself mid-call: switch to "say it, then tap" for the rest of the call. */
+export const FATAL_MIC = ["not-allowed", "service-not-allowed", "audio-capture", "network", "language-not-supported"];

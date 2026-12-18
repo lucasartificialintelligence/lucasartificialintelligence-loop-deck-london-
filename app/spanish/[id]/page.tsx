@@ -8,6 +8,7 @@ import { ES_TIPS } from "@/content/spanish-tips";
 import TipCard from "@/components/TipCard";
 import LessonHero, { NextCard } from "@/components/LessonHero";
 import LessonPlan from "@/components/LessonPlan";
+import CallCard from "@/components/CallCard";
 import SceneBanner from "@/components/SceneBanner";
 import PocketRecap from "@/components/PocketRecap";
 import EarCheck from "@/components/EarCheck";
@@ -83,7 +84,7 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
       {next && <NextCard href={next.href} label={tip && tipNext ? "Next hack" : "Next"} title={next.title} icon={nextLook?.icon} color={nextLook?.color} />}
       {l.recap && <PocketRecap recap={l.recap} ui="en" />}
       {sceneFor(l.id) && <NextCard href={`/roleplay/${sceneFor(l.id)!.id}`} label="Optional · 🎬 scene" title={`Practise it in a scene: ${sceneFor(l.id)!.title.replace(/^In scene: /, "")}`} icon="🎬" color="#f472b6" />}
-      {sceneFor(l.id) && <NextCard href={`/llamada/${l.id}`} label="Optional · 📞 1 minute" title="The 1-minute call: three lines from memory" icon="📞" color="#34d399" />}
+      {sceneFor(l.id) && <CallCard id={l.id} ui="en" />}
       <p className="resumen-links">
         <a className="btn ghost" href={`/mapa/${l.id}`}>
           🗺️ One-page map

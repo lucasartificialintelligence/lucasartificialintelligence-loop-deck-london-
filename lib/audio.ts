@@ -210,6 +210,41 @@ export function chime(): void {
   });
 }
 
+/** A phone ringing twice, softly (the 1-minute call, 18 Dec). Made here from two tones: nothing recorded or licensed. */
+export function ring(): void {
+  const c = audioCtx();
+  for (const start of [0, 0.55])
+    for (const f of [440, 480]) {
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.frequency.value = f;
+      o.type = "sine";
+      const t = c.currentTime + start;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.06 * vol.fx, t + 0.03);
+      g.gain.setValueAtTime(0.06 * vol.fx, t + 0.35);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+      o.connect(g).connect(c.destination);
+      o.start(t);
+      o.stop(t + 0.45);
+    }
+}
+
+/** The soft click of a call ending. */
+export function hangUpClick(): void {
+  const c = audioCtx();
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.frequency.value = 220;
+  o.type = "square";
+  const t = c.currentTime;
+  g.gain.setValueAtTime(0.05 * vol.fx, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+  o.connect(g).connect(c.destination);
+  o.start(t);
+  o.stop(t + 0.1);
+}
+
 /** The "got it" sound for a clean answer: one soft, warm bell, different from the mic chime. No words. */
 export function ding(): void {
   const c = audioCtx();

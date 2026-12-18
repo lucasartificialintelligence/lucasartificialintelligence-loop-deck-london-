@@ -888,3 +888,7 @@ main:has(.hmap) { max-width: 1100px; }
 .call-done ul { margin: 8px 0 0; padding-left: 0; list-style: none; display: grid; gap: 4px; }
 .call-actions { margin-top: 14px; justify-content: center; }
 .btn.danger { background: #ef4444; color: #fff; }
+.call-pill.pulse { animation: callpulse 1s ease-in-out infinite; }
+@keyframes callpulse { 50% { transform: scale(1.06); box-shadow: 0 0 0 6px color-mix(in srgb, #fcd34d 35%, transparent); } }
+.btn.small { padding: 4px 10px; font-size: 13px; }
+.call-score { color: #34d399; }

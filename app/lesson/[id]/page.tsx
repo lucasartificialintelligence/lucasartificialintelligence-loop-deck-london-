@@ -5,6 +5,7 @@ import TipCard from "@/components/TipCard";
 import { EN_TIPS } from "@/content/english-tips";
 import LessonHero, { NextCard } from "@/components/LessonHero";
 import LessonPlan from "@/components/LessonPlan";
+import CallCard from "@/components/CallCard";
 import SceneBanner from "@/components/SceneBanner";
 import PocketRecap from "@/components/PocketRecap";
 import EarCheck from "@/components/EarCheck";
@@ -60,7 +61,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
         ))}
       {l.recap && <PocketRecap recap={l.recap} ui="es" />}
       {sceneFor(l.id) && <NextCard href={`/roleplay/${sceneFor(l.id)!.id}`} label="Opcional · 🎬 escena" title={`Practícalo en escena: ${sceneFor(l.id)!.title.replace(/^En escena: /, "")}`} icon="🎬" color="#f472b6" />}
-      {sceneFor(l.id) && <NextCard href={`/llamada/${l.id}`} label="Opcional · 📞 1 minuto" title="Llamada de 1 minuto: tres frases de memoria" icon="📞" color="#34d399" />}
+      {sceneFor(l.id) && <CallCard id={l.id} ui="es" />}
       <p className="resumen-links">
         <a className="btn ghost" href={`/mapa/${l.id}`}>
           🗺️ Mapa de una página

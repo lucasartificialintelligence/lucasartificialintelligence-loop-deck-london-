@@ -431,6 +431,22 @@ describe("the 1-minute call (18 Dec)", () => {
     const c = readFileSync("components/CallFinale.tsx", "utf8");
     expect(c).toContain('translate="no"');
     expect(c).not.toMatch(/getUserMedia\(\{[^}]*video/);
-    for (const f of ["app/lesson/[id]/page.tsx", "app/spanish/[id]/page.tsx"]) expect(readFileSync(f, "utf8")).toContain("/llamada/");
+    for (const f of ["app/lesson/[id]/page.tsx", "app/spanish/[id]/page.tsx"]) expect(readFileSync(f, "utf8")).toContain("<CallCard id={l.id}");
+    expect(readFileSync("components/CallCard.tsx", "utf8")).toContain("/llamada/");
+  });
+});
+
+describe("the 1-minute call, polished (18 Dec)", () => {
+  it("rings, guards against echo, forgives silence, falls back when the mic dies, goes cold on a return visit, and remembers the best call", () => {
+    const c = readFileSync("components/CallFinale.tsx", "utf8");
+    for (const x of ["ring()", "hangUpClick()", "await wait(300, s)", "FATAL_MIC.includes(error)", "!heard.length", "setShowPill(!cold)", "noteTrouble(", "saveCall(hackId"]) expect(c, x).toContain(x);
+  });
+  it("keeps the best call, not the latest", async () => {
+    const store: Record<string, string> = {};
+    (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => void (store[k] = v), removeItem: (k: string) => void delete store[k] };
+    const { saveCall, loadCall } = await import("../lib/call");
+    saveCall("esh38", { memory: 3, of: 3, at: "x" });
+    saveCall("esh38", { memory: 1, of: 3, at: "y" });
+    expect(loadCall("esh38")?.memory).toBe(3);
   });
 });
