@@ -5,7 +5,7 @@
  * language you read: Spanish if you're learning English, English if you're learning Spanish. ?learn=en or ?learn=es
  * skips the first question (the buttons on lucasdeck.com).
  */
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { GOALS, LEVELS, PROFILE_KEY, pathFor, type Goal, type Level, type Profile } from "@/lib/profile";
 import { DIRECTION_KEY } from "@/lib/spanish";
 import type { AlphaLang } from "@/lib/alphabet";
@@ -92,6 +92,9 @@ const LEVEL_EN = [
   { href: "/lesson/enh68", label: "📏 5 reglas de B1" },
   { href: "/lesson/enh69", label: "👥 They say, it takes, how do you say" },
 ];
+
+/** The beginner path's three colours (amber, teal, violet), reused for every level's stages (18 Dec: "exactly like the beginner"). */
+const STAGE_KEYS = ["letters", "blocks", "talk"] as const;
 
 /** Steps practised on this device: a hack or lesson with any answer kept, or a scene played to the end. */
 function doneSteps(hrefs: string[]): Set<string> {
@@ -197,8 +200,7 @@ export default function Start() {
   // Stages (18 Dec): the long path in three named blocks, each with its own count.
   const stageOf: number[] = [];
   steps.forEach((s, i) => stageOf.push(s.stage ? i : i ? stageOf[i - 1]! : 0));
-  const inStage = (start: number) => steps.filter((_, i) => stageOf[i] === start);
-  const staged = steps.some((s) => s.stage);
+  const stageStarts = [...new Set(stageOf)];
   return (
     <section lang={es ? "es" : "en"}>
       <h1>{es ? "Tu camino" : "Your path"}</h1>
@@ -206,7 +208,7 @@ export default function Start() {
         {es ? `${LEVELS[level].es} (${LEVELS[level].cefr}) · ${GOALS[goal].es}. Paso a paso: empieza por el primero.` : `${LEVELS[level].en} (${LEVELS[level].cefr}) · ${GOALS[goal].en}. Step by step: start with the first.`}
       </p>
       {level === "intermediate" && (
-        <p className="bridge">
+        <p className="note fbridge">
           {es
             ? "¿Vienes de lo básico? Ya sabes saludar y pedir un café. Este camino va de lo que haces cuando las cosas no salen como esperabas."
             : "Coming from the basics? You can already greet and order a coffee. This path is about what you do when things don't go to plan."}
@@ -215,86 +217,114 @@ export default function Start() {
       {level === "beginner" ? (
         <FoundationPath lang={learn} after={steps.slice(8)} />
       ) : (
-        <>
-        {staged && (
-          <div className="pathbar" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done.size}>
-            <span style={{ width: `${Math.round((100 * done.size) / steps.length)}%` }} />
-            <small>{es ? `${done.size} de ${steps.length} pasos hechos` : `${done.size} of ${steps.length} steps done`}</small>
-          </div>
-        )}
-        <ol className="links">
-          {steps.map((s, i) => (
-            <Fragment key={s.href + s.title}>
-            {s.stage && (
-              <li className="stage-head">
-                <span>{s.stage}</span>
-                <small>
-                  {inStage(i).filter((x) => done.has(x.href)).length}/{inStage(i).length}
-                </small>
-              </li>
-            )}
-            <li className={done.has(s.href) ? "step-done" : i === next ? "step-next" : undefined}>
-              <a href={s.href}>
-                {(done.has(s.href) || i === next) && (
-                  <span className="step-state">{done.has(s.href) ? (es ? "✓ Hecho" : "✓ Done") : es ? "Siguiente" : "Next up"}</span>
-                )}
-                <strong>
-                  {i + 1}. {s.title}
-                </strong>
-                <small>{s.note}</small>
-                {s.focus && <em className="stepfocus">🎯 {s.focus}</em>}
-                {s.meta && <span className="stepmeta">⏱️ {s.meta}</span>}
-                {s.ojo && (
-                  <span className={`stepojo ojo-${s.ojoKind ?? "tone"}`}>
-                    <b>{s.ojoKind === "built" ? (es ? "🧱 Cómo se monta" : "🧱 How it's built") : es ? "🗣️ Tono" : "🗣️ Tone"}</b> {s.ojo.replace(/^(Watch out|Ojo): /, "")}
+        <div className="fpath">
+          {stageStarts.map((start, k) => {
+            const group = steps.map((s, i) => ({ s, i })).filter(({ i }) => stageOf[i] === start);
+            return (
+              <section key={start} className="fstage" data-stage={STAGE_KEYS[k % 3]}>
+                <h3>
+                  {steps[start]!.stage ?? (es ? "Tu camino" : "Your path")}
+                  <span className="fcount">
+                    {group.filter(({ s }) => done.has(s.href)).length}/{group.length}
                   </span>
-                )}
+                </h3>
+                {group.map(({ s, i }) => {
+                  const state = done.has(s.href) ? "done" : i === next ? "next" : "later";
+                  return (
+                    <a key={s.href + s.title} href={s.href} className={`fstep ${state}`} aria-current={state === "next" ? "step" : undefined}>
+                      <span className="fnum">{state === "done" ? "✓" : i + 1}</span>
+                      <span className="fbody">
+                        {state === "next" && <span className="fbadge">{es ? "Lo siguiente" : "Next up"}</span>}
+                        <strong>{s.title}</strong>
+                        <small>{s.note}</small>
+                        {s.focus && <small>🎯 {s.focus}</small>}
+                        <small className="fmeta">
+                          {state === "done" ? `${es ? "Hecho" : "Done"} · ` : ""}
+                          {s.meta}
+                        </small>
+                      </span>
+                    </a>
+                  );
+                })}
+              </section>
+            );
+          })}
+          {(
+            <section className="fstage" data-stage="extra">
+              <h3>{es ? "Además" : "Also at your level"}</h3>
+              <a href={es ? "/leer" : "/leer?c=es"} className="fstep later">
+                <span className="fnum">📖</span>
+                <span className="fbody">
+                  <strong>{es ? "Lee en voz alta" : "Read it aloud"}</strong>
+                  <small>{es ? "Historias cortas: el móvil sigue tu voz y marca cada palabra." : "Short stories: the phone follows your voice and marks every word."}</small>
+                  <small className="fmeta">21 {es ? "historias" : "stories"}</small>
+                </span>
               </a>
-            </li>
-            </Fragment>
-          ))}
-        </ol>
-        <p className="note">
-          <a href={es ? "/leer" : "/leer?c=es"}>{es ? "📖 Lee a la vez: historias cortas para tu nivel" : "📖 Read along: short stories at your level"}</a>
-        </p>
-        {level === "intermediate" && (
-          <div className="jumpto levelup">
-            <strong>{es ? "🚀 Sube de nivel lo básico" : "🚀 Level up the basics"}</strong>
-            <small>{es ? "Los trucos de principiante, en versión B1–B2: el mismo tema, un paso más." : "The beginner hacks, B1–B2 versions: same topic, one step further."}</small>
-            <div className="jumpto-row">
-              {(es ? LEVEL_EN : LEVEL_ES).map((x) => (
-                <a key={x.href} className="rp-chip jump-chip" href={x.href}>
-                  {x.label}
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
-        {level === "intermediate" && (
-          <div className="jumpto">
-            <strong>{es ? "¿Prefieres saltar a una situación?" : "Rather jump straight to a situation?"}</strong>
-            <div className="jumpto-row">
-              {JUMP[learn!].map((j) => {
-                const n = j.at ? steps.findIndex((s) => s.href === j.at) + 1 : 0;
-                return (
-                  <a key={j.href} className="rp-chip jump-chip" href={j.href}>
-                    {j.label}
-                    {n > 0 && <small>{es ? `Paso ${n}` : `Step ${n}`}</small>}
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-        )}
-        <p className="row">
-          <a className="btn" href={steps[0]!.href}>
-            ▶ {es ? "Empezar" : "Start"}
-          </a>
-          <button className="btn ghost" onClick={() => (setLearn(null), setLevel(null), setGoal(null))}>
-            {es ? "Cambiar" : "Change"}
-          </button>
-        </p>
-        </>
+              {level === "intermediate" && (
+              <details className="fmore">
+                <summary className="fstep later">
+                  <span className="fnum">🚀</span>
+                  <span className="fbody">
+                    <strong>{es ? "Sube de nivel lo básico" : "Level up the basics"}</strong>
+                    <small>{es ? "Los trucos de principiante, en versión B1–B2: el mismo tema, un paso más." : "The beginner hacks, B1–B2 versions: same topic, one step further."}</small>
+                    <small className="fmeta">
+                      {(es ? LEVEL_EN : LEVEL_ES).length} {es ? "lecciones · toca para verlas" : "lessons · tap to see them"}
+                    </small>
+                  </span>
+                </summary>
+                <div className="fgrid">
+                  {(es ? LEVEL_EN : LEVEL_ES).map((x) => (
+                    <a key={x.href} className="fstep later mini" href={x.href}>
+                      <span className="fbody">
+                        <strong>{x.label}</strong>
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </details>
+              )}
+              {level === "intermediate" && (
+              <details className="fmore">
+                <summary className="fstep later">
+                  <span className="fnum">🎬</span>
+                  <span className="fbody">
+                    <strong>{es ? "Salta a una situación" : "Jump straight to a situation"}</strong>
+                    <small>{es ? "Una escena suelta, cuando te apetezca practicar algo concreto." : "One scene on its own, when you want to practise something specific."}</small>
+                    <small className="fmeta">
+                      {JUMP[learn!].length} {es ? "escenas · toca para verlas" : "scenes · tap to see them"}
+                    </small>
+                  </span>
+                </summary>
+                <div className="fgrid">
+                  {JUMP[learn!].map((j) => {
+                    const n = j.at ? steps.findIndex((s) => s.href === j.at) + 1 : 0;
+                    return (
+                      <a key={j.href} className="fstep later mini" href={j.href}>
+                        <span className="fbody">
+                          <strong>{j.label}</strong>
+                          {n > 0 && <small className="fmeta">{es ? `Paso ${n}` : `Step ${n}`}</small>}
+                        </span>
+                      </a>
+                    );
+                  })}
+                </div>
+              </details>
+              )}
+            </section>
+          )}
+          <p className="row">
+            {next >= 0 ? (
+              <a className="btn fgo" href={steps[next]!.href}>
+                ▶ {done.size ? (es ? "Seguir" : "Continue") : es ? "Empezar" : "Start"}: {es ? "Paso" : "Step"} {next + 1}
+              </a>
+            ) : (
+              <strong>{es ? "¡Camino completo!" : "Path complete!"}</strong>
+            )}
+            <button className="btn ghost" onClick={() => (setLearn(null), setLevel(null), setGoal(null))}>
+              {es ? "Cambiar" : "Change"}
+            </button>
+          </p>
+        </div>
       )}
       {level === "beginner" && (
         <p className="row">

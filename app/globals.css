@@ -1068,3 +1068,15 @@ main:has(.hmap) { max-width: 1100px; }
 .bookcard-body strong { font-family: Georgia, "Times New Roman", serif; font-size: 19px; line-height: 1.2; }
 .bookcard-sub { color: #57534e; font-size: 14px; }
 .bookcard-meta { margin-top: 6px; font-size: 12.5px; font-weight: 700; color: #15803d; }
+/* Every level's path in the beginner path's boxes (18 Dec) */
+.fpath .fstage h3 .fcount { margin-left: auto; font-size: 12px; letter-spacing: 0; color: var(--soft); }
+.fpath .fstage[data-stage="extra"] { --sc: #ec4899; }
+.fpath .fmore { margin: 0 0 10px; }
+.fpath .fmore > summary { list-style: none; cursor: pointer; margin: 0; }
+.fpath .fmore > summary::-webkit-details-marker { display: none; }
+.fpath .fmore > summary .fmeta::after { content: " ▾"; }
+.fpath .fmore[open] > summary .fmeta::after { content: " ▴"; }
+.fpath .fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 8px 0 4px; }
+.fpath .fstep.mini { margin: 0; padding: 10px 12px; }
+.fpath .fstep.mini strong { font-size: 14px; }
+.fbridge { margin: 4px 0 0; }
