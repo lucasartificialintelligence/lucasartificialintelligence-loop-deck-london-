@@ -21,6 +21,8 @@ export function stepLook(href: string): StepLook {
   // The C1–C2 path (18 Dec).
   const adv: Record<string, StepLook> = {
     hotseat: { setting: "party", icon: "⏱️" },
+    briefing: { setting: "home", icon: "📨" },
+    pivot: { setting: "pub", icon: "↪️" },
     esa1: { setting: "home", icon: "🎭" },
     ena1: { setting: "home", icon: "🎭" },
     esa2: { setting: "cafe", icon: "🙅" },

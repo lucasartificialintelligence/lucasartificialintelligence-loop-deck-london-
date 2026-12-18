@@ -247,6 +247,7 @@ export default function Start() {
                       <span className="fnum">{state === "done" ? "✓" : i + 1}</span>
                       <span className="fbody">
                         {state === "next" && <span className="fbadge">{es ? "Lo siguiente" : "Next up"}</span>}
+                        {s.skill && <span className="fskill">{s.skill}</span>}
                         <strong>{s.title}</strong>
                         <small>{s.note}</small>
                         {s.focus && <small>🎯 {s.focus}</small>}
@@ -263,7 +264,7 @@ export default function Start() {
           })}
           {(
             <section className="fstage" data-stage="extra">
-              <h3>{es ? "Además" : "Also at your level"}</h3>
+              <h3>{level === "advanced" ? (es ? "Caja de herramientas (fuera del camino)" : "Toolkit (off the path)") : es ? "Además" : "Also at your level"}</h3>
               <a href={es ? "/leer" : "/leer?c=es"} className="fstep pic later">
                 <span className="fstep-cover">
                   <ChoiceCover kind="intermediate" />

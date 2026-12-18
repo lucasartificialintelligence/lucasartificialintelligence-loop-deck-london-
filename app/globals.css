@@ -1513,3 +1513,23 @@ main:has(.alpha-player.running) .sessionhero{display:none}
 @media (prefers-reduced-motion:reduce){.hs-vu.on i,.hs-mic.on::before,.hs-nudge,.hs-twist{animation:none}}
 .hs-heardline summary{cursor:pointer;list-style:none}.hs-heardline summary::-webkit-details-marker{display:none}
 .hs-heardline p{margin:8px 0 0;color:var(--ink)}
+
+/* Pass it on and Concede and turn (18 Dec). */
+main:has(.advlab){max-width:1180px}
+.advlab{margin:18px 0 40px}
+.advlab-pick{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 12px}
+.advlab-pick button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--soft);font:inherit;font-weight:800;cursor:pointer}
+.advlab-pick button.on{background:var(--acc);color:#120f2a;border-color:var(--acc)}
+.advlab-stage{align-items:start}
+.advlab-who{margin:4px 0;color:var(--soft)}
+.advlab-who b{color:var(--ink)}
+.advlab-quote{margin:8px 0;padding:12px 16px;border-left:4px solid #a855f7;background:#0e0c20;border-radius:0 14px 14px 0;font-size:19px;font-weight:700}
+.advlab-gloss{background:none;border:0;color:var(--soft);font:inherit;font-size:14px;cursor:pointer;padding:0;margin:0 0 8px;text-align:left}
+.advlab-rules{margin:10px 0;padding:10px 14px;border:1px dashed var(--line);border-radius:14px;font-size:14px;color:var(--soft)}
+.advlab-rules p{margin:3px 0}.advlab-rules b{color:var(--ink)}.advlab-rules s{color:var(--bad)}
+.advlab-playing{display:flex;align-items:center;gap:10px;color:#7dd3fc;font-weight:700}
+.advlab-checks{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:6px}
+.advlab-checks li{padding:8px 12px;border-radius:12px;background:#0e0c20;border:1px solid var(--line)}
+.advlab-checks li.ok{border-color:#4ade8066;color:var(--ink)}
+.advlab-checks li.no{border-color:#fbbf2466;color:var(--soft)}
+.fskill{display:inline-block;align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.03em;padding:2px 8px;border-radius:999px;background:#8d7bff22;color:#c4b5fd;margin-bottom:2px}

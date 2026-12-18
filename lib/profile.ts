@@ -33,7 +33,7 @@ export const GOALS: Record<Goal, { es: string; en: string }> = {
   pronunciation: { es: "Mejorar la pronunciación", en: "Better pronunciation" },
 };
 
-export type Step = { title: string; href: string; note: string; /** Why this step is B1–B2 (17 Dec): the skill it trains, in one line. */ focus?: string; /** How long, how many turns, and whether it throws a curveball. */ meta?: string; /** The one trap to watch on this step (17 Dec: B1–B2 Watch out lines). */ ojo?: string; /** First step of a stage (18 Dec): the stage heading shown above it. */ stage?: string; /** What kind of Watch out (18 Dec): how it lands socially, or how the words fit together. */ ojoKind?: "tone" | "built" };
+export type Step = { title: string; href: string; note: string; /** Why this step is B1–B2 (17 Dec): the skill it trains, in one line. */ focus?: string; /** How long, how many turns, and whether it throws a curveball. */ meta?: string; /** The one trap to watch on this step (17 Dec: B1–B2 Watch out lines). */ ojo?: string; /** First step of a stage (18 Dec): the stage heading shown above it. */ stage?: string; /** What kind of Watch out (18 Dec): how it lands socially, or how the words fit together. */ ojoKind?: "tone" | "built"; /** What the step trains, as a C1–C2 skill (18 Dec, Gemini: "tag each card by cognitive operation"). */ skill?: string };
 
 /** The path for a profile: a few steps, in the reader's language, every one a real page. */
 const OJO_BUILT = new Set(["/spanish/esh26", "/spanish/esh19", "/spanish/esh35", "/spanish/esh25", "/lesson/enh40", "/lesson/enh30", "/lesson/enh51", "/lesson/enh20", "/lesson/enh41", "/lesson/enh44", "/lesson/enh50", "/lesson/enh45", "/lesson/enh48", "/lesson/enh27"]);
@@ -69,10 +69,12 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       steps.push({ title: "Reto de 60 segundos", href: "/hotseat", note: "Un tema al azar, 10 segundos para pensar y un minuto sin parar. Luego: velocidad, conectores y muletillas.", focus: "Objetivo: no quedarte en blanco cuando la charla va rápido", ojo: "Ojo: «o sea» y «bueno» delatan al hispanohablante; cámbialos por «well» o «I mean».", stage: "Etapa 1 · Piensa sobre la marcha" });
       steps.push({ title: "Inglés rápido", href: "/lesson/lab-mle", note: "El inglés rápido de Londres, a velocidad real.", focus: "Objetivo: entender la velocidad real, no la del libro", ojo: "Ojo: no esperes a entender cada palabra; pilla las clave y pide sorry? si hace falta." });
       steps.push({ title: "El reto: cuatro imprevistos, un café", href: "/roleplay/gauntlet-en", note: "Cambia el precio, falta un dato, una pregunta personal y las prisas, uno tras otro.", focus: "Objetivo: recuperarte rápido, no perfecto", ojo: "Ojo: no repases el imprevisto anterior; responde al nuevo." });
-      steps.push({ title: "Lo mismo, de tres maneras", href: "/lesson/ena1", note: "Un amigo, un cliente, un email: «sorry I'm running late», «apologies for the delay».", focus: "Objetivo: el registro justo para cada persona", ojo: "Ojo: en un email de trabajo, «I look forward to hearing from you», nunca «I wait your answer».", stage: "Etapa 2 · Suena natural" });
+      steps.push({ title: "Cuéntaselo", href: "/briefing", note: "Un audio rápido, una sola vez: pásale lo importante a alguien que no estaba, en su tono.", focus: "Objetivo: mediar, no traducir palabra por palabra", ojo: "Ojo: empieza por lo que necesita saber (la fecha, el cambio), no por el principio del audio.", stage: "Etapa 2 · Suena natural" });
+      steps.push({ title: "Lo mismo, de tres maneras", href: "/lesson/ena1", note: "Un amigo, un cliente, un email: «sorry I'm running late», «apologies for the delay».", focus: "Objetivo: el registro justo para cada persona", ojo: "Ojo: en un email de trabajo, «I look forward to hearing from you», nunca «I wait your answer»." });
       steps.push({ title: "Decir que no sin decir no", href: "/lesson/ena2", note: "I'm afraid…, I see it a bit differently, let me have a think.", focus: "Objetivo: rechazar y discrepar a la británica", ojo: "Ojo: un «no» seco suena muy duro en Reino Unido; suaviza, da una razón y ofrece otra opción." });
       steps.push({ title: "Cuando llegue: when I get", href: "/lesson/ena3", note: "I want you to come, when I get home, if I'd known: las trampas de siempre.", focus: "Objetivo: quitarte los fallos que delatan al hispanohablante", ojo: "Ojo: después de «when» y de «if», nada de «will» ni «would»." });
       steps.push({ title: "Defender tu opinión", href: "/lesson/ena4", note: "The thing is…, having said that, even so, all in all.", focus: "Objetivo: sostener un argumento de principio a fin", ojo: "Ojo: «I take your point» antes de discrepar suena firme y educado.", stage: "Etapa 3 · Convence y lee a la gente" });
+      steps.push({ title: "Concede y gira", href: "/pivot", note: "Un argumento fuerte en contra: dale la razón en lo mejor y gira hacia lo tuyo, sin «but».", focus: "Objetivo: discrepar sin perder a la otra persona", ojo: "Ojo: «I take your point, however…» suena firme; «yes, but…» suena a que no has escuchado." });
       steps.push({ title: "Lee entre líneas", href: "/lesson/enh46", note: "We'll see, it's up to you, it's not a big deal: lo que dicen y lo que quieren decir.", focus: "Objetivo: pillar los «no» educados y los avisos, y responder al sentimiento", ojo: "Ojo: «we'll see» casi nunca es un sí; no insistas y propón otro día." });
       steps.push({ title: "Escena de final de nivel: salir a cenar", href: "/roleplay/dinner-en", note: "Pide, resuelve dos imprevistos y paga, en voz alta, cuando el plan cambia.", focus: "Objetivo: adaptarte cuando el plan cambia a mitad de la charla", ojo: "Ojo: un imprevisto no es un error. Pregunta, adáptate y sigue." });
       steps.push({ title: "Jefes finales de pronunciación (opcional)", href: "/practice", note: "Un hábito cada vez: th, la t de Londres, la h, la s.", stage: "Calentamiento (opcional)" });
@@ -147,10 +149,12 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       steps.push({ title: "60-second hot seat", href: "/hotseat?c=es", note: "A random topic, 10 seconds to think, a minute without stopping. Then: speed, joining phrases and fillers.", focus: "Focus: not freezing when the conversation moves fast", ojo: "Watch out: «um» and «like» give you away; swap them for «bueno», «a ver» or «pues».", stage: "Stage 1 · Think on your feet" });
       steps.push({ title: "Fast speech", href: "/spanish/esrs", note: "Catch linked words and fillers at natural speed.", focus: "Focus: catching real speed, not textbook speed", ojo: "Watch out: don't wait for every word; catch the key ones and ask ¿perdona? if you need to." });
       steps.push({ title: "The gauntlet: four curveballs, one coffee", href: "/roleplay/gauntlet-es", note: "A price change, a missing detail, a personal question and a time crunch, back to back.", focus: "Focus: recovering fast, not perfectly", ojo: "Watch out: don't replay the last curveball in your head; answer the new one." });
-      steps.push({ title: "Same thing, three ways", href: "/spanish/esa1", note: "A friend, a client, an email: perdona que llego tarde, le pido disculpas por el retraso.", focus: "Focus: the right voice for each person", ojo: "Watch out: tú with a client sounds too familiar; usted with a friend sounds cold.", stage: "Stage 2 · Sound natural" });
+      steps.push({ title: "Pass it on", href: "/briefing?c=es", note: "A fast voice note, heard once: relay what matters to someone who wasn't there, in their tone.", focus: "Focus: mediating, not word-for-word translating", ojo: "Watch out: lead with what they need (the date, the change), not with the start of the note.", stage: "Stage 2 · Sound natural" });
+      steps.push({ title: "Same thing, three ways", href: "/spanish/esa1", note: "A friend, a client, an email: perdona que llego tarde, le pido disculpas por el retraso.", focus: "Focus: the right voice for each person", ojo: "Watch out: tú with a client sounds too familiar; usted with a friend sounds cold." });
       steps.push({ title: "Saying no without saying no", href: "/spanish/esa2", note: "Me temo que…, yo lo veo de otra manera, déjame que lo piense.", focus: "Focus: turning down and disagreeing warmly, and still clearly", ojo: "Watch out: a flat «no» sounds cold; a softener, a reason, another option." });
       steps.push({ title: "Real or wished-for", href: "/spanish/esa3", note: "Busco un piso que tenga…, cuando llegue…, aunque llueva…", focus: "Focus: the instinct for «que tenga» vs «que tiene»", ojo: "Watch out: «cuando llegue a casa», never «cuando llegaré»." });
       steps.push({ title: "Arguing your point", href: "/spanish/esa4", note: "Lo que pasa es que…, dicho esto, por mucho que, aun así, en resumen.", focus: "Focus: holding a whole argument, start to finish", ojo: "Watch out: «por mucho que te guste», with the wished-for form after it.", stage: "Stage 3 · Persuade and read people" });
+      steps.push({ title: "Concede and turn", href: "/pivot?c=es", note: "A strong objection: grant the best of it, then turn to your side, without «pero».", focus: "Focus: disagreeing without losing the other person", ojo: "Watch out: «reconozco que…, sin embargo…» sounds firm; «sí, pero…» sounds like you didn't listen." });
       steps.push({ title: "Reading the room", href: "/spanish/esh40", note: "Ya veremos, tú sabrás, tampoco es para tanto: what they say vs what they mean.", focus: "Focus: catching brush-offs and warnings, and answering the feeling", ojo: "Watch out: «ya veremos» is rarely a yes; don't push, offer another day." });
       steps.push({ title: "End-of-level scene: going out for dinner", href: "/roleplay/dinner-es", note: "Order, cope with two curveballs and pay, out loud, when the plan shifts.", focus: "Focus: adapting when the plan changes mid-conversation", ojo: "Watch out: a curveball isn't a mistake. Ask, adapt, and keep going." });
       steps.push({ title: "Small talk and everyday mix-ups (optional)", href: "/spanish/es03", note: "False friends inside real sentences: embarazada, actualmente, excitado.", stage: "Warm-up (optional)" });
@@ -158,12 +162,24 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
       steps.push({ title: "Sounds refresher (optional)", href: "/sounds/es/3", note: "The rolled r, j, ll, ñ, qu and gu." });
     }
   }
+  // C1–C2 steps carry the skill they train (18 Dec): a ladder of operations, not topics.
+  if (p.level === "advanced") for (const s of steps) s.skill = skillOf(s.href, ui0(p));
   // B1–B2 steps say how long they take and what's in them (17 Dec: learners pick by the time they have).
   const ui = p.learn === "en" ? "es" : "en";
   for (const s of steps) if (s.focus) s.meta = stepMeta(s.href, ui);
   // Two kinds of Watch out (18 Dec): tone (how it lands) or how it's built (the words themselves).
   for (const s of steps) if (s.ojo) s.ojoKind = OJO_BUILT.has(s.href) ? "built" : "tone";
   return steps;
+}
+
+const ui0 = (p: Pick<Profile, "learn">): "en" | "es" => (p.learn === "en" ? "es" : "en");
+/** The C1–C2 skill a step trains. */
+export function skillOf(href: string, ui: "en" | "es"): string | undefined {
+  const h = href.split("?")[0]!;
+  const k = /hotseat|esrs|lab-mle|gauntlet/.test(h) ? "load" : /briefing/.test(h) ? "mediate" : /esa1|ena1|esa2|ena2|esa3|ena3/.test(h) ? "register" : /pivot|esa4|ena4/.test(h) ? "reframe" : /esh40|enh46/.test(h) ? "subtext" : /dinner/.test(h) ? "adapt" : undefined;
+  if (!k) return undefined;
+  const L = { en: { load: "⚡ Under pressure", mediate: "📨 Mediate", register: "🎭 Register", reframe: "↪️ Reframe", subtext: "👀 Subtext", adapt: "🧭 Adapt" }, es: { load: "⚡ Bajo presión", mediate: "📨 Mediar", register: "🎭 Registro", reframe: "↪️ Reencuadrar", subtext: "👀 Leer entre líneas", adapt: "🧭 Adaptarse" } } as const;
+  return L[ui][k];
 }
 
 /** "~6 min · 12 spoken turns · curveball scene" for a lesson, hack or scene link. */

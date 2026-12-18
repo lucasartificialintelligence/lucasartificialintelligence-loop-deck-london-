@@ -32,6 +32,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/leer` },
     { url: `${base}/direcciones` },
     { url: `${base}/hotseat` },
+    { url: `${base}/briefing` },
+    { url: `${base}/pivot` },
     ...READINGS.map((r) => ({ url: `${base}/leer/${r.id}` })),
     { url: `${base}/como-puntuamos` },
     { url: `${base}/privacidad` },
