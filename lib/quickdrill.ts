@@ -6,7 +6,7 @@ import { EN_TIPS } from "@/content/english-tips";
 import { ES_TIPS } from "@/content/spanish-tips";
 
 export type QuickItem = { cue: string; answers: string[]; from: string };
-export const QUICK_HACKS = { es: ["esh34", "esh35", "esh36", "esh37", "esh26", "esh19", "esh38", "esh39", "esh40", "esh41"], en: ["enh40", "enh41", "enh42", "enh43", "enh30", "enh20", "enh44", "enh45", "enh46", "enh47"] } as const;
+export const QUICK_HACKS = { es: ["esh34", "esh35", "esh36", "esh37", "esh26", "esh19", "esh38", "esh39", "esh40", "esh41", "esh42", "esh43", "esh44", "esh45"], en: ["enh40", "enh41", "enh42", "enh43", "enh30", "enh20", "enh44", "enh45", "enh46", "enh47", "enh48", "enh49", "enh50", "enh51"] } as const;
 
 export function quickPool(course: "en" | "es"): QuickItem[] {
   const out: QuickItem[] = [];

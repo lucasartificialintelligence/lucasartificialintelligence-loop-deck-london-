@@ -202,7 +202,7 @@ describe("end-of-level roleplay: going out for dinner (17 Dec)", () => {
   it("has a scene for each course, judges forgivingly, and lets 'sorry? / más despacio' replay without a score", async () => {
     const { ROLEPLAYS } = await import("../content/roleplays");
     const { judge, asksAgain, OK } = await import("../lib/roleplay");
-    expect(ROLEPLAYS.map((r) => r.id)).toEqual(["dinner-en", "dinner-es"]);
+    expect(ROLEPLAYS.map((r) => r.id)).toEqual(["dinner-en", "dinner-es", "gauntlet-en", "gauntlet-es"]);
     for (const r of ROLEPLAYS) {
       expect(r.turns.length).toBeGreaterThanOrEqual(6);
       expect(r.turns.some((t) => t.curve)).toBe(true);

@@ -1124,6 +1124,8 @@ export const ENH46 = T(46, "Read the room: we'll see, it's up to you, it's not a
     { say: "It's up to you", means: "Tú sabrás", then: "a veces avisa: yo me lo pensaría" },
     { say: "It's not a big deal", means: "Tampoco es para tanto", then: "para calmar, o para quitarle importancia" },
     { say: "I'm not so sure…", means: "No sé yo…", then: "duda educada" },
+    { say: "If you say so…", means: "Si tú lo dices…", then: "muchas veces significa: no me lo creo" },
+    { say: "I'll bear that in mind", means: "Lo tendré en cuenta", then: "a veces significa: no lo voy a hacer" },
   ], rules: [
     "En Inglaterra, «that's interesting…» o «I'll think about it» a veces es un no educado.",
     "«It's up to you» puede ser neutro o un aviso: pregunta what would you do?",
@@ -1180,8 +1182,131 @@ export const ENH47 = T(47, "Real-life problems: I'm calling about…, who should
     g("s07", "Problema, lo que necesitas y el siguiente paso, y por escrito. " + CLOSE),
   ]);
 
-/** In the blueprint's order (1–47). */
-export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37, ENH38, ENH39, ENH40, ENH41, ENH42, ENH43, ENH44, ENH45, ENH46, ENH47];
+export const ENH48 = T(48, "On the phone: I'm calling to…, could you say that again?", "Al teléfono: I'm calling to…, could you say that again?, who's calling?", "Haz una llamada de verdad: di para qué llamas, pide que te lo repitan, di tu nombre y confirma el dato clave antes de colgar.", 6,
+  { title: "Llama, pregunta, confirma", lead: "Sin cara ni gestos: las palabras lo hacen todo.", rows: [
+    { say: "Hi, I'm calling to…", means: "Hola, le llamo para…", then: "I'm calling to book an appointment" },
+    { say: "Sorry, could you say that again?", means: "¿Me lo puede repetir?", then: "+ a bit slower, please" },
+    { say: "Who's calling?", means: "¿De parte de quién?", then: "respondes: It's + tu nombre" },
+    { say: "You're breaking up", means: "Se corta", then: "I'll call you back (te llamo ahora)" },
+  ], rules: [
+    "Di para qué llamas en la primera frase: I'm calling to + lo que quieres.",
+    "Al teléfono se dice It's Ana o Ana speaking, nunca «I am Ana».",
+    "Antes de colgar, repite el dato clave: So that's Tuesday at ten.",
+  ] },
+  [
+    g("s01", "Llamar por teléfono cuesta más que hablar cara a cara: sin gestos, sin labios que leer. Unas frases fijas te sacan del apuro."),
+    local("s02", "Hi, I'm calling to book an appointment. Sorry, could you say that again? So that's Tuesday at ten."),
+    g("s03", "Empezar la llamada."),
+    P("p01", "Hola, le llamo para pedir cita.", ["Hi I'm calling to book an appointment", "Hello I'm calling to make an appointment", "Hi I'm calling to make an appointment"], ["weak-form"], 4),
+    P("p02", "Te preguntan Who's calling?. Di: soy Sam.", ["It's Sam", "It's Sam here", "Sam speaking"], ["weak-form"], 3, slip("I am Sam.", "Al teléfono: It's Sam.")),
+    g("s04", "Cuando va muy rápido o se oye mal."),
+    P("p03", "Perdone, ¿me lo puede repetir?", ["Sorry could you say that again", "Sorry could you repeat that"], ["weak-form"], 3),
+    P("p04", "Un poco más despacio, por favor.", ["A bit slower please", "A little more slowly please"], ["weak-form"], 3),
+    P("p05", "Perdone, no le oigo bien.", ["Sorry I can't hear you very well", "Sorry I can't hear you"], ["glottal-t"], 4),
+    P("p06", "Se corta. Te llamo ahora.", ["You're breaking up I'll call you back", "You're breaking up I'll ring you back"], ["weak-form"], 4),
+    g("s05", "Confirma el dato antes de colgar."),
+    P("p07", "Entonces, el martes a las diez.", ["So that's Tuesday at ten", "So Tuesday at ten"], ["th"], 3),
+    g("s06", "Imprevisto: te dejan en espera y contesta otra persona. Sorry, what was it you needed?"),
+    P("p08", "Sí, claro: le llamo para cambiar la cita.", ["Yes of course I'm calling to change my appointment", "Sure I'm calling to change my appointment"], ["weak-form"], 4),
+    g("s07", "Dos tonos: un amigo y una oficina."),
+    P("p09", "A un amigo: ¿te llamo en cinco minutos?", ["Can I call you back in five minutes", "I'll ring you back in five"], ["weak-form"], 3),
+    P("p10", "A una oficina: ¿me puede pasar con recepción?", ["Could you put me through to reception", "Can you put me through to reception"], ["th"], 4),
+    g("s08", "Llama, pregunta, confirma. " + CLOSE),
+  ]);
+
+export const ENH49 = T(49, "Keep the chat going: what about you?, sorry to jump in", "Que no muera la charla: what about you?, sorry to jump in, I'd better get going", "Mantén viva una conversación, entra en un grupo sin cortar a nadie, cambia de tema y despídete con cariño.", 6,
+  { title: "Entrar, moverse y salir", lead: "Responder bien no basta: la charla tiene que seguir.", rows: [
+    { say: "What about you? · How come?", means: "¿Y tú? · ¿Y eso?", then: "una pregunta de vuelta la mantiene viva" },
+    { say: "Sorry to jump in, but…", means: "Perdón que me meta, pero…", then: "para entrar en un grupo animado" },
+    { say: "Speaking of which… · anyway, changing the subject…", means: "A propósito… · cambiando de tema…", then: "para salir de un tema muerto o incómodo" },
+    { say: "I'd better get going", means: "Bueno, os dejo", then: "I'd better get going, I've got an early start" },
+  ], rules: [
+    "Después de responder, devuelve la pregunta: what about you? o how come?",
+    "En un grupo no esperes un silencio total: nunca llega. Sorry to jump in, but… y tu idea.",
+    "Despídete con un motivo: I'd better get going + por qué. Irte sin más suena brusco.",
+  ] },
+  [
+    g("s01", "En B1 y B2 ya sabes responder. El siguiente paso es que la charla siga, entrar en un grupo y salir con naturalidad."),
+    local("s02", "I've just got back from Lisbon. What about you? Sorry to jump in, but I've been there too. Right, I'd better get going."),
+    g("s03", "Devuelve la pregunta."),
+    P("p01", "Acabo de volver de Lisboa. ¿Y tú?", ["I've just got back from Lisbon what about you", "I've just come back from Lisbon how about you"], ["weak-form"], 5, slip("I just have come back from Lisbon.", "I've just got back from Lisbon.")),
+    P("p02", "¿Y eso?", ["How come"], ["weak-form"], 2, slip("And that?", "En inglés: How come?")),
+    g("s04", "Entrar en un grupo y cambiar de tema."),
+    P("p03", "Perdón que me meta, pero yo también he estado.", ["Sorry to jump in but I've been there too", "Sorry to butt in but I've been there too"], ["weak-form"], 5),
+    P("p04", "A propósito, ¿habéis visto la peli nueva?", ["Speaking of which have you seen the new film", "Speaking of films have you seen the new one"], ["th"], 5),
+    P("p05", "Cambiando de tema, ¿qué hacéis este finde?", ["Anyway changing the subject what are you up to this weekend", "Changing the subject what are you doing this weekend"], ["weak-form"], 5),
+    g("s05", "Salir con cariño."),
+    P("p06", "Bueno, os dejo, que mañana madrugo.", ["Right I'd better get going I've got an early start", "I'd better get going I'm up early tomorrow"], ["glottal-t"], 5),
+    g("s06", "Imprevisto: te meten en un debate. Beach or mountains, what do you reckon?"),
+    P("p07", "Pues depende. ¿Y tú?", ["Well it depends what about you", "It depends really how about you"], ["weak-form"], 3),
+    g("s07", "Dos tonos: un amigo y tu jefe."),
+    P("p08", "A un amigo: bueno, te dejo.", ["Right I'll let you go", "Anyway I'll let you go"], ["weak-form"], 2),
+    P("p09", "A tu jefe: perdone que le interrumpa.", ["Sorry to interrupt", "Excuse me sorry to interrupt"], ["weak-form"], 3),
+    g("s08", "Entrar, moverse y salir. " + CLOSE),
+  ]);
+
+export const ENH50 = T(50, "Make your case: what I'd like is…, the fair thing would be…", "Defiende tu caso: what I'd like is…, the fair thing would be…, I understand, but…", "Ve más allá de explicar el problema: pide un resultado claro, ofrece un punto medio y mantente firme ante una oferta floja.", 6,
+  { title: "Pide el resultado", lead: "No toda la historia: lo que quieres que pase ahora.", rows: [
+    { say: "What I'd like is…", means: "Lo que quiero es…", then: "What I'd like is a refund" },
+    { say: "The fair thing would be to…", means: "Lo justo sería…", then: "…to give me my money back" },
+    { say: "If not, at the very least…", means: "Si no, al menos…", then: "at the very least a discount" },
+    { say: "I understand, but…", means: "Entiendo, pero…", then: "firme y con calma" },
+  ], rules: [
+    "Di lo que quieres en la primera frase. La historia, después, si te la piden.",
+    "Reembolso es refund. Return es devolver el producto, no el dinero.",
+    "Ante un no, no subas la voz: I understand, but… y repite lo que quieres.",
+  ] },
+  [
+    g("s01", "Quejarte dice que algo va mal. Defender tu caso dice qué tiene que pasar ahora: un reembolso, un cambio, otra fecha."),
+    local("s02", "What I'd like is a refund. The fair thing would be to give me my money back. If not, at the very least a discount."),
+    g("s03", "Di el resultado."),
+    P("p01", "Lo que quiero es un reembolso.", ["What I'd like is a refund", "I'd like a refund please"], ["weak-form"], 4, slip("I want a return.", "El dinero: a refund.")),
+    P("p02", "Lo justo sería devolverme el dinero.", ["The fair thing would be to give me my money back", "It would be fair to give me my money back"], ["th"], 5),
+    P("p03", "¿Podrían cambiármela por otra?", ["Could you swap it for another one", "Could I exchange it for another one"], ["weak-form"], 4),
+    g("s04", "El punto medio."),
+    P("p04", "Si no es posible, al menos un descuento.", ["If that's not possible at least a discount", "If not at the very least a discount"], ["glottal-t"], 4),
+    P("p05", "¿Me podrías dar hasta el viernes?", ["Could you give me until Friday", "Could I have until Friday"], ["weak-form"], 3),
+    g("s05", "Mantenerte firme."),
+    P("p06", "Entiendo, pero la chaqueta llegó rota.", ["I understand but the jacket arrived torn", "I understand but the jacket was torn when it arrived"], ["weak-form"], 4),
+    g("s06", "Imprevisto: una oferta floja. I can offer you a ten-pound voucher."),
+    P("p07", "Se lo agradezco, pero prefiero el reembolso.", ["I appreciate that but I'd rather have the refund", "Thanks but I'd prefer the refund"], ["weak-form"], 4),
+    g("s07", "Dos tonos: un amigo y una tienda."),
+    P("p08", "A un amigo: venga, ¿al menos a medias?", ["Come on at least half each", "Go on how about we split it"], ["weak-form"], 3),
+    P("p09", "En una tienda: ¿podría hablar con el encargado?", ["Could I speak to the manager", "Could I speak to a manager please"], ["weak-form"], 3),
+    g("s08", "Pide el resultado, ofrece un punto medio y mantente firme. " + CLOSE),
+  ]);
+
+export const ENH51 = T(51, "Tell it with a hook: you'll never guess…, turns out…, so anyway…", "Cuéntalo con gancho: you'll never guess…, turns out…, so anyway…, in the end…", "Convierte un día caótico en una historia que la gente quiera oír: primero el gancho, luego el giro, lo mejor y un final limpio.", 6,
+  { title: "Gancho, giro y final", lead: "Contar historias, el siguiente paso: que no desconecten.", rows: [
+    { say: "You'll never guess what happened…", means: "No te vas a creer lo que pasó…", then: "el gancho: una frase y al grano" },
+    { say: "Turns out…", means: "Resulta que…", then: "el giro" },
+    { say: "The worst bit was… · the best bit was…", means: "Lo peor fue… · lo mejor fue…", then: "elige el mejor momento" },
+    { say: "So anyway… · in the end…", means: "Total, que… · al final…", then: "remata el final" },
+  ], rules: [
+    "Empieza por el gancho, no por el contexto. Veinte segundos de introducción y ya no te escuchan.",
+    "Dos o tres detalles bastan. Luego: so anyway… y al final.",
+    "Para darle vida, muchos ingleses la cuentan como si pasara ahora: so I'm on the train, and…",
+  ] },
+  [
+    g("s01", "Ya sabes contar lo que pasó. Ahora haz que la gente quiera oírlo: gancho, giro y final."),
+    local("s02", "You'll never guess what happened yesterday. Turns out the train was cancelled. So anyway, I got a taxi. And in the end, I got the job!"),
+    g("s03", "El gancho y el giro."),
+    P("p01", "No te vas a creer lo que me pasó ayer.", ["You'll never guess what happened to me yesterday", "You won't believe what happened yesterday"], ["weak-form"], 5),
+    P("p02", "Resulta que cancelaron el tren.", ["Turns out the train was cancelled", "It turns out the train was cancelled"], ["glottal-t"], 4),
+    P("p03", "Lo peor es que tenía una entrevista.", ["The worst bit was I had an interview", "The worst part is I had an interview"], ["th"], 4),
+    g("s04", "Rematar."),
+    P("p04", "Total, que cogí un taxi.", ["So anyway I got a taxi", "So I ended up getting a taxi"], ["weak-form"], 3, slip("So anyway I took a taxi.", "También vale, pero en Londres se dice más: I got a taxi.")),
+    P("p05", "¡Y al final me dieron el trabajo!", ["And in the end I got the job", "And in the end they gave me the job"], ["th"], 4, slip("And at the end I got the job.", "Al final de una historia: in the end.")),
+    g("s05", "Imprevisto: te cortan. Wait, wait, how much was the taxi?"),
+    P("p06", "Sesenta libras, pero lo bueno es que me dieron el trabajo.", ["Sixty quid but the good thing is I got the job", "Sixty pounds but the best bit is I got the job"], ["th"], 5),
+    g("s06", "Dos tonos: amigos y el trabajo."),
+    P("p07", "A tus amigos: ¡espera, que hay más!", ["Wait there's more", "Hang on it gets better"], ["weak-form"], 3),
+    P("p08", "En el trabajo: para no alargarme, salió bien.", ["To cut a long story short it went well", "Long story short it went well"], ["glottal-t"], 4),
+    g("s07", "Gancho, giro y final. " + CLOSE),
+  ]);
+
+/** In the blueprint's order (1–51). */
+export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37, ENH38, ENH39, ENH40, ENH41, ENH42, ENH43, ENH44, ENH45, ENH46, ENH47, ENH48, ENH49, ENH50, ENH51];
 
 /** The 30, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall of cards). */
 export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: number[] }[] = [
@@ -1189,7 +1314,7 @@ export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color:
   { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29, 31, 32] },
   { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22, 35, 38] },
   { title: "Sonidos y pronunciación", tag: "Pronunciación", icon: "👄", color: "#f472b6", ids: [2, 24, 28] },
-  { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30, 37, 39, 40, 41, 42, 43, 44, 45, 46, 47] },
+  { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30, 37, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51] },
 ];
 
 /** B1–B2 pocket cheat sheets (17 Dec): the steps of the intermediate path. */
@@ -1203,6 +1328,10 @@ const RECAPS: Record<string, import("@/lib/types").Recap> = {
   enh45: { formula: "It's a kind of… · it's for + -ing · it's the place where…", natural: "Inglés rápido: what's it called suena «wossit called».", ojo: "It's for + -ing: «it's for opening», nunca «it's for open»." },
   enh46: { formula: "We'll see = probablemente no · it's up to you = yo me lo pensaría", natural: "En Londres, «that's interesting…» con pausa a veces significa «qué mala idea».", ojo: "No tomes «we'll see» como un sí: no insistas y propón otro día." },
   enh47: { formula: "I'm calling about… · I need someone to come out today · who should I speak to?", natural: "Inglés rápido: who should I speak to suena «hoo shdai speak tu».", ojo: "«That's not my department» no es un callejón sin salida: pregunta quién, con calma, y pídelo por escrito." },
+  enh48: { formula: "I'm calling to… · sorry, could you say that again? · so that's + el dato clave", natural: "Inglés rápido: who's calling? suena «hoozcolin».", ojo: "Al teléfono: «It's Ana» o «Ana speaking», nunca «I am Ana»." },
+  enh49: { formula: "What about you? · sorry to jump in · changing the subject · I'd better get going", natural: "Inglés rápido: I'd better get going suena «aibetta getgoin».", ojo: "No esperes un silencio total para entrar, y no te vayas sin más: I'd better get going + motivo." },
+  enh50: { formula: "What I'd like is… · the fair thing would be… · at the very least…", natural: "Inglés rápido: what I'd like is suena «wotaid laikiz».", ojo: "Reembolso es refund; return es devolver el producto, no el dinero." },
+  enh51: { formula: "You'll never guess… · turns out… · so anyway… · in the end…", natural: "Inglés rápido: you'll never guess suena «yulnevva gess».", ojo: "Al final de una historia: «in the end», no «at the end»." },
   enh20: { formula: "I (don't) agree + for me / I think / in my opinion.", natural: "Suaviza: it depends, kind of, I'd say…", ojo: "I agree, nunca «I am agree»." },
 };
 for (const l of EN_TIPS) if (RECAPS[l.id]) l.recap = RECAPS[l.id];

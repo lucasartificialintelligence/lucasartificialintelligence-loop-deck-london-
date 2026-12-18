@@ -5,39 +5,49 @@
  * language you read: Spanish if you're learning English, English if you're learning Spanish. ?learn=en or ?learn=es
  * skips the first question (the buttons on lucasdeck.com).
  */
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { GOALS, LEVELS, PROFILE_KEY, pathFor, type Goal, type Level, type Profile } from "@/lib/profile";
 import { DIRECTION_KEY } from "@/lib/spanish";
 import type { AlphaLang } from "@/lib/alphabet";
 import FoundationPath from "@/components/FoundationPath";
 
 /** Intermediate learners can jump straight into a scene (17 Dec: "start where you fit"). */
-const JUMP: Record<"en" | "es", { href: string; label: string; step?: number }[]> = {
+const JUMP: Record<"en" | "es", { href: string; label: string; /** The path step this situation belongs to: its number is worked out from the path. */ at?: string }[]> = {
   es: [
-    { href: "/roleplay/scene-esh35", label: "🍽️ The wrong dish", step: 3 },
-    { href: "/roleplay/scene-esh34", label: "🎉 Tough questions at a party", step: 1 },
-    { href: "/roleplay/scene-esh33", label: "☕ A waiter who talks too fast", step: 9 },
-    { href: "/roleplay/scene-esh37", label: "📅 Plans change at the last minute", step: 2 },
-    { href: "/roleplay/scene-esh36", label: "🧭 What do you mean?", step: 4 },
-    { href: "/roleplay/dinner-es", label: "🍽️ Dinner, with curveballs", step: 11 },
-    { href: "/roleplay/scene-esh38", label: "🙏 A favour you can't do", step: 5 },
-    { href: "/roleplay/scene-esh39", label: "🧩 Can't remember the word", step: 6 },
-    { href: "/roleplay/scene-esh40", label: "🤨 Someone being vague", step: 8 },
-    { href: "/roleplay/scene-esh41", label: "🔧 The boiler's broken", step: 10 },
-    { href: "/sesenta?c=es", label: "⚡ 60 seconds, no prep" },
+    { href: "/roleplay/scene-esh35", label: "🍽️ The wrong dish", at: "/spanish/esh35" },
+    { href: "/roleplay/scene-esh34", label: "🎉 Tough questions at a party", at: "/spanish/esh34" },
+    { href: "/roleplay/scene-esh33", label: "☕ A waiter who talks too fast", at: "/spanish/esrs" },
+    { href: "/roleplay/scene-esh37", label: "📅 Plans change at the last minute", at: "/spanish/esh26" },
+    { href: "/roleplay/scene-esh36", label: "🧭 What do you mean?", at: "/spanish/esh19" },
+    { href: "/roleplay/dinner-es", label: "🍽️ Dinner, with curveballs", at: "/roleplay/dinner-es" },
+    { href: "/roleplay/scene-esh38", label: "🙏 A favour you can't do", at: "/spanish/esh38" },
+    { href: "/roleplay/scene-esh39", label: "🧩 Can't remember the word", at: "/spanish/esh39" },
+    { href: "/roleplay/scene-esh40", label: "🤨 Someone being vague", at: "/spanish/esh40" },
+    { href: "/roleplay/scene-esh41", label: "🔧 The boiler's broken", at: "/spanish/esh41" },
+    { href: "/roleplay/scene-esh42", label: "📞 Ringing the doctor", at: "/spanish/esh42" },
+    { href: "/roleplay/scene-esh43", label: "💬 Pulled into a side debate", at: "/spanish/esh43" },
+    { href: "/roleplay/scene-esh44", label: "⚖️ Asking for a refund", at: "/spanish/esh44" },
+    { href: "/roleplay/scene-esh45", label: "🎤 A story that lands", at: "/spanish/esh45" },
+    { href: "/roleplay/gauntlet-es", label: "⚡ Four curveballs, one coffee", at: "/roleplay/gauntlet-es" },
+    { href: "/sesenta?c=es", label: "⏱️ 60 seconds, no prep" },
   ],
   en: [
-    { href: "/roleplay/scene-enh41", label: "🍽️ El plato equivocado", step: 3 },
-    { href: "/roleplay/scene-enh40", label: "🎉 Preguntas difíciles en una fiesta", step: 1 },
-    { href: "/roleplay/scene-enh39", label: "☕ Un camarero que habla rapidísimo", step: 9 },
-    { href: "/roleplay/scene-enh43", label: "📅 Cambio de planes a última hora", step: 2 },
-    { href: "/roleplay/scene-enh42", label: "🧭 ¿Qué quieres decir?", step: 4 },
-    { href: "/roleplay/dinner-en", label: "🍽️ Una cena con imprevistos", step: 11 },
-    { href: "/roleplay/scene-enh44", label: "🙏 Un favor que no puedes hacer", step: 5 },
-    { href: "/roleplay/scene-enh45", label: "🧩 No me sale la palabra", step: 6 },
-    { href: "/roleplay/scene-enh46", label: "🤨 Alguien que no dice lo que piensa", step: 8 },
-    { href: "/roleplay/scene-enh47", label: "🔧 Se ha roto la caldera", step: 10 },
-    { href: "/sesenta", label: "⚡ 60 segundos, sin preparar" },
+    { href: "/roleplay/scene-enh41", label: "🍽️ El plato equivocado", at: "/lesson/enh41" },
+    { href: "/roleplay/scene-enh40", label: "🎉 Preguntas difíciles en una fiesta", at: "/lesson/enh40" },
+    { href: "/roleplay/scene-enh39", label: "☕ Un camarero que habla rapidísimo", at: "/lesson/lab-mle" },
+    { href: "/roleplay/scene-enh43", label: "📅 Cambio de planes a última hora", at: "/lesson/enh30" },
+    { href: "/roleplay/scene-enh42", label: "🧭 ¿Qué quieres decir?", at: "/lesson/enh20" },
+    { href: "/roleplay/dinner-en", label: "🍽️ Una cena con imprevistos", at: "/roleplay/dinner-en" },
+    { href: "/roleplay/scene-enh44", label: "🙏 Un favor que no puedes hacer", at: "/lesson/enh44" },
+    { href: "/roleplay/scene-enh45", label: "🧩 No me sale la palabra", at: "/lesson/enh45" },
+    { href: "/roleplay/scene-enh46", label: "🤨 Alguien que no dice lo que piensa", at: "/lesson/enh46" },
+    { href: "/roleplay/scene-enh47", label: "🔧 Se ha roto la caldera", at: "/lesson/enh47" },
+    { href: "/roleplay/scene-enh48", label: "📞 Llamar al médico", at: "/lesson/enh48" },
+    { href: "/roleplay/scene-enh49", label: "💬 Te meten en un debate", at: "/lesson/enh49" },
+    { href: "/roleplay/scene-enh50", label: "⚖️ Pedir un reembolso", at: "/lesson/enh50" },
+    { href: "/roleplay/scene-enh51", label: "🎤 Una historia con gancho", at: "/lesson/enh51" },
+    { href: "/roleplay/gauntlet-en", label: "⚡ Cuatro imprevistos, un café", at: "/roleplay/gauntlet-en" },
+    { href: "/sesenta", label: "⏱️ 60 segundos, sin preparar" },
   ],
 };
 
@@ -142,6 +152,11 @@ export default function Start() {
   // Light progress (17 Dec): ✓ for steps you've practised on this device, "Next up" on the first one you haven't. No locks.
   const done = doneSteps(steps.map((s) => s.href));
   const next = steps.findIndex((s) => !done.has(s.href));
+  // Stages (18 Dec): the long path in three named blocks, each with its own count.
+  const stageOf: number[] = [];
+  steps.forEach((s, i) => stageOf.push(s.stage ? i : i ? stageOf[i - 1]! : 0));
+  const inStage = (start: number) => steps.filter((_, i) => stageOf[i] === start);
+  const staged = steps.some((s) => s.stage);
   return (
     <section lang={es ? "es" : "en"}>
       <h1>{es ? "Tu camino" : "Your path"}</h1>
@@ -159,9 +174,24 @@ export default function Start() {
         <FoundationPath lang={learn} after={steps.slice(8)} />
       ) : (
         <>
+        {staged && (
+          <div className="pathbar" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done.size}>
+            <span style={{ width: `${Math.round((100 * done.size) / steps.length)}%` }} />
+            <small>{es ? `${done.size} de ${steps.length} pasos hechos` : `${done.size} of ${steps.length} steps done`}</small>
+          </div>
+        )}
         <ol className="links">
           {steps.map((s, i) => (
-            <li key={s.href + s.title} className={done.has(s.href) ? "step-done" : i === next ? "step-next" : undefined}>
+            <Fragment key={s.href + s.title}>
+            {s.stage && (
+              <li className="stage-head">
+                <span>{s.stage}</span>
+                <small>
+                  {inStage(i).filter((x) => done.has(x.href)).length}/{inStage(i).length}
+                </small>
+              </li>
+            )}
+            <li className={done.has(s.href) ? "step-done" : i === next ? "step-next" : undefined}>
               <a href={s.href}>
                 {(done.has(s.href) || i === next) && (
                   <span className="step-state">{done.has(s.href) ? (es ? "✓ Hecho" : "✓ Done") : es ? "Siguiente" : "Next up"}</span>
@@ -175,18 +205,22 @@ export default function Start() {
                 {s.ojo && <span className="stepojo">👀 {s.ojo}</span>}
               </a>
             </li>
+            </Fragment>
           ))}
         </ol>
         {level === "intermediate" && (
           <div className="jumpto">
             <strong>{es ? "¿Prefieres saltar a una situación?" : "Rather jump straight to a situation?"}</strong>
             <div className="jumpto-row">
-              {JUMP[learn!].map((j) => (
-                <a key={j.href} className="rp-chip jump-chip" href={j.href}>
-                  {j.label}
-                  {j.step && <small>{es ? `Paso ${j.step}` : `Step ${j.step}`}</small>}
-                </a>
-              ))}
+              {JUMP[learn!].map((j) => {
+                const n = j.at ? steps.findIndex((s) => s.href === j.at) + 1 : 0;
+                return (
+                  <a key={j.href} className="rp-chip jump-chip" href={j.href}>
+                    {j.label}
+                    {n > 0 && <small>{es ? `Paso ${n}` : `Step ${n}`}</small>}
+                  </a>
+                );
+              })}
             </div>
           </div>
         )}

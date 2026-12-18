@@ -2198,6 +2198,8 @@ export const TIP_ROOM: EsLesson = {
       { say: "Tú sabrás", means: "It's up to you", then: "often means: I'd think twice" },
       { say: "Hombre, tampoco es para tanto", means: "Come on, it's not that big a deal", then: "calming down, or brushing it off" },
       { say: "No sé yo…", means: "I'm not so sure…", then: "polite doubt" },
+      { say: "Como tú veas", means: "Whatever you think", then: "often means: I'm not keen, but fine" },
+      { say: "Bueno, sí, pero…", means: "Well, yes, but…", then: "the real answer comes after the pero" },
     ],
     rules: [
       "Ya veremos after an invitation often means no: don't push, offer another day.",
@@ -2271,14 +2273,193 @@ export const TIP_ADMIN: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN, TIP_GET, TIP_FILLERS, TIP_FIX, TIP_TRACK, TIP_PLANS, TIP_FAVOURS, TIP_RESCUE, TIP_ROOM, TIP_ADMIN];
+/** B1–B2 (18 Dec, night): on the phone, no face, no gestures. */
+export const TIP_PHONE: EsLesson = {
+  id: "esh42",
+  module: 0,
+  title: "On the phone: le llamo para…, ¿me lo puede repetir?, ¿de parte de quién?",
+  goal: "Make a real call: say why you're ringing, ask for a repeat, give your name, and check the key detail before you hang up.",
+  trains: "le llamo para, ¿me lo puede repetir?, más despacio, ¿de parte de quién?, no se oye bien, se ha cortado, entonces…",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "phone", "calls", "b1-b2"],
+  card: {
+    title: "Ring, ask, check",
+    lead: "No face, no hands: the words do all the work.",
+    rows: [
+      { say: "Hola, le llamo para…", means: "Hello, I'm calling to…", then: "le llamo para pedir cita" },
+      { say: "¿Me lo puede repetir, por favor?", means: "Could you repeat that, please?", then: "+ un poco más despacio" },
+      { say: "¿De parte de quién?", means: "Who's calling?", then: "you answer: de parte de + your name" },
+      { say: "No se oye bien · se ha cortado", means: "I can't hear well · it cut out", then: "te llamo ahora (I'll call you back)" },
+    ],
+    rules: [
+      "Say why you're calling in your first line: le llamo para + what you want.",
+      "Numbers and times come fast: ask for a repeat. It's normal, not rude.",
+      "Before hanging up, say the key detail back: entonces, el martes a las diez.",
+    ],
+  },
+  segments: [
+    g("s01", "Phone calls feel harder than face to face: no gestures, no lips to read. A few fixed lines carry you through."),
+    es("s02", "Hola, le llamo para pedir cita. ¿Me lo puede repetir, por favor? Entonces, el martes a las diez."),
+    g("s03", "Opening the call."),
+    { id: "p01", kind: "prompt", cue: "Hello, I'm calling to make an appointment.", tip: "Appointment: cita.", answers: ["Hola, le llamo para pedir cita", "Hola, llamo para pedir cita", "Buenos días, le llamo para pedir cita"], think: 4 },
+    { id: "p02", kind: "prompt", cue: "They ask ¿de parte de quién?. Say: it's Sam.", answers: ["De parte de Sam", "Soy Sam"], think: 3 },
+    g("s04", "When it goes too fast, or the line is bad."),
+    { id: "p03", kind: "prompt", cue: "Could you repeat that, please?", answers: ["¿Me lo puede repetir, por favor?", "¿Puede repetirlo, por favor?"], think: 3 },
+    { id: "p04", kind: "prompt", cue: "A bit more slowly, please.", answers: ["Un poco más despacio, por favor"], think: 3 },
+    { id: "p05", kind: "prompt", cue: "Sorry, I can't hear you very well.", answers: ["Perdone, no le oigo bien", "Perdona, no te oigo bien", "Lo siento, no se oye bien"], think: 4 },
+    { id: "p06", kind: "prompt", cue: "It cut out. I'll call you back.", answers: ["Se ha cortado. Te llamo ahora", "Se ha cortado, le llamo ahora", "Se ha cortado. Ahora te llamo"], think: 4 },
+    g("s05", "Check the detail before you hang up."),
+    { id: "p07", kind: "prompt", cue: "So, Tuesday at ten.", answers: ["Entonces, el martes a las diez", "Vale, el martes a las diez"], think: 3 },
+    g("s06", "Curveball: they put you on hold, and someone new picks up. ¿Me puede explicar otra vez qué necesita?"),
+    { id: "p08", kind: "prompt", cue: "Yes, of course: I'm calling to change my appointment.", answers: ["Sí, claro, le llamo para cambiar la cita", "Sí, claro, llamo para cambiar la cita"], think: 4 },
+    g("s07", "Two tones: a friend, then an office."),
+    { id: "p09", kind: "prompt", cue: "To a friend: shall I call you in five minutes?", answers: ["¿Te llamo en cinco minutos?"], think: 3 },
+    { id: "p10", kind: "prompt", cue: "To an office: could you put me through to reception?", tip: "Put me through: pasar con.", answers: ["¿Me puede pasar con recepción?", "¿Me pasa con recepción, por favor?"], think: 4 },
+    g("s08", "Ring, ask, check. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** B1–B2 (18 Dec, night): keep a chat going, in pairs and in groups (Gemini's group-dynamics module, merged in). */
+export const TIP_FLOW: EsLesson = {
+  id: "esh43",
+  module: 0,
+  title: "Keep the chat going: ¿y tú?, perdón que me meta, cambiando de tema, bueno, os dejo",
+  goal: "Keep a conversation alive, join a lively group without barging in, steer away from a dead topic, and leave warmly.",
+  trains: "¿y tú?, ¿y eso?, perdón que me meta, a propósito, cambiando de tema, bueno, te dejo, os dejo, que…",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "small-talk", "groups", "b1-b2"],
+  card: {
+    title: "In, around, and out",
+    lead: "Answering well isn't enough: the chat has to keep going.",
+    rows: [
+      { say: "¿Y tú? · ¿Y eso?", means: "And you? · How come?", then: "one question back keeps it alive" },
+      { say: "Perdón que me meta, pero…", means: "Sorry to jump in, but…", then: "joining a lively group" },
+      { say: "A propósito… · cambiando de tema…", means: "Speaking of which… · changing the subject…", then: "away from a dead or awkward topic" },
+      { say: "Bueno, os dejo, que…", means: "Right, I'll leave you to it, I've got to…", then: "os dejo, que mañana madrugo" },
+    ],
+    rules: [
+      "After you answer, throw a question back: ¿y tú? or ¿y eso?",
+      "In a group, don't wait for total silence: it never comes. Perdón que me meta + your point.",
+      "Leave warmly, with a reason: bueno, os dejo, que… (to one person: te dejo). Just walking off sounds rude.",
+    ],
+  },
+  segments: [
+    g("s01", "At B1 and B2 you can answer questions. The next step is keeping the chat going, joining in, and getting out smoothly."),
+    es("s02", "Acabo de volver de Lisboa. ¿Y tú? Perdón que me meta, pero yo también he estado. Bueno, os dejo, que mañana madrugo."),
+    g("s03", "Throw it back."),
+    { id: "p01", kind: "prompt", cue: "I've just come back from Lisbon. And you?", tip: "Just come back: acabo de volver.", answers: ["Acabo de volver de Lisboa. ¿Y tú?"], think: 5, watch: [{ said: "he justo vuelto", tag: "acabo-de", fix: "Just done it: acabo de volver." }] },
+    { id: "p02", kind: "prompt", cue: "How come?", answers: ["¿Y eso?"], think: 2 },
+    g("s04", "Jumping in, and changing topic."),
+    { id: "p03", kind: "prompt", cue: "Sorry to jump in, but I've been there too.", answers: ["Perdón que me meta, pero yo también he estado", "Perdona que me meta, pero yo también he estado allí"], think: 5 },
+    { id: "p04", kind: "prompt", cue: "Speaking of which, have you all seen the new film?", answers: ["A propósito, ¿habéis visto la nueva película?", "A propósito, ¿habéis visto la película nueva?"], think: 5 },
+    { id: "p05", kind: "prompt", cue: "Changing the subject, what are you all doing this weekend?", answers: ["Cambiando de tema, ¿qué hacéis este finde?", "Cambiando de tema, ¿qué hacéis este fin de semana?"], think: 5 },
+    g("s05", "Getting out, warmly."),
+    { id: "p06", kind: "prompt", cue: "Right, I'll leave you to it, I'm up early tomorrow.", tip: "Get up early: madrugar.", answers: ["Bueno, os dejo, que mañana madrugo", "Bueno, os dejo que mañana madrugo"], think: 5 },
+    g("s06", "Curveball: they pull you into a side debate. ¿Y tú qué dices, playa o montaña?"),
+    { id: "p07", kind: "prompt", cue: "Well, it depends. And you?", answers: ["Pues depende. ¿Y tú?", "Bueno, depende. ¿Y tú?"], think: 3 },
+    g("s07", "Two tones: a friend, then your boss."),
+    { id: "p08", kind: "prompt", cue: "To a friend: right, I'll let you go.", answers: ["Bueno, te dejo"], think: 2 },
+    { id: "p09", kind: "prompt", cue: "To your boss: sorry to interrupt.", tip: "Polite you: le.", answers: ["Perdone que le interrumpa", "Perdona que te interrumpa"], think: 4 },
+    g("s08", "In, around, and out. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** B1–B2 (18 Dec, night): making your case and negotiating a fix (Gemini's module 12). */
+export const TIP_CASE: EsLesson = {
+  id: "esh44",
+  module: 0,
+  title: "Make your case: lo que quiero es…, lo justo sería…, al menos…, entiendo, pero…",
+  goal: "Go past explaining what went wrong: ask for a clear outcome, offer a middle ground, and hold firm when you get a weak offer.",
+  trains: "lo que quiero es, lo justo sería, si no es posible, al menos, entiendo, pero, se lo agradezco, pero, prefiero",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "negotiating", "refunds", "b1-b2"],
+  card: {
+    title: "Ask for the outcome",
+    lead: "Not the whole backstory: what you want next.",
+    rows: [
+      { say: "Lo que quiero es…", means: "What I'd like is…", then: "lo que quiero es un reembolso" },
+      { say: "Lo justo sería…", means: "The fair thing would be…", then: "lo justo sería devolverme el dinero" },
+      { say: "Si no es posible, al menos…", means: "If that's not possible, at least…", then: "al menos un descuento" },
+      { say: "Entiendo, pero…", means: "I understand, but…", then: "hold firm, calmly" },
+    ],
+    rules: [
+      "Say what you want in your first sentence. The backstory can come later, if they ask.",
+      "Offer a middle ground before they do: si no es posible, al menos…",
+      "When they say no, don't get louder: entiendo, pero… and say again what you want.",
+    ],
+  },
+  segments: [
+    g("s01", "Pushback says something's wrong. Making your case says what should happen next: a refund, a swap, a new date."),
+    es("s02", "Lo que quiero es un reembolso. Lo justo sería devolverme el dinero. Si no es posible, al menos un descuento."),
+    g("s03", "Say the outcome."),
+    { id: "p01", kind: "prompt", cue: "What I'd like is a refund.", tip: "Refund: un reembolso.", answers: ["Lo que quiero es un reembolso", "Lo que quiero es que me devuelvan el dinero"], think: 4 },
+    { id: "p02", kind: "prompt", cue: "The fair thing would be to give me my money back.", answers: ["Lo justo sería devolverme el dinero"], think: 4 },
+    { id: "p03", kind: "prompt", cue: "Could you swap it for another one?", answers: ["¿Me la puede cambiar por otra?", "¿Podría cambiármela por otra?"], think: 4 },
+    g("s04", "The middle ground."),
+    { id: "p04", kind: "prompt", cue: "If that's not possible, at least a discount.", answers: ["Si no es posible, al menos un descuento", "Si no se puede, al menos un descuento"], think: 4 },
+    { id: "p05", kind: "prompt", cue: "Could you give me until Friday?", answers: ["¿Me podrías dar hasta el viernes?", "¿Me puedes dar hasta el viernes?"], think: 3 },
+    g("s05", "Holding firm."),
+    { id: "p06", kind: "prompt", cue: "I understand, but the jacket arrived torn.", tip: "Torn: rota.", answers: ["Entiendo, pero la chaqueta llegó rota"], think: 4 },
+    g("s06", "Curveball: a weak offer. Le podemos dar un vale de diez euros."),
+    { id: "p07", kind: "prompt", cue: "I appreciate it, but I'd prefer the refund.", answers: ["Se lo agradezco, pero prefiero el reembolso", "Gracias, pero prefiero el reembolso"], think: 4 },
+    g("s07", "Two tones: a friend, then a shop."),
+    { id: "p08", kind: "prompt", cue: "To a friend: come on, at least half each?", answers: ["Venga, ¿al menos a medias?"], think: 3 },
+    { id: "p09", kind: "prompt", cue: "In a shop: could I speak to the manager?", tip: "Manager: el encargado.", answers: ["¿Podría hablar con el encargado?", "¿Puedo hablar con el encargado?"], think: 4 },
+    g("s08", "Ask for the outcome, offer a middle ground, hold firm. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** B1–B2 (18 Dec, night): a story with a hook, a twist and an ending (Gemini's module 14). */
+export const TIP_HOOK: EsLesson = {
+  id: "esh45",
+  module: 0,
+  title: "Tell it with a hook: no te lo vas a creer, resulta que…, lo peor es que…, total, que…",
+  goal: "Turn a messy day into a story people want to hear: a hook first, a twist, the best bit, and a clean ending.",
+  trains: "no te lo vas a creer, resulta que, lo bueno es que, lo peor es que, total, que, al final, espera, que hay más",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "storytelling", "b1-b2"],
+  card: {
+    title: "Hook, twist, landing",
+    lead: "Stories and changing plans, the next step: people stay with you.",
+    rows: [
+      { say: "No te lo vas a creer…", means: "You won't believe it…", then: "the hook: one line, then straight in" },
+      { say: "Resulta que…", means: "It turns out…", then: "the twist" },
+      { say: "Lo bueno es que… · lo peor es que…", means: "The good thing is… · the worst thing is…", then: "pick out the best bit" },
+      { say: "Total, que… · al final…", means: "So anyway… · in the end…", then: "land the ending" },
+    ],
+    rules: [
+      "Start with the hook, not the background. Twenty seconds of setup and they've stopped listening.",
+      "Two or three details are enough. Then: total, que… and get to the end.",
+      "If they interrupt, answer in a few words and carry on: espera, que hay más.",
+    ],
+  },
+  segments: [
+    g("s01", "You can already say what happened. Now make people want to hear it: hook, twist, ending."),
+    es("s02", "No te vas a creer lo que me pasó ayer. Resulta que cancelaron el tren. Total, que cogí un taxi. ¡Y al final me dieron el trabajo!"),
+    g("s03", "The hook and the twist."),
+    { id: "p01", kind: "prompt", cue: "You won't believe what happened to me yesterday.", answers: ["No te vas a creer lo que me pasó ayer", "No te lo vas a creer, ayer me pasó una cosa"], think: 5 },
+    { id: "p02", kind: "prompt", cue: "It turns out they cancelled the train.", answers: ["Resulta que cancelaron el tren", "Resulta que el tren estaba cancelado"], think: 4 },
+    { id: "p03", kind: "prompt", cue: "The worst thing is I had an interview.", answers: ["Lo peor es que tenía una entrevista"], think: 4 },
+    g("s04", "Landing it."),
+    { id: "p04", kind: "prompt", cue: "So anyway, I got a taxi.", tip: "Get a taxi: coger un taxi.", answers: ["Total, que cogí un taxi"], think: 3 },
+    { id: "p05", kind: "prompt", cue: "And in the end, they gave me the job!", answers: ["¡Y al final me dieron el trabajo!", "Y al final me dieron el trabajo"], think: 4 },
+    g("s05", "Curveball: your friend cuts in. Espera, espera, ¿y el taxi cuánto te costó?"),
+    { id: "p06", kind: "prompt", cue: "Sixty euros, but the good thing is they gave me the job.", answers: ["Sesenta euros, pero lo bueno es que me dieron el trabajo"], think: 5 },
+    g("s06", "Two tones: friends, then at work."),
+    { id: "p07", kind: "prompt", cue: "To friends: wait, there's more!", answers: ["¡Espera, que hay más!", "Espera, que hay más"], think: 3 },
+    { id: "p08", kind: "prompt", cue: "At work: to cut a long story short, it went well.", answers: ["Para no alargarme, salió bien", "Resumiendo, salió bien"], think: 4 },
+    g("s07", "Hook, twist, landing. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN, TIP_GET, TIP_FILLERS, TIP_FIX, TIP_TRACK, TIP_PLANS, TIP_FAVOURS, TIP_RESCUE, TIP_ROOM, TIP_ADMIN, TIP_PHONE, TIP_FLOW, TIP_CASE, TIP_HOOK];
 
 /** The hints & tips, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall). */
 export const ES_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: string[] }[] = [
   { title: "Doing words and time", tag: "Verbs", icon: "⏱️", color: "#14b8a6", ids: ["esh1", "esh7", "esh9", "esh11", "esh14", "esh15", "esh22", "esh23", "esh24", "esh25", "esh27", "esh29", "esh32"] },
   { title: "The small words that matter", tag: "Key words", icon: "🔑", color: "#f59e0b", ids: ["esh2", "esh4", "esh6", "esh10", "esh12", "esh13", "esh17", "esh18", "esh20", "esh30"] },
   { title: "Word pairs not to confuse", tag: "Word pairs", icon: "🧩", color: "#8b7bff", ids: ["esh5", "esh21", "esh28"] },
-  { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26", "esh31", "esh33", "esh34", "esh35", "esh36", "esh37", "esh38", "esh39", "esh40", "esh41"] },
+  { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26", "esh31", "esh33", "esh34", "esh35", "esh36", "esh37", "esh38", "esh39", "esh40", "esh41", "esh42", "esh43", "esh44", "esh45"] },
 ];
 
 /** B1–B2 pocket cheat sheets (17 Dec): the steps of the intermediate path. */
@@ -2292,6 +2473,10 @@ const RECAPS: Record<string, import("@/lib/types").Recap> = {
   esh39: { formula: "Es una especie de… · sirve para… · es el sitio donde…", natural: "Fast speech: no me sale runs into «nomesale»; es una especie de, «esunaespeciede».", ojo: "Don't switch to English: describe it. When they guess wrong: no exactamente, es más bien…" },
   esh40: { formula: "Ya veremos = probably not · tú sabrás = I'd think twice", natural: "Tone does the work: a long «bueeeno» and a shrug say more than the words.", ojo: "Don't take ya veremos as a yes, or tú sabrás as approval: answer the feeling." },
   esh41: { formula: "Le llamo porque… · necesito que alguien venga hoy · ¿con quién tengo que hablar?", natural: "Fast speech: ¿con quién tengo que hablar? runs into «conkién tengo kablar».", ojo: "Eso no me toca a mí isn't a dead end: ask who it is, calmly, and get it in writing." },
+  esh42: { formula: "Le llamo para… · ¿me lo puede repetir? · entonces, + the key detail", natural: "Fast speech: ¿dígame? is how offices answer; ¿de parte de quién? runs into «departedekién».", ojo: "Numbers come fast on the phone: ask for a repeat, and say the time back before you hang up." },
+  esh43: { formula: "¿Y tú? · perdón que me meta · cambiando de tema · bueno, os dejo, que…", natural: "Fast speech: perdón que me meta runs into «perdónkememeta»; os dejo, «osdejo».", ojo: "Don't wait for total silence to join in, and don't just walk off: os dejo + a reason." },
+  esh44: { formula: "Lo que quiero es… · lo justo sería… · si no es posible, al menos…", natural: "Fast speech: lo que quiero es runs into «lokiero es».", ojo: "Say the outcome first. The backstory comes later, if they ask." },
+  esh45: { formula: "No te lo vas a creer · resulta que… · total, que… · al final…", natural: "Fast speech: no te lo vas a creer runs into «notelovasacreer».", ojo: "Hook first. Twenty seconds of background and they've stopped listening." },
   esh19: { formula: "(No) estoy de acuerdo + para mí / pienso que / en mi opinión.", natural: "Soften it: depende, or por un lado… por otro lado.", ojo: "Estoy de acuerdo, never soy de acuerdo." },
 };
 for (const l of ES_TIPS) if (RECAPS[l.id]) l.recap = RECAPS[l.id];

@@ -4,6 +4,7 @@ import { EXTENSIONS, sceneFor } from "../content/roleplays";
 import { EN_TIPS } from "../content/english-tips";
 import { ES_TIPS } from "../content/spanish-tips";
 import { judge, OK } from "../lib/roleplay";
+import { pathFor as pathForStages } from "../lib/profile";
 
 describe("an animated scene for every hack (17 Dec)", () => {
   it("every hack on both courses has exactly one scene", () => {
@@ -132,9 +133,9 @@ describe("Intermediate (B1–B2) paths (17 Dec): friction and storytelling, not 
   it("both tracks follow the 5 steps and end on the dinner scene, with no beginner basics", async () => {
     const { pathFor } = await import("../lib/profile");
     const es = pathFor({ learn: "es", level: "intermediate", goal: "conversation" }).map((s) => s.href);
-    expect(es).toEqual(["/spanish/esh34", "/spanish/esh26", "/spanish/esh35", "/spanish/esh19", "/spanish/esh38", "/spanish/esh39", "/spanish/esh25", "/spanish/esh40", "/spanish/esrs", "/spanish/esh41", "/roleplay/dinner-es"]);
+    expect(es).toEqual(["/spanish/esh34", "/spanish/esh43", "/spanish/esh26", "/spanish/esh45", "/spanish/esh19", "/spanish/esh35", "/spanish/esh38", "/spanish/esh44", "/spanish/esh39", "/spanish/esh42", "/spanish/esh41", "/spanish/esh25", "/spanish/esh40", "/spanish/esrs", "/roleplay/gauntlet-es", "/roleplay/dinner-es"]);
     const en = pathFor({ learn: "en", level: "intermediate", goal: "conversation" }).map((s) => s.href);
-    expect(en.slice(0, 11)).toEqual(["/lesson/enh40", "/lesson/enh30", "/lesson/enh41", "/lesson/enh20", "/lesson/enh44", "/lesson/enh45", "/lesson/enh27", "/lesson/enh46", "/lesson/lab-mle", "/lesson/enh47", "/roleplay/dinner-en"]);
+    expect(en.slice(0, 16)).toEqual(["/lesson/enh40", "/lesson/enh49", "/lesson/enh30", "/lesson/enh51", "/lesson/enh20", "/lesson/enh41", "/lesson/enh44", "/lesson/enh50", "/lesson/enh45", "/lesson/enh48", "/lesson/enh47", "/lesson/enh27", "/lesson/enh46", "/lesson/lab-mle", "/roleplay/gauntlet-en", "/roleplay/dinner-en"]);
     for (const h of ["/spanish/esf7", "/spanish/es01", "/spanish/es10", "/sounds/es/3", "/lesson/l01", "/sounds/en/1"]) {
       expect(es).not.toContain(h);
       expect(en).not.toContain(h);
@@ -151,7 +152,7 @@ describe("Intermediate (B1–B2) paths (17 Dec): friction and storytelling, not 
 describe("B1–B2 lesson flow (17 Dec): focus tags, jump-to, curveball, two tones, pocket cheat sheet", () => {
   it("every intermediate step has a focus line, and the path offers scenes to jump to", async () => {
     const { pathFor } = await import("../lib/profile");
-    for (const learn of ["es", "en"] as const) for (const s of pathFor({ learn, level: "intermediate", goal: "conversation" }).slice(0, 11)) expect(s.focus, s.href).toBeTruthy();
+    for (const learn of ["es", "en"] as const) for (const s of pathFor({ learn, level: "intermediate", goal: "conversation" }).slice(0, 16)) expect(s.focus, s.href).toBeTruthy();
     const start = readFileSync("app/start/page.tsx", "utf8");
     expect(start).toContain("No account needed");
     expect(start).toContain("JUMP[learn!]");
@@ -171,7 +172,7 @@ describe("B1–B2 polish (17 Dec, night)", () => {
     const { pathFor } = await import("../lib/profile");
     const es = pathFor({ learn: "es", level: "intermediate", goal: "fluent" });
     expect(es[0]!.meta).toMatch(/^~\d+ min · \d+ spoken turns/);
-    expect(es[10]!.meta).toMatch(/turns · \d+ curveballs$/);
+    expect(es[15]!.meta).toMatch(/turns · \d+ curveballs$/);
     expect(es.find((s) => s.href === "/spanish/esh19")!.note).not.toMatch(/not, then para/);
     expect(es.find((s) => s.href === "/spanish/esh35")!.note).toContain("pedí. ¿Puedes");
     const en = pathFor({ learn: "en", level: "intermediate", goal: "fluent" });
@@ -239,16 +240,16 @@ describe("B1–B2 path, final polish (17 Dec)", () => {
   it("every intermediate step has a Watch out line, Step 1 says how to use each filler, Step 6 says why it's last", async () => {
     const { pathFor } = await import("../lib/profile");
     for (const learn of ["es", "en"] as const) {
-      const steps = pathFor({ learn, level: "intermediate", goal: "fluent" }).slice(0, 11);
+      const steps = pathFor({ learn, level: "intermediate", goal: "fluent" }).slice(0, 16);
       for (const s of steps) expect(s.ojo, s.href).toBeTruthy();
     }
     const es = pathFor({ learn: "es", level: "intermediate", goal: "fluent" });
     expect(es[0]!.note).toContain("A ver to buy a beat");
-    expect(es[10]!.note).toContain("when the plan shifts");
+    expect(es[15]!.note).toContain("when the plan shifts");
     const start = readFileSync("app/start/page.tsx", "utf8");
     expect(start).toContain("doneSteps(");
     expect(start).toContain('"Next up"');
-    expect(start).toContain("step: 3 }");
+    expect(start).toContain('at: "/spanish/esh35" }');
   });
 });
 
@@ -322,6 +323,34 @@ describe("four more B1–B2 modules (18 Dec)", () => {
         expect(judge(c, x.say).score, `${id}: ${x.say}`).toBeGreaterThanOrEqual(OK);
         expect(toneOf(c, x.say)?.tone, `${id}: ${x.say}`).toBe(x.tone);
       }
+    }
+  });
+});
+
+describe("stages, phone, chat flow, making your case, hooks and the gauntlet (18 Dec, night)", () => {
+  it("both paths come in three stages with five, six and five steps", () => {
+    for (const learn of ["es", "en"] as const) {
+      const steps = pathForStages({ learn, level: "intermediate", goal: "conversation" });
+      const starts = steps.map((s, i) => (s.stage ? i : -1)).filter((i) => i >= 0);
+      expect(starts, learn).toEqual([0, 5, 11]);
+      expect(steps[15]!.href).toMatch(/dinner-/);
+      expect(steps[14]!.href).toMatch(/gauntlet-/);
+    }
+  });
+  it("the new hacks have scenes with three tones, and the gauntlet is all curveballs after the order", async () => {
+    const { judge, toneOf, OK } = await import("../lib/roleplay");
+    const { rolePlay } = await import("../content/roleplays");
+    for (const id of ["esh42", "esh43", "esh44", "esh45", "enh48", "enh49", "enh50", "enh51"]) {
+      const c = sceneFor(id)!.turns.find((t) => t.curve)!;
+      for (const x of c.tones!) {
+        expect(judge(c, x.say).score, `${id}: ${x.say}`).toBeGreaterThanOrEqual(OK);
+        expect(toneOf(c, x.say)?.tone).toBe(x.tone);
+      }
+    }
+    for (const id of ["gauntlet-es", "gauntlet-en"]) {
+      const g = rolePlay(id)!;
+      expect(g.turns.filter((t) => t.curve).length, id).toBe(4);
+      expect(g.turns[0]!.curve).toBeFalsy();
     }
   });
 });
