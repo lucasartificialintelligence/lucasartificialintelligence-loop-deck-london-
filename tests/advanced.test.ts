@@ -4,7 +4,7 @@ import { pathFor } from "../lib/profile";
 import { ES_ADVANCED, EN_ADVANCED } from "../content/advanced";
 import { esLesson } from "../content/spanish";
 import { LABS } from "../lib/lessons-list";
-import { HOT_PROMPTS, score } from "../lib/hotseat";
+import { HOT_PROMPTS, score, takeaway, opener } from "../lib/hotseat";
 import { stepLook } from "../lib/step-look";
 
 describe("the C1–C2 path (18 Dec)", () => {
@@ -57,5 +57,24 @@ describe("the C1–C2 path (18 Dec)", () => {
     const c = readFileSync("components/HotSeat.tsx", "utf8");
     expect(c).toContain("Loop Deck keeps no recordings of your voice");
     expect(c).not.toMatch(/never leaves the phone|MediaRecorder/);
+  });
+
+  it("hot seat round 2: never a bogus best from a few words, a takeaway, cues and a twist for every topic", () => {
+    const four = score("hola qué tal bien", 60, "es");
+    expect(four.lowSample).toBe(true);
+    expect(takeaway(four)).toBe("low");
+    const long = score("bueno lo que pasa es que el tren se quedó parado casi cuarenta minutos dicho esto debería haber avisado antes aun así hoy me quedo una hora más para recuperar el tiempo y por un lado lo siento", 30, "es");
+    expect(long.lowSample).toBe(false);
+    expect(takeaway(long)).toBe("strong");
+    for (const c of ["es", "en"] as const) for (const p of HOT_PROMPTS[c]) {
+      expect(p.cues?.length, p.prompt).toBe(3);
+      expect(p.twist, p.prompt).toBeTruthy();
+      expect(opener(p.model).split(/\s+/).length).toBeGreaterThanOrEqual(8);
+    }
+    const c = readFileSync("components/HotSeat.tsx", "utf8");
+    // Safari caught 4 words in continuous mode: one utterance at a time, back to back.
+    expect(c).toContain("rec.continuous = false;");
+    expect(c).toContain("setTimeout(listenRound, 120)");
+    expect(c).toContain("if (!r.lowSample) {");
   });
 });

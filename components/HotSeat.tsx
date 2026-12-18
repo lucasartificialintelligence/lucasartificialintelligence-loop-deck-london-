@@ -1,319 +1,608 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { HOT_PROMPTS, score, type Course, type HotReport } from "@/lib/hotseat";
-import { canRecognise } from "@/lib/listen";
-import { ding, speak } from "@/lib/audio";
+import { HOT_PROMPTS, LINKS, PACE_BAND, opener, score, takeaway, type Course, type HotReport } from "@/lib/hotseat";
+import { canRecognise, releaseMic } from "@/lib/listen";
+import { chime, ding, speak } from "@/lib/audio";
 
-type SR = { lang: string; continuous: boolean; interimResults: boolean; maxAlternatives: number; start(): void; abort(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null; onerror: ((e: { error?: string }) => void) | null; onend: (() => void) | null };
+type Alt = { transcript: string };
+type SR = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  maxAlternatives: number;
+  start(): void;
+  stop(): void;
+  abort(): void;
+  onresult: ((e: { results: ArrayLike<ArrayLike<Alt> & { isFinal?: boolean }> }) => void) | null;
+  onerror: ((e: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+  onspeechstart: (() => void) | null;
+  onspeechend: (() => void) | null;
+};
 
 const SECONDS = 60;
+const PREP = 10;
 const BEST = "loopdeck.hotseat";
 
 const T = {
   // The learner's own language: a course of "es" is for English speakers.
   en: {
     tag: "Your topic",
-    think: "You get 10 seconds to think, then talk for a full minute. Don't stop: keep going, even if it's messy.",
-    go: "🎤 Start: 10 seconds to think",
-    thinking: "Think…",
-    talk: "Talk! Keep going",
-    stop: "Stop early",
-    another: "Another topic",
-    noMic: "This browser can't listen. Try Chrome, or Safari on an iPhone, and allow the microphone.",
-    noHear: "We couldn't hear you. Check the microphone is allowed, then try again.",
+    intro: "10 seconds to think, then talk for a full minute. Don't stop, even if it's messy.",
+    go: "🎤 Start",
+    speakNow: "Speak now →",
+    phases: ["Prep", "Speaking", "Debrief"],
+    stop: "■ Stop early",
+    another: "↻ Another topic",
+    twistT: "Twist at 30s",
+    twistHelp: "a curveball halfway through",
+    twist: "⚡ Twist!",
+    stuck: "💡 Stuck?",
+    mention: "Mention:",
+    bank: "Joining phrases",
+    live: "LIVE · MIC ON",
+    hearing: "🎙️ Hearing you",
+    timerOnly: "Timer only: the mic is off",
+    nudge: "Keep going! Try «a ver…» or «lo que pasa es que…»",
+    noMic: "This browser can't listen, so this is a timer-only run. For the full debrief use Chrome, or Safari on a Mac or iPhone, and allow the microphone.",
+    denied: "The microphone is blocked. Allow it (the 🔒 or ⓘ next to the address) and try again. Carrying on as a timer.",
+    debrief: "Debrief",
+    take: {
+      low: (n: number) => `We only caught ${n} word${n === 1 ? "" : "s"}: that's usually the mic, not you. Check it's allowed, get closer, and try again.`,
+      strong: "Strong flow: you kept going and joined your ideas.",
+      links: "Good airtime. Next time, join your ideas with two or three of the phrases below.",
+      airtime: "Needs more airtime: keep the words coming, even simple ones.",
+      leaks: "English fillers slipped in. Swap them for Spanish ones: bueno, a ver, pues.",
+    },
     words: "words",
-    wpm: "words a minute",
-    pace: { slow: "Slow: keep the words coming", steady: "Steady: a good conversational pace", fluent: "Fluent: native-like speed" },
-    links: "Joining phrases: the ones you used are lit",
-    natural: "Natural fillers you used",
-    leaks: "Fillers from the other language",
+    pace: "words a minute",
+    target: (a: number, b: number) => `Rough guide: ${a}–${b}`,
+    links: "joining phrases",
+    leaks: "English fillers",
+    natural: "Spanish fillers",
+    heardH: "Connectors heard",
+    tryNext: "Try next",
     leakTip: "Swap them for a Spanish one: bueno, a ver, pues, o sea.",
-    clean: "No fillers from English slipped in. 👏",
-    model: "One way to say it",
-    hear: "🔊 Hear it",
-    again: "↻ Same topic again",
     heard: "What the phone heard",
-    best: "Your best on this phone",
-    note: "Loop Deck keeps no recordings of your voice: just your best score, on this phone. The speed and the words heard are the phone's estimate.",
+    upgrade: "A stronger way to open",
+    model: "The whole answer",
+    hear: "🔊 Hear it",
+    again: "↻ Same topic, with 10s prep",
+    copy: "📋 Copy summary",
+    copied: "Copied",
+    best: "your best on this topic",
+    self: "How did it go?",
+    selfOpts: ["Kept going the whole minute", "Froze a few times", "Froze a lot"],
+    note: "Loop Deck keeps no recordings of your voice: only your best word count, on this phone. Speed and words heard are the phone's estimate.",
   },
   es: {
     tag: "Tu tema",
-    think: "Tienes 10 segundos para pensar y luego hablas un minuto entero. No pares: sigue aunque salga desordenado.",
-    go: "🎤 Empezar: 10 segundos para pensar",
-    thinking: "Piensa…",
-    talk: "¡Habla! No pares",
-    stop: "Parar ya",
-    another: "Otro tema",
-    noMic: "Este navegador no puede escuchar. Prueba con Chrome, o Safari en un iPhone, y permite el micrófono.",
-    noHear: "No te hemos oído. Comprueba que el micrófono está permitido y vuelve a probar.",
+    intro: "10 segundos para pensar y luego un minuto entero hablando. No pares, aunque salga desordenado.",
+    go: "🎤 Empezar",
+    speakNow: "Hablar ya →",
+    phases: ["Pensar", "Hablando", "Resultado"],
+    stop: "■ Parar ya",
+    another: "↻ Otro tema",
+    twistT: "Giro a los 30 s",
+    twistHelp: "un imprevisto a mitad",
+    twist: "⚡ ¡Giro!",
+    stuck: "💡 ¿Atascado?",
+    mention: "Menciona:",
+    bank: "Conectores",
+    live: "EN DIRECTO · MICRO ON",
+    hearing: "🎙️ Te oigo",
+    timerOnly: "Solo cronómetro: micro apagado",
+    nudge: "¡Sigue! Prueba «well…» o «the thing is…»",
+    noMic: "Este navegador no puede escuchar: va solo con cronómetro. Para el resultado completo usa Chrome, o Safari en Mac o iPhone, y permite el micrófono.",
+    denied: "El micrófono está bloqueado. Permítelo (el 🔒 o ⓘ junto a la dirección) y prueba otra vez. Seguimos con el cronómetro.",
+    debrief: "Resultado",
+    take: {
+      low: (n: number) => `Solo hemos oído ${n} palabra${n === 1 ? "" : "s"}: suele ser el micro, no tú. Comprueba el permiso, acércate y vuelve a probar.`,
+      strong: "Muy fluido: no paraste y uniste bien las ideas.",
+      links: "Buen ritmo. La próxima vez, une las ideas con dos o tres de los conectores de abajo.",
+      airtime: "Te falta soltarte: que no paren las palabras, aunque sean sencillas.",
+      leaks: "Se te colaron muletillas en español. Cámbialas por inglesas: well, I mean, you know.",
+    },
     words: "palabras",
-    wpm: "palabras por minuto",
-    pace: { slow: "Lento: que no paren las palabras", steady: "Constante: buen ritmo de conversación", fluent: "Fluido: velocidad de nativo" },
-    links: "Conectores: se iluminan los que usaste",
-    natural: "Muletillas naturales que usaste",
-    leaks: "Muletillas del español",
+    pace: "palabras por minuto",
+    target: (a: number, b: number) => `Orientativo: ${a}–${b}`,
+    links: "conectores",
+    leaks: "muletillas en español",
+    natural: "muletillas en inglés",
+    heardH: "Conectores oídos",
+    tryNext: "Prueba la próxima vez",
     leakTip: "Cámbialas por una inglesa: well, I mean, you know.",
-    clean: "No se te coló ninguna muletilla del español. 👏",
-    model: "Una forma de decirlo",
-    hear: "🔊 Escúchalo",
-    again: "↻ El mismo tema otra vez",
     heard: "Lo que ha oído el móvil",
-    best: "Tu mejor marca en este móvil",
-    note: "Loop Deck no guarda grabaciones de tu voz: solo tu mejor marca, en este móvil. La velocidad y las palabras oídas son una estimación del móvil.",
+    upgrade: "Una forma más potente de empezar",
+    model: "La respuesta entera",
+    hear: "🔊 Escúchalo",
+    again: "↻ Mismo tema, con 10 s para pensar",
+    copy: "📋 Copiar resumen",
+    copied: "Copiado",
+    best: "tu mejor marca en este tema",
+    self: "¿Cómo te ha ido?",
+    selfOpts: ["Hablé el minuto entero", "Me bloqueé alguna vez", "Me bloqueé mucho"],
+    note: "Loop Deck no guarda grabaciones de tu voz: solo tu mejor número de palabras, en este móvil. La velocidad y las palabras oídas son una estimación del móvil.",
   },
 };
 
-/** The 60-second hot seat (18 Dec): a topic, ten seconds to think, a minute of talking, then the report. */
+type Phase = "ready" | "prep" | "talk" | "done";
+type Mic = "on" | "hearing" | "off" | "denied";
+
+/** The 60-second hot seat (18 Dec): prep, a minute of talking with the words appearing live, then the debrief. */
 export default function HotSeat({ course }: { course: Course }) {
   const learn = course === "es" ? "es" : "en";
   const t = T[course === "es" ? "en" : "es"];
   const list = HOT_PROMPTS[course];
   const [n, setN] = useState(0);
-  const [phase, setPhase] = useState<"ready" | "think" | "talk" | "done">("ready");
+  const [phase, setPhase] = useState<Phase>("ready");
   const [left, setLeft] = useState(SECONDS);
   const [text, setText] = useState("");
   const [report, setReport] = useState<HotReport | null>(null);
+  const [mic, setMic] = useState<Mic>("off");
   const [note, setNote] = useState("");
   const [best, setBest] = useState<number | null>(null);
-  const stopRef = useRef<() => void>(() => {});
+  const [twistOn, setTwistOn] = useState(false);
+  const [twistShown, setTwistShown] = useState(false);
+  const [quiet, setQuiet] = useState(false);
+  const [stuck, setStuck] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [selfRate, setSelfRate] = useState<number | null>(null);
+  const finishRef = useRef<() => void>(() => {});
+  const cancelRef = useRef<() => void>(() => {});
   const speakCtl = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    setN(Math.floor(Math.random() * list.length));
+  const bestKey = (i: number) => `${course}:${i}`;
+  const readBest = (i: number) => {
     try {
       const b = JSON.parse(localStorage.getItem(BEST) || "{}") as Record<string, number>;
-      if (typeof b[course] === "number") setBest(b[course]!);
+      setBest(typeof b[bestKey(i)] === "number" ? b[bestKey(i)]! : null);
     } catch {
-      /* storage unavailable */
+      setBest(null);
     }
-    return () => stopRef.current();
+  };
+
+  useEffect(() => {
+    const i = Math.floor(Math.random() * list.length);
+    setN(i);
+    readBest(i);
+    return () => {
+      cancelRef.current();
+      speakCtl.current?.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [course, list.length]);
 
   const p = list[n]!;
 
-  const start = () => {
-    if (!canRecognise()) return setNote(t.noMic);
-    setNote("");
+  const reset = () => {
     setReport(null);
     setText("");
-    setPhase("think");
-    setLeft(10);
-    let thinkLeft = 10;
-    const thinkTimer = setInterval(() => {
-      thinkLeft--;
-      setLeft(thinkLeft);
-      if (thinkLeft <= 0) {
-        clearInterval(thinkTimer);
+    setNote("");
+    setTwistShown(false);
+    setQuiet(false);
+    setStuck(false);
+    setCopied(false);
+    setSelfRate(null);
+  };
+
+  const start = () => {
+    cancelRef.current();
+    speakCtl.current?.abort();
+    reset();
+    setPhase("prep");
+    setLeft(PREP);
+    let k = PREP;
+    const id = setInterval(() => {
+      k--;
+      setLeft(k);
+      if (k <= 0) {
+        clearInterval(id);
         talk();
       }
     }, 1000);
-    stopRef.current = () => clearInterval(thinkTimer);
+    cancelRef.current = () => clearInterval(id);
+    finishRef.current = () => {
+      clearInterval(id);
+      talk();
+    };
   };
 
   const talk = () => {
-    const R = ((window as unknown as { SpeechRecognition?: new () => SR }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: new () => SR }).webkitSpeechRecognition) as (new () => SR) | undefined;
-    if (!R) return setNote(t.noMic);
-    ding();
+    cancelRef.current();
+    chime();
     setPhase("talk");
     setLeft(SECONDS);
     const began = performance.now();
-    let kept = ""; // finished chunks from earlier sessions (the browser stops listening now and then; we restart)
-    let now = "";
     let over = false;
-    let sr: SR;
-    const open = () => {
-      sr = new R();
-      sr.lang = learn === "es" ? "es-ES" : "en-GB";
-      sr.continuous = true;
-      sr.interimResults = true;
-      sr.maxAlternatives = 1;
-      sr.onresult = (e) => {
-        let s = "";
-        for (let i = 0; i < e.results.length; i++) s += " " + e.results[i]![0]!.transcript;
-        now = s.trim();
-        setText(`${kept} ${now}`.trim());
-      };
-      sr.onerror = (e) => {
-        if (e.error === "not-allowed" || e.error === "service-not-allowed") {
-          setNote(t.noMic);
-          finish();
+    let kept = ""; // everything finished in earlier rounds
+    let round = ""; // this round: finals, or the unfinished reading if that's all there is
+    let lastWords = performance.now();
+    let rounds = 0;
+    let live: SR | null = null;
+    let endWait: (() => void) | null = null;
+    let denied = false;
+    const R = ((window as unknown as { SpeechRecognition?: new () => SR }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: new () => SR }).webkitSpeechRecognition) as (new () => SR) | undefined;
+    const usable = !!R && canRecognise();
+    if (!usable) {
+      setMic("off");
+      setNote(t.noMic);
+    }
+    const show = () => setText(`${kept} ${round}`.trim());
+
+    // One utterance at a time, back to back (18 Dec, the owner's Mac: Safari's continuous mode caught 4 words in a
+    // minute). Each round ends on a pause; the next starts at once. Unfinished readings are kept so nothing is lost.
+    const listenRound = () => {
+      if (over || !R) return;
+      if (++rounds > 80) return;
+      const rec = new R();
+      live = rec;
+      rec.lang = learn === "es" ? "es-ES" : "en-GB";
+      rec.continuous = false;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      rec.onspeechstart = () => setMic("hearing");
+      rec.onspeechend = () => setMic("on");
+      rec.onresult = (e) => {
+        const all = Array.from(e.results);
+        const said = all.map((r) => r[0]?.transcript ?? "").join(" ").replace(/\s+/g, " ").trim();
+        if (said && said !== round) {
+          round = said;
+          lastWords = performance.now();
+          setQuiet(false);
+          show();
         }
       };
-      sr.onend = () => {
-        if (over) return;
-        kept = `${kept} ${now}`.trim();
-        now = "";
-        try {
-          open();
-        } catch {
-          finish();
+      rec.onerror = (e) => {
+        if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") {
+          denied = true;
+          setMic("denied");
+          setNote(t.denied);
+          live = null;
+          rounds = 999; // stop listening; the timer carries on
         }
       };
-      sr.start();
+      rec.onend = () => {
+        if (round) kept = `${kept} ${round}`.trim();
+        round = "";
+        show();
+        if (live === rec) live = null;
+        if (over) {
+          endWait?.();
+          return;
+        }
+        if (rounds < 80) setTimeout(listenRound, 120);
+      };
+      try {
+        rec.start();
+        setMic((m) => (m === "denied" ? m : "on"));
+      } catch {
+        setTimeout(listenRound, 400);
+      }
     };
+    if (usable) {
+      releaseMic();
+      listenRound();
+    }
+
     const tick = setInterval(() => {
-      const secs = Math.max(0, SECONDS - Math.round((performance.now() - began) / 1000));
+      const secs = Math.max(0, SECONDS - Math.floor((performance.now() - began) / 1000));
       setLeft(secs);
-      if (secs <= 0) finish();
+      // Dead air: a gentle nudge after 3 seconds without new words.
+      if (usable && performance.now() - began > 5000 && performance.now() - lastWords > 3000) setQuiet(true);
+      if (secs <= SECONDS / 2) setTwistShown(true);
+      if (secs <= 0) void finish();
     }, 250);
-    const finish = () => {
+
+    const finish = async () => {
       if (over) return;
       over = true;
       clearInterval(tick);
+      // Let the last utterance land before scoring.
+      if (live) {
+        await new Promise<void>((res) => {
+          endWait = res;
+          setTimeout(res, 1200);
+          try {
+            live!.stop();
+          } catch {
+            res();
+          }
+        });
+      }
+      if (round) kept = `${kept} ${round}`.trim();
+      round = "";
+      const said = kept.trim();
+      const secs = Math.min(SECONDS, Math.max(1, (performance.now() - began) / 1000));
+      setText(said);
+      setMic("off");
+      setQuiet(false);
+      setPhase("done");
+      if (!usable || denied) return;
+      const r = score(said, secs, course);
+      setReport(r);
+      if (!r.lowSample) {
+        try {
+          const b = JSON.parse(localStorage.getItem(BEST) || "{}") as Record<string, number>;
+          const k = bestKey(n);
+          if (!(b[k]! >= r.words)) {
+            b[k] = r.words;
+            localStorage.setItem(BEST, JSON.stringify(b));
+          }
+          setBest(b[k]!);
+        } catch {
+          /* storage unavailable */
+        }
+      }
+      if (!r.lowSample && takeaway(r) === "strong") ding();
+    };
+    finishRef.current = () => void finish();
+    cancelRef.current = () => {
+      over = true;
+      clearInterval(tick);
       try {
-        sr.abort();
+        live?.abort();
       } catch {
         /* already stopped */
       }
-      const said = `${kept} ${now}`.trim();
-      const secs = Math.min(SECONDS, Math.max(1, (performance.now() - began) / 1000));
-      setText(said);
-      setPhase("done");
-      if (!said) {
-        setNote(t.noHear);
-        return;
-      }
-      const r = score(said, secs, course);
-      setReport(r);
-      try {
-        const b = JSON.parse(localStorage.getItem(BEST) || "{}") as Record<string, number>;
-        if (!(b[course]! >= r.words)) {
-          b[course] = r.words;
-          localStorage.setItem(BEST, JSON.stringify(b));
-          setBest(r.words);
-        }
-      } catch {
-        /* storage unavailable */
-      }
     };
-    stopRef.current = finish;
-    open();
   };
 
   const next = () => {
-    stopRef.current();
+    cancelRef.current();
+    speakCtl.current?.abort();
+    reset();
     setPhase("ready");
-    setReport(null);
-    setText("");
-    setNote("");
-    setN((x) => (x + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length);
+    const i = (n + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
+    setN(i);
+    readBest(i);
   };
 
-  const hear = () => {
+  const hear = (s: string) => {
     speakCtl.current?.abort();
     const c = new AbortController();
     speakCtl.current = c;
-    void speak(p.model, { lang: learn, voice: "a", flavour: "spain", rate: 1, signal: c.signal }).catch(() => {});
+    void speak(s, { lang: learn, voice: "a", flavour: "spain", rate: 1, signal: c.signal }).catch(() => {});
   };
 
-  const ring = phase === "think" ? left / 10 : phase === "talk" ? left / SECONDS : 1;
+  const copy = async () => {
+    if (!report) return;
+    const used = report.links.filter((l) => l.used).map((l) => l.phrase);
+    const lines = [
+      `${course === "es" ? "60-second hot seat" : "Reto de 60 segundos"}: ${p.prompt}`,
+      `${report.words} ${t.words} · ${report.lowSample ? "—" : `${report.wpm} ${t.pace}`}`,
+      `${t.heardH}: ${used.length}/${report.links.length}${used.length ? ` (${used.join(", ")})` : ""}`,
+      `${t.leaks}: ${report.leaks.reduce((a, l) => a + l.n, 0)}`,
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setCopied(true);
+    } catch {
+      /* clipboard blocked */
+    }
+  };
+
+  const total = phase === "prep" ? PREP : SECONDS;
+  const ring = phase === "prep" || phase === "talk" ? left / total : 1;
+  const step = phase === "prep" ? 0 : phase === "talk" ? 1 : phase === "done" ? 2 : -1;
+  const lastWords = text.split(/\s+/).filter(Boolean).slice(-15).join(" ");
+  const usedN = report ? report.links.filter((l) => l.used).length : 0;
+  const leakN = report ? report.leaks.reduce((a, l) => a + l.n, 0) : 0;
+  const naturalN = report ? report.natural.reduce((a, l) => a + l.n, 0) : 0;
 
   return (
-    <div className="hotseat">
+    <div className={`hotseat ${phase}`}>
+      <ol className="hs-phases" aria-label="Phases">
+        {t.phases.map((x, i) => (
+          <li key={x} className={i === step ? "on" : i < step ? "past" : ""}>
+            {x}
+          </li>
+        ))}
+      </ol>
       <section className={`hs-stage ${phase}`}>
         <div className="hs-clock" aria-live="polite">
           <svg viewBox="0 0 120 120" aria-hidden="true">
             <circle cx="60" cy="60" r="52" className="hs-track" />
             <circle cx="60" cy="60" r="52" className="hs-ring" style={{ strokeDashoffset: `${(1 - ring) * 327}` }} />
           </svg>
-          <b>{phase === "ready" || phase === "done" ? "60" : left}</b>
-          <small>{phase === "think" ? t.thinking : phase === "talk" ? t.talk : "s"}</small>
+          <b>{phase === "prep" || phase === "talk" ? left : SECONDS}</b>
+          <small>{phase === "prep" ? t.phases[0] : phase === "talk" ? t.phases[1] : "s"}</small>
         </div>
         <div className="hs-topic">
           <span className="hs-tag">{t.tag}</span>
           <h2>{p.prompt}</h2>
-          {phase === "ready" && <p className="hs-help">{t.think}</p>}
+          {phase === "ready" && <p className="hs-help">{t.intro}</p>}
+
+          {phase === "talk" && (
+            <div className="hs-livebar">
+              <span className={`hs-mic ${mic}`}>{mic === "hearing" ? t.hearing : mic === "on" ? t.live : t.timerOnly}</span>
+              <span className={`hs-vu ${mic === "hearing" ? "on" : ""}`} aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+            </div>
+          )}
+          {phase === "talk" && twistOn && twistShown && p.twist && (
+            <p className="hs-twist">
+              <b>{t.twist}</b> {p.twist}
+            </p>
+          )}
+          {phase === "talk" && lastWords && (
+            <p className="hs-live" lang={learn}>
+              …{lastWords}
+            </p>
+          )}
+          {phase === "talk" && quiet && <p className="hs-nudge">{t.nudge}</p>}
+
+          {(phase === "prep" || phase === "talk") && (
+            <details className="hs-stuck" open={stuck} onToggle={(e) => setStuck((e.target as HTMLDetailsElement).open)}>
+              <summary>{t.stuck}</summary>
+              {p.cues && (
+                <p>
+                  <b>{t.mention}</b> {p.cues.join(" · ")}
+                </p>
+              )}
+              <p lang={learn}>
+                <b>{t.bank}:</b> {LINKS[course].slice(0, 5).join(" · ")}
+              </p>
+            </details>
+          )}
+
           <div className="hs-actions">
             {(phase === "ready" || phase === "done") && (
               <button className="btn" onClick={start}>
                 {phase === "done" ? t.again : t.go}
               </button>
             )}
-            {(phase === "think" || phase === "talk") && (
-              <button className="btn ghost" onClick={() => stopRef.current()}>
-                ■ {t.stop}
+            {phase === "prep" && (
+              <button className="btn" onClick={() => finishRef.current()}>
+                {t.speakNow}
               </button>
             )}
-            {phase !== "think" && phase !== "talk" && (
-              <button className="btn ghost" onClick={next}>
-                ↻ {t.another}
+            {phase === "talk" && (
+              <button className="btn ghost" onClick={() => finishRef.current()}>
+                {t.stop}
               </button>
+            )}
+            {(phase === "ready" || phase === "done") && (
+              <button className="btn ghost" onClick={next}>
+                {t.another}
+              </button>
+            )}
+            {phase === "ready" && p.twist && (
+              <label className="hs-toggle">
+                <input type="checkbox" checked={twistOn} onChange={(e) => setTwistOn(e.target.checked)} /> ⚡ {t.twistT} <small>({t.twistHelp})</small>
+              </label>
             )}
           </div>
           {note && <p className="hs-note">{note}</p>}
-          {phase === "talk" && text && <p className="hs-live">{text}</p>}
         </div>
       </section>
 
-      {report && (
+      {phase === "done" && !report && (
         <section className="hs-report">
-          <div className="hs-stats">
-            <div>
-              <b>{report.words}</b>
-              <span>{t.words}</span>
-            </div>
-            <div>
-              <b>{report.wpm}</b>
-              <span>{t.wpm}</span>
-            </div>
-            <div className={`hs-pace ${report.pace}`}>
-              <span>{t.pace[report.pace]}</span>
-            </div>
-            {best !== null && (
-              <div>
-                <b>{best}</b>
-                <span>{t.best}</span>
-              </div>
-            )}
-          </div>
-          <h3>{t.links}</h3>
-          <div className="hs-chips">
-            {report.links.map((l) => (
-              <span key={l.phrase} className={l.used ? "on" : ""}>
-                {l.used ? "✓ " : ""}
-                {l.phrase}
-              </span>
+          <h3 className="hs-debrief-h">{t.debrief}</h3>
+          <p className="hs-take">{t.self}</p>
+          <div className="hs-actions">
+            {t.selfOpts.map((o, i) => (
+              <button key={o} className={`btn ${selfRate === i ? "" : "ghost"}`} onClick={() => setSelfRate(i)}>
+                {o}
+              </button>
             ))}
           </div>
-          {report.natural.length > 0 && (
-            <>
-              <h3>{t.natural}</h3>
-              <div className="hs-chips">
-                {report.natural.map((f) => (
-                  <span key={f.phrase} className="on soft">
-                    {f.phrase} ×{f.n}
-                  </span>
-                ))}
-              </div>
-            </>
-          )}
-          <h3>{t.leaks}</h3>
-          {report.leaks.length ? (
-            <>
-              <div className="hs-chips">
-                {report.leaks.map((f) => (
-                  <span key={f.phrase} className="warn">
-                    {f.phrase} ×{f.n}
-                  </span>
-                ))}
-              </div>
-              <p className="hs-help">{t.leakTip}</p>
-            </>
-          ) : (
-            <p className="hs-help">{t.clean}</p>
-          )}
-          <details className="hs-heard">
-            <summary>{t.heard}</summary>
-            <p>{text}</p>
-          </details>
           <div className="hs-model">
             <h3>{t.model}</h3>
             <p lang={learn}>{p.model}</p>
-            <button className="btn ghost" onClick={hear}>
+            <button className="btn ghost" onClick={() => hear(p.model)}>
               {t.hear}
             </button>
           </div>
+        </section>
+      )}
+
+      {report && (
+        <section className="hs-report">
+          <h3 className="hs-debrief-h">{t.debrief}</h3>
+          <p className={`hs-take ${takeaway(report)}`}>{takeaway(report) === "low" ? t.take.low(report.words) : t.take[takeaway(report) as Exclude<ReturnType<typeof takeaway>, "low">]}</p>
+          {!report.lowSample && (
+            <div className="hs-stats">
+              <div>
+                <b>{report.words}</b>
+                <span>{t.words}</span>
+                {best !== null && (
+                  <small>
+                    {best} · {t.best}
+                  </small>
+                )}
+              </div>
+              <div className={`hs-pace ${report.pace}`}>
+                <b>{report.wpm}</b>
+                <span>{t.pace}</span>
+                <small>{t.target(PACE_BAND[0], PACE_BAND[1])}</small>
+              </div>
+              <div>
+                <b>
+                  {usedN}/{report.links.length}
+                </b>
+                <span>{t.links}</span>
+              </div>
+              <div className={leakN ? "warn" : "clean"}>
+                <b>{leakN}</b>
+                <span>{t.leaks}</span>
+                {naturalN > 0 && (
+                  <small>
+                    {naturalN} {t.natural} ✓
+                  </small>
+                )}
+              </div>
+            </div>
+          )}
+          {text && (
+            <div className="hs-heardline">
+              <b>{t.heard}:</b> <span lang={learn}>«{text}»</span>
+            </div>
+          )}
+          {!report.lowSample && (
+            <>
+              <h3>
+                {t.heardH} ({usedN}/{report.links.length})
+              </h3>
+              <div className="hs-chips" lang={learn}>
+                {report.links
+                  .filter((l) => l.used)
+                  .map((l) => (
+                    <span key={l.phrase} className="on">
+                      ✓ {l.phrase}
+                    </span>
+                  ))}
+              </div>
+              <h3>{t.tryNext}</h3>
+              <div className="hs-chips dim" lang={learn}>
+                {report.links
+                  .filter((l) => !l.used)
+                  .map((l) => (
+                    <span key={l.phrase}>{l.phrase}</span>
+                  ))}
+              </div>
+              {leakN > 0 && (
+                <>
+                  <h3>{t.leaks}</h3>
+                  <div className="hs-chips">
+                    {report.leaks.map((f) => (
+                      <span key={f.phrase} className="warn">
+                        {f.phrase} ×{f.n}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="hs-help">{t.leakTip}</p>
+                </>
+              )}
+            </>
+          )}
+          <div className="hs-model">
+            <h3>{t.upgrade}</h3>
+            <p className="hs-opener" lang={learn}>
+              {opener(p.model)}
+            </p>
+            <details>
+              <summary>{t.model}</summary>
+              <p lang={learn}>{p.model}</p>
+            </details>
+            <button className="btn ghost" onClick={() => hear(p.model)}>
+              {t.hear}
+            </button>
+          </div>
+          {!report.lowSample && (
+            <div className="hs-actions">
+              <button className="btn ghost" onClick={() => void copy()}>
+                {copied ? `✓ ${t.copied}` : t.copy}
+              </button>
+            </div>
+          )}
         </section>
       )}
       <p className="hs-small">{t.note}</p>
