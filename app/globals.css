@@ -1094,3 +1094,5 @@ main:has(.hmap) { max-width: 1100px; }
   main:has(.fpath) .fpath .fgrid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
   main:has(.fpath) .fbridge { max-width: none; }
 }
+/* The top bar spans the computer screen too, so wide pages don't sit under a phone-width menu. */
+@media (min-width: 1000px) { .top { max-width: 1320px; padding-left: 32px; padding-right: 32px; } }
