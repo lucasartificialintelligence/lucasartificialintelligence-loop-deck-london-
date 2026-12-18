@@ -58,3 +58,15 @@ describe("directions (18 Dec)", () => {
     expect(readFileSync("app/globals.css", "utf8")).toContain(".dg-traffic { display: none; }");
   });
 });
+
+describe("directions: sensible routes (18 Dec)", () => {
+  it("never passes the same corner twice or comes back to the start", () => {
+    for (const lang of LANGS)
+      for (const lv of LEVELS)
+        for (let i = 0; i < PER_LEVEL; i++) {
+          const ex = exercise(lv, i, lang);
+          const corners = ex.path.map((p) => `${p.x},${p.y}`);
+          expect(new Set(corners).size, `${lang} ${lv} ${i}`).toBe(corners.length);
+        }
+  });
+});

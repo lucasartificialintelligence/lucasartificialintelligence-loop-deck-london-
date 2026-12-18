@@ -138,6 +138,9 @@ export function exercise(level: DLevel, i: number, lang: Lang): Exercise {
     if (run.path.length < 3) continue;
     const t = run.last;
     if (t.x === START.x && t.y === START.y) continue;
+    // No loops: a route that passes the same corner twice (or comes back to the start) isn't one anybody would give.
+    const corners = run.path.map((p) => key(p.x, p.y));
+    if (new Set(corners).size !== corners.length) continue;
     // Nobody drives through the roundabout unless the directions say so.
     if (!usedRound && run.path.some((p) => key(p.x, p.y) === ROUNDABOUT)) continue;
     return { id: `${level}-${i}`, cmds, place: PLACES[(i + (level === "beginner" ? 0 : level === "intermediate" ? 3 : 6)) % PLACES.length]!, target: t, side, path: run.path };
