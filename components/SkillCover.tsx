@@ -1,0 +1,207 @@
+/**
+ * C1–C2 step covers (18 Dec, the owner: "the advanced program still seems to be a bit on the ground"): one picture per
+ * skill, not the café scenes the earlier levels use, on a darker "pro" palette with gold. Our own drawings; CSS moves
+ * them; still for reduced-motion users. Works on the server.
+ */
+import type { SkillKey } from "@/lib/profile";
+
+const INK = "#1f1530";
+const GOLD = "#f5c451";
+const S = { stroke: INK, strokeWidth: 3, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+
+const BG: Record<SkillKey, [string, string]> = {
+  load: ["#2a1b4d", "#4c1d3d"],
+  mediate: ["#123a4a", "#1d2b55"],
+  register: ["#3b2459", "#24204f"],
+  reframe: ["#3a1d55", "#1d2350"],
+  subtext: ["#1d2f4f", "#2d1f4a"],
+  adapt: ["#4a2526", "#2a1d48"],
+};
+
+/** A head and shoulders, facing the viewer. */
+function Face({ x, y, shirt, skin = "#f2c9a0", hair = "#3b2a1f", mood = "smile", s = 1 }: { x: number; y: number; shirt: string; skin?: string; hair?: string; mood?: "smile" | "flat" | "talk" | "brow"; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-30 62 q0 -36 30 -40 q30 4 30 40 z" fill={shirt} {...S} />
+      <circle cx="0" cy="0" r="24" fill={skin} {...S} />
+      <path d="M-24 -4 q3 -26 24 -26 q22 0 24 24 q-12 -10 -24 -10 q-14 0 -24 12 z" fill={hair} {...S} />
+      <circle cx="-8" cy="0" r="3" fill={INK} />
+      <circle cx="8" cy="0" r="3" fill={INK} />
+      {mood === "smile" && <path d="M-7 10 q7 6 14 0" fill="none" {...S} strokeWidth={2.5} />}
+      {mood === "flat" && <path d="M-7 11 h14" fill="none" {...S} strokeWidth={2.5} />}
+      {mood === "talk" && <ellipse className="sk-talk" cx="0" cy="11" rx="5" ry="4" fill="#7f1d1d" {...S} strokeWidth={2} />}
+      {mood === "brow" && (
+        <>
+          <path d="M-13 -9 l9 3 M13 -9 l-9 3" {...S} strokeWidth={2.5} />
+          <path d="M-7 11 h14" fill="none" {...S} strokeWidth={2.5} />
+        </>
+      )}
+    </g>
+  );
+}
+
+function Stars() {
+  return (
+    <g fill="#fff" opacity=".55">
+      {[
+        [22, 18],
+        [70, 34],
+        [140, 14],
+        [210, 28],
+        [268, 12],
+        [300, 46],
+        [44, 60],
+      ].map(([x, y], i) => (
+        <circle key={i} className="sk-star" style={{ animationDelay: `${i * 0.4}s` }} cx={x} cy={y} r={i % 3 ? 1.4 : 2} />
+      ))}
+    </g>
+  );
+}
+
+function Scene({ kind }: { kind: SkillKey }) {
+  switch (kind) {
+    case "load":
+      // On stage: a spotlight sweeping, a microphone, a stopwatch running.
+      return (
+        <g>
+          <g className="sk-sweep">
+            <path d="M160 -10 L95 200 L225 200 Z" fill={GOLD} opacity=".22" />
+          </g>
+          <rect x="0" y="168" width="320" height="32" fill="#2b1a3f" />
+          <path d="M0 168 h320" stroke={GOLD} strokeWidth="3" opacity=".7" />
+          <Face x={160} y={110} shirt="#ef4444" mood="talk" />
+          <g>
+            <path d="M160 150 v20" {...S} stroke="#cbd5e1" />
+            <rect x="152" y="132" width="16" height="22" rx="8" fill="#94a3b8" {...S} />
+          </g>
+          <g transform="translate(262 58)">
+            <circle r="30" fill="#fff" {...S} />
+            <rect x="-6" y="-40" width="12" height="8" rx="2" fill={GOLD} {...S} />
+            <g className="sk-hand">
+              <path d="M0 0 V-22" {...S} stroke="#ef4444" strokeWidth={4} />
+            </g>
+            <circle r="3" fill={INK} />
+          </g>
+          {[0, 1, 2].map((k) => (
+            <path key={k} className="sk-wave" style={{ animationDelay: `${k * 0.3}s` }} d={`M${190 + k * 12} ${96 - k * 8} q${10 + k * 3} ${20 + k * 8} 0 ${40 + k * 16}`} fill="none" stroke={GOLD} strokeWidth="3" strokeLinecap="round" />
+          ))}
+        </g>
+      );
+    case "mediate":
+      // A voice note flies from one person to another.
+      return (
+        <g>
+          <rect x="0" y="170" width="320" height="30" fill="#0f2233" />
+          <Face x={70} y={118} shirt="#0ea5e9" mood="talk" />
+          <Face x={250} y={118} shirt="#a855f7" mood="smile" />
+          <path id="sk-arc" d="M98 92 Q160 10 222 92" fill="none" stroke="#7dd3fc" strokeWidth="2.5" strokeDasharray="6 7" />
+          <g>
+            <animateMotion dur="2.8s" repeatCount="indefinite" path="M98 92 Q160 10 222 92" keyPoints="0;1;1" keyTimes="0;0.8;1" calcMode="linear" />
+            <rect x="-24" y="-14" width="48" height="28" rx="14" fill="#fff" {...S} />
+            <path d="M-14 0 v0 M-8 -6 v12 M-2 -9 v18 M4 -5 v10 M10 -8 v16 M16 -3 v6" stroke="#0ea5e9" strokeWidth="3" strokeLinecap="round" />
+          </g>
+          <circle cx="160" cy="51" r="3" fill={GOLD} />
+        </g>
+      );
+    case "register":
+      // The same person, three ways: pub, office, email.
+      return (
+        <g>
+          {[
+            { x: 6, c: "#f59e0b", prop: "pub" },
+            { x: 110, c: "#0ea5e9", prop: "office" },
+            { x: 214, c: "#a855f7", prop: "mail" },
+          ].map((p, i) => (
+            <g key={p.prop} className="sk-panel" style={{ animationDelay: `${i * 1.2}s` }}>
+              <rect x={p.x} y="18" width="100" height="168" rx="14" fill="#ffffff14" stroke={p.c} strokeWidth="3" />
+              <Face x={p.x + 50} y={98} shirt={p.c} mood={i === 0 ? "talk" : i === 1 ? "flat" : "smile"} s={0.9} />
+              {p.prop === "pub" && (
+                <g transform={`translate(${p.x + 80} 150)`}>
+                  <rect x="-9" y="-22" width="18" height="26" rx="3" fill={GOLD} {...S} strokeWidth={2.5} />
+                  <rect x="-9" y="-26" width="18" height="7" rx="3" fill="#fff" {...S} strokeWidth={2.5} />
+                </g>
+              )}
+              {p.prop === "office" && <path d={`M${p.x + 50} 122 l-5 10 l5 22 l5 -22 z`} fill={INK} />}
+              {p.prop === "mail" && (
+                <g transform={`translate(${p.x + 78} 150)`}>
+                  <rect x="-13" y="-10" width="26" height="18" rx="3" fill="#fff" {...S} strokeWidth={2.5} />
+                  <path d="M-13 -10 l13 10 l13 -10" fill="none" {...S} strokeWidth={2.5} />
+                </g>
+              )}
+            </g>
+          ))}
+        </g>
+      );
+    case "reframe":
+      // At a podium; a big arrow swings round.
+      return (
+        <g>
+          <rect x="0" y="172" width="320" height="28" fill="#241838" />
+          <Face x={110} y={104} shirt="#a855f7" mood="talk" />
+          <path d="M70 140 h80 l-8 36 h-64 z" fill="#5b3a29" {...S} />
+          <circle cx="110" cy="156" r="6" fill={GOLD} {...S} strokeWidth={2} />
+          <g transform="translate(230 92)">
+            <path className="sk-turn" d="M-40 30 C-40 -30 30 -36 34 4" fill="none" stroke={GOLD} strokeWidth="7" strokeLinecap="round" />
+            <path d="M22 0 l14 8 l4 -16" fill="none" stroke={GOLD} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        </g>
+      );
+    case "subtext":
+      // What they say, and the bubble hiding behind it.
+      return (
+        <g>
+          <rect x="0" y="172" width="320" height="28" fill="#17203a" />
+          <Face x={80} y={116} shirt="#14b8a6" mood="smile" />
+          <g className="sk-peek">
+            <rect x="160" y="40" width="120" height="62" rx="22" fill="#fda4af" {...S} />
+            <text x="220" y="80" textAnchor="middle" fontSize="28" fontWeight="900" fill={INK}>
+              ?!
+            </text>
+          </g>
+          <rect x="128" y="56" width="120" height="62" rx="22" fill="#fff" {...S} />
+          <path d="M140 112 l-22 18 l30 -8 z" fill="#fff" {...S} />
+          <circle cx="166" cy="87" r="5" fill={INK} />
+          <circle cx="188" cy="87" r="5" fill={INK} />
+          <circle cx="210" cy="87" r="5" fill={INK} />
+          <g transform="translate(266 150)">
+            <ellipse rx="22" ry="13" fill="#fff" {...S} />
+            <circle r="7" fill={INK} className="sk-eye" />
+          </g>
+        </g>
+      );
+    case "adapt":
+      // Dinner, and the plan changes mid-scene.
+      return (
+        <g>
+          <Face x={80} y={110} shirt="#ef4444" mood="brow" />
+          <Face x={240} y={110} shirt="#0ea5e9" mood="talk" />
+          <rect x="40" y="160" width="240" height="14" rx="6" fill="#fef3c7" {...S} />
+          <rect x="60" y="174" width="12" height="26" fill="#5b3a29" {...S} strokeWidth={2} />
+          <rect x="248" y="174" width="12" height="26" fill="#5b3a29" {...S} strokeWidth={2} />
+          <ellipse cx="120" cy="158" rx="22" ry="6" fill="#fff" {...S} strokeWidth={2} />
+          <ellipse cx="200" cy="158" rx="22" ry="6" fill="#fff" {...S} strokeWidth={2} />
+          <rect x="156" y="128" width="8" height="30" rx="2" fill="#fff" {...S} strokeWidth={2} />
+          <path className="sk-flame" d="M160 116 q-6 8 0 12 q6 -4 0 -12 z" fill="#f97316" />
+          <path className="sk-bolt" d="M168 22 l-24 40 h18 l-12 34 l32 -46 h-18 l12 -28 z" fill={GOLD} {...S} strokeWidth={2.5} />
+        </g>
+      );
+  }
+}
+
+export default function SkillCover({ kind, id }: { kind: SkillKey; id: string }) {
+  const [a, b] = BG[kind];
+  return (
+    <svg viewBox="0 0 320 200" className={`story-cover skill-cover sk-${kind}`} aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id={`sk-${id}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={a} />
+          <stop offset="1" stopColor={b} />
+        </linearGradient>
+      </defs>
+      <rect width="320" height="200" fill={`url(#sk-${id})`} />
+      <Stars />
+      <Scene kind={kind} />
+      <rect x="1.5" y="1.5" width="317" height="197" fill="none" stroke={GOLD} strokeWidth="3" opacity=".55" />
+    </svg>
+  );
+}

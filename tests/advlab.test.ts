@@ -46,3 +46,25 @@ describe("Pass it on and Concede and turn (18 Dec)", () => {
     expect(pathFor({ learn: "es", level: "intermediate", goal: "conversation" }).every((s) => !s.skill)).toBe(true);
   });
 });
+
+describe("the C1–C2 path looks the part (18 Dec)", () => {
+  it("skill covers, a skill ladder, stage banners and an Advanced labs menu group", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { skillKey, SKILL_KEYS } = await import("../lib/profile");
+    const page = readFileSync("app/start/page.tsx", "utf8");
+    expect(page).toContain('className="skladder"');
+    expect(page).toContain("<StageBanner");
+    expect(page).toContain("<SkillCover kind={skillKey(s.href)!}");
+    const cover = readFileSync("components/SkillCover.tsx", "utf8");
+    for (const k of SKILL_KEYS) expect(cover).toContain(`case "${k}":`);
+    // Every skill appears on the advanced path of both courses, so every ladder rung has steps.
+    for (const learn of ["es", "en"] as const) {
+      const keys = new Set(pathFor({ learn, level: "advanced", goal: "conversation" }).map((s) => skillKey(s.href)).filter(Boolean));
+      expect([...keys].sort()).toEqual([...SKILL_KEYS].sort());
+    }
+    const menu = readFileSync("components/SiteHeader.tsx", "utf8");
+    for (const h of ["/briefing?c=es", "/pivot?c=es", '"/briefing"', '"/pivot"']) expect(menu).toContain(h);
+    expect(menu).toContain("Advanced labs");
+    expect(menu).toContain("Laboratorios avanzados");
+  });
+});

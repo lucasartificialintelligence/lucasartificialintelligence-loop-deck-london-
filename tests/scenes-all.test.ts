@@ -518,7 +518,7 @@ describe("every level's path looks like the beginner's (18 Dec)", () => {
   it("uses the same staged boxes, numbered circles, next-up badge and big start button", async () => {
     const { readFileSync } = await import("node:fs");
     const c = readFileSync("app/start/page.tsx", "utf8");
-    expect(c).toContain('className="fpath"');
+    expect(c).toContain('className={`fpath${level === "advanced" ? " pro" : ""}`}'); // advanced adds a "pro" look (18 Dec)
     expect(c).toContain("fstep pic ${state}");
     expect(c).toContain('className="btn fgo"');
     expect(c).not.toContain('className="links"');

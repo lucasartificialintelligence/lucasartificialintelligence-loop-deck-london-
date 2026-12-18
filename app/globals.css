@@ -1533,3 +1533,53 @@ main:has(.advlab){max-width:1180px}
 .advlab-checks li.ok{border-color:#4ade8066;color:var(--ink)}
 .advlab-checks li.no{border-color:#fbbf2466;color:var(--soft)}
 .fskill{display:inline-block;align-self:flex-start;justify-self:start;width:fit-content;font-size:11px;font-weight:800;letter-spacing:.03em;padding:2px 8px;border-radius:999px;background:#8d7bff22;color:#c4b5fd;margin-bottom:2px}
+
+/* The C1–C2 path looks the part (18 Dec): skill covers, a skill ladder, animated stage banners, gold edges. */
+.fpath.pro .fstep.pic{border-color:#f5c45155;background:linear-gradient(180deg,#1d1638,#171230)}
+.fpath.pro .fstep.pic.next{border-color:#f5c451;box-shadow:0 0 0 2px #f5c45133,0 12px 30px rgba(0,0,0,.35)}
+.fpath.pro .fskill{background:#f5c45122;color:#f5c451}
+.skladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 22px}
+.skrung{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;border:1px solid #f5c45140;background:linear-gradient(135deg,#231a42,#1a1433);text-decoration:none;color:var(--ink);position:relative;transition:transform .15s,border-color .15s}
+.skrung:hover{transform:translateY(-2px);border-color:#f5c451}
+.skrung svg{width:44px;height:44px;flex:none;transform:rotate(-90deg)}
+.skr-track{fill:none;stroke:#ffffff1a;stroke-width:4}
+.skr-fill{fill:none;stroke:#f5c451;stroke-width:4;stroke-linecap:round;stroke-dasharray:113;transition:stroke-dashoffset .6s}
+.skr-icon{position:absolute;left:12px;width:44px;text-align:center;font-size:18px;line-height:44px}
+.skr-text{display:flex;flex-direction:column;line-height:1.2}
+.skr-text b{font-size:14px}.skr-text small{color:var(--soft);font-size:12px}
+.skrung.full{border-color:#f5c451;box-shadow:0 0 18px #f5c45133}
+.skrung.full .skr-text small::after{content:" ✓";color:#f5c451}
+.fbanner{position:relative;border-radius:18px;overflow:hidden;height:96px;margin:0 0 14px;border:1px solid #f5c45140}
+.fbanner .stagebanner{position:absolute;inset:0;width:100%;height:100%}
+.fpath .fstage .fbanner h3{position:absolute;left:14px;right:14px;bottom:12px;margin:0;color:#fff;background:#0f0b1fcc;backdrop-filter:blur(4px);padding:6px 14px;border-radius:999px;width:fit-content;max-width:calc(100% - 28px)}
+.fpath .fstage .fbanner h3 .fcount{margin-left:12px;color:#f5c451}
+.fpath .fstage .fbanner h3::before{display:none}
+.sb-drift{animation:sb-drift 26s linear infinite}
+@keyframes sb-drift{to{transform:translateX(-750px)}}
+.sb-sweep{transform-origin:600px -20px;animation:sb-sweep 7s ease-in-out infinite alternate}
+@keyframes sb-sweep{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+.sb-win{animation:sb-win 5s ease-in-out infinite}
+@keyframes sb-win{50%{opacity:.15}}
+.sk-star{animation:sk-star 3s ease-in-out infinite}
+@keyframes sk-star{50%{opacity:.15}}
+.skill-cover .sk-sweep{transform-origin:160px -10px;animation:sb-sweep 4s ease-in-out infinite alternate}
+.skill-cover .sk-hand{animation:sk-spin 4s linear infinite}
+@keyframes sk-spin{to{transform:rotate(360deg)}}
+.skill-cover .sk-wave{animation:sk-wave 1.4s ease-in-out infinite}
+@keyframes sk-wave{0%,100%{opacity:.2}50%{opacity:1}}
+.skill-cover .sk-talk{transform-box:fill-box;transform-origin:center;animation:sk-talk .6s ease-in-out infinite alternate}
+@keyframes sk-talk{to{transform:scaleY(.4)}}
+.skill-cover .sk-panel{animation:sk-panel 3.6s ease-in-out infinite;opacity:.45}
+@keyframes sk-panel{0%,40%{opacity:1}55%,100%{opacity:.45}}
+.skill-cover .sk-turn{stroke-dasharray:150;animation:sk-turn 2.6s ease-in-out infinite}
+@keyframes sk-turn{0%{stroke-dashoffset:150}50%,100%{stroke-dashoffset:0}}
+.skill-cover .sk-peek{animation:sk-peek 3s ease-in-out infinite}
+@keyframes sk-peek{0%,30%,100%{transform:translate(0,0)}50%,80%{transform:translate(14px,-12px)}}
+.skill-cover .sk-eye{transform-box:fill-box;transform-origin:center;animation:sk-eye 3s ease-in-out infinite}
+@keyframes sk-eye{0%,100%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+.skill-cover .sk-bolt{animation:sk-bolt 2.4s ease-in-out infinite}
+@keyframes sk-bolt{0%,70%,100%{opacity:0}75%,90%{opacity:1}}
+.skill-cover .sk-flame{transform-box:fill-box;transform-origin:bottom;animation:sk-talk .5s ease-in-out infinite alternate}
+.navgroup{display:block;margin:8px 0 2px;padding:6px 12px 2px;border-top:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#f5c451}
+@media (max-width:560px){.fbanner{height:80px}.skladder{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){.sb-drift,.sb-sweep,.sb-win,.sk-star,.skill-cover *{animation:none!important}.skill-cover .sk-panel{opacity:1}.skill-cover .sk-bolt{opacity:1}}

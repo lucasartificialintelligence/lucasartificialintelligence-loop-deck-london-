@@ -84,8 +84,11 @@ export default function SiteHeader() {
               <a href="/alphabet/es">Alphabet</a>
               <a href="/leer?c=es">📖 Read along</a>
               <a href="/direcciones?c=es">🧭 Directions</a>
-              <a href="/hotseat?c=es">⏱️ 60-second hot seat</a>
               <a href="/frases?c=es">Clutch phrases</a>
+              <span className="navgroup">Advanced labs</span>
+              <a href="/hotseat?c=es">⏱️ 60-second hot seat</a>
+              <a href="/briefing?c=es">📨 Pass it on</a>
+              <a href="/pivot?c=es">↪️ Concede and turn</a>
             </span>
           </details>
         </nav>
@@ -111,9 +114,12 @@ export default function SiteHeader() {
             <a href="/practice">Práctica</a>
             <a href="/leer">📖 Lee a la vez</a>
             <a href="/direcciones">🧭 Indicaciones</a>
-            <a href="/hotseat">⏱️ Reto de 60 segundos</a>
             <a href="/frases">Frases clave</a>
             {mate && <a href="/mate">London Mate</a>}
+            <span className="navgroup">Laboratorios avanzados</span>
+            <a href="/hotseat">⏱️ Reto de 60 segundos</a>
+            <a href="/briefing">📨 Cuéntaselo</a>
+            <a href="/pivot">↪️ Concede y gira</a>
           </span>
         </details>
       </nav>

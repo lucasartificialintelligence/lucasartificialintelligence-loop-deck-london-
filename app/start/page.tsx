@@ -6,12 +6,14 @@
  * skips the first question (the buttons on lucasdeck.com).
  */
 import { useEffect, useState } from "react";
-import { GOALS, LEVELS, PROFILE_KEY, pathFor, type Goal, type Level, type Profile } from "@/lib/profile";
+import { GOALS, LEVELS, PROFILE_KEY, SKILL_KEYS, SKILL_LABEL, pathFor, skillKey, type Goal, type Level, type Profile } from "@/lib/profile";
 import { DIRECTION_KEY } from "@/lib/spanish";
 import type { AlphaLang } from "@/lib/alphabet";
 import FoundationPath from "@/components/FoundationPath";
 import ChoiceCover, { type ChoiceKind } from "@/components/ChoiceCover";
 import SceneCover from "@/components/SceneCover";
+import SkillCover from "@/components/SkillCover";
+import StageBanner from "@/components/StageBanner";
 import { stepLook } from "@/lib/step-look";
 
 /** A starting choice as a picture card (18 Dec), like the story covers. */
@@ -223,23 +225,61 @@ export default function Start() {
       {level === "beginner" ? (
         <FoundationPath lang={learn} after={steps.slice(8)} />
       ) : (
-        <div className="fpath">
+        <div className={`fpath${level === "advanced" ? " pro" : ""}`}>
+          {/* The skill ladder (18 Dec): the six C1–C2 skills, each ring filling as its steps are done. Tap to jump there. */}
+          {level === "advanced" && (
+            <nav className="skladder" aria-label={es ? "Tus habilidades" : "Your skills"}>
+              {SKILL_KEYS.map((key) => {
+                const mine = steps.map((s, i) => ({ s, i })).filter(({ s }) => skillKey(s.href) === key);
+                if (!mine.length) return null;
+                const got = mine.filter(({ s }) => done.has(s.href)).length;
+                const [icon, ...rest] = SKILL_LABEL[es ? "es" : "en"][key].split(" ");
+                return (
+                  <a key={key} href={`#step-${mine[0]!.i}`} className={`skrung${got === mine.length ? " full" : ""}`}>
+                    <svg viewBox="0 0 44 44" aria-hidden="true">
+                      <circle cx="22" cy="22" r="18" className="skr-track" />
+                      <circle cx="22" cy="22" r="18" className="skr-fill" style={{ strokeDashoffset: `${113 - (113 * got) / mine.length}` }} />
+                    </svg>
+                    <span className="skr-icon">{icon}</span>
+                    <span className="skr-text">
+                      <b>{rest.join(" ")}</b>
+                      <small>
+                        {got}/{mine.length}
+                      </small>
+                    </span>
+                  </a>
+                );
+              })}
+            </nav>
+          )}
           {stageStarts.map((start, k) => {
             const group = steps.map((s, i) => ({ s, i })).filter(({ i }) => stageOf[i] === start);
             return (
               <section key={start} className="fstage" data-stage={STAGE_KEYS[k % 3]}>
+                {level === "advanced" ? (
+                  <div className="fbanner">
+                    <StageBanner k={k} id={`sb${k}`} />
+                    <h3>
+                      {steps[start]!.stage ?? (es ? "Tu camino" : "Your path")}
+                      <span className="fcount">
+                        {group.filter(({ s }) => done.has(s.href)).length}/{group.length}
+                      </span>
+                    </h3>
+                  </div>
+                ) : (
                 <h3>
                   {steps[start]!.stage ?? (es ? "Tu camino" : "Your path")}
                   <span className="fcount">
                     {group.filter(({ s }) => done.has(s.href)).length}/{group.length}
                   </span>
                 </h3>
+                )}
                 {group.map(({ s, i }) => {
                   const state = done.has(s.href) ? "done" : i === next ? "next" : "later";
                   return (
-                    <a key={s.href + s.title} href={s.href} className={`fstep pic ${state}`} aria-current={state === "next" ? "step" : undefined}>
+                    <a key={s.href + s.title} id={`step-${i}`} href={s.href} className={`fstep pic ${state}`} aria-current={state === "next" ? "step" : undefined}>
                       <span className="fstep-cover">
-                        <SceneCover {...stepLook(s.href)} n={i + 1} id={`p${i}`} />
+                        {level === "advanced" && skillKey(s.href) ? <SkillCover kind={skillKey(s.href)!} id={`sk${i}`} /> : <SceneCover {...stepLook(s.href)} n={i + 1} id={`p${i}`} />}
                         <span className="scene-play" aria-hidden="true">
                           ▶
                         </span>

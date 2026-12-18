@@ -173,13 +173,21 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
 }
 
 const ui0 = (p: Pick<Profile, "learn">): "en" | "es" => (p.learn === "en" ? "es" : "en");
-/** The C1–C2 skill a step trains. */
-export function skillOf(href: string, ui: "en" | "es"): string | undefined {
+export type SkillKey = "load" | "mediate" | "register" | "reframe" | "subtext" | "adapt";
+export const SKILL_KEYS: SkillKey[] = ["load", "mediate", "register", "reframe", "subtext", "adapt"];
+export const SKILL_LABEL = {
+  en: { load: "⚡ Under pressure", mediate: "📨 Mediate", register: "🎭 Register", reframe: "↪️ Reframe", subtext: "👀 Subtext", adapt: "🧭 Adapt" },
+  es: { load: "⚡ Bajo presión", mediate: "📨 Mediar", register: "🎭 Registro", reframe: "↪️ Reencuadrar", subtext: "👀 Leer entre líneas", adapt: "🧭 Adaptarse" },
+} as const;
+/** Which C1–C2 skill a step trains, if any. */
+export function skillKey(href: string): SkillKey | undefined {
   const h = href.split("?")[0]!;
-  const k = /hotseat|esrs|lab-mle|gauntlet/.test(h) ? "load" : /briefing/.test(h) ? "mediate" : /esa1|ena1|esa2|ena2|esa3|ena3/.test(h) ? "register" : /pivot|esa4|ena4/.test(h) ? "reframe" : /esh40|enh46/.test(h) ? "subtext" : /dinner/.test(h) ? "adapt" : undefined;
-  if (!k) return undefined;
-  const L = { en: { load: "⚡ Under pressure", mediate: "📨 Mediate", register: "🎭 Register", reframe: "↪️ Reframe", subtext: "👀 Subtext", adapt: "🧭 Adapt" }, es: { load: "⚡ Bajo presión", mediate: "📨 Mediar", register: "🎭 Registro", reframe: "↪️ Reencuadrar", subtext: "👀 Leer entre líneas", adapt: "🧭 Adaptarse" } } as const;
-  return L[ui][k];
+  return /hotseat|esrs|lab-mle|gauntlet/.test(h) ? "load" : /briefing/.test(h) ? "mediate" : /esa1|ena1|esa2|ena2|esa3|ena3/.test(h) ? "register" : /pivot|esa4|ena4/.test(h) ? "reframe" : /esh40|enh46/.test(h) ? "subtext" : /dinner/.test(h) ? "adapt" : undefined;
+}
+/** The C1–C2 skill a step trains, as a label. */
+export function skillOf(href: string, ui: "en" | "es"): string | undefined {
+  const k = skillKey(href);
+  return k ? SKILL_LABEL[ui][k] : undefined;
 }
 
 /** "~6 min · 12 spoken turns · curveball scene" for a lesson, hack or scene link. */
