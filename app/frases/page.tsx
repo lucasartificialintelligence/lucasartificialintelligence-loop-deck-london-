@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import FadeOut from "@/components/FadeOut";
 import { loadClutch, toggleClutch, type Clutch } from "@/lib/clutch";
 import { speak } from "@/lib/audio";
+import { GuideCover, PhraseBand } from "@/components/ClutchCover";
 
 export default function Frases() {
   const [course, setCourse] = useState<"en" | "es" | null>(null);
@@ -39,24 +40,43 @@ export default function Frases() {
         </div>
       </header>
       {mine.length === 0 ? (
-        <section className="card">
-          <p>{es ? "Aún no tienes frases guardadas. En cualquier escena, toca ☆ junto a una frase para guardarla aquí." : "No phrases saved yet. In any scene, tap ☆ next to a phrase to keep it here."}</p>
-          <a className="btn" href={course === "es" ? "/escenas?c=es" : "/escenas"}>
-            🎬 {es ? "Ir a las escenas" : "Go to the scenes"}
-          </a>
+        <section className="clutch-empty">
+          <GuideCover title={es ? "Mis frases" : "My phrases"} />
+          <div className="clutch-empty-body">
+            <h2>{es ? "Tu guía está vacía, por ahora" : "Your guide is empty, for now"}</h2>
+            <p>{es ? "Cada vez que oigas una frase que vas a necesitar de verdad, guárdala con ☆. Aquí la oyes, la repasas de memoria y la llevas contigo." : "Whenever you hear a phrase you'll really need, keep it with a ☆. Here you can hear it, practise it from memory and take it with you."}</p>
+            <ol className="howread">
+              <li>
+                <b>1</b> {es ? "Juega una escena" : "Play a scene"}
+              </li>
+              <li>
+                <b>2</b> {es ? "Toca ☆ en una frase" : "Tap ☆ on a phrase"}
+              </li>
+              <li>
+                <b>3</b> {es ? "Repásala aquí" : "Practise it here"}
+              </li>
+            </ol>
+            <a className="btn fgo" href={course === "es" ? "/escenas?c=es" : "/escenas"}>
+              🎬 {es ? "Ir a las escenas" : "Go to the scenes"}
+            </a>
+          </div>
         </section>
       ) : (
         <>
-          <ul className="clutch">
+          <ul className="phrasecards">
             {mine.map((x) => (
-              <li key={x.say}>
-                <button className="rp-chip rp-idea" onClick={() => void speak(x.say, { lang: course, voice: "a", flavour: "spain", rate: 0.85, signal: new AbortController().signal }).catch(() => {})}>
-                  <span lang={course}>🔊 {x.say}</span>
-                  {x.means && <small className="rp-idea-means">{x.means}</small>}
-                  {x.from && <small className="clutch-from">{x.from}</small>}
-                </button>
-                <button className="rp-pin on" onClick={() => setXs(toggleClutch(x))} aria-label={es ? "Quitar" : "Remove"} title={es ? "Quitar" : "Remove"}>
+              <li key={x.say} className="phrasecard">
+                <PhraseBand from={x.from} />
+                <button className="phrasecard-star" onClick={() => setXs(toggleClutch(x))} aria-label={es ? "Quitar" : "Remove"} title={es ? "Quitar" : "Remove"}>
                   ★
+                </button>
+                <button className="phrasecard-body" onClick={() => void speak(x.say, { lang: course, voice: "a", flavour: "spain", rate: 0.85, signal: new AbortController().signal }).catch(() => {})}>
+                  <strong lang={course}>{x.say}</strong>
+                  {x.means && <span className="phrasecard-means">{x.means}</span>}
+                  <span className="phrasecard-meta">
+                    🔊 {es ? "Escuchar" : "Hear it"}
+                    {x.from && <> · 🎬 {x.from}</>}
+                  </span>
                 </button>
               </li>
             ))}

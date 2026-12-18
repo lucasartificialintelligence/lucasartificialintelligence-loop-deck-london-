@@ -165,3 +165,13 @@ describe("the sounds shelf (18 Dec)", () => {
     expect(readFileSync("components/SoundCover.tsx", "utf8")).not.toMatch(/<image|https?:\/\//);
   });
 });
+
+describe("clutch phrases as a field guide (18 Dec)", () => {
+  it("has a cover when empty and a picture card per saved phrase", () => {
+    const c = readFileSync("app/frases/page.tsx", "utf8");
+    expect(c).toContain("<GuideCover");
+    expect(c).toContain("<PhraseBand");
+    expect(c).toContain("toggleClutch(x)");
+    expect(readFileSync("components/ClutchCover.tsx", "utf8")).not.toMatch(/<image|https?:\/\//);
+  });
+});
