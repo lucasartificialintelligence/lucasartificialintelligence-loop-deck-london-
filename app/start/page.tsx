@@ -13,6 +13,7 @@ import FoundationPath from "@/components/FoundationPath";
 import ChoiceCover, { type ChoiceKind } from "@/components/ChoiceCover";
 import SceneCover from "@/components/SceneCover";
 import SkillCover from "@/components/SkillCover";
+import { variantOf } from "@/lib/skill-variant";
 import StageBanner from "@/components/StageBanner";
 import { stepLook } from "@/lib/step-look";
 
@@ -279,7 +280,7 @@ export default function Start() {
                   return (
                     <a key={s.href + s.title} id={`step-${i}`} href={s.href} className={`fstep pic ${state}`} aria-current={state === "next" ? "step" : undefined}>
                       <span className="fstep-cover">
-                        {level === "advanced" && skillKey(s.href) ? <SkillCover kind={skillKey(s.href)!} id={`sk${i}`} /> : <SceneCover {...stepLook(s.href)} n={i + 1} id={`p${i}`} />}
+                        {level === "advanced" && skillKey(s.href) ? <SkillCover kind={skillKey(s.href)!} id={`sk${i}`} v={variantOf(s.href)} /> : <SceneCover {...stepLook(s.href)} n={i + 1} id={`p${i}`} />}
                         <span className="scene-play" aria-hidden="true">
                           ▶
                         </span>

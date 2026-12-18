@@ -5,6 +5,9 @@
  */
 import type { SkillKey } from "@/lib/profile";
 
+import { variantOf, type Variant } from "@/lib/skill-variant";
+export { variantOf, type Variant };
+
 const INK = "#1f1530";
 const GOLD = "#f5c451";
 const S = { stroke: INK, strokeWidth: 3, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
@@ -58,7 +61,7 @@ function Stars() {
   );
 }
 
-function Scene({ kind }: { kind: SkillKey }) {
+function Scene({ kind, v }: { kind: SkillKey; v: Variant }) {
   switch (kind) {
     case "load":
       // On stage: a spotlight sweeping, a microphone, a stopwatch running.
@@ -74,14 +77,37 @@ function Scene({ kind }: { kind: SkillKey }) {
             <path d="M160 150 v20" {...S} stroke="#cbd5e1" />
             <rect x="152" y="132" width="16" height="22" rx="8" fill="#94a3b8" {...S} />
           </g>
-          <g transform="translate(262 58)">
-            <circle r="30" fill="#fff" {...S} />
-            <rect x="-6" y="-40" width="12" height="8" rx="2" fill={GOLD} {...S} />
-            <g className="sk-hand">
-              <path d="M0 0 V-22" {...S} stroke="#ef4444" strokeWidth={4} />
+          {v === "speed" ? (
+            // A speedometer, needle swinging into the red.
+            <g transform="translate(262 74)">
+              <path d="M-34 0 A34 34 0 0 1 34 0 Z" fill="#fff" {...S} />
+              <path d="M14 -31 A34 34 0 0 1 34 0 L22 0 A22 22 0 0 0 9 -20 Z" fill="#ef4444" />
+              <g className="sk-needle">
+                <path d="M0 0 L-24 -14" {...S} strokeWidth={4} />
+              </g>
+              <circle r="4" fill={INK} />
             </g>
-            <circle r="3" fill={INK} />
-          </g>
+          ) : v === "curve" ? (
+            // Curveballs: four bolts round a coffee cup.
+            <g transform="translate(262 62)">
+              <path d="M-16 -8 h32 v18 q0 14 -16 14 q-16 0 -16 -14 z" fill="#fff" {...S} />
+              <path d="M16 -2 q12 0 12 9 q0 9 -12 7" fill="none" {...S} />
+              <g className="sk-orbit">
+                {[0, 90, 180, 270].map((a) => (
+                  <path key={a} transform={`rotate(${a}) translate(0 -40)`} d="M3 -9 l-8 10 h5 l-3 8 l9 -11 h-5 z" fill={GOLD} {...S} strokeWidth={1.5} />
+                ))}
+              </g>
+            </g>
+          ) : (
+            <g transform="translate(262 58)">
+              <circle r="30" fill="#fff" {...S} />
+              <rect x="-6" y="-40" width="12" height="8" rx="2" fill={GOLD} {...S} />
+              <g className="sk-hand">
+                <path d="M0 0 V-22" {...S} stroke="#ef4444" strokeWidth={4} />
+              </g>
+              <circle r="3" fill={INK} />
+            </g>
+          )}
           {[0, 1, 2].map((k) => (
             <path key={k} className="sk-wave" style={{ animationDelay: `${k * 0.3}s` }} d={`M${190 + k * 12} ${96 - k * 8} q${10 + k * 3} ${20 + k * 8} 0 ${40 + k * 16}`} fill="none" stroke={GOLD} strokeWidth="3" strokeLinecap="round" />
           ))}
@@ -104,6 +130,35 @@ function Scene({ kind }: { kind: SkillKey }) {
         </g>
       );
     case "register":
+      if (v === "no")
+        // A warm no: a smile, a raised hand, a softer bubble.
+        return (
+          <g>
+            <rect x="0" y="172" width="320" height="28" fill="#1d1838" />
+            <Face x={110} y={110} shirt="#f59e0b" mood="smile" />
+            <g transform="translate(160 120)">
+              <g className="sk-wave-hand">
+                <path d="M0 20 v-26 q0 -6 5 -6 q5 0 5 6 v-6 q0 -6 5 -6 q5 0 5 6 v4 q0 -5 5 -5 q5 0 5 5 v18 q0 18 -16 18 h-6 q-8 0 -8 -8 z" fill="#f2c9a0" {...S} strokeWidth={2.5} />
+              </g>
+            </g>
+            <rect x="196" y="42" width="104" height="50" rx="20" fill="#fff" {...S} />
+            <path d="M206 88 l-14 16 l24 -8 z" fill="#fff" {...S} />
+            <path d="M228 67 q12 -14 24 0 q12 14 24 0" fill="none" stroke="#a855f7" strokeWidth="4" strokeLinecap="round" />
+          </g>
+        );
+      if (v === "wish")
+        // Looking up at a shooting star: what isn't real yet.
+        return (
+          <g>
+            <rect x="0" y="172" width="320" height="28" fill="#17203a" />
+            <Face x={100} y={116} shirt="#14b8a6" mood="smile" />
+            <g className="sk-shoot">
+              <path d="M200 30 L292 60" stroke="#ffffff88" strokeWidth="3" strokeLinecap="round" />
+              <path d="M200 30 l6 -14 l6 14 l15 2 l-11 10 l3 15 l-13 -8 l-13 8 l3 -15 l-11 -10 z" fill={GOLD} {...S} strokeWidth={2} />
+            </g>
+            <path d="M130 92 q30 -40 70 -56" fill="none" stroke="#ffffff55" strokeWidth="2" strokeDasharray="4 6" />
+          </g>
+        );
       // The same person, three ways: pub, office, email.
       return (
         <g>
@@ -140,10 +195,19 @@ function Scene({ kind }: { kind: SkillKey }) {
           <Face x={110} y={104} shirt="#a855f7" mood="talk" />
           <path d="M70 140 h80 l-8 36 h-64 z" fill="#5b3a29" {...S} />
           <circle cx="110" cy="156" r="6" fill={GOLD} {...S} strokeWidth={2} />
+          {v === "scales" ? (
+            <g transform="translate(232 60)" className="sk-tilt">
+              <path d="M0 0 v86 M-24 86 h48" {...S} stroke={GOLD} strokeWidth={4} />
+              <path d="M-46 8 h92" {...S} stroke={GOLD} strokeWidth={4} />
+              <path d="M-46 8 l-14 30 h28 z M46 8 l-14 30 h28 z" fill="#f5c45133" stroke={GOLD} strokeWidth={3} strokeLinejoin="round" />
+              <circle r="6" fill={GOLD} />
+            </g>
+          ) : (
           <g transform="translate(230 92)">
             <path className="sk-turn" d="M-40 30 C-40 -30 30 -36 34 4" fill="none" stroke={GOLD} strokeWidth="7" strokeLinecap="round" />
             <path d="M22 0 l14 8 l4 -16" fill="none" stroke={GOLD} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
           </g>
+          )}
         </g>
       );
     case "subtext":
@@ -188,7 +252,7 @@ function Scene({ kind }: { kind: SkillKey }) {
   }
 }
 
-export default function SkillCover({ kind, id }: { kind: SkillKey; id: string }) {
+export default function SkillCover({ kind, id, v = "base" }: { kind: SkillKey; id: string; v?: Variant }) {
   const [a, b] = BG[kind];
   return (
     <svg viewBox="0 0 320 200" className={`story-cover skill-cover sk-${kind}`} aria-hidden="true" preserveAspectRatio="xMidYMid slice">
@@ -200,7 +264,7 @@ export default function SkillCover({ kind, id }: { kind: SkillKey; id: string })
       </defs>
       <rect width="320" height="200" fill={`url(#sk-${id})`} />
       <Stars />
-      <Scene kind={kind} />
+      <Scene kind={kind} v={v} />
       <rect x="1.5" y="1.5" width="317" height="197" fill="none" stroke={GOLD} strokeWidth="3" opacity=".55" />
     </svg>
   );

@@ -62,6 +62,13 @@ describe("the C1–C2 path looks the part (18 Dec)", () => {
       const keys = new Set(pathFor({ learn, level: "advanced", goal: "conversation" }).map((s) => skillKey(s.href)).filter(Boolean));
       expect([...keys].sort()).toEqual([...SKILL_KEYS].sort());
     }
+    // Steps sharing a skill don't share a picture.
+    const { variantOf } = await import("../lib/skill-variant");
+    for (const learn of ["es", "en"] as const) {
+      const steps = pathFor({ learn, level: "advanced", goal: "conversation" }).filter((s) => skillKey(s.href));
+      const seen = new Set(steps.map((s) => `${skillKey(s.href)}:${variantOf(s.href)}`));
+      expect(seen.size).toBe(steps.length);
+    }
     const menu = readFileSync("components/SiteHeader.tsx", "utf8");
     for (const h of ["/briefing?c=es", "/pivot?c=es", '"/briefing"', '"/pivot"']) expect(menu).toContain(h);
     expect(menu).toContain("Advanced labs");

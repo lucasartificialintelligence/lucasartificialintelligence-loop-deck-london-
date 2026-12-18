@@ -1583,3 +1583,12 @@ main:has(.advlab){max-width:1180px}
 .navgroup{display:block;margin:8px 0 2px;padding:6px 12px 2px;border-top:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#f5c451}
 @media (max-width:560px){.fbanner{height:80px}.skladder{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion:reduce){.sb-drift,.sb-sweep,.sb-win,.sk-star,.skill-cover *{animation:none!important}.skill-cover .sk-panel{opacity:1}.skill-cover .sk-bolt{opacity:1}}
+.fpath .fstage > .fbanner{grid-column:1/-1;margin-left:0}
+.skill-cover .sk-needle{animation:sk-needle 2.2s ease-in-out infinite alternate}
+@keyframes sk-needle{from{transform:rotate(0)}to{transform:rotate(150deg)}}
+.skill-cover .sk-orbit{animation:sk-spin 6s linear infinite}
+.skill-cover .sk-wave-hand{transform-box:fill-box;transform-origin:bottom center;animation:sk-hand 1.6s ease-in-out infinite alternate}
+@keyframes sk-hand{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.skill-cover .sk-shoot{animation:sk-shoot 3s ease-in-out infinite}
+@keyframes sk-shoot{0%{transform:translate(40px,-14px);opacity:0}30%,70%{opacity:1}100%{transform:translate(-30px,12px);opacity:0}}
+.skill-cover .sk-tilt{transform-box:view-box}
