@@ -943,7 +943,7 @@ main:has(.hmap) { max-width: 1100px; }
 /* The scenes page on a computer (18 Dec, the owner: "crowded in like it's on a mobile phone"): as wide as the homes,
    roomier cards, as many columns as fit comfortably. */
 @media (min-width: 900px) {
-  main:has(.scenegrid) { max-width: 1240px; padding-left: 32px; padding-right: 32px; }
+  main:has(.scenegrid), main:has(.bookshelf) { max-width: 1240px; padding-left: 32px; padding-right: 32px; }
   .scenegrid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)) !important; gap: 18px; margin-top: 20px; }
   .scenegrid a { padding: 18px 20px; gap: 16px; min-height: 112px; border-radius: 20px; }
   .scenegrid-icon { width: 56px; height: 56px; font-size: 26px; border-radius: 14px; }
