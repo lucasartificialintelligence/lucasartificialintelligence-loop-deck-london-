@@ -488,3 +488,28 @@ describe("save from the call (18 Dec)", () => {
     expect(readFileSync("app/llamada/[id]/page.tsx", "utf8")).toContain("MEANS[s.lang][a]");
   });
 });
+
+describe("level up the basics (18 Dec)", () => {
+  it("8 beginner hacks on each course get a B1–B2 version with a scene, tones, a cheat sheet and word-by-word, linked both ways", async () => {
+    const { LEVEL_UP, LEVEL_FROM } = await import("../content/levelup");
+    const { judge, toneOf, OK } = await import("../lib/roleplay");
+    expect(Object.keys(LEVEL_UP).length).toBe(16);
+    for (const [from, to] of Object.entries(LEVEL_UP)) {
+      const all = [...ES_TIPS, ...EN_TIPS] as { id: string; recap?: { ojo: string }; card?: { rows: { lit?: string }[] } }[];
+      expect(all.some((x) => x.id === from), from).toBe(true);
+      const l = all.find((x) => x.id === to)!;
+      expect(l, to).toBeTruthy();
+      expect(l.recap?.ojo, to).toBeTruthy();
+      for (const r of l.card!.rows) expect(r.lit, to).toBeTruthy();
+      expect(LEVEL_FROM[to]).toBe(from);
+      const c = sceneFor(to)!.turns.find((t) => t.curve)!;
+      for (const x of c.tones!) {
+        expect(judge(c, x.say).score, `${to}: ${x.say}`).toBeGreaterThanOrEqual(OK);
+        expect(toneOf(c, x.say)?.tone, `${to}: ${x.say}`).toBe(x.tone);
+      }
+    }
+    for (const f of ["app/lesson/[id]/page.tsx", "app/spanish/[id]/page.tsx"]) expect(readFileSync(f, "utf8")).toContain("LEVEL_UP[l.id]");
+    const learner = [...ES_TIPS.filter((x) => Number(x.id.slice(3)) >= 46).map((x) => JSON.stringify(x.card) + x.goal), ...EN_TIPS.filter((x) => Number(x.id.slice(3)) >= 52).map((x) => JSON.stringify((x as { card?: unknown }).card))].join(" ");
+    expect(learner).not.toMatch(/subjunctive|reflexive|pronoun|infinitive|imperfect|pluperfect|subjuntivo|reflexivo|pronombre|infinitivo|pretérito/i);
+  });
+});

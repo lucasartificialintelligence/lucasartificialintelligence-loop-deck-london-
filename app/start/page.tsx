@@ -51,6 +51,28 @@ const JUMP: Record<"en" | "es", { href: string; label: string; /** The path step
   ],
 };
 
+/** Level up (18 Dec): the beginner hacks' B1–B2 versions, on both courses. */
+const LEVEL_ES = [
+  { href: "/spanish/esh46", label: "⏮️ The past: estaba… cuando…" },
+  { href: "/spanish/esh47", label: "📍 Había, hubo, puede que haya" },
+  { href: "/spanish/esh48", label: "🎯 Por si acaso, para el lunes" },
+  { href: "/spanish/esh49", label: "🗯️ No te preocupes, déjame…" },
+  { href: "/spanish/esh50", label: "🔗 Lo que, el que, ¡que te mejores!" },
+  { href: "/spanish/esh51", label: "🙈 Se me ha caído" },
+  { href: "/spanish/esh52", label: "📨 Te lo mando, se lo digo" },
+  { href: "/spanish/esh53", label: "⏳ Llevo… -ando, a punto de" },
+];
+const LEVEL_EN = [
+  { href: "/lesson/enh52", label: "⏮️ El pasado: I was …-ing when…" },
+  { href: "/lesson/enh53", label: "📍 There must be, there used to be" },
+  { href: "/lesson/enh54", label: "🎯 Just in case, by Monday" },
+  { href: "/lesson/enh55", label: "🗯️ Don't worry, let me…" },
+  { href: "/lesson/enh56", label: "🔗 What I need is…, get well soon!" },
+  { href: "/lesson/enh57", label: "🙈 I've dropped it" },
+  { href: "/lesson/enh58", label: "📨 I'll send it to you" },
+  { href: "/lesson/enh59", label: "⏳ I've been …-ing, I'm about to" },
+];
+
 /** Steps practised on this device: a hack or lesson with any answer kept, or a scene played to the end. */
 function doneSteps(hrefs: string[]): Set<string> {
   const out = new Set<string>();
@@ -212,6 +234,19 @@ export default function Start() {
             </Fragment>
           ))}
         </ol>
+        {level === "intermediate" && (
+          <div className="jumpto levelup">
+            <strong>{es ? "🚀 Sube de nivel lo básico" : "🚀 Level up the basics"}</strong>
+            <small>{es ? "Los trucos de principiante, en versión B1–B2: el mismo tema, un paso más." : "The beginner hacks, B1–B2 versions: same topic, one step further."}</small>
+            <div className="jumpto-row">
+              {(es ? LEVEL_EN : LEVEL_ES).map((x) => (
+                <a key={x.href} className="rp-chip jump-chip" href={x.href}>
+                  {x.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
         {level === "intermediate" && (
           <div className="jumpto">
             <strong>{es ? "¿Prefieres saltar a una situación?" : "Rather jump straight to a situation?"}</strong>

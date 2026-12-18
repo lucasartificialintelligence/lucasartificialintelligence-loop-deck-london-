@@ -6,6 +6,7 @@ import { EN_TIPS } from "@/content/english-tips";
 import LessonHero, { NextCard } from "@/components/LessonHero";
 import LessonPlan from "@/components/LessonPlan";
 import CallCard from "@/components/CallCard";
+import { LEVEL_FROM, LEVEL_UP } from "@/content/levelup";
 import SceneBanner from "@/components/SceneBanner";
 import PocketRecap from "@/components/PocketRecap";
 import EarCheck from "@/components/EarCheck";
@@ -60,6 +61,11 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
           <NextCard href="/#trucos" label="Has llegado al final" title="Volver a los trucos" icon="🏁" />
         ))}
       {l.recap && <PocketRecap recap={l.recap} ui="es" />}
+      {LEVEL_UP[l.id] && (() => {
+        const up = EN_TIPS.find((x) => x.id === LEVEL_UP[l.id]);
+        return up ? <NextCard href={`/lesson/${up.id}`} label="🚀 ¿Quieres más? · B1–B2" title={up.titleEs ?? up.title} icon="🚀" color="#22d3ee" /> : null;
+      })()}
+      {LEVEL_FROM[l.id] && <p className="note">🚀 Esta es la versión B1–B2 de un truco de principiante. <a href={`/lesson/${LEVEL_FROM[l.id]}`}>Vuelve a lo básico</a> si te va rápido.</p>}
       {sceneFor(l.id) && <NextCard href={`/roleplay/${sceneFor(l.id)!.id}`} label="Opcional · 🎬 escena" title={`Practícalo en escena: ${sceneFor(l.id)!.title.replace(/^En escena: /, "")}`} icon="🎬" color="#f472b6" />}
       {sceneFor(l.id) && <CallCard id={l.id} ui="es" />}
       <p className="resumen-links">

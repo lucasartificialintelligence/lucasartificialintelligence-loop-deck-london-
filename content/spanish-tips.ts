@@ -2452,10 +2452,369 @@ export const TIP_HOOK: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN, TIP_GET, TIP_FILLERS, TIP_FIX, TIP_TRACK, TIP_PLANS, TIP_FAVOURS, TIP_RESCUE, TIP_ROOM, TIP_ADMIN, TIP_PHONE, TIP_FLOW, TIP_CASE, TIP_HOOK];
+/* ---- Level up (18 Dec): B1–B2 follow-ups to the beginner hacks, same topic, one step harder. ---- */
+
+/** Level up of esh1 (the past in 3 chunks): a whole day, with what was going on and what happened. */
+export const TIP_LV_PAST: EsLesson = {
+  id: "esh46",
+  module: 0,
+  title: "Level up the past: estaba… cuando…, ya había…, al final…",
+  goal: "Tell a whole day, not one fact: what was going on, what suddenly happened, what had already happened, and how it ended.",
+  trains: "estaba + -ando cuando, primero, luego, después, ya había, al final",
+  minutes: 7,
+  tags: ["intermediate", "hints-and-tips", "level-up", "past", "b1-b2"],
+  card: {
+    title: "The scene, then the event",
+    lead: "Hack 1 gave you the past in three chunks. Now you set the scene and drop the event into it.",
+    rows: [
+      { say: "Estaba + -ando… cuando…", means: "I was …-ing when…", lit: "I-was cooking when…", then: "estaba cocinando cuando llamaste" },
+      { say: "Primero… luego… después…", means: "First… then… after that…", lit: "first… then… after…", then: "the order of the day" },
+      { say: "Ya había…", means: "I'd already…", lit: "already I-had…", then: "cuando llegué, ya se había ido" },
+      { say: "Al final…", means: "In the end…", lit: "at-the end…", then: "al final no fuimos" },
+    ],
+    rules: [
+      "Estaba + -ando paints what was going on; the short past drops in what happened: estaba duchándome cuando sonó el timbre.",
+      "Ya había + -ado: one step further back. Cuando llegué, el tren ya había salido.",
+      "Link the day with primero, luego, después, al final: no long pauses between events.",
+    ],
+  },
+  segments: [
+    g("s01", "Hack 1 gave you the past in three chunks. At B1 you tell a whole day: what was going on, what happened, and how it ended."),
+    es("s02", "Estaba cocinando cuando llamaste. Primero fui al banco, luego al súper. Cuando llegué, el tren ya había salido. Al final cogí un taxi."),
+    g("s03", "What was going on, and what happened."),
+    { id: "p01", kind: "prompt", cue: "I was cooking when you called.", answers: ["Estaba cocinando cuando llamaste", "Estaba cocinando cuando me llamaste"], think: 4 },
+    { id: "p02", kind: "prompt", cue: "I was having a shower when the doorbell rang.", tip: "Doorbell: el timbre. Rang: sonó.", answers: ["Estaba duchándome cuando sonó el timbre", "Me estaba duchando cuando sonó el timbre"], think: 5 },
+    g("s04", "The order of the day."),
+    { id: "p03", kind: "prompt", cue: "First I went to the bank, then to the supermarket.", answers: ["Primero fui al banco, luego al súper", "Primero fui al banco y luego al supermercado", "Primero fui al banco, luego al supermercado"], think: 5 },
+    { id: "p04", kind: "prompt", cue: "After that, I met Ana for a coffee.", tip: "Met: quedé con.", answers: ["Después quedé con Ana para tomar un café", "Después quedé con Ana para un café"], think: 5 },
+    g("s05", "One step further back: ya había."),
+    { id: "p05", kind: "prompt", cue: "When I arrived, the train had already left.", answers: ["Cuando llegué, el tren ya había salido", "Cuando llegué el tren ya se había ido"], think: 5, watch: [{ said: "ya ha salido", tag: "ado", fix: "Further back in the past: ya había salido." }] },
+    { id: "p06", kind: "prompt", cue: "In the end, I got a taxi.", answers: ["Al final cogí un taxi", "Al final tomé un taxi"], think: 3 },
+    g("s06", "Curveball: your friend jumps in. Espera, ¿y por qué no me llamaste?"),
+    { id: "p07", kind: "prompt", cue: "Because my phone had already died.", tip: "Died (battery): se había quedado sin batería.", answers: ["Porque el móvil ya se había quedado sin batería", "Porque ya no tenía batería"], think: 6 },
+    g("s07", "Two tones: to a friend, then at work."),
+    { id: "p08", kind: "prompt", cue: "To a friend: you won't believe it, I was asleep when they rang!", answers: ["No te lo vas a creer, ¡estaba dormido cuando llamaron!", "No te lo vas a creer, estaba dormida cuando llamaron"], think: 5 },
+    { id: "p09", kind: "prompt", cue: "At work: I was finishing the report when the system went down.", tip: "Went down: se cayó.", answers: ["Estaba terminando el informe cuando se cayó el sistema"], think: 6 },
+    g("s08", "The scene, then the event. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** Level up of esh2 (there is, was, will be, would be). */
+export const TIP_LV_HABER: EsLesson = {
+  id: "esh47",
+  module: 0,
+  title: "Level up hay and había: hubo, tiene que haber, puede que haya",
+  goal: "Go past hay and había: set a scene, report one event, and say what must be there or might be there.",
+  trains: "había, hubo, tiene que haber, puede que haya, debe de haber",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "level-up", "hay", "b1-b2"],
+  card: {
+    title: "Scene, event, guess",
+    lead: "Hack 2 gave you hay, había, habrá, habría. Four more ways to use the same word.",
+    rows: [
+      { say: "Había…", means: "There was / there were (the scene)", lit: "there-was…", then: "había mucha gente" },
+      { say: "Hubo…", means: "There was (one thing happened)", lit: "there-was (once)…", then: "hubo un accidente en la M-30" },
+      { say: "Tiene que haber…", means: "There has to be…", lit: "it-has that to-be-there…", then: "tiene que haber otra forma" },
+      { say: "Puede que haya…", means: "There might be…", lit: "it-can that there-be…", then: "puede que haya sitio" },
+    ],
+    rules: [
+      "Había sets the scene (how it was); hubo reports one thing that happened (a crash, a problem, a party).",
+      "Tiene que haber when you're sure something exists: tiene que haber un baño por aquí.",
+      "Puede que haya when you're not sure. Haya, not hay, after puede que.",
+    ],
+  },
+  segments: [
+    g("s01", "You know hay and había. At B1 the same word does more: report an event, insist, or guess."),
+    es("s02", "Había mucha gente. Hubo un problema con las entradas. Tiene que haber otra forma. Puede que haya sitio."),
+    g("s03", "The scene, and the event."),
+    { id: "p01", kind: "prompt", cue: "There were loads of people at the concert.", answers: ["Había muchísima gente en el concierto", "Había mucha gente en el concierto"], think: 4 },
+    { id: "p02", kind: "prompt", cue: "There was a problem with the tickets.", answers: ["Hubo un problema con las entradas"], think: 4 },
+    { id: "p03", kind: "prompt", cue: "There was an accident on the motorway.", answers: ["Hubo un accidente en la autopista"], think: 4 },
+    g("s04", "Sure, or not sure."),
+    { id: "p04", kind: "prompt", cue: "There has to be another way.", answers: ["Tiene que haber otra forma", "Tiene que haber otra manera"], think: 4 },
+    { id: "p05", kind: "prompt", cue: "There must be a toilet round here.", answers: ["Tiene que haber un baño por aquí", "Debe de haber un baño por aquí"], think: 4 },
+    { id: "p06", kind: "prompt", cue: "There might be room at the back.", tip: "Room: sitio.", answers: ["Puede que haya sitio al fondo", "Puede que haya sitio atrás"], think: 5, watch: [{ said: "puede que hay", tag: "hay", fix: "After puede que: haya. Puede que haya sitio." }] },
+    g("s05", "Curveball: the waiter says it's full. Lo siento, está todo lleno."),
+    { id: "p07", kind: "prompt", cue: "Isn't there anything outside?", answers: ["¿No hay nada fuera?", "¿No hay nada en la terraza?"], think: 3 },
+    g("s06", "Two tones: a friend, then a hotel."),
+    { id: "p08", kind: "prompt", cue: "To a friend: there must be a bar open somewhere!", answers: ["¡Tiene que haber algún bar abierto!", "Tiene que haber un bar abierto en algún sitio"], think: 5 },
+    { id: "p09", kind: "prompt", cue: "At a hotel: might there be a room for tonight?", answers: ["¿Puede que haya una habitación para esta noche?", "¿Habría una habitación para esta noche?"], think: 5 },
+    g("s07", "Scene, event, guess. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** Level up of esh6 (para or por): the fixed phrases people use every day. */
+export const TIP_LV_PARA: EsLesson = {
+  id: "esh48",
+  module: 0,
+  title: "Level up para and por: por si acaso, por lo menos, para el lunes, por eso",
+  goal: "Stop working para and por out each time: learn the fixed phrases natives use without thinking.",
+  trains: "por si acaso, por fin, por lo menos, por eso, para el lunes, para nada, para mí",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "level-up", "para-por", "b1-b2"],
+  card: {
+    title: "Phrases, not rules",
+    lead: "Hack 6 gave you the rule. These come ready-made: learn them whole.",
+    rows: [
+      { say: "Por si acaso", means: "Just in case", lit: "for if by-chance", then: "llévate un paraguas, por si acaso" },
+      { say: "Por lo menos · por fin", means: "At least · at last", lit: "for the less · for end", then: "por fin es viernes" },
+      { say: "Para el lunes", means: "By Monday", lit: "for the Monday", then: "lo necesito para el lunes" },
+      { say: "Por eso · para nada", means: "That's why · not at all", lit: "for that · for nothing", then: "¿te molesta? para nada" },
+    ],
+    rules: [
+      "A deadline is para: lo necesito para el viernes (by Friday).",
+      "Por eso links a reason to what you did: llovía, por eso no fui.",
+      "Para nada is a strong, friendly no: ¿te molesta? para nada.",
+    ],
+  },
+  segments: [
+    g("s01", "Hack 6 gave you the rule for para and por. Natives don't work it out: they use ready-made phrases. Here are the ones you'll hear every day."),
+    es("s02", "Llévate un paraguas, por si acaso. Por fin es viernes. Lo necesito para el lunes. Llovía, por eso no fui."),
+    g("s03", "Just in case, at least, at last."),
+    { id: "p01", kind: "prompt", cue: "Take an umbrella, just in case.", answers: ["Llévate un paraguas, por si acaso", "Coge un paraguas por si acaso"], think: 4 },
+    { id: "p02", kind: "prompt", cue: "At least it's not raining.", answers: ["Por lo menos no llueve", "Al menos no está lloviendo", "Por lo menos no está lloviendo"], think: 3 },
+    { id: "p03", kind: "prompt", cue: "At last, it's Friday!", answers: ["¡Por fin es viernes!", "Por fin es viernes"], think: 3 },
+    g("s04", "Deadlines and reasons."),
+    { id: "p04", kind: "prompt", cue: "I need it by Monday.", answers: ["Lo necesito para el lunes"], think: 3, watch: [{ said: "por el lunes", tag: "para-por", fix: "A deadline is para: para el lunes." }] },
+    { id: "p05", kind: "prompt", cue: "It was raining, that's why I didn't go.", answers: ["Llovía, por eso no fui", "Estaba lloviendo, por eso no fui"], think: 4 },
+    g("s05", "Curveball: they ask if they're bothering you. ¿Te molesta si pongo música?"),
+    { id: "p06", kind: "prompt", cue: "Not at all!", answers: ["¡Para nada!", "Para nada", "No, para nada"], think: 2 },
+    g("s06", "Two tones: a friend, then your boss."),
+    { id: "p07", kind: "prompt", cue: "To a friend: for me, the best bit was the food.", answers: ["Para mí, lo mejor fue la comida"], think: 4 },
+    { id: "p08", kind: "prompt", cue: "To your boss: I'll have it ready by Thursday.", answers: ["Lo tendré listo para el jueves", "Lo tengo listo para el jueves"], think: 5 },
+    g("s07", "Phrases, not rules. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** Level up of esh7 (quick commands): telling people what not to do, and softening. */
+export const TIP_LV_CMD: EsLesson = {
+  id: "esh49",
+  module: 0,
+  title: "Level up commands: no te preocupes, no me digas, déjame…, ¿me pasas…?",
+  goal: "Tell people what not to do, reassure them, and turn a bossy command into a friendly ask.",
+  trains: "no te preocupes, no te vayas, no lo toques, no me digas, déjame, ¿me pasas…?",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "level-up", "commands", "b1-b2"],
+  card: {
+    title: "Don't, let me, and the soft ask",
+    lead: "Hack 7 gave you ven, dime, mira. The don'ts change shape, and the friendliest command is often a question.",
+    rows: [
+      { say: "No te preocupes · no te vayas", means: "Don't worry · don't go", lit: "no yourself worry · no yourself go", then: "the end changes after no" },
+      { say: "No lo toques", means: "Don't touch it", lit: "no it touch", then: "no lo toques, que quema" },
+      { say: "¡No me digas!", means: "No way! (surprise)", lit: "no to-me tell", then: "not an order: it's a reaction" },
+      { say: "Déjame… · ¿me pasas…?", means: "Let me… · could you pass me…?", lit: "leave-me… · to-me you-pass…?", then: "déjame ayudarte · ¿me pasas la sal?" },
+    ],
+    rules: [
+      "With no in front, the ending changes: ven → no vengas, vete → no te vayas, tócalo → no lo toques.",
+      "¡No me digas! is a reaction (no way!), not a command.",
+      "Between friends, a question is friendlier than a command: ¿me pasas la sal? rather than pásame la sal.",
+    ],
+  },
+  segments: [
+    g("s01", "Hack 7 gave you quick commands. Now: telling people what not to do, reassuring them, and asking without sounding bossy."),
+    es("s02", "No te preocupes. No te vayas todavía. No lo toques, que quema. ¡No me digas! Déjame ayudarte. ¿Me pasas la sal?"),
+    g("s03", "Don't: the ending changes."),
+    { id: "p01", kind: "prompt", cue: "Don't worry.", answers: ["No te preocupes"], think: 2 },
+    { id: "p02", kind: "prompt", cue: "Don't go yet.", answers: ["No te vayas todavía", "No te vayas aún"], think: 3, watch: [{ said: "no vete", tag: "command", fix: "With no, the ending changes: no te vayas." }] },
+    { id: "p03", kind: "prompt", cue: "Don't touch it, it's hot.", tip: "It burns: quema.", answers: ["No lo toques, que quema", "No lo toques, está caliente"], think: 4 },
+    g("s04", "Reactions and offers."),
+    { id: "p04", kind: "prompt", cue: "No way! (when someone tells you big news)", answers: ["¡No me digas!", "No me digas"], think: 2 },
+    { id: "p05", kind: "prompt", cue: "Let me help you.", answers: ["Déjame ayudarte", "Deja que te ayude"], think: 3 },
+    g("s05", "The soft ask."),
+    { id: "p06", kind: "prompt", cue: "Could you pass me the salt?", answers: ["¿Me pasas la sal?", "¿Me pasas la sal, por favor?"], think: 3 },
+    g("s06", "Curveball: your friend panics. ¡Ay, que se me ha olvidado el pasaporte!"),
+    { id: "p07", kind: "prompt", cue: "Don't panic, we've still got time.", tip: "Panic: agobiarse.", answers: ["No te agobies, todavía tenemos tiempo", "Tranquilo, todavía tenemos tiempo"], think: 5 },
+    g("s07", "Two tones: a friend, then someone you don't know."),
+    { id: "p08", kind: "prompt", cue: "To a friend: don't tell anyone!", answers: ["¡No se lo digas a nadie!", "No se lo cuentes a nadie"], think: 4 },
+    { id: "p09", kind: "prompt", cue: "To a stranger, politely: don't worry, it's fine.", tip: "Polite you: no se preocupe.", answers: ["No se preocupe, no pasa nada", "No se preocupe, está bien"], think: 4 },
+    g("s08", "Don't, let me, and the soft ask. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** Level up of esh10 (the meanings of que): lo que, el que, que + a wish, más… que. */
+export const TIP_LV_QUE: EsLesson = {
+  id: "esh50",
+  module: 0,
+  title: "Level up que: lo que…, el que…, ¡que te mejores!, más… que…",
+  goal: "Use que the way natives do at B1: 'what I need', 'the one who', good wishes, and comparisons.",
+  trains: "lo que, el que, la que, ¡que te mejores!, ¡que lo pases bien!, más… que, menos… que",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "level-up", "que", "b1-b2"],
+  card: {
+    title: "What, the one, the wish, than",
+    lead: "Hack 10 gave you four meanings of que. Four more you'll use every day.",
+    rows: [
+      { say: "Lo que…", means: "What… (the thing that)", lit: "the-thing that…", then: "lo que necesito es dormir" },
+      { say: "El que · la que", means: "The one who / the one that", lit: "the that", then: "el que lleva gafas" },
+      { say: "¡Que te mejores! · ¡que lo pases bien!", means: "Get well soon! · Have fun!", lit: "that you get-better! · that it you-spend well!", then: "a wish starts with que" },
+      { say: "Más… que · menos… que", means: "More… than · less… than", lit: "more… that · less… that", then: "es más caro que el otro" },
+    ],
+    rules: [
+      "'What' in the middle of a sentence is lo que: no sé lo que quiero. Never qué there.",
+      "A good wish starts with que and the ending changes: ¡que te mejores!, ¡que tengas buen viaje!",
+      "'Than' is que: más alto que yo.",
+    ],
+  },
+  segments: [
+    g("s01", "Hack 10 gave you four meanings of que. Here are four more: what, the one who, good wishes, and than."),
+    es("s02", "Lo que necesito es dormir. Es el que lleva gafas. ¡Que te mejores! Es más caro que el otro."),
+    g("s03", "What, and the one who."),
+    { id: "p01", kind: "prompt", cue: "What I need is a holiday.", answers: ["Lo que necesito son unas vacaciones", "Lo que necesito es irme de vacaciones"], think: 5, watch: [{ said: "que necesito es", tag: "que", fix: "'What' in the middle: lo que. Lo que necesito…" }] },
+    { id: "p02", kind: "prompt", cue: "I don't know what I want.", answers: ["No sé lo que quiero", "No sé qué quiero"], think: 3 },
+    { id: "p03", kind: "prompt", cue: "My brother is the one with glasses.", tip: "Wears: lleva.", answers: ["Mi hermano es el que lleva gafas"], think: 4 },
+    g("s04", "Good wishes."),
+    { id: "p04", kind: "prompt", cue: "Get well soon!", answers: ["¡Que te mejores!", "Que te mejores"], think: 2 },
+    { id: "p05", kind: "prompt", cue: "Have a good trip!", answers: ["¡Que tengas buen viaje!", "¡Buen viaje!", "Que tengas buen viaje"], think: 3 },
+    g("s05", "Than."),
+    { id: "p06", kind: "prompt", cue: "This one is more expensive than the other one.", answers: ["Este es más caro que el otro"], think: 4 },
+    g("s06", "Curveball: the shop assistant asks which one. ¿Cuál quiere, la roja o la azul?"),
+    { id: "p07", kind: "prompt", cue: "The one that's cheaper.", answers: ["La que sea más barata", "La que es más barata", "La más barata"], think: 4 },
+    g("s07", "Two tones: a friend, then a colleague."),
+    { id: "p08", kind: "prompt", cue: "To a friend: have a great time tonight!", answers: ["¡Que lo pases genial esta noche!", "Que lo pases bien esta noche"], think: 4 },
+    { id: "p09", kind: "prompt", cue: "To a colleague: what worries me is the deadline.", tip: "Deadline: el plazo.", answers: ["Lo que me preocupa es el plazo"], think: 5 },
+    g("s08", "What, the one, the wish, than. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** Level up of esh15 (me, te, se): accidents that 'happen to you'. */
+export const TIP_LV_SE: EsLesson = {
+  id: "esh51",
+  module: 0,
+  title: "Level up se: se me ha olvidado, se me ha caído, se me ha roto",
+  goal: "Talk about little accidents the Spanish way, where it 'happened to you': forgot, dropped, broke, lost.",
+  trains: "se me ha olvidado, se me ha caído, se me ha roto, se me ha perdido, se te ha caído",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "level-up", "se", "b1-b2"],
+  card: {
+    title: "It happened to me",
+    lead: "Hack 15 gave you me, te, se. At B1, se + me turns 'I dropped it' into 'it fell on me': not quite your fault.",
+    rows: [
+      { say: "Se me ha olvidado", means: "I forgot (it slipped my mind)", lit: "itself to-me has forgotten", then: "se me ha olvidado tu nombre" },
+      { say: "Se me ha caído", means: "I dropped it", lit: "itself to-me has fallen", then: "se me ha caído el móvil" },
+      { say: "Se me ha roto · se me ha perdido", means: "It broke on me · I've lost it", lit: "itself to-me has broken · lost", then: "se me ha roto la pantalla" },
+      { say: "Se te ha caído…", means: "You've dropped…", lit: "itself to-you has fallen", then: "¡oye, se te ha caído algo!" },
+    ],
+    rules: [
+      "Se + me (te, le) + ha + the doing word: se me ha olvidado, se te ha caído.",
+      "The thing that fell or broke leads the ending: se me han caído las llaves (two or more things: han).",
+      "It sounds softer than 'I dropped it': it happened to you, you didn't do it on purpose.",
+    ],
+  },
+  segments: [
+    g("s01", "Hack 15 gave you me, te, se. Here's the Spanish way of talking about little accidents: it happened to you."),
+    es("s02", "Se me ha olvidado tu nombre. Se me ha caído el móvil y se me ha roto la pantalla. ¡Oye, se te ha caído algo!"),
+    g("s03", "Forgot, dropped."),
+    { id: "p01", kind: "prompt", cue: "I've forgotten your name.", answers: ["Se me ha olvidado tu nombre", "Se me olvidó tu nombre"], think: 4 },
+    { id: "p02", kind: "prompt", cue: "I've dropped my phone.", answers: ["Se me ha caído el móvil", "Se me cayó el móvil"], think: 4 },
+    { id: "p03", kind: "prompt", cue: "I've dropped my keys.", tip: "Two or more things: han.", answers: ["Se me han caído las llaves", "Se me cayeron las llaves"], think: 4 },
+    g("s04", "Broke, lost."),
+    { id: "p04", kind: "prompt", cue: "My screen has broken.", answers: ["Se me ha roto la pantalla", "Se me rompió la pantalla"], think: 4 },
+    { id: "p05", kind: "prompt", cue: "I've lost my ticket.", answers: ["Se me ha perdido el billete", "He perdido el billete"], think: 4 },
+    g("s05", "For someone else."),
+    { id: "p06", kind: "prompt", cue: "Hey, you've dropped something!", answers: ["¡Oye, se te ha caído algo!", "Oye, se te ha caído algo"], think: 3 },
+    g("s06", "Curveball: the waiter brings the bill. ¿Me deja su tarjeta?"),
+    { id: "p07", kind: "prompt", cue: "Oh no, I've left my wallet at home!", tip: "Left (behind): se me ha quedado.", answers: ["¡Ay, se me ha quedado la cartera en casa!", "Se me ha olvidado la cartera en casa"], think: 6 },
+    g("s07", "Two tones: a friend, then your boss."),
+    { id: "p08", kind: "prompt", cue: "To a friend: sorry, it completely slipped my mind!", answers: ["¡Perdona, se me ha olvidado por completo!", "Perdona, se me olvidó por completo"], think: 4 },
+    { id: "p09", kind: "prompt", cue: "To your boss: I'm sorry, the file has been deleted.", tip: "Deleted: borrado.", answers: ["Lo siento, se me ha borrado el archivo", "Lo siento, se ha borrado el archivo"], think: 5 },
+    g("s08", "It happened to me. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** Level up of esh17 (me, te, le for who it's for): two at once, te lo, se lo, dámelo. */
+export const TIP_LV_LOLE: EsLesson = {
+  id: "esh52",
+  module: 0,
+  title: "Level up 'who it's for': te lo mando, se lo digo, dámelo",
+  goal: "Say 'it to you' and 'it to him' in one breath: te lo mando, se lo digo, dámelo, ¿me lo puedes…?",
+  trains: "te lo, me lo, se lo, dámelo, díselo, ¿me lo puedes…?",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "level-up", "lo-le", "b1-b2"],
+  card: {
+    title: "Two little words, one breath",
+    lead: "Hack 17 gave you me, te, le. Now add lo: who it's for comes first, then the thing.",
+    rows: [
+      { say: "Te lo… · me lo…", means: "…it to you · …it to me", lit: "to-you it… · to-me it…", then: "te lo mando ahora" },
+      { say: "Se lo…", means: "…it to him / her / you (polite)", lit: "to-him it…", then: "le + lo never meet: se lo digo" },
+      { say: "Dámelo · díselo", means: "Give it to me · tell him", lit: "give-me-it · tell-him-it", then: "joined on the end of a command" },
+      { say: "¿Me lo puedes…?", means: "Can you… it for me?", lit: "to-me it you-can…?", then: "¿me lo puedes mandar?" },
+    ],
+    rules: [
+      "Who it's for first, then the thing: te lo doy (to you, it), not lo te doy.",
+      "Le and lo never sit together: le lo becomes se lo. Se lo digo = I'll tell him.",
+      "On a command, both join the end: dámelo, díselo, mándamelo.",
+    ],
+  },
+  segments: [
+    g("s01", "Hack 17 gave you me, te, le. Now put two together: 'it to you', 'it to him', in one breath."),
+    es("s02", "Te lo mando ahora. Se lo digo mañana. Dámelo. ¿Me lo puedes repetir?"),
+    g("s03", "It to you, it to me."),
+    { id: "p01", kind: "prompt", cue: "I'll send it to you now.", answers: ["Te lo mando ahora", "Ahora te lo mando"], think: 3 },
+    { id: "p02", kind: "prompt", cue: "Can you send it to me?", answers: ["¿Me lo puedes mandar?", "¿Me lo mandas?", "¿Puedes mandármelo?"], think: 4 },
+    g("s04", "It to him: se lo."),
+    { id: "p03", kind: "prompt", cue: "I'll tell him tomorrow.", answers: ["Se lo digo mañana", "Mañana se lo digo"], think: 3, watch: [{ said: "le lo digo", tag: "lo-la", fix: "Le and lo never meet: se lo digo." }] },
+    { id: "p04", kind: "prompt", cue: "I've already given it to her.", answers: ["Ya se lo he dado", "Ya se lo di"], think: 4 },
+    g("s05", "On a command, on the end."),
+    { id: "p05", kind: "prompt", cue: "Give it to me.", answers: ["Dámelo", "Dámela"], think: 2 },
+    { id: "p06", kind: "prompt", cue: "Tell him!", answers: ["¡Díselo!", "Díselo"], think: 2 },
+    g("s06", "Curveball: your friend wants the photos. ¿Y las fotos de la boda?"),
+    { id: "p07", kind: "prompt", cue: "I'll send them to you tonight.", tip: "Them (photos): las.", answers: ["Te las mando esta noche", "Esta noche te las mando"], think: 4 },
+    g("s07", "Two tones: a friend, then a shop."),
+    { id: "p08", kind: "prompt", cue: "To a friend: lend it to me, go on!", answers: ["¡Déjamelo, venga!", "Venga, déjamelo"], think: 3 },
+    { id: "p09", kind: "prompt", cue: "In a shop: could you wrap it for me?", tip: "Wrap: envolver.", answers: ["¿Me lo puede envolver?", "¿Me lo envuelve, por favor?"], think: 4 },
+    g("s08", "Two little words, one breath. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** Level up of esh29 (acabo de, iba a, estoy, voy a): the next four. */
+export const TIP_LV_FOUR: EsLesson = {
+  id: "esh53",
+  module: 0,
+  title: "Level up the 4 phrases: llevo… -ando, estoy a punto de, acababa de, iba a… pero",
+  goal: "Say how long you've been doing something, what you're about to do, what you'd just done, and the plan that fell through.",
+  trains: "llevo + time + -ando, estoy a punto de, acababa de, iba a… pero al final",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "level-up", "phrases", "b1-b2"],
+  card: {
+    title: "The next four",
+    lead: "Hack 29 gave you acabo de, iba a, estoy, voy a. Here are the four that come next.",
+    rows: [
+      { say: "Llevo + time + -ando", means: "I've been …-ing for…", lit: "I-carry two years living", then: "llevo dos años viviendo aquí" },
+      { say: "Estoy a punto de…", means: "I'm about to…", lit: "I-am at point of…", then: "estoy a punto de salir" },
+      { say: "Acababa de… cuando…", means: "I had just… when…", lit: "I-was-finishing of… when…", then: "acababa de llegar cuando llamaste" },
+      { say: "Iba a…, pero al final…", means: "I was going to…, but in the end…", lit: "I-was-going to…, but at-the end…", then: "iba a ir, pero al final no pude" },
+    ],
+    rules: [
+      "How long: llevo + the time + -ando. Llevo una hora esperando: shorter and more natural than hace una hora que espero.",
+      "Estoy a punto de + the doing word as in the dictionary: estoy a punto de salir.",
+      "Iba a… pero al final…: the plan, then what really happened.",
+    ],
+  },
+  segments: [
+    g("s01", "Hack 29 gave you four phrases. Here are the next four: how long, about to, had just, and the plan that fell through."),
+    es("s02", "Llevo dos años viviendo aquí. Estoy a punto de salir. Acababa de llegar cuando llamaste. Iba a ir, pero al final no pude."),
+    g("s03", "How long."),
+    { id: "p01", kind: "prompt", cue: "I've been living here for two years.", answers: ["Llevo dos años viviendo aquí", "Llevo dos años aquí"], think: 4 },
+    { id: "p02", kind: "prompt", cue: "I've been waiting for an hour.", answers: ["Llevo una hora esperando"], think: 3 },
+    g("s04", "About to, and had just."),
+    { id: "p03", kind: "prompt", cue: "I'm about to leave.", answers: ["Estoy a punto de salir", "Estoy a punto de irme"], think: 3 },
+    { id: "p04", kind: "prompt", cue: "I had just arrived when you called.", answers: ["Acababa de llegar cuando llamaste", "Acababa de llegar cuando me llamaste"], think: 5 },
+    g("s05", "The plan that fell through."),
+    { id: "p05", kind: "prompt", cue: "I was going to go, but in the end I couldn't.", answers: ["Iba a ir, pero al final no pude"], think: 5 },
+    g("s06", "Curveball: your friend asks you out now. ¿Te vienes a tomar algo?"),
+    { id: "p06", kind: "prompt", cue: "I'd love to, but I'm about to go into a meeting.", answers: ["Me encantaría, pero estoy a punto de entrar en una reunión", "Me encantaría, pero estoy a punto de entrar a una reunión"], think: 6 },
+    g("s07", "Two tones: a friend, then at work."),
+    { id: "p07", kind: "prompt", cue: "To a friend: I've been trying to call you all day!", answers: ["¡Llevo todo el día intentando llamarte!", "Llevo todo el día intentando llamarte"], think: 5 },
+    { id: "p08", kind: "prompt", cue: "At work: I was going to send it, but in the end I waited.", answers: ["Iba a enviarlo, pero al final esperé", "Iba a mandarlo, pero al final esperé"], think: 5 },
+    g("s08", "The next four. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN, TIP_GET, TIP_FILLERS, TIP_FIX, TIP_TRACK, TIP_PLANS, TIP_FAVOURS, TIP_RESCUE, TIP_ROOM, TIP_ADMIN, TIP_PHONE, TIP_FLOW, TIP_CASE, TIP_HOOK, TIP_LV_PAST, TIP_LV_HABER, TIP_LV_PARA, TIP_LV_CMD, TIP_LV_QUE, TIP_LV_SE, TIP_LV_LOLE, TIP_LV_FOUR];
 
 /** The hints & tips, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall). */
 export const ES_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: string[] }[] = [
+  { title: "Level up: the basics at B1–B2", tag: "Level up", icon: "🚀", color: "#22d3ee", ids: ["esh46", "esh47", "esh48", "esh49", "esh50", "esh51", "esh52", "esh53"] },
   { title: "Doing words and time", tag: "Verbs", icon: "⏱️", color: "#14b8a6", ids: ["esh1", "esh7", "esh9", "esh11", "esh14", "esh15", "esh22", "esh23", "esh24", "esh25", "esh27", "esh29", "esh32"] },
   { title: "The small words that matter", tag: "Key words", icon: "🔑", color: "#f59e0b", ids: ["esh2", "esh4", "esh6", "esh10", "esh12", "esh13", "esh17", "esh18", "esh20", "esh30"] },
   { title: "Word pairs not to confuse", tag: "Word pairs", icon: "🧩", color: "#8b7bff", ids: ["esh5", "esh21", "esh28"] },
@@ -2477,6 +2836,14 @@ const RECAPS: Record<string, import("@/lib/types").Recap> = {
   esh43: { formula: "¿Y tú? · perdón que me meta · cambiando de tema · bueno, os dejo, que…", natural: "Fast speech: perdón que me meta runs into «perdónkememeta»; os dejo, «osdejo».", ojo: "Don't wait for total silence to join in, and don't just walk off: os dejo + a reason." },
   esh44: { formula: "Lo que quiero es… · lo justo sería… · si no es posible, al menos…", natural: "Fast speech: lo que quiero es runs into «lokiero es».", ojo: "Say the outcome first. The backstory comes later, if they ask." },
   esh45: { formula: "No te lo vas a creer · resulta que… · total, que… · al final…", natural: "Fast speech: no te lo vas a creer runs into «notelovasacreer».", ojo: "Hook first. Twenty seconds of background and they've stopped listening." },
+  esh46: { formula: "Estaba + -ando cuando… · ya había… · al final…", natural: "Fast speech: estaba runs into «staba»: «staba cocinando cuando llamaste».", ojo: "Further back is ya había: cuando llegué, ya había salido. Not ya ha salido." },
+  esh47: { formula: "Había (the scene) · hubo (one event) · tiene que haber · puede que haya", natural: "Fast speech: puede que haya runs into «puekeaya».", ojo: "After puede que: haya, not hay." },
+  esh48: { formula: "Por si acaso · por lo menos · por fin · para el lunes · por eso · para nada", natural: "Fast speech: por si acaso runs into «porsiacaso».", ojo: "A deadline is para: para el lunes (by Monday)." },
+  esh49: { formula: "No te preocupes · no te vayas · no lo toques · déjame… · ¿me pasas…?", natural: "Fast speech: no te preocupes runs into «notepreocupes».", ojo: "With no in front, the ending changes: vete → no te vayas." },
+  esh50: { formula: "Lo que… · el que… · ¡que te mejores! · más… que…", natural: "Fast speech: lo que runs into «loke».", ojo: "'What' in the middle of a sentence is lo que, never qué alone: no sé lo que quiero." },
+  esh51: { formula: "Se me ha olvidado · se me ha caído · se me ha roto · se te ha caído", natural: "Fast speech: se me ha runs into «semea».", ojo: "Two or more things: se me han caído las llaves." },
+  esh52: { formula: "Te lo mando · se lo digo · dámelo · ¿me lo puedes…?", natural: "Fast speech: te lo mando runs into «telomando».", ojo: "Le and lo never meet: se lo digo, never le lo digo." },
+  esh53: { formula: "Llevo + time + -ando · estoy a punto de · acababa de · iba a…, pero al final", natural: "Fast speech: estoy a punto de runs into «stoyapuntode».", ojo: "How long: llevo dos años viviendo aquí." },
   esh19: { formula: "(No) estoy de acuerdo + para mí / pienso que / en mi opinión.", natural: "Soften it: depende, or por un lado… por otro lado.", ojo: "Estoy de acuerdo, never soy de acuerdo." },
 };
 for (const l of ES_TIPS) if (RECAPS[l.id]) l.recap = RECAPS[l.id];

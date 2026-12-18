@@ -9,6 +9,7 @@ import TipCard from "@/components/TipCard";
 import LessonHero, { NextCard } from "@/components/LessonHero";
 import LessonPlan from "@/components/LessonPlan";
 import CallCard from "@/components/CallCard";
+import { LEVEL_FROM, LEVEL_UP } from "@/content/levelup";
 import SceneBanner from "@/components/SceneBanner";
 import PocketRecap from "@/components/PocketRecap";
 import EarCheck from "@/components/EarCheck";
@@ -82,6 +83,11 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
         </div>
       </div>
       {next && <NextCard href={next.href} label={tip && tipNext ? "Next hack" : "Next"} title={next.title} icon={nextLook?.icon} color={nextLook?.color} />}
+      {LEVEL_UP[l.id] && (() => {
+        const up = ES_TIPS.find((x) => x.id === LEVEL_UP[l.id]);
+        return up ? <NextCard href={`/spanish/${up.id}`} label="🚀 Ready for more? · B1–B2" title={up.title} icon="🚀" color="#22d3ee" /> : null;
+      })()}
+      {LEVEL_FROM[l.id] && <p className="note">🚀 This is the B1–B2 level-up of a beginner hack. <a href={`/spanish/${LEVEL_FROM[l.id]}`}>Go back to the basics</a> if it feels too fast.</p>}
       {l.recap && <PocketRecap recap={l.recap} ui="en" />}
       {sceneFor(l.id) && <NextCard href={`/roleplay/${sceneFor(l.id)!.id}`} label="Optional · 🎬 scene" title={`Practise it in a scene: ${sceneFor(l.id)!.title.replace(/^In scene: /, "")}`} icon="🎬" color="#f472b6" />}
       {sceneFor(l.id) && <CallCard id={l.id} ui="en" />}

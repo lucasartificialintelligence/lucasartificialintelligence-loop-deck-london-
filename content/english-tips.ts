@@ -1305,11 +1305,259 @@ export const ENH51 = T(51, "Tell it with a hook: you'll never guess…, turns ou
     g("s07", "Gancho, giro y final. " + CLOSE),
   ]);
 
-/** In the blueprint's order (1–51). */
-export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37, ENH38, ENH39, ENH40, ENH41, ENH42, ENH43, ENH44, ENH45, ENH46, ENH47, ENH48, ENH49, ENH50, ENH51];
+/* ---- Sube de nivel (18 Dec): B1–B2 follow-ups to the beginner hacks, same topic, one step harder. ---- */
+
+export const ENH52 = T(52, "Level up the past: I was …-ing when…, I'd already…", "Sube de nivel el pasado: I was …-ing when…, I'd already…, in the end…", "Cuenta un día entero, no un dato: lo que estaba pasando, lo que pasó de repente, lo que ya había pasado y cómo acabó.", 7,
+  { title: "La escena, y luego lo que pasa", lead: "El truco 26 te dio I was. Ahora pintas la escena y metes lo que pasó dentro.", rows: [
+    { say: "I was …-ing when…", means: "Estaba …-ando cuando…", lit: "yo estaba cocinando cuando…", then: "I was cooking when you called" },
+    { say: "First… then… after that…", means: "Primero… luego… después…", lit: "primero… entonces… después de eso…", then: "el orden del día" },
+    { say: "I'd already…", means: "Ya había…", lit: "yo había ya…", then: "the train had already left" },
+    { say: "In the end…", means: "Al final…", lit: "en el final…", then: "in the end we didn't go" },
+  ], rules: [
+    "I was + -ing pinta lo que estaba pasando; lo corto mete lo que pasó: I was having a shower when the doorbell rang.",
+    "I'd already + la forma con -ed (o la suya): un paso más atrás. The train had already left.",
+    "Al final de una historia: in the end, no «at the end».",
+  ] },
+  [
+    g("s01", "El truco 26 te dio I was. En B1 cuentas un día entero: lo que estaba pasando, lo que pasó y cómo acabó."),
+    local("s02", "I was cooking when you called. First I went to the bank, then to the supermarket. When I got there, the train had already left. In the end I got a taxi."),
+    g("s03", "Lo que estaba pasando, y lo que pasó."),
+    P("p01", "Estaba cocinando cuando llamaste.", ["I was cooking when you called"], ["weak-form"], 4, slip("I cooked when you called.", "Lo que estaba pasando: I was cooking when you called.")),
+    P("p02", "Me estaba duchando cuando sonó el timbre.", ["I was having a shower when the doorbell rang", "I was in the shower when the doorbell rang"], ["weak-form"], 5),
+    g("s04", "El orden del día."),
+    P("p03", "Primero fui al banco, luego al súper.", ["First I went to the bank then to the supermarket", "First I went to the bank and then the supermarket"], ["th"], 5),
+    P("p04", "Después quedé con Ana para tomar un café.", ["After that I met Ana for a coffee", "Then I met up with Ana for a coffee"], ["th"], 5),
+    g("s05", "Un paso más atrás: I'd already."),
+    P("p05", "Cuando llegué, el tren ya había salido.", ["When I got there the train had already left", "When I arrived the train had already left"], ["weak-form"], 5, slip("When I arrived the train already left.", "Más atrás en el tiempo: had already left.")),
+    P("p06", "Al final cogí un taxi.", ["In the end I got a taxi", "In the end I took a taxi"], ["th"], 3, slip("At the end I got a taxi.", "En una historia: in the end.")),
+    g("s06", "Imprevisto: tu amigo te corta. Hang on, why didn't you call me?"),
+    P("p07", "Porque el móvil ya se había quedado sin batería.", ["Because my phone had already died", "Because my battery had already run out"], ["weak-form"], 6),
+    g("s07", "Dos tonos: un amigo y el trabajo."),
+    P("p08", "A un amigo: no te lo vas a creer, ¡estaba dormido cuando llamaron!", ["You won't believe it I was asleep when they rang", "You'll never guess I was asleep when they called"], ["weak-form"], 5),
+    P("p09", "En el trabajo: estaba terminando el informe cuando se cayó el sistema.", ["I was finishing the report when the system went down"], ["th"], 6),
+    g("s08", "La escena, y luego lo que pasa. " + CLOSE),
+  ]);
+
+export const ENH53 = T(53, "Level up there is: there must be, there might be, there used to be", "Sube de nivel there is: there must be, there might be, there used to be, there's bound to be", "Ve más allá de there is y there was: insiste, adivina y habla de lo que había antes.", 6,
+  { title: "Seguro, quizá, antes", lead: "El truco 33 te dio there is, there was, there will be. Cuatro formas más con las mismas palabras.", rows: [
+    { say: "There must be…", means: "Tiene que haber…", lit: "allí debe ser…", then: "there must be another way" },
+    { say: "There might be…", means: "Puede que haya…", lit: "allí podría ser…", then: "there might be room at the back" },
+    { say: "There used to be…", means: "Antes había…", lit: "allí solía ser…", then: "there used to be a cinema here" },
+    { say: "There's bound to be…", means: "Seguro que hay…", lit: "allí está atado a ser…", then: "there's bound to be a bar open" },
+  ], rules: [
+    "There must be cuando estás seguro: there must be a toilet round here.",
+    "There might be cuando no lo estás: there might be room.",
+    "Antes había = there used to be. Nunca «before there was» para algo que ya no está.",
+  ] },
+  [
+    g("s01", "Ya sabes there is y there was. En B1 las mismas palabras sirven para insistir, adivinar y hablar del pasado."),
+    local("s02", "There must be another way. There might be room at the back. There used to be a cinema here. There's bound to be a bar open."),
+    g("s03", "Seguro, o no tan seguro."),
+    P("p01", "Tiene que haber otra forma.", ["There must be another way", "There has to be another way"], ["th"], 4),
+    P("p02", "Tiene que haber un baño por aquí.", ["There must be a toilet round here", "There must be a toilet around here"], ["th"], 4),
+    P("p03", "Puede que haya sitio al fondo.", ["There might be room at the back", "There may be some room at the back"], ["th"], 5),
+    g("s04", "Lo que había antes."),
+    P("p04", "Antes había un cine aquí.", ["There used to be a cinema here"], ["th"], 4, slip("Before there was a cinema here.", "Algo que ya no está: there used to be.")),
+    P("p05", "Seguro que hay algún bar abierto.", ["There's bound to be a bar open", "There must be a bar open somewhere"], ["th"], 5),
+    g("s05", "La escena y lo que pasó."),
+    P("p06", "Hubo un problema con las entradas.", ["There was a problem with the tickets"], ["th"], 4),
+    g("s06", "Imprevisto: el camarero dice que está lleno. Sorry, we're fully booked."),
+    P("p07", "¿No hay nada fuera?", ["Isn't there anything outside", "Is there nothing outside"], ["th"], 3),
+    g("s07", "Dos tonos: un amigo y un hotel."),
+    P("p08", "A un amigo: ¡tiene que haber algún bar abierto!", ["There must be a bar open somewhere", "There's got to be a bar open"], ["th"], 5),
+    P("p09", "En un hotel: ¿habría una habitación para esta noche?", ["Would there be a room for tonight", "Is there any chance of a room for tonight"], ["th"], 5),
+    g("s08", "Seguro, quizá, antes. " + CLOSE),
+  ]);
+
+export const ENH54 = T(54, "Level up for, to and since: just in case, at least, by Monday", "Sube de nivel for, to y since: just in case, at least, by Monday, that's why", "Deja de pensar for, to o by cada vez: aprende las frases hechas que los nativos usan sin pensar.", 6,
+  { title: "Frases, no reglas", lead: "El truco 6 te dio la regla. Estas vienen hechas: apréndelas enteras.", rows: [
+    { say: "Just in case", means: "Por si acaso", lit: "justo en caso", then: "take an umbrella, just in case" },
+    { say: "At least · at last", means: "Por lo menos · por fin", lit: "en lo menos · en lo último", then: "at last, it's Friday" },
+    { say: "By Monday", means: "Para el lunes", lit: "por lunes", then: "I need it by Monday" },
+    { say: "That's why · not at all", means: "Por eso · para nada", lit: "eso es por qué · no en todo", then: "do you mind? not at all" },
+  ], rules: [
+    "Una fecha límite es by: I need it by Monday. Nunca «for Monday» ni «until Monday».",
+    "Por eso = that's why: it was raining, that's why I didn't go.",
+    "Para nada = not at all, y suena amable: do you mind? not at all.",
+  ] },
+  [
+    g("s01", "El truco 6 te dio la regla. Los nativos no la piensan: usan frases hechas. Estas son las que oirás cada día."),
+    local("s02", "Take an umbrella, just in case. At last, it's Friday. I need it by Monday. It was raining, that's why I didn't go."),
+    g("s03", "Por si acaso, por lo menos, por fin."),
+    P("p01", "Llévate un paraguas, por si acaso.", ["Take an umbrella just in case"], ["weak-form"], 4),
+    P("p02", "Por lo menos no llueve.", ["At least it's not raining", "At least it isn't raining"], ["glottal-t"], 3),
+    P("p03", "¡Por fin es viernes!", ["At last it's Friday", "Finally it's Friday"], ["glottal-t"], 3),
+    g("s04", "Fechas límite y motivos."),
+    P("p04", "Lo necesito para el lunes.", ["I need it by Monday"], ["weak-form"], 3, slip("I need it for Monday.", "Fecha límite: by Monday.")),
+    P("p05", "Llovía, por eso no fui.", ["It was raining that's why I didn't go"], ["th"], 4),
+    g("s05", "Imprevisto: te preguntan si te molesta. Do you mind if I put some music on?"),
+    P("p06", "¡Para nada!", ["Not at all", "No not at all", "Go for it"], ["glottal-t"], 2),
+    g("s06", "Dos tonos: un amigo y tu jefe."),
+    P("p07", "A un amigo: para mí, lo mejor fue la comida.", ["For me the best bit was the food", "For me the best part was the food"], ["th"], 4),
+    P("p08", "A tu jefe: lo tendré listo para el jueves.", ["I'll have it ready by Thursday"], ["th"], 5, slip("I'll have it ready for Thursday.", "Fecha límite: by Thursday.")),
+    g("s07", "Frases, no reglas. " + CLOSE),
+  ]);
+
+export const ENH55 = T(55, "Level up commands: don't worry, let me, could you pass me…?", "Sube de nivel las órdenes: don't worry, let me…, no way!, could you pass me…?", "Di a alguien lo que no tiene que hacer, tranquilízale y convierte una orden seca en una petición amable.", 6,
+  { title: "Don't, let me y la petición suave", lead: "El truco 35 te dio las órdenes rápidas. En inglés, la orden más amable casi siempre es una pregunta.", rows: [
+    { say: "Don't worry · don't go yet", means: "No te preocupes · no te vayas todavía", lit: "no preocupes · no vayas todavía", then: "don't + la acción, sin más" },
+    { say: "Don't touch it", means: "No lo toques", lit: "no toques ello", then: "don't touch it, it's hot" },
+    { say: "No way!", means: "¡No me digas!", lit: "¡ningún camino!", then: "una reacción, no una orden" },
+    { say: "Let me… · could you pass me…?", means: "Déjame… · ¿me pasas…?", lit: "déjame… · ¿podrías pasarme…?", then: "let me help · could you pass me the salt?" },
+  ], rules: [
+    "No hacer algo: don't + la acción. Don't go, don't worry. Nunca «no go».",
+    "Déjame ayudarte = let me help you. Nunca «leave me help you».",
+    "En Londres, una orden directa suena seca: mejor could you…? o can you…?",
+  ] },
+  [
+    g("s01", "El truco 35 te dio las órdenes rápidas. Ahora: decir lo que no hay que hacer, tranquilizar y pedir sin sonar mandón."),
+    local("s02", "Don't worry. Don't go yet. Don't touch it, it's hot. No way! Let me help you. Could you pass me the salt?"),
+    g("s03", "Don't."),
+    P("p01", "No te preocupes.", ["Don't worry", "Don't worry about it"], ["glottal-t"], 2),
+    P("p02", "No te vayas todavía.", ["Don't go yet", "Don't leave yet"], ["glottal-t"], 3, slip("No go yet.", "No hacer algo: don't go yet.")),
+    P("p03", "No lo toques, que quema.", ["Don't touch it it's hot", "Don't touch it it's really hot"], ["glottal-t"], 4),
+    g("s04", "Reacciones y ofrecimientos."),
+    P("p04", "¡No me digas! (cuando te dan una gran noticia)", ["No way", "You're joking", "Seriously"], ["weak-form"], 2),
+    P("p05", "Déjame ayudarte.", ["Let me help you", "Let me give you a hand"], ["weak-form"], 3, slip("Leave me help you.", "Déjame = let me.")),
+    g("s05", "La petición suave."),
+    P("p06", "¿Me pasas la sal?", ["Could you pass me the salt", "Can you pass the salt please", "Could you pass the salt please"], ["weak-form"], 3),
+    g("s06", "Imprevisto: tu amigo se agobia. Oh no, I've forgotten my passport!"),
+    P("p07", "No te agobies, todavía tenemos tiempo.", ["Don't panic we've still got time", "Don't worry we've still got time"], ["glottal-t"], 5),
+    g("s07", "Dos tonos: un amigo y un desconocido."),
+    P("p08", "A un amigo: ¡no se lo digas a nadie!", ["Don't tell anyone", "Don't tell a soul"], ["glottal-t"], 3),
+    P("p09", "A un desconocido, con educación: no se preocupe, no pasa nada.", ["Don't worry it's fine", "Please don't worry it's no problem"], ["glottal-t"], 4),
+    g("s08", "Don't, let me y la petición suave. " + CLOSE),
+  ]);
+
+export const ENH56 = T(56, "Level up que in English: what I need is…, the one who…, than", "Sube de nivel que en inglés: what I need is…, the one who…, get well soon!, than", "Usa los «que» de B1 en inglés: lo que necesito, el que, los buenos deseos y las comparaciones.", 6,
+  { title: "Lo que, el que, el deseo y el que de comparar", lead: "El truco 36 te dio what, than, that, so. Cuatro usos más que oirás cada día.", rows: [
+    { say: "What I need is…", means: "Lo que necesito es…", lit: "qué yo necesito es…", then: "what I need is a holiday" },
+    { say: "The one who · the one that", means: "El que · la que", lit: "el uno quien · el uno que", then: "the one with glasses" },
+    { say: "Get well soon! · Have fun!", means: "¡Que te mejores! · ¡Que lo pases bien!", lit: "¡ponte bien pronto! · ¡ten diversión!", then: "en inglés, el deseo va sin que" },
+    { say: "More… than · less… than", means: "Más… que · menos… que", lit: "más… que", then: "more expensive than the other one" },
+  ], rules: [
+    "Lo que = what: I don't know what I want. Nunca «the that».",
+    "Los deseos van sin que: get well soon!, have a good trip!, nunca «that you get better».",
+    "Más… que = more… than, o -er than: cheaper than, more expensive than.",
+  ] },
+  [
+    g("s01", "El truco 36 te dio cuatro formas de decir que en inglés. Aquí van cuatro más: lo que, el que, los deseos y las comparaciones."),
+    local("s02", "What I need is a holiday. He's the one with glasses. Get well soon! This one's more expensive than the other one."),
+    g("s03", "Lo que, y el que."),
+    P("p01", "Lo que necesito son unas vacaciones.", ["What I need is a holiday", "What I really need is a holiday"], ["weak-form"], 5, slip("The that I need is a holiday.", "Lo que = what: what I need is…")),
+    P("p02", "No sé lo que quiero.", ["I don't know what I want"], ["glottal-t"], 3),
+    P("p03", "Mi hermano es el que lleva gafas.", ["My brother is the one with glasses", "My brother's the one wearing glasses"], ["th"], 4),
+    g("s04", "Buenos deseos."),
+    P("p04", "¡Que te mejores!", ["Get well soon", "Hope you feel better soon"], ["weak-form"], 2, slip("That you get better!", "En inglés, sin que: get well soon!")),
+    P("p05", "¡Que tengas buen viaje!", ["Have a good trip", "Have a safe trip"], ["weak-form"], 3),
+    g("s05", "Comparar."),
+    P("p06", "Este es más caro que el otro.", ["This one is more expensive than the other one", "This one's more expensive than the other one"], ["th"], 4),
+    g("s06", "Imprevisto: la dependienta pregunta cuál. Which one would you like, the red or the blue?"),
+    P("p07", "La que sea más barata.", ["Whichever's cheaper", "The cheaper one please", "Whichever one is cheaper"], ["th"], 4),
+    g("s07", "Dos tonos: un amigo y un compañero."),
+    P("p08", "A un amigo: ¡que lo pases genial esta noche!", ["Have a great time tonight", "Have fun tonight"], ["weak-form"], 4),
+    P("p09", "A un compañero: lo que me preocupa es el plazo.", ["What worries me is the deadline", "What I'm worried about is the deadline"], ["th"], 5),
+    g("s08", "Lo que, el que, el deseo y el than. " + CLOSE),
+  ]);
+
+export const ENH57 = T(57, "Level up 'drop myself': I dropped it, I forgot, it broke", "Sube de nivel «sin myself»: se me ha caído, se me ha olvidado, se me ha roto en inglés", "Cuenta los pequeños accidentes en inglés: donde el español dice «se me ha caído», el inglés dice «I dropped it».", 6,
+  { title: "Se me ha caído = I dropped it", lead: "El truco 15 te enseñó a quitar el myself. En inglés no hay «se me»: la persona hace la acción.", rows: [
+    { say: "I've forgotten · it slipped my mind", means: "Se me ha olvidado", lit: "he olvidado · resbaló mi mente", then: "I've forgotten your name" },
+    { say: "I've dropped…", means: "Se me ha caído…", lit: "he dejado caer…", then: "I've dropped my phone" },
+    { say: "It's broken · I've lost…", means: "Se me ha roto · se me ha perdido", lit: "está roto · he perdido…", then: "my screen's broken" },
+    { say: "You've dropped something!", means: "¡Se te ha caído algo!", lit: "¡has dejado caer algo!", then: "para avisar a alguien" },
+  ], rules: [
+    "Se me ha caído = I've dropped it. Nunca «it has fallen to me».",
+    "Se me ha olvidado = I've forgotten (o it slipped my mind, más suave). Nunca «it forgot me».",
+    "Se me ha quedado en casa = I've left it at home.",
+  ] },
+  [
+    g("s01", "El español dice que el accidente «te pasa»: se me ha caído. El inglés lo dice directo: I've dropped it. Así se cuenta sin traducir palabra por palabra."),
+    local("s02", "I've forgotten your name. I've dropped my phone and the screen's broken. Hey, you've dropped something!"),
+    g("s03", "Olvidar, caerse."),
+    P("p01", "Se me ha olvidado tu nombre.", ["I've forgotten your name", "Your name's slipped my mind"], ["th"], 4, slip("It has forgotten me your name.", "En inglés: I've forgotten your name.")),
+    P("p02", "Se me ha caído el móvil.", ["I've dropped my phone", "I dropped my phone"], ["weak-form"], 4, slip("My phone has fallen to me.", "En inglés: I've dropped my phone.")),
+    P("p03", "Se me han caído las llaves.", ["I've dropped my keys", "I dropped my keys"], ["weak-form"], 4),
+    g("s04", "Romperse, perderse."),
+    P("p04", "Se me ha roto la pantalla.", ["My screen's broken", "I've cracked my screen", "My screen is broken"], ["glottal-t"], 4),
+    P("p05", "Se me ha perdido el billete.", ["I've lost my ticket"], ["glottal-t"], 4),
+    g("s05", "Para avisar a otro."),
+    P("p06", "¡Oye, se te ha caído algo!", ["Excuse me you've dropped something", "Hey you've dropped something"], ["th"], 3),
+    g("s06", "Imprevisto: llega la cuenta. Card or cash?"),
+    P("p07", "¡Ay, se me ha quedado la cartera en casa!", ["Oh no I've left my wallet at home", "Oh no I've left my purse at home"], ["th"], 6, slip("My wallet has stayed at home.", "En inglés: I've left my wallet at home.")),
+    g("s07", "Dos tonos: un amigo y tu jefe."),
+    P("p08", "A un amigo: ¡perdona, se me ha olvidado por completo!", ["Sorry it completely slipped my mind", "Sorry I completely forgot"], ["glottal-t"], 4),
+    P("p09", "A tu jefe: lo siento, se me ha borrado el archivo.", ["I'm sorry I've accidentally deleted the file", "I'm sorry the file's been deleted"], ["th"], 5),
+    g("s08", "Se me ha caído = I dropped it. " + CLOSE),
+  ]);
+
+export const ENH58 = T(58, "Level up 'who it's for': I'll send it to you, give it to me", "Sube de nivel «para quién va después»: I'll send it to you, give it to me, tell her", "Di «te lo mando» y «se lo digo» en inglés sin liarte con el orden: la cosa primero, la persona después.", 6,
+  { title: "Te lo mando = I'll send it to you", lead: "El truco 17 te dijo que la persona va después. Con it, el orden es: acción, it, to, persona.", rows: [
+    { say: "I'll send it to you", means: "Te lo mando", lit: "yo mandaré ello a ti", then: "acción + it + to + persona" },
+    { say: "Can you send it to me?", means: "¿Me lo puedes mandar?", lit: "¿puedes mandar ello a mí?", then: "o: can you send it over?" },
+    { say: "Tell him · tell her", means: "Díselo · se lo digo", lit: "dile a él · dile a ella", then: "tell, sin to: tell him" },
+    { say: "Give it to me · give it back", means: "Dámelo · devuélvemelo", lit: "da ello a mí · da ello atrás", then: "give it back to me" },
+  ], rules: [
+    "Con it, la persona va al final con to: send it to me. Nunca «send me it» en un email formal.",
+    "Tell va sin to: tell him, tell her. Nunca «tell to him».",
+    "Devolver = give back: can you give it back to me?",
+  ] },
+  [
+    g("s01", "En español, te lo va delante: te lo mando. En inglés va al revés: la acción, it, y la persona al final."),
+    local("s02", "I'll send it to you now. I'll tell him tomorrow. Give it to me. Can you send it over?"),
+    g("s03", "Te lo, me lo."),
+    P("p01", "Te lo mando ahora.", ["I'll send it to you now", "I'll send it over now"], ["weak-form"], 3, slip("I you it send now.", "Al revés: I'll send it to you now.")),
+    P("p02", "¿Me lo puedes mandar?", ["Can you send it to me", "Could you send it over"], ["weak-form"], 4),
+    g("s04", "Se lo: tell, sin to."),
+    P("p03", "Se lo digo mañana.", ["I'll tell him tomorrow", "I'll tell her tomorrow"], ["weak-form"], 3, slip("I'll tell to him tomorrow.", "Tell va sin to: I'll tell him.")),
+    P("p04", "Ya se lo he dado.", ["I've already given it to her", "I've already given it to him"], ["th"], 4),
+    g("s05", "Órdenes."),
+    P("p05", "Dámelo.", ["Give it to me", "Give it here"], ["weak-form"], 2),
+    P("p06", "¡Díselo!", ["Tell him", "Tell her", "Just tell him"], ["weak-form"], 2),
+    g("s06", "Imprevisto: tu amigo quiere las fotos. What about the wedding photos?"),
+    P("p07", "Te las mando esta noche.", ["I'll send them to you tonight", "I'll send them over tonight"], ["weak-form"], 4),
+    g("s07", "Dos tonos: un amigo y una tienda."),
+    P("p08", "A un amigo: ¡devuélvemelo, venga!", ["Give it back come on", "Come on give it back"], ["weak-form"], 3),
+    P("p09", "En una tienda: ¿me lo puede envolver?", ["Could you wrap it for me", "Could you gift wrap it for me"], ["weak-form"], 4),
+    g("s08", "Te lo mando = I'll send it to you. " + CLOSE),
+  ]);
+
+export const ENH59 = T(59, "Level up the 4 phrases: I've been …-ing for, I'm about to, I'd just", "Sube de nivel las 4 frases: I've been …-ing for, I'm about to, I'd just…, I was going to… but", "Di cuánto tiempo llevas haciendo algo, lo que estás a punto de hacer, lo que acababas de hacer y el plan que se cayó.", 6,
+  { title: "Las cuatro siguientes", lead: "El truco 32 te dio I've just, I was going to, I'm, I'm going to. Estas son las cuatro que vienen después.", rows: [
+    { say: "I've been …-ing for…", means: "Llevo … -ando", lit: "he estado viviendo por…", then: "I've been living here for two years" },
+    { say: "I'm about to…", means: "Estoy a punto de…", lit: "estoy alrededor de…", then: "I'm about to leave" },
+    { say: "I'd just… when…", means: "Acababa de… cuando…", lit: "yo había justo… cuando…", then: "I'd just got home when you called" },
+    { say: "I was going to…, but in the end…", means: "Iba a…, pero al final…", lit: "yo estaba yendo a…, pero en el final…", then: "I was going to go, but in the end I couldn't" },
+  ], rules: [
+    "Llevo dos años aquí = I've been here for two years. Nunca «I carry two years» ni «I am here since two years».",
+    "Estoy a punto de = I'm about to + la acción: I'm about to leave.",
+    "Acababa de = I'd just: I'd just got home when you called.",
+  ] },
+  [
+    g("s01", "El truco 32 te dio cuatro frases. Estas son las cuatro siguientes: cuánto tiempo, a punto de, acababa de, y el plan que se cayó."),
+    local("s02", "I've been living here for two years. I'm about to leave. I'd just got home when you called. I was going to go, but in the end I couldn't."),
+    g("s03", "Cuánto tiempo."),
+    P("p01", "Llevo dos años viviendo aquí.", ["I've been living here for two years", "I've lived here for two years"], ["th"], 4, slip("I am living here since two years.", "Cuánto tiempo: I've been living here for two years.")),
+    P("p02", "Llevo una hora esperando.", ["I've been waiting for an hour", "I've been waiting an hour"], ["weak-form"], 3),
+    g("s04", "A punto de, y acababa de."),
+    P("p03", "Estoy a punto de salir.", ["I'm about to leave", "I'm just about to leave"], ["glottal-t"], 3),
+    P("p04", "Acababa de llegar a casa cuando llamaste.", ["I'd just got home when you called", "I had just got home when you called"], ["weak-form"], 5),
+    g("s05", "El plan que se cayó."),
+    P("p05", "Iba a ir, pero al final no pude.", ["I was going to go but in the end I couldn't", "I was gonna go but in the end I couldn't"], ["weak-form"], 5),
+    g("s06", "Imprevisto: tu amigo te invita ahora. Fancy a quick drink?"),
+    P("p06", "Me encantaría, pero estoy a punto de entrar en una reunión.", ["I'd love to but I'm about to go into a meeting", "I'd love to but I'm just about to go into a meeting"], ["glottal-t"], 6),
+    g("s07", "Dos tonos: un amigo y el trabajo."),
+    P("p07", "A un amigo: ¡llevo todo el día intentando llamarte!", ["I've been trying to call you all day", "I've been trying to ring you all day"], ["weak-form"], 5),
+    P("p08", "En el trabajo: iba a enviarlo, pero al final esperé.", ["I was going to send it but in the end I waited", "I was going to send it but I decided to wait"], ["weak-form"], 5),
+    g("s08", "Las cuatro siguientes. " + CLOSE),
+  ]);
+
+/** In the blueprint's order (1–59). */
+export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37, ENH38, ENH39, ENH40, ENH41, ENH42, ENH43, ENH44, ENH45, ENH46, ENH47, ENH48, ENH49, ENH50, ENH51, ENH52, ENH53, ENH54, ENH55, ENH56, ENH57, ENH58, ENH59];
 
 /** The 30, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall of cards). */
 export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: number[] }[] = [
+  { title: "Sube de nivel: lo básico en B1–B2", tag: "Nivel", icon: "🚀", color: "#22d3ee", ids: [52, 53, 54, 55, 56, 57, 58, 59] },
   { title: "Lo básico que lo cambia todo", tag: "Palabras clave", icon: "🔑", color: "#f59e0b", ids: [4, 5, 7, 13, 14, 19, 21, 25, 33, 34, 36] },
   { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29, 31, 32] },
   { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22, 35, 38] },
@@ -1332,6 +1580,14 @@ const RECAPS: Record<string, import("@/lib/types").Recap> = {
   enh49: { formula: "What about you? · sorry to jump in · changing the subject · I'd better get going", natural: "Inglés rápido: I'd better get going suena «aibetta getgoin».", ojo: "No esperes un silencio total para entrar, y no te vayas sin más: I'd better get going + motivo." },
   enh50: { formula: "What I'd like is… · the fair thing would be… · at the very least…", natural: "Inglés rápido: what I'd like is suena «wotaid laikiz».", ojo: "Reembolso es refund; return es devolver el producto, no el dinero." },
   enh51: { formula: "You'll never guess… · turns out… · so anyway… · in the end…", natural: "Inglés rápido: you'll never guess suena «yulnevva gess».", ojo: "Al final de una historia: «in the end», no «at the end»." },
+  enh52: { formula: "I was …-ing when… · I'd already… · in the end…", natural: "Inglés rápido: I was suena «aiwəz»: «aiwəz cooking when you called».", ojo: "Al final de una historia: in the end, no «at the end»." },
+  enh53: { formula: "There must be · there might be · there used to be · there's bound to be", natural: "Inglés rápido: there must be suena «thəmasbi».", ojo: "Antes había = there used to be, nunca «before there was»." },
+  enh54: { formula: "Just in case · at least · at last · by Monday · that's why · not at all", natural: "Inglés rápido: not at all suena «nota-tall».", ojo: "Fecha límite: by Monday, nunca «for Monday»." },
+  enh55: { formula: "Don't worry · don't go yet · let me… · could you pass me…?", natural: "Inglés rápido: don't worry suena «dəʊn worry», sin t.", ojo: "Déjame = let me, nunca «leave me»." },
+  enh56: { formula: "What I need is… · the one who… · get well soon! · more… than", natural: "Inglés rápido: what I need suena «woddai need».", ojo: "Los deseos van sin que: get well soon!, nunca «that you get better»." },
+  enh57: { formula: "I've dropped · I've forgotten · it's broken · I've left it at home", natural: "Inglés rápido: I've dropped suena «aivdropt».", ojo: "Se me ha caído = I've dropped it, nunca «it fell to me»." },
+  enh58: { formula: "I'll send it to you · tell him · give it to me · give it back", natural: "Inglés rápido: send it to you suena «sendittəyə».", ojo: "Tell va sin to: tell him, nunca «tell to him»." },
+  enh59: { formula: "I've been …-ing for · I'm about to · I'd just… · I was going to… but", natural: "Inglés rápido: I was going to suena «aiwəz gonna».", ojo: "Llevo dos años = I've been … for two years, nunca «I am here since two years»." },
   enh20: { formula: "I (don't) agree + for me / I think / in my opinion.", natural: "Suaviza: it depends, kind of, I'd say…", ojo: "I agree, nunca «I am agree»." },
 };
 for (const l of EN_TIPS) if (RECAPS[l.id]) l.recap = RECAPS[l.id];
