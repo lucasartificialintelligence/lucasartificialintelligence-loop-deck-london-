@@ -205,3 +205,18 @@ describe("sound and alphabet sessions (18 Dec)", () => {
     expect(m).toContain("{steps.map(");
   });
 });
+
+describe("path steps with scene covers (18 Dec)", () => {
+  it("every intermediate and advanced step on both courses gets a place and an icon", async () => {
+    const { pathFor } = await import("../lib/profile");
+    const { stepLook } = await import("../lib/step-look");
+    for (const learn of ["en", "es"] as const)
+      for (const level of ["intermediate", "advanced"] as const)
+        for (const s of pathFor({ learn, level, goal: "fluent" })) {
+          const l = stepLook(s.href);
+          expect(["restaurant", "cafe", "pub", "home", "park", "party"], s.href).toContain(l.setting);
+          expect(l.icon.length, s.href).toBeGreaterThan(0);
+        }
+    expect(readFileSync("app/start/page.tsx", "utf8")).toContain("<SceneCover {...stepLook(s.href)}");
+  });
+});

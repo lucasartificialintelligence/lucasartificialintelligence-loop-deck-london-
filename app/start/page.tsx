@@ -11,6 +11,8 @@ import { DIRECTION_KEY } from "@/lib/spanish";
 import type { AlphaLang } from "@/lib/alphabet";
 import FoundationPath from "@/components/FoundationPath";
 import ChoiceCover, { type ChoiceKind } from "@/components/ChoiceCover";
+import SceneCover from "@/components/SceneCover";
+import { stepLook } from "@/lib/step-look";
 
 /** A starting choice as a picture card (18 Dec), like the story covers. */
 function PicChoice({ kind, title, line, badge, onClick, lang }: { kind: ChoiceKind; title: string; line?: string; badge?: string; onClick: () => void; lang?: string }) {
@@ -235,7 +237,13 @@ export default function Start() {
                 {group.map(({ s, i }) => {
                   const state = done.has(s.href) ? "done" : i === next ? "next" : "later";
                   return (
-                    <a key={s.href + s.title} href={s.href} className={`fstep ${state}`} aria-current={state === "next" ? "step" : undefined}>
+                    <a key={s.href + s.title} href={s.href} className={`fstep pic ${state}`} aria-current={state === "next" ? "step" : undefined}>
+                      <span className="fstep-cover">
+                        <SceneCover {...stepLook(s.href)} n={i + 1} id={`p${i}`} />
+                        <span className="scene-play" aria-hidden="true">
+                          ▶
+                        </span>
+                      </span>
                       <span className="fnum">{state === "done" ? "✓" : i + 1}</span>
                       <span className="fbody">
                         {state === "next" && <span className="fbadge">{es ? "Lo siguiente" : "Next up"}</span>}

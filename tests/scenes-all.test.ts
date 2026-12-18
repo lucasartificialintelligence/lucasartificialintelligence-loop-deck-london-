@@ -519,7 +519,7 @@ describe("every level's path looks like the beginner's (18 Dec)", () => {
     const { readFileSync } = await import("node:fs");
     const c = readFileSync("app/start/page.tsx", "utf8");
     expect(c).toContain('className="fpath"');
-    expect(c).toContain("fstep ${state}");
+    expect(c).toContain("fstep pic ${state}");
     expect(c).toContain('className="btn fgo"');
     expect(c).not.toContain('className="links"');
   });

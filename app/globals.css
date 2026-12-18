@@ -1164,3 +1164,14 @@ button.bookcard.choicecard { width: 100%; border: 0; padding: 0; font: inherit; 
 @keyframes abbounce { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-8px); } 90% { transform: translateY(0); } }
 @keyframes sdwave { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .story-cover * { animation: none !important; } }
+/* Path steps with animated scene covers (18 Dec, intermediate and advanced) */
+.fpath .fstep.pic { position: relative; flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
+.fpath .fstep.pic .fstep-cover { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; }
+.fpath .fstep.pic .fstep-cover .story-cover { display: block; width: 100%; height: 100%; }
+.fpath .fstep.pic .fnum { position: absolute; top: 10px; left: 10px; box-shadow: 0 3px 8px rgba(0, 0, 0, .3); background: #fffaf0; color: #1c1917; }
+.fpath .fstep.pic.next .fnum { background: var(--sc); color: #14112b; }
+.fpath .fstep.pic.done .fnum { background: #16a34a; color: #fff; }
+.fpath .fstep.pic .fbody { padding: 12px 16px 14px; }
+.fpath .fstep.pic.done .fstep-cover { filter: saturate(.6); }
+.fstep.pic:hover .scene-play, .fstep.pic:focus-visible .scene-play { opacity: 1; transform: scale(1); }
+.fstep.pic:hover .scene-cover .sc-mouth { transform-box: fill-box; transform-origin: center; animation: sctalk .28s ease-in-out infinite alternate; }
