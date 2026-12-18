@@ -553,7 +553,8 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
             {cur && <Pips m={mastery[cur.ch]} />}
           </div>
           )}
-          {cur?.syl?.length ? (
+          {/* Hidden during "where's the beat?", or it gives the answer away. */}
+          {!beat && cur?.syl?.length ? (
             <div className="alpha-syl" lang={v.speak} translate="no">
               {cur.syl.map((x, i) => (
                 <span key={i} className={`${syl === i ? "on" : ""}${cur.stress === i ? " beat" : ""}`}>

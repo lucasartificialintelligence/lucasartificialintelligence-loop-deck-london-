@@ -96,6 +96,7 @@ describe("the live session, Gemini's review (18 Dec)", () => {
     expect(s).toContain("askBeat");
     expect(s).toMatch(/normalize\("NFD"\)\.replace\(\/\[\\u0301\]\/g/);
     expect(s).toContain("beatAsked.current.has(l.ch)");
+    expect(s).toContain("{!beat && cur?.syl?.length ? (");
   });
   it("never traps you: skip after a miss, finish speaking early, and only retried words come back at the end", () => {
     expect(s).toContain("Skip for now →");
