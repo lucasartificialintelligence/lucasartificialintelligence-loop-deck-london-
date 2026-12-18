@@ -284,6 +284,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
   const [listening, setListening] = useState(false);
   const [busy, setBusy] = useState(false);
   const [lost, setLost] = useState<Pos | null>(null);
+  const [shown, setShown] = useState(false);
   const [doneIds, setDoneIds] = useState<string[]>([]);
   const [rec, setRec] = useState(true);
   const ctl = useRef<AbortController | null>(null);
@@ -316,6 +317,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
     setWon(false);
     setNote("");
     setLost(null);
+    setShown(false);
     setBusy(false);
   };
   useEffect(() => {
@@ -402,7 +404,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
     const c = new AbortController();
     ctl.current = c;
     setShowWords(true);
-    void animate(ex.path, c.signal);
+    void animate(ex.path, c.signal).then(() => !c.signal.aborted && setShown(true));
   };
 
   // Give: the learner's own words become the route.
@@ -478,7 +480,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
 
       <div className="dg-layout">
         <div className="dg-mapwrap">
-          <TownMap car={car} angle={angle} trail={trail} target={{ e: ex.target, side: ex.side }} show={mode === "give" || won} place={{ icon: ex.place.icon, label: placeName }} lost={lost} />
+          <TownMap car={car} angle={angle} trail={trail} target={{ e: ex.target, side: ex.side }} show={mode === "give" || won || shown} place={{ icon: ex.place.icon, label: placeName }} lost={lost} />
           <span className="dg-count">
             {i + 1} {t.of} {PER_LEVEL} · {t.done(doneHere)}
           </span>
