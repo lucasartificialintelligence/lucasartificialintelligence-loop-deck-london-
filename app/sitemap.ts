@@ -27,6 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/spanish/trayecto` },
     ...EXTENSIONS.map((r) => ({ url: `${base}/mapa/${r.hack}` })),
     ...[...ROLEPLAYS, ...EXTENSIONS].map((r) => ({ url: `${base}/roleplay/${r.id}` })),
+    ...EXTENSIONS.filter((r) => r.hack).map((r) => ({ url: `${base}/llamada/${r.hack}` })),
     { url: `${base}/como-puntuamos` },
     { url: `${base}/privacidad` },
     ...PAISES.map((p) => ({ url: `${base}/para/${p}` })),

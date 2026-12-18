@@ -414,3 +414,23 @@ describe("one door on both homes (18 Dec)", () => {
     }
   });
 });
+
+describe("the 1-minute call (18 Dec)", () => {
+  it("picks the opener, the curveball and the last line, with a starter pill, for every hack with a scene", async () => {
+    const { callTurns, starter, callSummary } = await import("../lib/call");
+    for (const s of EXTENSIONS.filter((r) => r.hack)) {
+      const t = callTurns(s);
+      expect(t.length, s.id).toBeGreaterThanOrEqual(2);
+      expect(t[0], s.id).toBe(s.turns[0]);
+      if (s.turns.some((x) => x.curve)) expect(t.some((x) => x.curve), s.id).toBe(true);
+      for (const x of t) expect(starter(x.answers[0]!).endsWith("…"), s.id).toBe(true);
+    }
+    expect(starter("Lo siento, pero el sábado no puedo")).toBe("Lo siento…");
+    expect(starter("Soy Sam")).toBe("Soy…");
+    expect(callSummary(["memory", "helped", "memory"], "en")).toContain("2 of 3");
+    const c = readFileSync("components/CallFinale.tsx", "utf8");
+    expect(c).toContain('translate="no"');
+    expect(c).not.toMatch(/getUserMedia\(\{[^}]*video/);
+    for (const f of ["app/lesson/[id]/page.tsx", "app/spanish/[id]/page.tsx"]) expect(readFileSync(f, "utf8")).toContain("/llamada/");
+  });
+});
