@@ -6,7 +6,8 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { RolePlay, RoleTurn } from "@/content/roleplays-types";
-import CoachFace from "./CoachFace";
+import CallCharacter from "./CallCharacter";
+import { callerFor } from "@/lib/callers";
 import { chime, ding, hangUpClick, ring, speak, wait } from "@/lib/audio";
 import { audioSession, canRecognise, listen, primeMic, releaseMic } from "@/lib/listen";
 import { OK, asksAgain, judge } from "@/lib/roleplay";
@@ -27,6 +28,7 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
   useEffect(() => setPins(loadClutch()), []);
   const pin = (say: string) => setPins(toggleClutch({ lang: play.lang, say, means: means[say] ?? "", from: play.title }));
   const hackId = play.hack ?? play.id;
+  const caller = callerFor(play.id, play.lang);
   const ui = play.ui;
   const t = T[ui];
   const lang = play.lang === "en" ? "en-GB" : "es-ES";
@@ -281,9 +283,15 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
 
   return (
     <section className="call" translate="no" lang={ui}>
-      <div className="call-stage">
+      <div className={`call-stage call-video is-${state || "idle"}`}>
+        <div className="call-view">
+        {/* The other person (18 Dec): a drawn caller in a room, not a placeholder face. No camera on either side. */}
+        <CallCharacter caller={caller} state={state} />
         <span className="call-top">
-          <b>{t.title}</b>
+          <span className="call-who">
+            <b>{caller.name}</b>
+            <small>{t.title}</small>
+          </span>
           {phase === "on" && (
             <i className="call-live">
               {state === "calling" ? t.calling : `● ${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")} · ${k + 1}/${turns.length}`}
@@ -291,22 +299,24 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
             </i>
           )}
         </span>
-        <div className={`call-face is-${state || "idle"}${curve && state === "speaking" ? " is-curve" : ""}`}>
-          <CoachFace listening={state === "listening"} shape={null} mood={state === "ok" ? "happy" : "neutral"} size={210} />
-          {state === "ok" && <span className="call-badge" aria-label={t.ok}>✓</span>}
-        </div>
-        {phase === "on" && state === "calling" && <p className="call-line call-calling">{t.calling}</p>}
-        {phase === "on" && line && state !== "calling" && (
-          <p className="call-line" lang={play.lang}>
-            {line}
+        {state === "ok" && <span className="call-badge" aria-label={t.ok}>✓</span>}
+        {phase === "on" && state === "calling" && (
+          <p className="call-ringing">
+            <span aria-hidden="true">📞</span> {t.calling.replace("…", "")} {caller.name}…
           </p>
         )}
-        {phase === "ready" && <p className="call-honest">{t.honest}</p>}
-        {phase !== "on" && best && <p className="call-honest">📞 {t.last(best.memory, best.of)}</p>}
-      </div>
-
+        <div className="call-caption">
+          {phase === "on" && line && state !== "calling" && (
+            <p className="call-line" lang={play.lang}>
+              {line}
+            </p>
+          )}
+          {phase === "ready" && <p className="call-honest">{t.honest}</p>}
+          {phase !== "on" && best && <p className="call-honest">📞 {t.last(best.memory, best.of)}</p>}
+        </div>
+        </div>
       {phase === "on" && (
-        <div className="call-you">
+        <div className="call-you call-pip">
           <small>{t.you}</small>
           <span className="call-hint">{showPill ? t.finish : t.cold}</span>
           {showPill ? (
@@ -350,6 +360,7 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
           )}
         </div>
       )}
+      </div>
 
       {phase === "done" && (
         <div className="call-done">
