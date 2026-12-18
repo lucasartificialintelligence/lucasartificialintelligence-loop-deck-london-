@@ -11,7 +11,6 @@ import { DIRECTION_KEY } from "@/lib/spanish";
 import type { AlphaLang } from "@/lib/alphabet";
 import FoundationPath from "@/components/FoundationPath";
 import ChoiceCover, { type ChoiceKind } from "@/components/ChoiceCover";
-import StoryCover from "@/components/StoryCover";
 import SceneCover from "@/components/SceneCover";
 import { stepLook } from "@/lib/step-look";
 
@@ -267,7 +266,7 @@ export default function Start() {
               <h3>{es ? "Además" : "Also at your level"}</h3>
               <a href={es ? "/leer" : "/leer?c=es"} className="fstep pic later">
                 <span className="fstep-cover">
-                  <StoryCover cover="cup" id="path-read" />
+                  <ChoiceCover kind="intermediate" />
                 </span>
                 <span className="fnum">📖</span>
                 <span className="fbody">
