@@ -1614,3 +1614,4 @@ main:has(.advlab){max-width:1180px}
 .navmore > span a .lineicon{color:var(--soft)}
 .navmore > span a:hover .lineicon{color:#f5c451}
 .fbanner h3 .lineicon{color:#f5c451;margin-right:8px}
+.navmore > span{min-width:230px}
