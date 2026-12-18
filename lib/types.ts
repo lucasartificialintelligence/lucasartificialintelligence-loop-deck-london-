@@ -204,7 +204,7 @@ export type SfxSegment = { id: string; kind: "sfx"; sound: Sfx };
 export type Segment = SaySegment | PromptSegment | RhythmSegment | XraySegment | RecallSegment | StreetSegment | DecodeSegment | PeelSegment | PairSegment | SubtextSegment | SfxSegment | ShadowSegment;
 
 /** A hints & tips card: the formula before the drill. The same shape on both tracks (lib/spanish.ts EsCard). */
-export type TipCardData = { title: string; lead?: string; rows: { say: string; means: string; then?: string; sound?: string }[]; rule?: { from: string; to: string; ex: string }[]; rules?: string[]; note?: string };
+export type TipCardData = { title: string; lead?: string; rows: { say: string; means: string; then?: string; sound?: string; /** Word by word (18 Dec): how the phrase is built, in the learner's language. */ lit?: string }[]; rule?: { from: string; to: string; ex: string }[]; rules?: string[]; note?: string };
 
 export type Lesson = {
   id: string;

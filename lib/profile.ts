@@ -33,9 +33,11 @@ export const GOALS: Record<Goal, { es: string; en: string }> = {
   pronunciation: { es: "Mejorar la pronunciación", en: "Better pronunciation" },
 };
 
-export type Step = { title: string; href: string; note: string; /** Why this step is B1–B2 (17 Dec): the skill it trains, in one line. */ focus?: string; /** How long, how many turns, and whether it throws a curveball. */ meta?: string; /** The one trap to watch on this step (17 Dec: B1–B2 Watch out lines). */ ojo?: string; /** First step of a stage (18 Dec): the stage heading shown above it. */ stage?: string };
+export type Step = { title: string; href: string; note: string; /** Why this step is B1–B2 (17 Dec): the skill it trains, in one line. */ focus?: string; /** How long, how many turns, and whether it throws a curveball. */ meta?: string; /** The one trap to watch on this step (17 Dec: B1–B2 Watch out lines). */ ojo?: string; /** First step of a stage (18 Dec): the stage heading shown above it. */ stage?: string; /** What kind of Watch out (18 Dec): how it lands socially, or how the words fit together. */ ojoKind?: "tone" | "built" };
 
 /** The path for a profile: a few steps, in the reader's language, every one a real page. */
+const OJO_BUILT = new Set(["/spanish/esh26", "/spanish/esh19", "/spanish/esh35", "/spanish/esh25", "/lesson/enh40", "/lesson/enh30", "/lesson/enh51", "/lesson/enh20", "/lesson/enh41", "/lesson/enh44", "/lesson/enh50", "/lesson/enh45", "/lesson/enh48", "/lesson/enh27"]);
+
 export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
   const steps: Step[] = [];
   if (p.learn === "en") {
@@ -141,6 +143,8 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
   // B1–B2 steps say how long they take and what's in them (17 Dec: learners pick by the time they have).
   const ui = p.learn === "en" ? "es" : "en";
   for (const s of steps) if (s.focus) s.meta = stepMeta(s.href, ui);
+  // Two kinds of Watch out (18 Dec): tone (how it lands) or how it's built (the words themselves).
+  for (const s of steps) if (s.ojo) s.ojoKind = OJO_BUILT.has(s.href) ? "built" : "tone";
   return steps;
 }
 

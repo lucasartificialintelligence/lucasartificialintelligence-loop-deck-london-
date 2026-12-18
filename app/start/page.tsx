@@ -202,7 +202,11 @@ export default function Start() {
                 <small>{s.note}</small>
                 {s.focus && <em className="stepfocus">🎯 {s.focus}</em>}
                 {s.meta && <span className="stepmeta">⏱️ {s.meta}</span>}
-                {s.ojo && <span className="stepojo">👀 {s.ojo}</span>}
+                {s.ojo && (
+                  <span className={`stepojo ojo-${s.ojoKind ?? "tone"}`}>
+                    <b>{s.ojoKind === "built" ? (es ? "🧱 Cómo se monta" : "🧱 How it's built") : es ? "🗣️ Tono" : "🗣️ Tone"}</b> {s.ojo.replace(/^(Watch out|Ojo): /, "")}
+                  </span>
+                )}
               </a>
             </li>
             </Fragment>

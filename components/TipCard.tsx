@@ -8,8 +8,8 @@
 import type { TipCardData } from "@/lib/types";
 
 const L = {
-  es: { formula: "The formula", sayIt: "Say it:", watch: "Watch out" },
-  en: { formula: "La fórmula", sayIt: "Pronúncialo:", watch: "Ojo" },
+  es: { formula: "The formula", sayIt: "Say it:", watch: "Watch out", lit: "🔍 Word by word", litHint: "How each phrase is really built. Odd in English, and that's the point." },
+  en: { formula: "La fórmula", sayIt: "Pronúncialo:", watch: "Ojo", lit: "🔍 Palabra por palabra", litHint: "Cómo se monta de verdad cada frase. Suena raro en español, y de eso se trata." },
 };
 
 export default function TipCard({ card, lang = "es" }: { card: TipCardData; lang?: "es" | "en" }) {
@@ -53,6 +53,23 @@ export default function TipCard({ card, lang = "es" }: { card: TipCardData; lang
           </li>
         ))}
       </ol>
+      {card.rows.some((r) => r.lit) && (
+        <details className="tiplit">
+          <summary>{t.lit}</summary>
+          <small>{t.litHint}</small>
+          <ul>
+            {card.rows
+              .filter((r) => r.lit)
+              .map((r) => (
+                <li key={r.say}>
+                  <strong lang={lang}>{r.say}</strong>
+                  <span>→ «{r.lit}»</span>
+                  <em>= {r.means}</em>
+                </li>
+              ))}
+          </ul>
+        </details>
+      )}
       {card.rule && (
         <p className="tiprule">
           {card.rule.map((x) => (

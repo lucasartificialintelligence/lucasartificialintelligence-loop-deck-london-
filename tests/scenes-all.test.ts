@@ -354,3 +354,25 @@ describe("stages, phone, chat flow, making your case, hooks and the gauntlet (18
     }
   });
 });
+
+describe("word by word, two kinds of Watch out, clear speed (18 Dec, night)", () => {
+  it("every intermediate hack's cheat sheet can be read word by word, with no grammar words", () => {
+    const ids = [...Array.from({ length: 12 }, (_, i) => `esh${34 + i}`), ...Array.from({ length: 12 }, (_, i) => `enh${40 + i}`)];
+    for (const id of ids) {
+      const l = [...ES_TIPS, ...EN_TIPS].find((x) => x.id === id)!;
+      const rows = (l as { card: { rows: { lit?: string }[] } }).card.rows;
+      for (const r of rows) {
+        expect(r.lit, id).toBeTruthy();
+        expect(r.lit!).not.toMatch(/subjunctive|infinitive|gerund|verb|noun|pronoun|subjuntivo|infinitivo|verbo|pronombre/i);
+      }
+    }
+    expect(readFileSync("components/TipCard.tsx", "utf8")).toContain('className="tiplit"');
+  });
+  it("every intermediate Watch out is either tone or how it's built, and scenes offer a clearer speed", () => {
+    for (const learn of ["es", "en"] as const)
+      for (const s of pathForStages({ learn, level: "intermediate", goal: "conversation" }).slice(0, 16)) expect(["tone", "built"], s.href).toContain(s.ojoKind);
+    const rp = readFileSync("components/RolePlay.tsx", "utf8");
+    expect(rp).toContain('"loopdeck.rp.clear"');
+    expect(rp).toContain("rate * 0.8");
+  });
+});

@@ -1917,10 +1917,10 @@ export const TIP_FILLERS: EsLesson = {
     title: "Keep the floor",
     lead: "Natives don't answer instantly either. They fill the gap with these.",
     rows: [
-      { say: "A ver… · Bueno… · Pues…", means: "Let's see… · Well… · Well, so…", then: "bueno, no sé · pues depende" },
-      { say: "Es que…", means: "The thing is…", then: "es que no tengo tiempo: the classic start to an excuse" },
-      { say: "O sea…", means: "I mean…", then: "o sea, no está mal: to rephrase or soften" },
-      { say: "Digamos…", means: "Let's say…", then: "digamos unos veinte euros: a rough guess" },
+      { say: "A ver… · Bueno… · Pues…", means: "Let's see… · Well… · Well, so…", lit: "to see… · good… · well then…", then: "bueno, no sé · pues depende" },
+      { say: "Es que…", means: "The thing is…", lit: "is that…", then: "es que no tengo tiempo: the classic start to an excuse" },
+      { say: "O sea…", means: "I mean…", lit: "or be…", then: "o sea, no está mal: to rephrase or soften" },
+      { say: "Digamos…", means: "Let's say…", lit: "let's say…", then: "digamos unos veinte euros: a rough guess" },
     ],
     rules: [
       "One per sentence. Stack them all and you sound nervous, not fluent.",
@@ -1967,10 +1967,10 @@ export const TIP_FIX: EsLesson = {
     title: "Fix it, politely",
     lead: "Soft start, say what's wrong, ask for the fix.",
     rows: [
-      { say: "Perdona, creo que hay un error", means: "Sorry, I think there's a mistake", then: "perdone, with a stranger you'd call usted" },
-      { say: "Esto no es lo que pedí", means: "This isn't what I ordered", then: "pedí el pescado, no la carne" },
-      { say: "¿Me lo podrías cambiar?", means: "Could you change it for me?", then: "podrías (could you) is softer than puedes (can you)" },
-      { say: "¿Puedes revisar la cuenta?", means: "Could you check the bill?", then: "no tomamos el vino: we didn't have the wine" },
+      { say: "Perdona, creo que hay un error", means: "Sorry, I think there's a mistake", lit: "sorry, I-believe that there-is a mistake", then: "perdone, with a stranger you'd call usted" },
+      { say: "Esto no es lo que pedí", means: "This isn't what I ordered", lit: "this not is the-thing that I-ordered", then: "pedí el pescado, no la carne" },
+      { say: "¿Me lo podrías cambiar?", means: "Could you change it for me?", lit: "to-me it you-could change?", then: "podrías (could you) is softer than puedes (can you)" },
+      { say: "¿Puedes revisar la cuenta?", means: "Could you check the bill?", lit: "can-you check the bill?", then: "no tomamos el vino: we didn't have the wine" },
     ],
     rules: [
       "Perdona and creo que soften everything: you're pointing out a mistake, not starting a fight.",
@@ -2015,10 +2015,10 @@ export const TIP_TRACK: EsLesson = {
     title: "On the same page, and back on track",
     lead: "Two jobs: check what they mean, and get back to your point.",
     rows: [
-      { say: "¿Te refieres a…?", means: "Do you mean…?", then: "¿te refieres al sábado?" },
-      { say: "O sea, ¿lo que quieres decir es que…?", means: "So what you're saying is…?", then: "o sea, ¿que no vienes?" },
-      { say: "Bueno, a lo que iba…", means: "Anyway, as I was saying…", then: "back to your point after a tangent" },
-      { say: "El caso es que… · Total, que…", means: "The point is… · So anyway…", then: "total, que me fui a casa" },
+      { say: "¿Te refieres a…?", means: "Do you mean…?", lit: "you-refer to…?", then: "¿te refieres al sábado?" },
+      { say: "O sea, ¿lo que quieres decir es que…?", means: "So what you're saying is…?", lit: "or be, the-thing that you-want to-say is that…?", then: "o sea, ¿que no vienes?" },
+      { say: "Bueno, a lo que iba…", means: "Anyway, as I was saying…", lit: "good, to the-thing that I-was-going…", then: "back to your point after a tangent" },
+      { say: "El caso es que… · Total, que…", means: "The point is… · So anyway…", lit: "the case is that… · total, that…", then: "total, que me fui a casa" },
     ],
     rules: [
       "Checking what they mean beats no entiendo: it shows you got most of it.",
@@ -2060,10 +2060,10 @@ export const TIP_PLANS: EsLesson = {
     title: "Plans change",
     lead: "Cancel softly, offer another day, and give advice.",
     rows: [
-      { say: "Me ha surgido algo", means: "Something's come up", then: "no details needed: that's normal" },
-      { say: "¿Lo dejamos para…? · ¿Podemos cambiarlo a…?", means: "Shall we leave it till…? · Can we move it to…?", then: "¿lo dejamos para el lunes?" },
-      { say: "Yo que tú…", means: "If I were you…", then: "yo que tú, iría al médico" },
-      { say: "Lo mejor sería…", means: "The best thing would be…", then: "lo mejor sería llamar antes" },
+      { say: "Me ha surgido algo", means: "Something's come up", lit: "to-me has come-up something", then: "no details needed: that's normal" },
+      { say: "¿Lo dejamos para…? · ¿Podemos cambiarlo a…?", means: "Shall we leave it till…? · Can we move it to…?", lit: "it we-leave for…? · can-we change-it to…?", then: "¿lo dejamos para el lunes?" },
+      { say: "Yo que tú…", means: "If I were you…", lit: "I that you…", then: "yo que tú, iría al médico" },
+      { say: "Lo mejor sería…", means: "The best thing would be…", lit: "the best would-be…", then: "lo mejor sería llamar antes" },
     ],
     rules: [
       "Me ha surgido algo is the Spain way; in Latin America you'll often hear me surgió algo.",
@@ -2105,10 +2105,10 @@ export const TIP_FAVOURS: EsLesson = {
     title: "Ask, adjust, say no warmly",
     lead: "Not too blunt, not too sorry.",
     rows: [
-      { say: "¿Te importaría…?", means: "Would you mind…?", then: "¿te importaría cerrar la ventana?" },
-      { say: "¿Me harías un favor?", means: "Could you do me a favour?", then: "everyday: ¿me haces un favor?" },
-      { say: "Me vendría mejor…", means: "…would suit me better", then: "me vendría mejor el jueves" },
-      { say: "Lo siento, pero no puedo…", means: "I'm sorry, but I can't…", then: "+ another option: ¿qué tal el viernes?" },
+      { say: "¿Te importaría…?", means: "Would you mind…?", lit: "to-you would-it-matter…?", then: "¿te importaría cerrar la ventana?" },
+      { say: "¿Me harías un favor?", means: "Could you do me a favour?", lit: "to-me would-you-do a favour?", then: "everyday: ¿me haces un favor?" },
+      { say: "Me vendría mejor…", means: "…would suit me better", lit: "to-me would-come better…", then: "me vendría mejor el jueves" },
+      { say: "Lo siento, pero no puedo…", means: "I'm sorry, but I can't…", lit: "I-feel-it, but no I-can…", then: "+ another option: ¿qué tal el viernes?" },
     ],
     rules: [
       "After ¿te importaría…?, the doing word as you'd find it in the dictionary: ¿te importaría ayudarme?",
@@ -2151,10 +2151,10 @@ export const TIP_RESCUE: EsLesson = {
     title: "Rescue the word",
     lead: "La cosa (hack 8), grown up: what it's like, what it's for, where it lives.",
     rows: [
-      { say: "No me sale la palabra, pero…", means: "The word won't come, but…", then: "honest, and it buys you a second" },
-      { say: "Es una especie de…", means: "It's a kind of…", then: "es una especie de sartén grande" },
-      { say: "Sirve para…", means: "It's for…", then: "sirve para abrir latas" },
-      { say: "Es el sitio donde… · la persona que…", means: "It's the place where… · the person who…", then: "la persona que arregla las tuberías" },
+      { say: "No me sale la palabra, pero…", means: "The word won't come, but…", lit: "not to-me comes-out the word, but…", then: "honest, and it buys you a second" },
+      { say: "Es una especie de…", means: "It's a kind of…", lit: "is a kind of…", then: "es una especie de sartén grande" },
+      { say: "Sirve para…", means: "It's for…", lit: "it-serves for…", then: "sirve para abrir latas" },
+      { say: "Es el sitio donde… · la persona que…", means: "It's the place where… · the person who…", lit: "is the place where… · the person that…", then: "la persona que arregla las tuberías" },
     ],
     rules: [
       "Describe it three ways: what it's like, what it's for, where you find it.",
@@ -2194,12 +2194,12 @@ export const TIP_ROOM: EsLesson = {
     title: "What they say vs what they mean",
     lead: "The words are easy. The meaning is in the tone.",
     rows: [
-      { say: "Bueno, ya veremos", means: "Well, we'll see", then: "often means: probably not" },
-      { say: "Tú sabrás", means: "It's up to you", then: "often means: I'd think twice" },
-      { say: "Hombre, tampoco es para tanto", means: "Come on, it's not that big a deal", then: "calming down, or brushing it off" },
-      { say: "No sé yo…", means: "I'm not so sure…", then: "polite doubt" },
-      { say: "Como tú veas", means: "Whatever you think", then: "often means: I'm not keen, but fine" },
-      { say: "Bueno, sí, pero…", means: "Well, yes, but…", then: "the real answer comes after the pero" },
+      { say: "Bueno, ya veremos", means: "Well, we'll see", lit: "good, now we'll-see", then: "often means: probably not" },
+      { say: "Tú sabrás", means: "It's up to you", lit: "you will-know", then: "often means: I'd think twice" },
+      { say: "Hombre, tampoco es para tanto", means: "Come on, it's not that big a deal", lit: "man, neither is it for so-much", then: "calming down, or brushing it off" },
+      { say: "No sé yo…", means: "I'm not so sure…", lit: "not know I…", then: "polite doubt" },
+      { say: "Como tú veas", means: "Whatever you think", lit: "as you see", then: "often means: I'm not keen, but fine" },
+      { say: "Bueno, sí, pero…", means: "Well, yes, but…", lit: "good, yes, but…", then: "the real answer comes after the pero" },
     ],
     rules: [
       "Ya veremos after an invitation often means no: don't push, offer another day.",
@@ -2241,10 +2241,10 @@ export const TIP_ADMIN: EsLesson = {
     title: "Problem, need, next step",
     lead: "Landlords, call centres, stations: say it in one line, then ask for what you need.",
     rows: [
-      { say: "Le llamo porque…", means: "I'm calling because…", then: "le llamo porque la caldera no funciona" },
-      { say: "Necesito que alguien venga hoy", means: "I need someone to come today", then: "learn it as one chunk" },
-      { say: "¿Con quién tengo que hablar?", means: "Who do I need to speak to?", then: "when they say eso no me toca a mí" },
-      { say: "¿Me lo puede poner por escrito?", means: "Can you put that in writing?", then: "for refunds and promises" },
+      { say: "Le llamo porque…", means: "I'm calling because…", lit: "to-you I-call because…", then: "le llamo porque la caldera no funciona" },
+      { say: "Necesito que alguien venga hoy", means: "I need someone to come today", lit: "I-need that someone come today", then: "learn it as one chunk" },
+      { say: "¿Con quién tengo que hablar?", means: "Who do I need to speak to?", lit: "with who I-have that to-speak?", then: "when they say eso no me toca a mí" },
+      { say: "¿Me lo puede poner por escrito?", means: "Can you put that in writing?", lit: "to-me it can-you put in writing?", then: "for refunds and promises" },
     ],
     rules: [
       "Use usted with landlords, receptionists and call centres: le llamo, ¿me puede ayudar?",
@@ -2286,10 +2286,10 @@ export const TIP_PHONE: EsLesson = {
     title: "Ring, ask, check",
     lead: "No face, no hands: the words do all the work.",
     rows: [
-      { say: "Hola, le llamo para…", means: "Hello, I'm calling to…", then: "le llamo para pedir cita" },
-      { say: "¿Me lo puede repetir, por favor?", means: "Could you repeat that, please?", then: "+ un poco más despacio" },
-      { say: "¿De parte de quién?", means: "Who's calling?", then: "you answer: de parte de + your name" },
-      { say: "No se oye bien · se ha cortado", means: "I can't hear well · it cut out", then: "te llamo ahora (I'll call you back)" },
+      { say: "Hola, le llamo para…", means: "Hello, I'm calling to…", lit: "hello, to-you I-call for…", then: "le llamo para pedir cita" },
+      { say: "¿Me lo puede repetir, por favor?", means: "Could you repeat that, please?", lit: "to-me it can-you repeat, for favour?", then: "+ un poco más despacio" },
+      { say: "¿De parte de quién?", means: "Who's calling?", lit: "from part of who?", then: "you answer: de parte de + your name" },
+      { say: "No se oye bien · se ha cortado", means: "I can't hear well · it cut out", lit: "not itself hears well · itself has cut", then: "te llamo ahora (I'll call you back)" },
     ],
     rules: [
       "Say why you're calling in your first line: le llamo para + what you want.",
@@ -2332,10 +2332,10 @@ export const TIP_FLOW: EsLesson = {
     title: "In, around, and out",
     lead: "Answering well isn't enough: the chat has to keep going.",
     rows: [
-      { say: "¿Y tú? · ¿Y eso?", means: "And you? · How come?", then: "one question back keeps it alive" },
-      { say: "Perdón que me meta, pero…", means: "Sorry to jump in, but…", then: "joining a lively group" },
-      { say: "A propósito… · cambiando de tema…", means: "Speaking of which… · changing the subject…", then: "away from a dead or awkward topic" },
-      { say: "Bueno, os dejo, que…", means: "Right, I'll leave you to it, I've got to…", then: "os dejo, que mañana madrugo" },
+      { say: "¿Y tú? · ¿Y eso?", means: "And you? · How come?", lit: "and you? · and that?", then: "one question back keeps it alive" },
+      { say: "Perdón que me meta, pero…", means: "Sorry to jump in, but…", lit: "pardon that I myself-put-in, but…", then: "joining a lively group" },
+      { say: "A propósito… · cambiando de tema…", means: "Speaking of which… · changing the subject…", lit: "on purpose… · changing of topic…", then: "away from a dead or awkward topic" },
+      { say: "Bueno, os dejo, que…", means: "Right, I'll leave you to it, I've got to…", lit: "good, you-all I-leave, that…", then: "os dejo, que mañana madrugo" },
     ],
     rules: [
       "After you answer, throw a question back: ¿y tú? or ¿y eso?",
@@ -2377,10 +2377,10 @@ export const TIP_CASE: EsLesson = {
     title: "Ask for the outcome",
     lead: "Not the whole backstory: what you want next.",
     rows: [
-      { say: "Lo que quiero es…", means: "What I'd like is…", then: "lo que quiero es un reembolso" },
-      { say: "Lo justo sería…", means: "The fair thing would be…", then: "lo justo sería devolverme el dinero" },
-      { say: "Si no es posible, al menos…", means: "If that's not possible, at least…", then: "al menos un descuento" },
-      { say: "Entiendo, pero…", means: "I understand, but…", then: "hold firm, calmly" },
+      { say: "Lo que quiero es…", means: "What I'd like is…", lit: "the-thing that I-want is…", then: "lo que quiero es un reembolso" },
+      { say: "Lo justo sería…", means: "The fair thing would be…", lit: "the fair would-be…", then: "lo justo sería devolverme el dinero" },
+      { say: "Si no es posible, al menos…", means: "If that's not possible, at least…", lit: "if not is possible, at-the less…", then: "al menos un descuento" },
+      { say: "Entiendo, pero…", means: "I understand, but…", lit: "I-understand, but…", then: "hold firm, calmly" },
     ],
     rules: [
       "Say what you want in your first sentence. The backstory can come later, if they ask.",
@@ -2422,10 +2422,10 @@ export const TIP_HOOK: EsLesson = {
     title: "Hook, twist, landing",
     lead: "Stories and changing plans, the next step: people stay with you.",
     rows: [
-      { say: "No te lo vas a creer…", means: "You won't believe it…", then: "the hook: one line, then straight in" },
-      { say: "Resulta que…", means: "It turns out…", then: "the twist" },
-      { say: "Lo bueno es que… · lo peor es que…", means: "The good thing is… · the worst thing is…", then: "pick out the best bit" },
-      { say: "Total, que… · al final…", means: "So anyway… · in the end…", then: "land the ending" },
+      { say: "No te lo vas a creer…", means: "You won't believe it…", lit: "not to-you it you're-going to believe…", then: "the hook: one line, then straight in" },
+      { say: "Resulta que…", means: "It turns out…", lit: "it-results that…", then: "the twist" },
+      { say: "Lo bueno es que… · lo peor es que…", means: "The good thing is… · the worst thing is…", lit: "the good is that… · the worst is that…", then: "pick out the best bit" },
+      { say: "Total, que… · al final…", means: "So anyway… · in the end…", lit: "total, that… · at-the end…", then: "land the ending" },
     ],
     rules: [
       "Start with the hook, not the background. Twenty seconds of setup and they've stopped listening.",

@@ -932,10 +932,10 @@ export const ENH39 = T(39, "Entiendo and comprendo in English: I understand, I g
 
 export const ENH40 = T(40, "Buy thinking time: well, let me think, the thing is, I mean", "Gana tiempo para pensar en inglés: well, let me think, the thing is, I mean", "En B1 y B2 el problema no son las palabras: es quedarte en blanco. Cinco arranques que usan los nativos para pensar sin callarse.", 5,
   { title: "No te quedes en blanco", lead: "Los nativos tampoco contestan al instante: rellenan con esto.", rows: [
-    { say: "Well… · Let me think…", means: "Bueno… · A ver…", then: "Well, I don't know · Let me think…" },
-    { say: "The thing is…", means: "Es que…", then: "The thing is, I don't have time" },
-    { say: "I mean… · Kind of", means: "O sea… · Más o menos", then: "I mean, it's not bad · Well, kind of" },
-    { say: "Let's say… · It depends", means: "Digamos… · Depende", then: "Let's say about twenty pounds · Well, it depends" },
+    { say: "Well… · Let me think…", means: "Bueno… · A ver…", lit: "bien… · déjame pensar…", then: "Well, I don't know · Let me think…" },
+    { say: "The thing is…", means: "Es que…", lit: "la cosa es…", then: "The thing is, I don't have time" },
+    { say: "I mean… · Kind of", means: "O sea… · Más o menos", lit: "quiero decir… · tipo de", then: "I mean, it's not bad · Well, kind of" },
+    { say: "Let's say… · It depends", means: "Digamos… · Depende", lit: "digamos… · depende", then: "Let's say about twenty pounds · Well, it depends" },
   ], rules: [
     "Nunca «it is that…» para es que: the thing is…",
     "Like… lo oirás mucho entre jóvenes en Londres; en el trabajo, mejor well o let me think.",
@@ -965,10 +965,10 @@ export const ENH40 = T(40, "Buy thinking time: well, let me think, the thing is,
 
 export const ENH41 = T(41, "Fix a mix-up politely: sorry, I think there's a mistake", "Arregla un error con educación: el plato equivocado, la cuenta mal", "Sorry, I think there's a mistake; this isn't what I ordered; could you change it?: protesta sin ponerte nervioso.", 5,
   { title: "Arréglalo con educación", lead: "Empieza suave, di qué falla y pide la solución.", rows: [
-    { say: "Sorry, I think there's a mistake", means: "Perdona, creo que hay un error", then: "En Londres, sorry aunque la culpa no sea tuya" },
-    { say: "This isn't what I ordered", means: "Esto no es lo que pedí", then: "I ordered the fish, not the beef" },
-    { say: "Could you change it?", means: "¿Me lo podrías cambiar?", then: "Could I swap it? · could es más suave que can" },
-    { say: "Could you check the bill?", means: "¿Puedes revisar la cuenta?", then: "We didn't have the wine" },
+    { say: "Sorry, I think there's a mistake", means: "Perdona, creo que hay un error", lit: "perdona, yo creo hay un error", then: "En Londres, sorry aunque la culpa no sea tuya" },
+    { say: "This isn't what I ordered", means: "Esto no es lo que pedí", lit: "esto no es lo-que yo pedí", then: "I ordered the fish, not the beef" },
+    { say: "Could you change it?", means: "¿Me lo podrías cambiar?", lit: "¿podrías cambiarlo?", then: "Could I swap it? · could es más suave que can" },
+    { say: "Could you check the bill?", means: "¿Puedes revisar la cuenta?", lit: "¿podrías comprobar la cuenta?", then: "We didn't have the wine" },
   ], rules: [
     "Empieza con sorry: en inglés suena educado, no débil.",
     "Pedir en un restaurante es order: I ordered the fish. Nunca «I asked the fish».",
@@ -999,10 +999,10 @@ export const ENH41 = T(41, "Fix a mix-up politely: sorry, I think there's a mist
 
 export const ENH42 = T(42, "Keep the conversation on track: do you mean…?, anyway, as I was saying", "Mantén la conversación en su sitio: do you mean…?, so what you're saying is…, anyway", "Comprueba lo que quieren decir en vez de soltar «I don't understand», y vuelve al tema después de irte por las ramas.", 6,
   { title: "En la misma onda, y de vuelta al tema", lead: "Dos trabajos: comprobar lo que quieren decir y volver a lo tuyo.", rows: [
-    { say: "Do you mean…?", means: "¿Te refieres a…?", then: "Do you mean Saturday?" },
-    { say: "So what you're saying is…?", means: "O sea, ¿lo que quieres decir es…?", then: "So you're not coming?" },
-    { say: "Anyway, as I was saying…", means: "Bueno, a lo que iba…", then: "para volver al tema" },
-    { say: "The point is… · So anyway…", means: "El caso es que… · Total, que…", then: "So anyway, I went home" },
+    { say: "Do you mean…?", means: "¿Te refieres a…?", lit: "¿tú quieres-decir…?", then: "Do you mean Saturday?" },
+    { say: "So what you're saying is…?", means: "O sea, ¿lo que quieres decir es…?", lit: "¿así que lo-que tú estás diciendo es…?", then: "So you're not coming?" },
+    { say: "Anyway, as I was saying…", means: "Bueno, a lo que iba…", lit: "en-fin, como yo estaba diciendo…", then: "para volver al tema" },
+    { say: "The point is… · So anyway…", means: "El caso es que… · Total, que…", lit: "el punto es… · así que en-fin…", then: "So anyway, I went home" },
   ], rules: [
     "Nunca «do you refer to…?» en una charla: do you mean…?",
     "Anyway… es la palabra mágica para volver al tema.",
@@ -1029,10 +1029,10 @@ export const ENH42 = T(42, "Keep the conversation on track: do you mean…?, any
 
 export const ENH43 = T(43, "When plans change: something's come up, if I were you", "Cuando cambian los planes: something's come up, can we move it?, if I were you", "Cancela o cambia un plan sin sonar brusco, y da consejos como un nativo: if I were you, I'd…", 6,
   { title: "Los planes cambian", lead: "Cancela con suavidad, propón otro día y da consejos.", rows: [
-    { say: "Something's come up", means: "Me ha surgido algo", then: "no hace falta explicar más" },
-    { say: "Can we move it to…? · Shall we do… instead?", means: "¿Podemos cambiarlo a…? · ¿Lo dejamos para…?", then: "Shall we do Monday instead?" },
-    { say: "If I were you, I'd…", means: "Yo que tú…", then: "If I were you, I'd go to the doctor" },
-    { say: "You'd be better off… · The best thing would be…", means: "Lo mejor sería…", then: "You'd be better off getting a taxi" },
+    { say: "Something's come up", means: "Me ha surgido algo", lit: "algo ha venido arriba", then: "no hace falta explicar más" },
+    { say: "Can we move it to…? · Shall we do… instead?", means: "¿Podemos cambiarlo a…? · ¿Lo dejamos para…?", lit: "¿podemos moverlo a…? · ¿hacemos… en-su-lugar?", then: "Shall we do Monday instead?" },
+    { say: "If I were you, I'd…", means: "Yo que tú…", lit: "si yo fuera tú, yo…", then: "If I were you, I'd go to the doctor" },
+    { say: "You'd be better off… · The best thing would be…", means: "Lo mejor sería…", lit: "tú estarías mejor fuera… · la mejor cosa sería…", then: "You'd be better off getting a taxi" },
   ], rules: [
     "Yo que tú: if I were you, I'd… Nunca «I that you».",
     "Llegar tarde: I'm running late. «I'm going to arrive late» suena raro.",
@@ -1059,10 +1059,10 @@ export const ENH43 = T(43, "When plans change: something's come up, if I were yo
 
 export const ENH44 = T(44, "Requests and favours: would you mind…?, I'm afraid I can't", "Pedir favores y negociar: would you mind…?, could you do me a favour?, I'm afraid I can't", "Pide ayuda, ajusta un plan a lo que te viene mejor y di que no a un favor sin sonar seco.", 6,
   { title: "Pide, ajusta, di que no con cariño", lead: "Ni demasiado seco ni demasiado arrepentido.", rows: [
-    { say: "Would you mind + -ing?", means: "¿Te importaría…?", then: "Would you mind closing the window?" },
-    { say: "Could you do me a favour?", means: "¿Me harías un favor?", then: "Can you do me a favour? (más de calle)" },
-    { say: "… works better for me", means: "Me vendría mejor…", then: "Thursday works better for me" },
-    { say: "I'm afraid I can't…", means: "Lo siento, pero no puedo…", then: "+ otra opción: How about Friday?" },
+    { say: "Would you mind + -ing?", means: "¿Te importaría…?", lit: "¿te importaría + haciendo?", then: "Would you mind closing the window?" },
+    { say: "Could you do me a favour?", means: "¿Me harías un favor?", lit: "¿podrías hacerme un favor?", then: "Can you do me a favour? (más de calle)" },
+    { say: "… works better for me", means: "Me vendría mejor…", lit: "… funciona mejor para mí", then: "Thursday works better for me" },
+    { say: "I'm afraid I can't…", means: "Lo siento, pero no puedo…", lit: "me temo que no puedo…", then: "+ otra opción: How about Friday?" },
   ], rules: [
     "Would you mind + la acción con -ing: would you mind helping me? Nunca «would you mind to help».",
     "Di que no con cariño: I'm afraid I can't + motivo + otra opción.",
@@ -1091,10 +1091,10 @@ export const ENH44 = T(44, "Requests and favours: would you mind…?, I'm afraid
 
 export const ENH45 = T(45, "When the word won't come: it's a kind of…, it's for…", "Cuando no te sale la palabra: it's a kind of…, it's for…, it's the place where…", "Describe cualquier cosa sobre la marcha en vez de quedarte en blanco o pasarte al español, y precisa si no lo adivinan.", 6,
   { title: "Rescata la palabra", lead: "La cosa del truco 8, en versión mayor: cómo es, para qué sirve, dónde está.", rows: [
-    { say: "I can't think of the word, but…", means: "No me sale la palabra, pero…", then: "sincero, y te da un segundo" },
-    { say: "It's a kind of…", means: "Es una especie de…", then: "It's a kind of big pan" },
-    { say: "It's for + -ing", means: "Sirve para…", then: "It's for opening tins" },
-    { say: "It's the place where… · the person who…", means: "Es el sitio donde… · la persona que…", then: "the person who fixes pipes" },
+    { say: "I can't think of the word, but…", means: "No me sale la palabra, pero…", lit: "no puedo pensar en la palabra, pero…", then: "sincero, y te da un segundo" },
+    { say: "It's a kind of…", means: "Es una especie de…", lit: "es un tipo de…", then: "It's a kind of big pan" },
+    { say: "It's for + -ing", means: "Sirve para…", lit: "es para + haciendo", then: "It's for opening tins" },
+    { say: "It's the place where… · the person who…", means: "Es el sitio donde… · la persona que…", lit: "es el sitio donde… · la persona que…", then: "the person who fixes pipes" },
   ], rules: [
     "It's for + -ing: it's for opening tins. Nunca «it's for open».",
     "Si adivinan mal: not exactly, it's more like…",
@@ -1120,12 +1120,12 @@ export const ENH45 = T(45, "When the word won't come: it's a kind of…, it's fo
 
 export const ENH46 = T(46, "Read the room: we'll see, it's up to you, it's not a big deal", "Lee entre líneas: we'll see, it's up to you, it's not a big deal", "Pilla cuándo alguien no dice lo que piensa: un no educado, un aviso, una broma seca. Y responde al sentimiento.", 6,
   { title: "Lo que dicen y lo que quieren decir", lead: "Las palabras son fáciles. El significado está en el tono.", rows: [
-    { say: "We'll see", means: "Bueno, ya veremos", then: "muchas veces significa: probablemente no" },
-    { say: "It's up to you", means: "Tú sabrás", then: "a veces avisa: yo me lo pensaría" },
-    { say: "It's not a big deal", means: "Tampoco es para tanto", then: "para calmar, o para quitarle importancia" },
-    { say: "I'm not so sure…", means: "No sé yo…", then: "duda educada" },
-    { say: "If you say so…", means: "Si tú lo dices…", then: "muchas veces significa: no me lo creo" },
-    { say: "I'll bear that in mind", means: "Lo tendré en cuenta", then: "a veces significa: no lo voy a hacer" },
+    { say: "We'll see", means: "Bueno, ya veremos", lit: "veremos", then: "muchas veces significa: probablemente no" },
+    { say: "It's up to you", means: "Tú sabrás", lit: "está arriba a ti", then: "a veces avisa: yo me lo pensaría" },
+    { say: "It's not a big deal", means: "Tampoco es para tanto", lit: "no es un gran trato", then: "para calmar, o para quitarle importancia" },
+    { say: "I'm not so sure…", means: "No sé yo…", lit: "no estoy tan seguro…", then: "duda educada" },
+    { say: "If you say so…", means: "Si tú lo dices…", lit: "si tú lo dices…", then: "muchas veces significa: no me lo creo" },
+    { say: "I'll bear that in mind", means: "Lo tendré en cuenta", lit: "lo llevaré en la mente", then: "a veces significa: no lo voy a hacer" },
   ], rules: [
     "En Inglaterra, «that's interesting…» o «I'll think about it» a veces es un no educado.",
     "«It's up to you» puede ser neutro o un aviso: pregunta what would you do?",
@@ -1153,10 +1153,10 @@ export const ENH46 = T(46, "Read the room: we'll see, it's up to you, it's not a
 
 export const ENH47 = T(47, "Real-life problems: I'm calling about…, who should I speak to?", "Problemas de verdad: I'm calling about…, I need someone to come out today, who should I speak to?", "Explica un problema con claridad, di lo que necesitas y no pierdas la calma cuando te pasan de uno a otro.", 6,
   { title: "Problema, lo que necesitas, siguiente paso", lead: "Caseros, centralitas, estaciones: dilo en una frase y pide lo que necesitas.", rows: [
-    { say: "I'm calling about…", means: "Le llamo por…", then: "I'm calling about the boiler" },
-    { say: "I need someone to come out today", means: "Necesito que alguien venga hoy", then: "apréndelo como un bloque" },
-    { say: "Who should I speak to?", means: "¿Con quién tengo que hablar?", then: "cuando te dicen that's not my department" },
-    { say: "Could you put that in writing?", means: "¿Me lo puede poner por escrito?", then: "para reembolsos y promesas" },
+    { say: "I'm calling about…", means: "Le llamo por…", lit: "estoy llamando sobre…", then: "I'm calling about the boiler" },
+    { say: "I need someone to come out today", means: "Necesito que alguien venga hoy", lit: "necesito a alguien venir fuera hoy", then: "apréndelo como un bloque" },
+    { say: "Who should I speak to?", means: "¿Con quién tengo que hablar?", lit: "¿con quién debería hablar?", then: "cuando te dicen that's not my department" },
+    { say: "Could you put that in writing?", means: "¿Me lo puede poner por escrito?", lit: "¿podrías poner eso por escrito?", then: "para reembolsos y promesas" },
   ], rules: [
     "Problema, lo que necesitas y cuándo: the boiler's not working; I need someone to come out today.",
     "Si te pasan de uno a otro: I understand. Who should I speak to?",
@@ -1184,10 +1184,10 @@ export const ENH47 = T(47, "Real-life problems: I'm calling about…, who should
 
 export const ENH48 = T(48, "On the phone: I'm calling to…, could you say that again?", "Al teléfono: I'm calling to…, could you say that again?, who's calling?", "Haz una llamada de verdad: di para qué llamas, pide que te lo repitan, di tu nombre y confirma el dato clave antes de colgar.", 6,
   { title: "Llama, pregunta, confirma", lead: "Sin cara ni gestos: las palabras lo hacen todo.", rows: [
-    { say: "Hi, I'm calling to…", means: "Hola, le llamo para…", then: "I'm calling to book an appointment" },
-    { say: "Sorry, could you say that again?", means: "¿Me lo puede repetir?", then: "+ a bit slower, please" },
-    { say: "Who's calling?", means: "¿De parte de quién?", then: "respondes: It's + tu nombre" },
-    { say: "You're breaking up", means: "Se corta", then: "I'll call you back (te llamo ahora)" },
+    { say: "Hi, I'm calling to…", means: "Hola, le llamo para…", lit: "hola, estoy llamando para…", then: "I'm calling to book an appointment" },
+    { say: "Sorry, could you say that again?", means: "¿Me lo puede repetir?", lit: "perdona, ¿podrías decir eso otra vez?", then: "+ a bit slower, please" },
+    { say: "Who's calling?", means: "¿De parte de quién?", lit: "¿quién está llamando?", then: "respondes: It's + tu nombre" },
+    { say: "You're breaking up", means: "Se corta", lit: "te estás rompiendo", then: "I'll call you back (te llamo ahora)" },
   ], rules: [
     "Di para qué llamas en la primera frase: I'm calling to + lo que quieres.",
     "Al teléfono se dice It's Ana o Ana speaking, nunca «I am Ana».",
@@ -1216,10 +1216,10 @@ export const ENH48 = T(48, "On the phone: I'm calling to…, could you say that 
 
 export const ENH49 = T(49, "Keep the chat going: what about you?, sorry to jump in", "Que no muera la charla: what about you?, sorry to jump in, I'd better get going", "Mantén viva una conversación, entra en un grupo sin cortar a nadie, cambia de tema y despídete con cariño.", 6,
   { title: "Entrar, moverse y salir", lead: "Responder bien no basta: la charla tiene que seguir.", rows: [
-    { say: "What about you? · How come?", means: "¿Y tú? · ¿Y eso?", then: "una pregunta de vuelta la mantiene viva" },
-    { say: "Sorry to jump in, but…", means: "Perdón que me meta, pero…", then: "para entrar en un grupo animado" },
-    { say: "Speaking of which… · anyway, changing the subject…", means: "A propósito… · cambiando de tema…", then: "para salir de un tema muerto o incómodo" },
-    { say: "I'd better get going", means: "Bueno, os dejo", then: "I'd better get going, I've got an early start" },
+    { say: "What about you? · How come?", means: "¿Y tú? · ¿Y eso?", lit: "¿qué sobre ti? · ¿cómo viene?", then: "una pregunta de vuelta la mantiene viva" },
+    { say: "Sorry to jump in, but…", means: "Perdón que me meta, pero…", lit: "perdona por saltar dentro, pero…", then: "para entrar en un grupo animado" },
+    { say: "Speaking of which… · anyway, changing the subject…", means: "A propósito… · cambiando de tema…", lit: "hablando de lo cual… · en-fin, cambiando el tema…", then: "para salir de un tema muerto o incómodo" },
+    { say: "I'd better get going", means: "Bueno, os dejo", lit: "más me vale ponerme en marcha", then: "I'd better get going, I've got an early start" },
   ], rules: [
     "Después de responder, devuelve la pregunta: what about you? o how come?",
     "En un grupo no esperes un silencio total: nunca llega. Sorry to jump in, but… y tu idea.",
@@ -1247,10 +1247,10 @@ export const ENH49 = T(49, "Keep the chat going: what about you?, sorry to jump 
 
 export const ENH50 = T(50, "Make your case: what I'd like is…, the fair thing would be…", "Defiende tu caso: what I'd like is…, the fair thing would be…, I understand, but…", "Ve más allá de explicar el problema: pide un resultado claro, ofrece un punto medio y mantente firme ante una oferta floja.", 6,
   { title: "Pide el resultado", lead: "No toda la historia: lo que quieres que pase ahora.", rows: [
-    { say: "What I'd like is…", means: "Lo que quiero es…", then: "What I'd like is a refund" },
-    { say: "The fair thing would be to…", means: "Lo justo sería…", then: "…to give me my money back" },
-    { say: "If not, at the very least…", means: "Si no, al menos…", then: "at the very least a discount" },
-    { say: "I understand, but…", means: "Entiendo, pero…", then: "firme y con calma" },
+    { say: "What I'd like is…", means: "Lo que quiero es…", lit: "lo-que me gustaría es…", then: "What I'd like is a refund" },
+    { say: "The fair thing would be to…", means: "Lo justo sería…", lit: "la cosa justa sería…", then: "…to give me my money back" },
+    { say: "If not, at the very least…", means: "Si no, al menos…", lit: "si no, como muy mínimo…", then: "at the very least a discount" },
+    { say: "I understand, but…", means: "Entiendo, pero…", lit: "entiendo, pero…", then: "firme y con calma" },
   ], rules: [
     "Di lo que quieres en la primera frase. La historia, después, si te la piden.",
     "Reembolso es refund. Return es devolver el producto, no el dinero.",
@@ -1278,10 +1278,10 @@ export const ENH50 = T(50, "Make your case: what I'd like is…, the fair thing 
 
 export const ENH51 = T(51, "Tell it with a hook: you'll never guess…, turns out…, so anyway…", "Cuéntalo con gancho: you'll never guess…, turns out…, so anyway…, in the end…", "Convierte un día caótico en una historia que la gente quiera oír: primero el gancho, luego el giro, lo mejor y un final limpio.", 6,
   { title: "Gancho, giro y final", lead: "Contar historias, el siguiente paso: que no desconecten.", rows: [
-    { say: "You'll never guess what happened…", means: "No te vas a creer lo que pasó…", then: "el gancho: una frase y al grano" },
-    { say: "Turns out…", means: "Resulta que…", then: "el giro" },
-    { say: "The worst bit was… · the best bit was…", means: "Lo peor fue… · lo mejor fue…", then: "elige el mejor momento" },
-    { say: "So anyway… · in the end…", means: "Total, que… · al final…", then: "remata el final" },
+    { say: "You'll never guess what happened…", means: "No te vas a creer lo que pasó…", lit: "nunca adivinarás lo-que pasó…", then: "el gancho: una frase y al grano" },
+    { say: "Turns out…", means: "Resulta que…", lit: "resulta…", then: "el giro" },
+    { say: "The worst bit was… · the best bit was…", means: "Lo peor fue… · lo mejor fue…", lit: "el peor trozo fue… · el mejor trozo fue…", then: "elige el mejor momento" },
+    { say: "So anyway… · in the end…", means: "Total, que… · al final…", lit: "así que en-fin… · en el final…", then: "remata el final" },
   ], rules: [
     "Empieza por el gancho, no por el contexto. Veinte segundos de introducción y ya no te escuchan.",
     "Dos o tres detalles bastan. Luego: so anyway… y al final.",
