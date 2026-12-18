@@ -220,3 +220,13 @@ describe("path steps with scene covers (18 Dec)", () => {
     expect(readFileSync("app/start/page.tsx", "utf8")).toContain("<SceneCover {...stepLook(s.href)}");
   });
 });
+
+describe("also at your level, with pictures (18 Dec)", () => {
+  it("the three boxes and every lesson and scene inside them have covers", () => {
+    const c = readFileSync("app/start/page.tsx", "utf8");
+    expect(c).toContain('<StoryCover cover="cup" id="path-read" />');
+    expect(c).toContain('<ChoiceCover kind="fluent" />');
+    expect(c).toContain('id="path-jump"');
+    expect(c.match(/fstep pic later mini/g)?.length).toBe(2);
+  });
+});

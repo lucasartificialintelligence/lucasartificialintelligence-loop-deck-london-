@@ -11,6 +11,7 @@ import { DIRECTION_KEY } from "@/lib/spanish";
 import type { AlphaLang } from "@/lib/alphabet";
 import FoundationPath from "@/components/FoundationPath";
 import ChoiceCover, { type ChoiceKind } from "@/components/ChoiceCover";
+import StoryCover from "@/components/StoryCover";
 import SceneCover from "@/components/SceneCover";
 import { stepLook } from "@/lib/step-look";
 
@@ -264,7 +265,10 @@ export default function Start() {
           {(
             <section className="fstage" data-stage="extra">
               <h3>{es ? "Además" : "Also at your level"}</h3>
-              <a href={es ? "/leer" : "/leer?c=es"} className="fstep later">
+              <a href={es ? "/leer" : "/leer?c=es"} className="fstep pic later">
+                <span className="fstep-cover">
+                  <StoryCover cover="cup" id="path-read" />
+                </span>
                 <span className="fnum">📖</span>
                 <span className="fbody">
                   <strong>{es ? "Lee en voz alta" : "Read it aloud"}</strong>
@@ -274,7 +278,10 @@ export default function Start() {
               </a>
               {level === "intermediate" && (
               <details className="fmore">
-                <summary className="fstep later">
+                <summary className="fstep pic later">
+                  <span className="fstep-cover">
+                    <ChoiceCover kind="fluent" />
+                  </span>
                   <span className="fnum">🚀</span>
                   <span className="fbody">
                     <strong>{es ? "Sube de nivel lo básico" : "Level up the basics"}</strong>
@@ -286,7 +293,10 @@ export default function Start() {
                 </summary>
                 <div className="fgrid">
                   {(es ? LEVEL_EN : LEVEL_ES).map((x) => (
-                    <a key={x.href} className="fstep later mini" href={x.href}>
+                    <a key={x.href} className="fstep pic later mini" href={x.href}>
+                      <span className="fstep-cover">
+                        <SceneCover {...stepLook(x.href)} n={x.href.length} id={`lu${x.href.replace(/\W/g, "")}`} />
+                      </span>
                       <span className="fbody">
                         <strong>{x.label}</strong>
                       </span>
@@ -297,7 +307,10 @@ export default function Start() {
               )}
               {level === "intermediate" && (
               <details className="fmore">
-                <summary className="fstep later">
+                <summary className="fstep pic later">
+                  <span className="fstep-cover">
+                    <SceneCover setting="party" n={5} icon="🎬" id="path-jump" />
+                  </span>
                   <span className="fnum">🎬</span>
                   <span className="fbody">
                     <strong>{es ? "Salta a una situación" : "Jump straight to a situation"}</strong>
@@ -311,7 +324,10 @@ export default function Start() {
                   {JUMP[learn!].map((j) => {
                     const n = j.at ? steps.findIndex((s) => s.href === j.at) + 1 : 0;
                     return (
-                      <a key={j.href} className="fstep later mini" href={j.href}>
+                      <a key={j.href} className="fstep pic later mini" href={j.href}>
+                        <span className="fstep-cover">
+                          <SceneCover {...stepLook(j.href)} n={j.href.length + 2} id={`jp${j.href.replace(/\W/g, "")}`} />
+                        </span>
                         <span className="fbody">
                           <strong>{j.label}</strong>
                           {n > 0 && <small className="fmeta">{es ? `Paso ${n}` : `Step ${n}`}</small>}

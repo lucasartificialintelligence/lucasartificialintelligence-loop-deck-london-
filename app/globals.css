@@ -1175,3 +1175,9 @@ button.bookcard.choicecard { width: 100%; border: 0; padding: 0; font: inherit; 
 .fpath .fstep.pic.done .fstep-cover { filter: saturate(.6); }
 .fstep.pic:hover .scene-play, .fstep.pic:focus-visible .scene-play { opacity: 1; transform: scale(1); }
 .fstep.pic:hover .scene-cover .sc-mouth { transform-box: fill-box; transform-origin: center; animation: sctalk .28s ease-in-out infinite alternate; }
+/* "Also at your level" with pictures too (18 Dec) */
+.fpath .fstep.pic.mini .fstep-cover { aspect-ratio: 16 / 8; }
+.fpath .fstep.pic.mini .fbody { padding: 8px 12px 10px; }
+.fpath .fmore > summary.fstep.pic { display: flex; }
+.fpath .fstep.pic.later { opacity: 1; }
+.btn.fgo { text-decoration: none; }
