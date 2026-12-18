@@ -127,7 +127,7 @@ export default function StoryScene({ setting, look, talking: forced }: { setting
       <Backdrop setting={setting} />
       <rect width="600" height="320" fill="url(#glow)" />
       {/* the narrator, facing you */}
-      <g transform="translate(300 0)" className={talking ? "story-teller talking" : "story-teller"}>
+      <g transform="translate(300 -44) scale(1.26)" className={talking ? "story-teller talking" : "story-teller"}>
         <path d="M-70 320 q0 -92 70 -100 q70 8 70 100 z" fill={shirt} stroke="#3b2a1f" strokeWidth="3" />
         <path d="M-58 250 q-26 30 -20 70" stroke="#3b2a1f" strokeWidth="3" fill="none" />
         {/* the waving arm */}
