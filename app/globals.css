@@ -1685,3 +1685,16 @@ main:has(.advlab){max-width:1180px}
 .pathnext span{margin-left:auto;font-size:22px;font-weight:800;color:#f5c451}
 @media (max-width:560px){.fresume .btn{margin-left:0;width:100%}}
 @media (prefers-reduced-motion:reduce){.pathnext{transition:none}}
+
+/* Thumb zone (18 Dec, polish pass: on a phone the Done button sat 1,400px down while you were answering). On phones the
+   lab's buttons stay pinned to the bottom of the screen, and the header steps aside while you talk. */
+@media (max-width:700px){
+  .hs-stage .hs-actions{position:sticky;bottom:8px;z-index:30;margin-top:12px;padding:10px;border-radius:16px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.35)}
+  .hs-stage .hs-actions .btn{flex:1 1 40%;justify-content:center}
+  main:has(.hs-stage.talk) .lhero,main:has(.hs-stage.talk) .advlab-pick,main:has(.hs-stage.talk) .hs-phases{display:none}
+  .hs-stage.talk .hs-clock{width:110px;height:110px}
+  .hs-stage.talk .hs-clock b{font-size:38px}
+  .hs-stage.talk .hs-clock small{bottom:22px}
+  .hs-stage.talk .advlab-rules,.hs-stage.talk .hs-help{display:none}
+  .earlab > .hs-actions{position:sticky;bottom:8px;z-index:30;padding:10px;border-radius:16px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line)}
+}
