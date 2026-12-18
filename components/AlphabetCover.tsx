@@ -13,11 +13,13 @@ const BLOCK = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6", "#ec4899",
 
 export default function AlphabetCover({ letters, n, id }: { letters: string[]; n: number; id: string }) {
   const [a, b] = SKY[(n - 1) % SKY.length]!;
-  const rows = letters.length <= 6 ? [letters] : [letters.slice(0, Math.ceil(letters.length / 2)), letters.slice(Math.ceil(letters.length / 2))];
+  // A little pile of blocks: two rows once there are more than three, so each block is big enough to read.
+  const half = Math.ceil(letters.length / 2);
+  const rows = letters.length <= 3 ? [letters] : [letters.slice(0, half), letters.slice(half)];
   const cols = Math.max(...rows.map((r) => r.length));
-  const size = Math.min(66, Math.floor(280 / cols) - 8);
+  const size = Math.min(80, Math.floor(300 / cols) - 10);
   const gap = 8;
-  const top = rows.length === 1 ? 100 - size / 2 + 8 : 100 - size - gap / 2 + 8;
+  const top = rows.length === 1 ? 100 - size / 2 : 96 - size - gap / 2;
   let k = 0;
   return (
     <svg viewBox="0 0 320 200" className="story-cover" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
