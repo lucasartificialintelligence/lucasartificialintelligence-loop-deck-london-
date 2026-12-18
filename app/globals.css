@@ -1118,5 +1118,5 @@ main:has(.hmap) { max-width: 1100px; }
 /* The starting questions as picture cards (18 Dec) */
 button.bookcard.choicecard { width: 100%; border: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; --c: #8b7bff; }
 .choiceshelf { margin-top: 16px; }
-.choiceshelf.two { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); max-width: 760px; }
+.choiceshelf.two { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); max-width: 940px; }
 @media (min-width: 900px) { main:has(.choiceshelf) { max-width: 1240px; padding-left: 32px; padding-right: 32px; } }
