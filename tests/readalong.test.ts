@@ -175,3 +175,13 @@ describe("clutch phrases as a field guide (18 Dec)", () => {
     expect(readFileSync("components/ClutchCover.tsx", "utf8")).not.toMatch(/<image|https?:\/\//);
   });
 });
+
+describe("the starting questions as picture cards (18 Dec)", () => {
+  it("draws a cover for every language, level and goal", async () => {
+    const { LEVELS, GOALS } = await import("../lib/profile");
+    const c = readFileSync("components/ChoiceCover.tsx", "utf8");
+    for (const k of ["learn-en", "learn-es", ...Object.keys(LEVELS), ...Object.keys(GOALS)]) expect(c, k).toContain(`case "${k}":`);
+    expect(readFileSync("app/start/page.tsx", "utf8")).toContain("<PicChoice");
+    expect(c).not.toMatch(/<image|https?:\/\//);
+  });
+});

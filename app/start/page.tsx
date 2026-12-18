@@ -10,6 +10,23 @@ import { GOALS, LEVELS, PROFILE_KEY, pathFor, type Goal, type Level, type Profil
 import { DIRECTION_KEY } from "@/lib/spanish";
 import type { AlphaLang } from "@/lib/alphabet";
 import FoundationPath from "@/components/FoundationPath";
+import ChoiceCover, { type ChoiceKind } from "@/components/ChoiceCover";
+
+/** A starting choice as a picture card (18 Dec), like the story covers. */
+function PicChoice({ kind, title, line, badge, onClick, lang }: { kind: ChoiceKind; title: string; line?: string; badge?: string; onClick: () => void; lang?: string }) {
+  return (
+      <button className="bookcard choicecard" onClick={onClick} lang={lang}>
+        <span className="bookcard-cover">
+          <ChoiceCover kind={kind} />
+          {badge && <span className="bookcard-badge">{badge}</span>}
+        </span>
+        <span className="bookcard-body">
+          <strong>{title}</strong>
+          {line && <span className="bookcard-sub">{line}</span>}
+        </span>
+      </button>
+  );
+}
 
 /** Intermediate learners can jump straight into a scene (17 Dec: "start where you fit"). */
 const JUMP: Record<"en" | "es", { href: string; label: string; /** The path step this situation belongs to: its number is worked out from the path. */ at?: string }[]> = {
@@ -139,16 +156,10 @@ export default function Start() {
     return (
       <section>
         <h1>¿Qué quieres aprender? · What do you want to learn?</h1>
-        <div className="choices">
-          <button className="choice" onClick={() => setLearn("en")} lang="es">
-            <strong>🇬🇧 Inglés</strong>
-            <small>Hablo español y quiero aprender inglés (el de Londres).</small>
-          </button>
-          <button className="choice" onClick={() => setLearn("es")}>
-            <strong>🇪🇸 Spanish</strong>
-            <small>I speak English and want to learn Spanish.</small>
-          </button>
-        </div>
+        <ul className="bookshelf choiceshelf two">
+          <li><PicChoice kind="learn-en" title="🇬🇧 Inglés" line="Hablo español y quiero aprender inglés (el de Londres)." onClick={() => setLearn("en")} lang="es" /></li>
+          <li><PicChoice kind="learn-es" title="🇪🇸 Spanish" line="I speak English and want to learn Spanish." onClick={() => setLearn("es")} /></li>
+        </ul>
       </section>
     );
 
@@ -159,16 +170,11 @@ export default function Start() {
         <p className="note">{es ? "Paso 2 de 3" : "Step 2 of 3"}</p>
         <h1>{es ? "¿Qué nivel tienes?" : "What's your level?"}</h1>
         <p className="note">{es ? "Una idea aproximada basta. Lo puedes cambiar cuando quieras." : "A rough idea is enough. You can change it any time."}</p>
-        <div className="choices">
+        <ul className="bookshelf choiceshelf">
           {(Object.keys(LEVELS) as Level[]).map((k) => (
-            <button key={k} className="choice" onClick={() => setLevel(k)}>
-              <strong>
-                {es ? LEVELS[k].es : LEVELS[k].en} · {LEVELS[k].cefr}
-              </strong>
-              <small>{es ? LEVELS[k].esLine : LEVELS[k].enLine}</small>
-            </button>
+            <li key={k}><PicChoice kind={k} title={es ? LEVELS[k].es : LEVELS[k].en} badge={LEVELS[k].cefr} line={es ? LEVELS[k].esLine : LEVELS[k].enLine} onClick={() => setLevel(k)} /></li>
           ))}
-        </div>
+        </ul>
         <button className="btn ghost" onClick={() => setLearn(null)}>
           ← {es ? "Atrás" : "Back"}
         </button>
@@ -180,13 +186,11 @@ export default function Start() {
       <section lang={es ? "es" : "en"}>
         <p className="note">{es ? "Paso 3 de 3" : "Step 3 of 3"}</p>
         <h1>{es ? "¿Qué quieres conseguir?" : "What do you want out of it?"}</h1>
-        <div className="choices">
+        <ul className="bookshelf choiceshelf">
           {(Object.keys(GOALS) as Goal[]).map((k) => (
-            <button key={k} className="choice" onClick={() => setGoal(k)}>
-              <strong>{es ? GOALS[k].es : GOALS[k].en}</strong>
-            </button>
+            <li key={k}><PicChoice kind={k} title={es ? GOALS[k].es : GOALS[k].en} onClick={() => setGoal(k)} /></li>
           ))}
-        </div>
+        </ul>
         <button className="btn ghost" onClick={() => setLevel(null)}>
           ← {es ? "Atrás" : "Back"}
         </button>
