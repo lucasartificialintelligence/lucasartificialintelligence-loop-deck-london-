@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ALPHABET, ALPHA_VOICE, type AlphaLang } from "@/lib/alphabet";
+import AlphabetCover from "@/components/AlphabetCover";
 
 export function generateStaticParams() {
   return [{ lang: "en" }, { lang: "es" }];
@@ -27,14 +28,41 @@ export default async function Alphabet({ params }: { params: Promise<{ lang: str
           </>
         )}
       </p>
-      <ul className="links">
+      <ol className="howread">
+        <li>
+          <b>1</b> {ui === "es" ? "Escucha la letra" : "Hear the letter"}
+        </li>
+        <li>
+          <b>2</b> {ui === "es" ? "Dila en voz alta" : "Say it out loud"}
+        </li>
+        <li>
+          <b>3</b> {ui === "es" ? "Deletrea palabras de verdad" : "Spell real words"}
+        </li>
+      </ol>
+      <ul className="bookshelf alphashelf">
         {ALPHABET[lang].map((g) => (
           <li key={g.n}>
-            <a href={`/alphabet/${lang}/${g.n}`}>
-              <strong>
-                {ui === "es" ? "Sesión" : "Session"} {g.n}: {g.title}
-              </strong>
-              <small>{g.letters.map((l) => l.ch).join(" · ")}</small>
+            <a className={`bookcard lv-${["beginner", "intermediate", "advanced"][(g.n - 1) % 3]}`} href={`/alphabet/${lang}/${g.n}`}>
+              <span className="bookcard-cover">
+                <AlphabetCover letters={g.letters.map((l) => l.ch)} n={g.n} id={`${lang}${g.n}`} />
+                <span className="bookcard-badge">
+                  {ui === "es" ? "Sesión" : "Session"} {g.n}
+                </span>
+              </span>
+              <span className="bookcard-body">
+                <strong>{g.title}</strong>
+                <span className="bookcard-sub" lang={lang}>
+                  {g.words.length
+                    ? `${ui === "es" ? "Deletrea" : "Spell"}: ${g.words
+                        .slice(0, 3)
+                        .map((w) => w.word)
+                        .join(" · ")}`
+                    : g.letters.map((l) => l.ch).join(" · ")}
+                </span>
+                <span className="bookcard-meta">
+                  🔤 {g.letters.length} {ui === "es" ? "letras" : "letters"} · 🎤 ~5 min
+                </span>
+              </span>
             </a>
           </li>
         ))}

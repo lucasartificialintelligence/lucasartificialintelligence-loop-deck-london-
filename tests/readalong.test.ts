@@ -147,3 +147,12 @@ describe("the bookshelf (18 Dec)", () => {
     expect(readFileSync("app/leer/page.tsx", "utf8")).toContain("<StoryCover");
   });
 });
+
+describe("the alphabet shelf (18 Dec)", () => {
+  it("shows every session as a picture card with its letters as blocks, on both alphabets", () => {
+    const c = readFileSync("app/alphabet/[lang]/page.tsx", "utf8");
+    expect(c).toContain("<AlphabetCover");
+    expect(c).toContain('className="bookshelf alphashelf"');
+    expect(readFileSync("components/AlphabetCover.tsx", "utf8")).not.toMatch(/<image|https?:\/\//);
+  });
+});
