@@ -1133,7 +1133,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         </div>
         {echoNote && <p className="flag">🔊 {echoNote}</p>}
         <p className={`state${listening ? " es-pill es-pill-speak" : gate === "next" ? " es-pill es-pill-wait" : ""}`}>
-          {gate === "speak" ? "Tu turno" : gate === "next" ? "Tu resultado" : listening ? "🎙️ Te escucho…" : status === "playing" ? (android ? "Escuchando · deja la pantalla encendida" : "Escuchando · puedes bloquear el móvil") : status === "paused" ? "En pausa" : status === "done" ? "¡Lección terminada!" : "Pulsa play, ponte los auriculares y guarda el móvil"}
+          {gate === "speak" ? "Tu turno" : gate === "next" ? "Tu resultado" : listening ? "🎙️ Te escucho…" : status === "playing" ? (android ? "Escuchando · deja la pantalla encendida" : "Escuchando · puedes bloquear el móvil") : status === "paused" ? "En pausa" : status === "done" ? "¡Lección terminada!" : stepRef.current ? "Pulsa play. Paso a paso: tú decides cuándo hablar y cuándo seguir" : "Pulsa play, ponte los auriculares y guarda el móvil"}
         </p>
         {cue && status !== "idle" && (
           <p className="stepcue" lang="es">
