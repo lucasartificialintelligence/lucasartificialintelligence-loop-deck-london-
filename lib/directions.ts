@@ -71,11 +71,14 @@ export function drive(cmds: Cmd[], lang: Lang): Run {
   let arrived = false;
   for (const c of cmds) {
     if (arrived) break;
+    // Only "take the nth exit" turns at the roundabout; any other direction that would turn there doesn't fit it.
+    const atRound = () => key(p.x, p.y) === ROUNDABOUT;
     if (c.k === "turn") {
       for (let i = 0; i < c.n; i++) {
         if (step()) return fail("off");
         if (key(p.x, p.y) === ROUNDABOUT && i < c.n - 1) return fail("roundabout");
       }
+      if (atRound()) return fail("roundabout");
       p.h = turnH(p.h, c.d);
       path[path.length - 1] = { ...p };
     } else if (c.k === "lights") {
@@ -84,10 +87,12 @@ export function drive(cmds: Cmd[], lang: Lang): Run {
         if (step()) return fail("off");
         if (LIGHTS.has(key(p.x, p.y))) seen++;
       }
+      if (atRound()) return fail("roundabout");
       p.h = turnH(p.h, c.d);
       path[path.length - 1] = { ...p };
     } else if (c.k === "end") {
       while (inGrid(p.x + DX[p.h]!, p.y + DY[p.h]!)) step();
+      if (atRound()) return fail("roundabout");
       p.h = turnH(p.h, c.d);
       path[path.length - 1] = { ...p };
     } else if (c.k === "mark") {
@@ -104,6 +109,7 @@ export function drive(cmds: Cmd[], lang: Lang): Run {
       if (isRow === (p.h === 1 || p.h === 3)) return fail("not-a-cross-street");
       do if (step()) return fail("no-street");
       while ((isRow ? p.y : p.x) !== n);
+      if (atRound()) return fail("roundabout");
       p.h = turnH(p.h, c.d);
       path[path.length - 1] = { ...p };
     } else if (c.k === "round") {

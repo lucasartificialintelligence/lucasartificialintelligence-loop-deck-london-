@@ -247,11 +247,13 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
       })}
       {/* roundabout exits, numbered the way you'd count them from where you come in */}
       {exits?.map((e) => (
-        <g key={e.n} transform={`translate(${e.x} ${e.y})`} className="dg-exit">
-          <circle r="11" fill="#7c3aed" stroke="#fff" strokeWidth="2" />
-          <text y="4" textAnchor="middle" fontSize="12" fontWeight="900" fill="#fff">
-            {e.n}
-          </text>
+        <g key={e.n} transform={`translate(${e.x} ${e.y})`}>
+          <g className="dg-exit">
+            <circle r="11" fill="#7c3aed" stroke="#fff" strokeWidth="2" />
+            <text y="4" textAnchor="middle" fontSize="12" fontWeight="900" fill="#fff">
+              {e.n}
+            </text>
+          </g>
         </g>
       ))}
       {/* traffic lights, changing colour */}
