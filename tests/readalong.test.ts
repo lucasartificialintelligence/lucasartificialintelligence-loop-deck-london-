@@ -156,3 +156,12 @@ describe("the alphabet shelf (18 Dec)", () => {
     expect(readFileSync("components/AlphabetCover.tsx", "utf8")).not.toMatch(/<image|https?:\/\//);
   });
 });
+
+describe("the sounds shelf (18 Dec)", () => {
+  it("shows every sound session as a picture card, on both courses", () => {
+    const c = readFileSync("app/sounds/[lang]/page.tsx", "utf8");
+    expect(c).toContain("<SoundCover");
+    expect(c).toContain("bookshelf");
+    expect(readFileSync("components/SoundCover.tsx", "utf8")).not.toMatch(/<image|https?:\/\//);
+  });
+});

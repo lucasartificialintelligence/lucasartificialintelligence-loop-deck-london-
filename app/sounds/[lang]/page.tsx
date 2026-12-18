@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ALPHA_VOICE, type AlphaLang } from "@/lib/alphabet";
 import { SOUNDS } from "@/lib/sounds";
+import SoundCover from "@/components/SoundCover";
 
 export function generateStaticParams() {
   return [{ lang: "en" }, { lang: "es" }];
@@ -15,14 +16,36 @@ export default async function Sounds({ params }: { params: Promise<{ lang: strin
     <div lang={ui}>
       <h1>{ui === "es" ? "Los sonidos del inglés" : "The sounds of Spanish"}</h1>
       <p className="note">{ui === "es" ? "Antes de las letras, los sonidos: cómo se ponen la boca y la lengua, en palabras reales. Unos cinco minutos por sesión." : "Before the letters, the sounds: where your mouth and tongue go, in real words. About five minutes a session."}</p>
-      <ul className="links">
+      <ol className="howread">
+        <li>
+          <b>1</b> {ui === "es" ? "Mira cómo se pone la boca" : "See where your mouth goes"}
+        </li>
+        <li>
+          <b>2</b> {ui === "es" ? "Escucha la palabra" : "Hear the word"}
+        </li>
+        <li>
+          <b>3</b> {ui === "es" ? "Dila: el móvil te escucha" : "Say it: the phone listens"}
+        </li>
+      </ol>
+      <ul className="bookshelf alphashelf">
         {SOUNDS[lang].map((g) => (
           <li key={g.n}>
-            <a href={`/sounds/${lang}/${g.n}`}>
-              <strong>
-                {ui === "es" ? "Sesión" : "Session"} {g.n}: {g.title}
-              </strong>
-              <small>{g.letters.map((l) => l.ch).join(" · ")}</small>
+            <a className={`bookcard lv-${["beginner", "intermediate", "advanced"][(g.n - 1) % 3]}`} href={`/sounds/${lang}/${g.n}`}>
+              <span className="bookcard-cover">
+                <SoundCover words={g.letters.map((l) => l.ch)} n={g.n} id={`${lang}${g.n}`} />
+                <span className="bookcard-badge">
+                  {ui === "es" ? "Sesión" : "Session"} {g.n}
+                </span>
+              </span>
+              <span className="bookcard-body">
+                <strong>{g.title}</strong>
+                <span className="bookcard-sub" lang={lang}>
+                  {g.letters.map((l) => l.ch).join(" · ")}
+                </span>
+                <span className="bookcard-meta">
+                  👄 {g.letters.length} {ui === "es" ? "palabras" : "words"} · 🎤 ~5 min
+                </span>
+              </span>
             </a>
           </li>
         ))}
