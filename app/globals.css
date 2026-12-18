@@ -893,3 +893,19 @@ main:has(.hmap) { max-width: 1100px; }
 .btn.small { padding: 4px 10px; font-size: 13px; }
 .call-score { color: #34d399; }
 .call-lens { justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+
+/* The call, alive (18 Dec): expressions by state, Calling…, a thumb bar */
+.call-face.is-listening { transform: rotate(5deg); animation: none; transition: transform .3s; }
+.call-face.is-ok { animation: callnod .5s ease-in-out 1; }
+@keyframes callnod { 30% { transform: translateY(6px); } 60% { transform: translateY(-2px); } }
+.call-face.is-help { transform: scale(1.05) translateY(4px); animation: none; transition: transform .3s; }
+.call-face.is-curve { transform: rotate(-7deg) scale(1.03); animation: none; transition: transform .3s; box-shadow: 0 0 0 3px #fcd34d; }
+.call-face.is-calling { animation: callring 0.6s ease-in-out infinite; }
+@keyframes callring { 50% { transform: scale(1.04); box-shadow: 0 0 0 10px color-mix(in srgb, #34d399 25%, transparent); } }
+.call-calling { animation: callpulse 1s ease-in-out infinite; }
+.call-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+@media (max-width: 700px) { .call-bar { position: sticky; bottom: 10px; z-index: 5; padding: 8px; border-radius: 16px; background: color-mix(in srgb, var(--card) 92%, transparent); box-shadow: 0 6px 20px rgba(0,0,0,.3); } }
+.call-redo { display: inline-flex; gap: 6px; margin-left: 8px; flex-wrap: wrap; }
+.call-done li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.call-pill { font-size: 22px; }
+@media (prefers-reduced-motion: reduce) { .call-face, .call-calling { animation: none !important; } }

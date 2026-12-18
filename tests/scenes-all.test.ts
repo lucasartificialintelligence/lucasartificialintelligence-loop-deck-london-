@@ -439,7 +439,7 @@ describe("the 1-minute call (18 Dec)", () => {
 describe("the 1-minute call, polished (18 Dec)", () => {
   it("rings, guards against echo, forgives silence, falls back when the mic dies, goes cold on a return visit, and remembers the best call", () => {
     const c = readFileSync("components/CallFinale.tsx", "utf8");
-    for (const x of ["ring()", "hangUpClick()", "await wait(300, s)", "FATAL_MIC.includes(error)", "!heard.length", "setShowPill(!cold && (len === 1 || i === 0))", "noteTrouble(", "saveCall(hackId"]) expect(c, x).toContain(x);
+    for (const x of ["ring()", "hangUpClick()", "await wait(300, ts)", "FATAL_MIC.includes(error)", "!heard.length", "setShowPill(!cold && (len === 1 || i === 0))", "noteTrouble(", "saveCall(hackId"]) expect(c, x).toContain(x);
   });
   it("keeps the best call, not the latest", async () => {
     const store: Record<string, string> = {};
@@ -465,5 +465,17 @@ describe("calls of 1, 3 and 5 minutes (18 Dec)", () => {
     }
     const c = readFileSync("components/CallFinale.tsx", "utf8");
     expect(c).toContain("len === 1 || i === 0");
+  });
+});
+
+describe("the call feels like a call (18 Dec)", () => {
+  it("has Calling…, a clock, expressions by state, Repeat / Skip / End in a thumb bar, a missed-line recap and street speed", () => {
+    const c = readFileSync("components/CallFinale.tsx", "utf8");
+    for (const x of ['t.calling', 'padStart(2, "0")', "is-curve", 'control("repeat")', 'control("skip")', "retry(i)", "hearIt(i)", "run(true)", "street ? 1.1 : 0.9"]) expect(c, x).toContain(x);
+    // Street speed and repeats never touch the best-call badge.
+    expect(c).toContain("if (len === 1 && !street) saveCall");
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toContain(".call-face.is-listening");
+    expect(css).toContain(".call-bar");
   });
 });

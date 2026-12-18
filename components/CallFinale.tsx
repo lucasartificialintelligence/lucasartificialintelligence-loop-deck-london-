@@ -16,8 +16,8 @@ import { noteTrouble } from "@/lib/trouble";
 type Res = "memory" | "helped" | "missed";
 
 const T = {
-  en: { title: "📞 On a call", honest: "A practice call with a drawn character. No camera, and nothing is recorded.", start: "📞 Start the call", end: "End call", you: "You", finish: "Finish it out loud:", listening: "Listening…", yourTurn: "Your turn", ok: "✓ Nice", help: "Here's one way. Your go again:", noRec: "This browser can't hear you. Say it out loud, then tap.", said: "I said it", notYet: "Not yet", show: "Show me", scene: "🎬 Play the full scene", back: "Back to the hack", again: "↺ Call again", answer: "Answer", hint: "💡 Hint", len: "How long", lines: "lines", lens: { 1: "📞 1 min", 3: "💬 Keep talking · 3 min", 5: "🚇 Commute call · 5 min" } as Record<CallLen, string>, cold: "From memory this time: no starter. Tap Hint if you need it.", still: "Still there? Tap to hear it again", switched: "The mic stopped working, so: say it out loud, then tap.", last: (m: number, n: number) => `Your best call: ${m} of ${n} from memory.` },
-  es: { title: "📞 En llamada", honest: "Una llamada de práctica con un personaje dibujado. Sin cámara, y no se graba nada.", start: "📞 Empezar la llamada", end: "Colgar", you: "Tú", finish: "Termínala en voz alta:", listening: "Te escucho…", yourTurn: "Te toca", ok: "✓ ¡Bien!", help: "Una forma de decirlo. Otra vez tú:", noRec: "Este navegador no puede oírte. Dilo en voz alta y toca.", said: "Lo he dicho", notYet: "Todavía no", show: "Enséñamela", scene: "🎬 Hacer la escena entera", back: "Volver al truco", again: "↺ Llamar otra vez", answer: "Respuesta", hint: "💡 Pista", len: "Duración", lines: "frases", lens: { 1: "📞 1 min", 3: "💬 Sigue hablando · 3 min", 5: "🚇 Llamada de trayecto · 5 min" } as Record<CallLen, string>, cold: "Esta vez de memoria: sin principio. Toca Pista si la necesitas.", still: "¿Sigues ahí? Toca para oírla otra vez", switched: "El micrófono ha dejado de funcionar: dilo en voz alta y toca.", last: (m: number, n: number) => `Tu mejor llamada: ${m} de ${n} de memoria.` },
+  en: { title: "📞 On a call", honest: "A practice call with a drawn character. No camera, and nothing is recorded.", start: "📞 Start the call", end: "End call", you: "You", finish: "Finish it out loud:", listening: "Listening…", yourTurn: "Your turn", ok: "✓ Nice", help: "Here's one way. Your go again:", noRec: "This browser can't hear you. Say it out loud, then tap.", said: "I said it", notYet: "Not yet", show: "Show me", scene: "🎬 Play the full scene", back: "Back to the hack", again: "↺ Call again", answer: "Answer", hint: "💡 Hint", calling: "Calling…", repeat: "🔁 Repeat", skip: "⏭️ Skip", hearIt: "🔊 Hear it", sayOnce: "🎙️ Say it once more", street: "⚡ Again at street speed", len: "How long", lines: "lines", lens: { 1: "📞 1 min", 3: "💬 Keep talking · 3 min", 5: "🚇 Commute call · 5 min" } as Record<CallLen, string>, cold: "From memory this time: no starter. Tap Hint if you need it.", still: "Still there? Tap to hear it again", switched: "The mic stopped working, so: say it out loud, then tap.", last: (m: number, n: number) => `Your best call: ${m} of ${n} from memory.` },
+  es: { title: "📞 En llamada", honest: "Una llamada de práctica con un personaje dibujado. Sin cámara, y no se graba nada.", start: "📞 Empezar la llamada", end: "Colgar", you: "Tú", finish: "Termínala en voz alta:", listening: "Te escucho…", yourTurn: "Te toca", ok: "✓ ¡Bien!", help: "Una forma de decirlo. Otra vez tú:", noRec: "Este navegador no puede oírte. Dilo en voz alta y toca.", said: "Lo he dicho", notYet: "Todavía no", show: "Enséñamela", scene: "🎬 Hacer la escena entera", back: "Volver al truco", again: "↺ Llamar otra vez", answer: "Respuesta", hint: "💡 Pista", calling: "Llamando…", repeat: "🔁 Repetir", skip: "⏭️ Saltar", hearIt: "🔊 Escúchala", sayOnce: "🎙️ Dila otra vez", street: "⚡ Otra vez, a velocidad de calle", len: "Duración", lines: "frases", lens: { 1: "📞 1 min", 3: "💬 Sigue hablando · 3 min", 5: "🚇 Llamada de trayecto · 5 min" } as Record<CallLen, string>, cold: "Esta vez de memoria: sin principio. Toca Pista si la necesitas.", still: "¿Sigues ahí? Toca para oírla otra vez", switched: "El micrófono ha dejado de funcionar: dilo en voz alta y toca.", last: (m: number, n: number) => `Tu mejor llamada: ${m} de ${n} de memoria.` },
 };
 
 export default function CallFinale({ play, backHref, plans }: { play: RolePlay; backHref: string; plans: Record<CallLen, RoleTurn[]> }) {
@@ -37,7 +37,7 @@ export default function CallFinale({ play, backHref, plans }: { play: RolePlay; 
   const [line, setLine] = useState("");
   const [pill, setPill] = useState("");
   const [full, setFull] = useState("");
-  const [state, setState] = useState<"" | "speaking" | "listening" | "ok" | "help">("");
+  const [state, setState] = useState<"" | "calling" | "speaking" | "listening" | "ok" | "help">("");
   const [level, setLevel] = useState(0);
   const [results, setResults] = useState<Res[]>([]);
   const [rec, setRec] = useState(true);
@@ -47,6 +47,10 @@ export default function CallFinale({ play, backHref, plans }: { play: RolePlay; 
   const [best, setBest] = useState<ReturnType<typeof loadCall>>(null);
   const [showPill, setShowPill] = useState(true);
   const [still, setStill] = useState<(() => void) | null>(null);
+  const [secs, setSecs] = useState(0);
+  const [curve, setCurve] = useState(false);
+  const [fast, setFast] = useState(false);
+  const [fixed, setFixed] = useState<number[]>([]);
   const [note, setNote] = useState("");
   const recRef = useRef(true);
   useEffect(() => {
@@ -76,86 +80,135 @@ export default function CallFinale({ play, backHref, plans }: { play: RolePlay; 
     return { texts: h ? [h.text, ...(h.alts ?? [])].filter(Boolean) : [], error: h?.error ?? null };
   };
 
-  const run = async () => {
+  // Turn controls (18 Dec): Repeat and Skip stop the current line only; End call stops everything.
+  const turnCtl = useRef<AbortController | null>(null);
+  const action = useRef<"repeat" | "skip" | null>(null);
+  const control = (a: "repeat" | "skip") => {
+    action.current = a;
+    turnCtl.current?.abort();
+    if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+  };
+  const tapSelf = (signal: AbortSignal) =>
+    new Promise<boolean>((res, rej) => {
+      setSelf(() => (v: boolean) => (setSelf(null), res(v)));
+      signal.addEventListener("abort", () => (setSelf(null), rej(new DOMException("stopped", "AbortError"))), { once: true });
+    });
+  const tapStill = (signal: AbortSignal) =>
+    new Promise<void>((res, rej) => {
+      setStill(() => () => (setStill(null), res()));
+      signal.addEventListener("abort", () => (setStill(null), rej(new DOMException("stopped", "AbortError"))), { once: true });
+    });
+
+  const run = async (street = false) => {
     ctl.current?.abort();
     const c = new AbortController();
     ctl.current = c;
     const s = c.signal;
+    setFast(street);
     setPhase("on");
     setResults([]);
+    setFixed([]);
     setNote("");
+    setSecs(0);
     const out: Res[] = [];
     const cold = len === 1 && !!loadCall(hackId);
+    const rate = street ? 1.1 : 0.9;
+    let clock: ReturnType<typeof setInterval> | null = null;
     try {
+      // Calling…: the ring, then the line connects and the clock starts.
+      setState("calling");
+      setLine("");
       ring();
       await wait(1300, s);
+      const t0 = Date.now();
+      clock = setInterval(() => setSecs(Math.floor((Date.now() - t0) / 1000)), 500);
       for (let i = 0; i < turns.length; i++) {
         const tu = turns[i]!;
-        setK(i);
-        setFull("");
-        // The starter fades: every line on a first 1-minute call; on longer calls only the first; none on a return visit.
-        setShowPill(!cold && (len === 1 || i === 0));
-        setPill(starter(tu.answers[0]!));
-        setLine(tu.say);
-        setState("speaking");
-        await say(tu.say, s);
+        const tc = new AbortController();
+        const stopTurn = () => tc.abort();
+        s.addEventListener("abort", stopTurn, { once: true });
+        turnCtl.current = tc;
+        action.current = null;
+        const ts = tc.signal;
         let res: Res = "missed";
-        if (!recRef.current) {
-          setState("");
-          const ok = await new Promise<boolean>((r) => setSelf(() => (v: boolean) => (setSelf(null), r(v))));
-          res = ok ? "memory" : "helped";
-          if (!ok) (setFull(tu.answers[0]!), setState("help"), await say(tu.answers[0]!, s, 0.75));
-        } else {
-          for (let go = 0, asks = 0, quiet = 0; go < 2; go++) {
-            // Echo guard: a beat after the voice ends, so the speaker's tail isn't taken as your answer.
-            await wait(300, s);
-            const { texts: heard, error } = await hear(s);
-            // The mic died (blocked, no network…): the rest of the call is "say it, then tap".
-            if (error && FATAL_MIC.includes(error)) {
-              recRef.current = false;
-              setRec(false);
-              setNote(t.switched);
-              setState("");
-              const ok = await new Promise<boolean>((r) => setSelf(() => (v: boolean) => (setSelf(null), r(v))));
-              res = ok ? (go === 0 ? "memory" : "helped") : "missed";
-              if (!ok) (setFull(tu.answers[0]!), setState("help"), await say(tu.answers[0]!, s, 0.75));
-              break;
-            }
-            // Silence (interrupted on the bus?): no penalty. The starter pulses; one tap hears it again.
-            if (!heard.length) {
-              if (quiet++ < 2) {
+        try {
+          setK(i);
+          setCurve(!!tu.curve);
+          setFull("");
+          // The starter fades: every line on a first 1-minute call; on longer calls only the first; none on a return visit.
+          setShowPill(!cold && (len === 1 || i === 0));
+          setPill(starter(tu.answers[0]!));
+          setLine(tu.say);
+          setState("speaking");
+          await say(tu.say, ts, rate);
+          if (!recRef.current) {
+            setState("");
+            const ok = await tapSelf(ts);
+            res = ok ? "memory" : "helped";
+            if (!ok) (setFull(tu.answers[0]!), setState("help"), await say(tu.answers[0]!, ts, 0.75));
+          } else {
+            for (let go = 0, asks = 0, quiet = 0; go < 2; go++) {
+              // Echo guard: a beat after the voice ends, so the speaker's tail isn't taken as your answer.
+              await wait(300, ts);
+              const { texts: heard, error } = await hear(ts);
+              if (ts.aborted) throw new DOMException("stopped", "AbortError");
+              // The mic died (blocked, no network…): the rest of the call is "say it, then tap".
+              if (error && FATAL_MIC.includes(error)) {
+                recRef.current = false;
+                setRec(false);
+                setNote(t.switched);
+                setState("");
+                const ok = await tapSelf(ts);
+                res = ok ? (go === 0 ? "memory" : "helped") : "missed";
+                if (!ok) (setFull(tu.answers[0]!), setState("help"), await say(tu.answers[0]!, ts, 0.75));
+                break;
+              }
+              // Silence (interrupted on the bus?): no penalty. The starter pulses; one tap hears it again.
+              if (!heard.length && quiet++ < 2) {
                 go--;
                 setState("");
                 setShowPill(true);
-                await new Promise<void>((r) => setStill(() => () => (setStill(null), r())));
+                await tapStill(ts);
                 setState("speaking");
-                await say(tu.say, s, 0.85);
+                await say(tu.say, ts, 0.85);
                 continue;
               }
-            }
-            const best = Math.max(0, ...heard.map((h) => judge(tu, h).score));
-            if (best >= OK) {
-              res = go === 0 ? "memory" : "helped";
-              setState("ok");
-              ding();
-              await wait(900, s);
-              break;
-            }
-            // "Sorry?" / "más despacio": the line again, slower, and it doesn't use up your go.
-            if (heard[0] && asksAgain(heard[0]) && asks < 2) {
-              asks++;
-              go--;
-              setState("speaking");
-              await say(tu.say, s, 0.7);
-              continue;
-            }
-            if (go === 0) {
-              setFull(tu.answers[0]!);
-              setState("help");
-              await say(tu.answers[0]!, s, 0.75);
+              const best = Math.max(0, ...heard.map((h) => judge(tu, h).score));
+              if (best >= OK) {
+                res = go === 0 ? "memory" : "helped";
+                setState("ok");
+                ding();
+                await wait(900, ts);
+                break;
+              }
+              // "Sorry?" / "más despacio": the line again, slower, and it doesn't use up your go.
+              if (heard[0] && asksAgain(heard[0]) && asks < 2) {
+                asks++;
+                go--;
+                setState("speaking");
+                await say(tu.say, ts, 0.7);
+                continue;
+              }
+              if (go === 0) {
+                setFull(tu.answers[0]!);
+                setState("help");
+                await say(tu.answers[0]!, ts, 0.75);
+              }
             }
           }
+        } catch (e) {
+          if (s.aborted) throw e;
+          setStill(null);
+          setSelf(null);
+          if (action.current === "repeat") {
+            s.removeEventListener("abort", stopTurn);
+            i--;
+            continue;
+          }
+          // Skip: the line counts as one to come back to, nothing more.
+          res = "missed";
         }
+        s.removeEventListener("abort", stopTurn);
         out.push(res);
         setResults([...out]);
         // A line you needed help with joins your trouble spots; a clean one clears it.
@@ -163,15 +216,46 @@ export default function CallFinale({ play, backHref, plans }: { play: RolePlay; 
       }
       hangUpClick();
       const rec0 = { memory: out.filter((r) => r === "memory").length, of: out.length, at: new Date().toISOString() };
-      if (len === 1) saveCall(hackId, rec0);
+      if (len === 1 && !street) saveCall(hackId, rec0);
       setBest(loadCall(hackId));
       setPhase("done");
     } catch {
       /* hung up */
     } finally {
+      if (clock) clearInterval(clock);
+      releaseMic();
+      setState("");
+      setCurve(false);
+    }
+  };
+
+  // The end screen (18 Dec): the lines you missed, to hear and say once more, so you leave on a clean one.
+  const retry = async (i: number) => {
+    const tu = turns[i]!;
+    ctl.current?.abort();
+    const c = new AbortController();
+    ctl.current = c;
+    try {
+      await wait(300, c.signal);
+      const { texts } = await hear(c.signal);
+      setState("");
+      if (Math.max(0, ...texts.map((h) => judge(tu, h).score)) >= OK) {
+        ding();
+        setFixed((f) => [...f, i]);
+        noteTrouble({ key: `call:${hackId}:${i}`, kind: "phrase", lang: play.lang === "en" ? "en" : "es", label: tu.answers[0]!, href: `/llamada/${hackId}` }, 100);
+      } else await say(tu.answers[0]!, c.signal, 0.8);
+    } catch {
+      /* stopped */
+    } finally {
       releaseMic();
       setState("");
     }
+  };
+  const hearIt = (i: number) => {
+    ctl.current?.abort();
+    const c = new AbortController();
+    ctl.current = c;
+    void say(turns[i]!.answers[0]!, c.signal, 0.85);
   };
   const hangUp = () => {
     ctl.current?.abort();
@@ -187,13 +271,19 @@ export default function CallFinale({ play, backHref, plans }: { play: RolePlay; 
       <div className="call-stage">
         <span className="call-top">
           <b>{t.title}</b>
-          {phase === "on" && <i className="call-live">● {k + 1}/{turns.length}</i>}
+          {phase === "on" && (
+            <i className="call-live">
+              {state === "calling" ? t.calling : `● ${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")} · ${k + 1}/${turns.length}`}
+              {fast && " · ⚡"}
+            </i>
+          )}
         </span>
-        <div className={`call-face ${state === "ok" ? "is-ok" : ""}`}>
+        <div className={`call-face is-${state || "idle"}${curve && state === "speaking" ? " is-curve" : ""}`}>
           <CoachFace listening={state === "listening"} shape={null} mood={state === "ok" ? "happy" : "neutral"} size={210} />
           {state === "ok" && <span className="call-badge" aria-label={t.ok}>✓</span>}
         </div>
-        {phase === "on" && line && (
+        {phase === "on" && state === "calling" && <p className="call-line call-calling">{t.calling}</p>}
+        {phase === "on" && line && state !== "calling" && (
           <p className="call-line" lang={play.lang}>
             {line}
           </p>
@@ -251,10 +341,25 @@ export default function CallFinale({ play, backHref, plans }: { play: RolePlay; 
           <ul>
             {turns.map((tu, i) => (
               <li key={i}>
-                {results[i] === "memory" ? "✅" : results[i] === "helped" ? "🟡" : "⭕"} <span lang={play.lang}>{tu.answers[0]}</span>
+                {results[i] === "memory" || fixed.includes(i) ? "✅" : results[i] === "helped" ? "🟡" : "⭕"} <span lang={play.lang}>{tu.answers[0]}</span>
+                {results[i] !== "memory" && !fixed.includes(i) && (
+                  <span className="call-redo">
+                    <button className="btn ghost small" onClick={() => hearIt(i)}>
+                      {t.hearIt}
+                    </button>
+                    <button className="btn small" onClick={() => void retry(i)} disabled={state === "listening"}>
+                      {state === "listening" ? t.listening : t.sayOnce}
+                    </button>
+                  </span>
+                )}
               </li>
             ))}
           </ul>
+          {results.length > 0 && results.every((r) => r === "memory") && !fast && (
+            <button className="btn" onClick={() => void run(true)}>
+              {t.street}
+            </button>
+          )}
         </div>
       )}
 
@@ -269,11 +374,19 @@ export default function CallFinale({ play, backHref, plans }: { play: RolePlay; 
       )}
       <div className="row call-actions">
         {phase === "on" ? (
-          <button className="btn danger" onClick={hangUp}>
-            {t.end}
-          </button>
+          <span className="call-bar">
+            <button className="btn ghost" onClick={() => control("repeat")} disabled={state === "calling"}>
+              {t.repeat}
+            </button>
+            <button className="btn ghost" onClick={() => control("skip")} disabled={state === "calling"}>
+              {t.skip}
+            </button>
+            <button className="btn danger" onClick={hangUp}>
+              {t.end}
+            </button>
+          </span>
         ) : (
-          <button className="btn big" onClick={() => void run()}>
+          <button className="btn big" onClick={() => void run(false)}>
             {phase === "done" ? t.again : t.start}
           </button>
         )}
