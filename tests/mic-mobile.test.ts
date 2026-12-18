@@ -89,3 +89,26 @@ describe("inside Instagram or WhatsApp (18 Dec)", () => {
     expect(h).toContain("Abrir en el navegador");
   });
 });
+
+describe("the app hearing itself (18 Dec, Mac screenshot: «This is where»)", () => {
+  it("treats the app's own last line as an echo, never as your answer", async () => {
+    const { isEcho } = await import("../lib/echo");
+    // The screenshot: expecting Spanish, the recogniser turned the English guide's echo into «This is where».
+    expect(isEcho("this is where", "The thing is, I don't have time.", "Es que no tengo tiempo", "es")).toBe(true);
+    expect(isEcho("no sé", "Well, I don't know.", "Bueno, no sé", "es")).toBe(false);
+    expect(isEcho("the thing is I don't have time", "The thing is, I don't have time.", "Es que no tengo tiempo")).toBe(true);
+    expect(isEcho("es que no tengo tiempo", "The thing is, I don't have time.", "Es que no tengo tiempo")).toBe(false);
+    expect(isEcho("pues depende", "Well, it depends.", "Pues depende")).toBe(false);
+  });
+  it("never opens the mic while the device voice is still speaking, and the Spanish course waits for you on a computer", async () => {
+    const { readFileSync } = await import("node:fs");
+    const l = readFileSync("lib/listen.ts", "utf8");
+    expect(l).toContain("speechSynthesis.speaking");
+    expect(l).toContain("setTimeout(r, 450)");
+    const p = readFileSync("components/SpanishPlayer.tsx", "utf8");
+    expect(p).toContain('isMobile() ? "free" : "step"');
+    expect(p).toContain("waitForYou(c.signal)");
+    expect(p).toContain("🎙️ Your turn: speak now");
+    expect(p).toContain('isEcho(heard.text, lastSaid.current, p.answers[0]!, "es")');
+  });
+});

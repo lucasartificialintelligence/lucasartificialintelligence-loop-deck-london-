@@ -912,3 +912,13 @@ main:has(.hmap) { max-width: 1100px; }
 .inapp-warn { margin: 0; padding: 10px 14px; background: #fcd34d; color: #1f1a05; font-weight: 700; font-size: 14px; text-align: center; }
 .jumpto.levelup { border-color: color-mix(in srgb, #22d3ee 50%, transparent); }
 .jumpto.levelup small { display: block; margin: 2px 0 8px; color: var(--soft); }
+
+/* Spanish practice: step by step, and a status pill (18 Dec) */
+.es-mode { gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.es-steps { margin: 8px 0; padding-left: 20px; }
+.es-pill { display: inline-block; margin: 10px 0 6px; padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: 15px; }
+.es-pill-listen { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--soft); }
+.es-pill-speak { background: #22c55e; color: #052e14; animation: callpulse 1.2s ease-in-out infinite; }
+.es-pill-wait { background: #fcd34d; color: #1f1a05; }
+.es-gate { gap: 10px; margin: 8px 0; }
+@media (prefers-reduced-motion: reduce) { .es-pill-speak { animation: none; } }

@@ -12,7 +12,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { EsLesson, EsPrompt, EsResult } from "@/lib/spanish";
 import { feedbackEs, gradeEs, type EsAttempt } from "@/lib/spanish";
-import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
+import { audioSession, canRecognise, isMobile, listen, releaseMic } from "@/lib/listen";
+import { isEcho } from "@/lib/echo";
 import { chime, ding, speak, wait } from "@/lib/audio";
 import { PHRASE, count, cue, fresh, locked, tierOf, voiceCommand, wrapPick, type Mastery, type Rep, type Tier } from "@/lib/drill";
 import Pips from "./Pips";
@@ -60,8 +61,44 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
   const hearWays = useRef<{ label: string; text: string }[] | null>(null);
 
   useEffect(() => () => ctl.current?.abort(), []);
+  // Step by step or hands-free (18 Dec, the owner's screenshot: "it races ahead"). On a computer it waits for you after
+  // every answer (Next or Try again); on a phone it flows hands-free. Either way, it's your choice, remembered here.
+  const [mode, setMode] = useState<"step" | "free">("step");
+  useEffect(() => {
+    try {
+      const m = localStorage.getItem("loopdeck.es.mode");
+      setMode(m === "step" || m === "free" ? m : isMobile() ? "free" : "step");
+    } catch {
+      setMode(isMobile() ? "free" : "step");
+    }
+  }, []);
+  const pickMode = (m: "step" | "free") => {
+    setMode(m);
+    modeRef.current = m;
+    try {
+      localStorage.setItem("loopdeck.es.mode", m);
+    } catch {
+      /* private mode */
+    }
+  };
+  const modeRef = useRef<"step" | "free">("step");
+  useEffect(() => void (modeRef.current = mode), [mode]);
+  // What's happening right now, in one pill: the app talking (mic off), your turn (mic on), or waiting for you.
+  const [phase, setPhase] = useState<"" | "listen" | "speak" | "wait">("");
+  const [gate, setGate] = useState<((v: "next" | "again") => void) | null>(null);
+  const waitForYou = (signal: AbortSignal) =>
+    new Promise<"next" | "again">((res, rej) => {
+      setPhase("wait");
+      setGate(() => (v: "next" | "again") => (setGate(null), setPhase(""), res(v)));
+      signal.addEventListener("abort", () => (setGate(null), rej(new DOMException("stopped", "AbortError"))), { once: true });
+    });
+  const gateRef = useRef<typeof gate>(null);
+  useEffect(() => void (gateRef.current = gate), [gate]);
 
+  const lastSaid = useRef("");
   const say = async (text: string, lang: "en" | "es", signal: AbortSignal, rate = speed) => {
+    lastSaid.current = text;
+    setPhase("listen");
     setLine(lang === "en" ? { en: text } : { es: text });
     await speak(text, { lang, voice: lang === "en" ? "guide" : "a", flavour: "spain", rate, signal });
     await wait(250, signal);
@@ -96,12 +133,24 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
       // The first answer to the English cue is from memory; a retry right after hearing the Spanish is a heard rep.
       const rep: Rep = attempt === 0 ? "recall" : "guided";
       if (recognise) {
-        setStatus("🎙️ Say it in Spanish…");
-        audioSession("play-and-record");
-        chime();
-        const heard = await listen({ ms: ((p.think ?? 4) + 6) * 1000, signal, lang: "es-ES", expect: p.answers[0]!.split(/\s+/).length });
-        audioSession("playback");
         setStatus("");
+        audioSession("play-and-record");
+        let heard = await (async () => {
+          setPhase("speak");
+          chime();
+          return listen({ ms: ((p.think ?? 4) + 6) * 1000, signal, lang: "es-ES", expect: p.answers[0]!.split(/\s+/).length });
+        })();
+        // The app heard its own voice (laptop speakers): not your answer. Listen again, once, and say why.
+        if (heard.text && isEcho(heard.text, lastSaid.current, p.answers[0]!, "es")) {
+          setStatus("That was the app's own voice coming back through the speakers. Earphones help. Your turn again:");
+          setPhase("speak");
+          chime();
+          heard = await listen({ ms: ((p.think ?? 4) + 6) * 1000, signal, lang: "es-ES", expect: p.answers[0]!.split(/\s+/).length });
+          setStatus("");
+          if (isEcho(heard.text, lastSaid.current, p.answers[0]!, "es")) heard = { ...heard, text: "", alts: [] };
+        }
+        audioSession("playback");
+        setPhase("");
         if (heard.error === "not-allowed") {
           setStatus("The microphone is blocked. Allow it in your browser settings, or grade yourself.");
         }
@@ -179,7 +228,13 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
         if (c.signal.aborted) break;
         await playWays(c.signal);
         if (seg.kind === "say") await say(seg.text, seg.lang, c.signal, seg.rate ?? speed);
-        else await turn(seg, c.signal);
+        else
+          for (;;) {
+            await turn(seg, c.signal);
+            if (modeRef.current !== "step") break;
+            // Step by step: nothing moves on until you say so.
+            if ((await waitForYou(c.signal)) === "next") break;
+          }
       }
       await playWays(c.signal);
       // The last minute: up to three phrases not locked in yet, from memory, so you leave on a win.
@@ -198,6 +253,8 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     } finally {
       wake();
       releaseMic();
+      setPhase("");
+      setGate(null);
       setRunning(false);
       setStatus("");
       setLine(null);
@@ -205,6 +262,14 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
       setWrapping(false);
     }
   };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || (e.target as HTMLElement)?.closest?.("input, textarea, select, button")) return;
+      if (gateRef.current) (e.preventDefault(), gateRef.current("next"));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const stop = () => {
     ctl.current?.abort();
     if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
@@ -217,6 +282,14 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     <div lang="en" translate="no">
       {!running && !rows.length && <MicCheck ui="en" lang="es-ES" />}
       {running && canRecognise() && <p className="note">Lost? Say «again», «slower» or «skip» when it's your turn.</p>}
+      <div className="row es-mode" role="radiogroup" aria-label="How it moves on">
+        <button role="radio" aria-checked={mode === "step"} className={`rp-chip small ${mode === "step" ? "on" : ""}`} onClick={() => pickMode("step")}>
+          👆 Step by step: wait for me
+        </button>
+        <button role="radio" aria-checked={mode === "free"} className={`rp-chip small ${mode === "free" ? "on" : ""}`} onClick={() => pickMode("free")}>
+          🎧 Hands-free: keep going
+        </button>
+      </div>
       <div className="row" style={{ alignItems: "center", gap: 12 }}>
         {running ? (
           <button className="btn" onClick={stop}>
@@ -239,7 +312,28 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
           </select>
         </label>
       </div>
-      {!running && !rows.length && <p className="note">Headphones on. Press Start, listen, and answer out loud in Spanish. Your score is worked out on this phone, and Loop Deck keeps no recordings of your voice.</p>}
+      {!running && !rows.length && (
+        <ol className="es-steps note">
+          <li>Listen to the English (the mic is off).</li>
+          <li>When the pill turns green 🎙️, say it in Spanish, out loud.</li>
+          <li>{mode === "step" ? "See your score, then tap Next (or press Space)." : "It moves on by itself: hands-free."}</li>
+        </ol>
+      )}
+      {running && phase && (
+        <p className={`es-pill es-pill-${phase}`} aria-live="polite">
+          {phase === "listen" ? "🔊 Listen… (mic off)" : phase === "speak" ? "🎙️ Your turn: speak now" : "✅ Done: tap Next when you're ready"}
+        </p>
+      )}
+      {gate && (
+        <div className="row es-gate">
+          <button className="btn" onClick={() => gate("next")}>
+            Next →
+          </button>
+          <button className="btn ghost" onClick={() => gate("again")}>
+            ↺ Try again
+          </button>
+        </div>
+      )}
       {wrapping && <p className="alpha-rep recall">From memory</p>}
       {line && (
         <section key={flash} className={`card alpha-big${flash ? " flash" : ""}`} style={{ padding: 16, textAlign: "left" }} aria-live="polite">

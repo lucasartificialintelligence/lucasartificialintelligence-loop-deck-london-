@@ -126,7 +126,11 @@ function noteWordsResult(voice: boolean, words: boolean): void {
  */
 async function quietForMic(): Promise<() => void> {
   if (typeof document === "undefined" || typeof document.querySelectorAll !== "function") return () => {};
-  await new Promise((r) => setTimeout(r, 300));
+  // Echo guard (18 Dec): never open the mic while the device voice is still speaking, then let the speakers' tail die
+  // away. Without earphones (a laptop), the mic otherwise hears the app's own voice.
+  const t0 = Date.now();
+  while (typeof speechSynthesis !== "undefined" && speechSynthesis.speaking && Date.now() - t0 < 6000) await new Promise((r) => setTimeout(r, 100));
+  await new Promise((r) => setTimeout(r, 450));
   const paused: HTMLMediaElement[] = [];
   document.querySelectorAll("audio, video").forEach((el) => {
     const m = el as HTMLMediaElement;
