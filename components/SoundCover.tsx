@@ -26,13 +26,17 @@ export default function SoundCover({ words, n, id }: { words: string[]; n: numbe
       <rect width="320" height="200" fill={`url(#sd-${id})`} />
       <circle cx="40" cy="170" r="60" fill="#fff" opacity=".18" />
       <circle cx="290" cy="20" r="50" fill="#fff" opacity=".18" />
-      {/* the mouth, open on a sound */}
-      <g transform="translate(70 112)">
-        <ellipse cx="0" cy="0" rx="50" ry="38" fill="#f9a8a8" stroke={INK} strokeWidth="3" />
-        <path d="M-50 0 q50 -46 100 0 q-50 52 -100 0 z" fill="#e25d6b" stroke={INK} strokeWidth="3" />
-        <path d="M-36 0 q36 -26 72 0 q-36 32 -72 0 z" fill="#7f1d1d" />
-        <rect x="-24" y="-16" width="48" height="10" rx="4" fill="#fff" />
-        <path d="M-18 14 q18 -12 36 0 q-18 10 -36 0 z" fill="#f472b6" />
+      {/* a friendly face, mouth open on a sound */}
+      <g transform="translate(78 110)">
+        <path d="M-58 90 q0 -44 58 -50 q58 6 58 50 z" fill={BUBBLE[(n + 2) % BUBBLE.length]} stroke={INK} strokeWidth="3" />
+        <circle cx="0" cy="-8" r="52" fill="#f2c9a0" stroke={INK} strokeWidth="3" />
+        <path d="M-52 -16 q8 -50 52 -50 q46 0 54 46 q-26 -22 -54 -22 q-30 0 -52 26 z" fill="#5b3a29" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+        <ellipse cx="-17" cy="-6" rx="5" ry="7" fill={INK} />
+        <ellipse cx="19" cy="-6" rx="5" ry="7" fill={INK} />
+        <circle cx="-30" cy="12" r="7" fill="#f9a8a8" opacity=".7" />
+        <circle cx="32" cy="12" r="7" fill="#f9a8a8" opacity=".7" />
+        <ellipse cx="2" cy="24" rx="13" ry="15" fill="#7f1d1d" stroke={INK} strokeWidth="3" />
+        <path d="M-6 32 q8 -6 16 0" fill="#f472b6" />
       </g>
       {/* sound waves */}
       {[0, 1, 2].map((k) => (
