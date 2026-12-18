@@ -29,3 +29,35 @@ describe("read along (18 Dec)", () => {
     expect(readFileSync("components/SiteHeader.tsx", "utf8")).toContain("/leer?c=es");
   });
 });
+
+describe("read it aloud (18 Dec)", () => {
+  it("marks every word of the line as written, from the best reading", async () => {
+    const { gradeLine, wordsToPractise } = await import("../lib/readaloud");
+    const line = "El camarero me pregunta: «¿Qué te pongo?».";
+    const r = gradeLine(line, ["el camarero me pregunta que te pongo"]);
+    expect(r.marks.length).toBe(7);
+    expect(r.marks.every((m) => m === "ok")).toBe(true);
+    expect(r.score).toBe(100);
+    const r2 = gradeLine(line, ["el camarero pregunta qué te pongo", "el camarero me pregunta qué te pongo"]);
+    expect(r2.score).toBe(100);
+    const r3 = gradeLine("Tengo un piso nuevo en el centro.", ["tengo un peso nuevo"]);
+    expect(r3.marks[2]).not.toBe("ok");
+    expect(r3.marks[6]).toBe("missed");
+    expect(wordsToPractise(["Tengo un piso nuevo en el centro."], [r3])).toContain("centro");
+    const en = gradeLine("It's small, but it gets lots of light.", ["it's small but it gets lots of light"]);
+    expect(en.score).toBe(100);
+  });
+});
+
+describe("read it aloud in the reader (18 Dec)", () => {
+  it("is step 4 on both courses, marks words, ends with a report, and calls itself the phone's estimate", () => {
+    const c = readFileSync("components/ReadAlong.tsx", "utf8");
+    expect(c).toContain('"4 · Read it aloud"');
+    expect(c).toContain('"4 · Léelo en voz alta"');
+    expect(c).toContain("mark-${results[i]!.marks[j]}");
+    expect(c).toContain("wordsToPractise(");
+    expect(c).toContain("not a certificate");
+    expect(c).toContain("no guarda grabaciones");
+    expect(c).not.toMatch(/MediaRecorder|getUserMedia\(/);
+  });
+});
