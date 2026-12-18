@@ -57,6 +57,7 @@ describe("read it aloud in the reader (18 Dec)", () => {
     expect(c).toContain("mark-${results[i]!.marks[j]}");
     expect(c).toContain("wordsToPractise(");
     expect(c).toContain("not a certificate");
+    expect(c).toContain("Silence is not a score");
     expect(c).toContain("no guarda grabaciones");
     expect(c).not.toMatch(/MediaRecorder|getUserMedia\(/);
   });

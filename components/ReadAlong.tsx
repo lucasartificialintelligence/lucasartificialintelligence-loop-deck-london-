@@ -14,8 +14,8 @@ import { noteTrouble } from "@/lib/trouble";
 import { LEVEL_NAME, tokens, wordAtChar, type Reading } from "@/content/readings";
 
 const T = {
-  en: { steps: ["1 · Guess the words", "2 · Read along", "3 · From memory", "4 · Read it aloud"], aloud: "Read each line out loud when it lights up. The phone marks every word.", startAloud: "🎙️ Start reading", stopAloud: "■ Stop", yourTurn: "🎙️ Your turn: read the line", report: "Your reading report", estimate: "The phone’s estimate, not a certificate. Loop Deck keeps no recordings of your voice.", practise: "Words to practise (tap to hear):", again: "↺ Read it again from your weakest line", lineAgain: "↺ This line again", noMic: "This browser can’t hear you. Open the page in Chrome or Safari to read aloud.", legend: "🟢 clear · 🟡 nearly · 🔴 missed", guess: "Guess what these mean, then tap to check.", play: "▶ Read it to me", stop: "■ Stop", show: "Show English", hide: "Hide English", tapLine: "Tap any line to hear it.", memory: "Say what each line means, out loud. Then tap to check.", check: "Check", print: "🖨️ Print a handout", blanks: "Blank lines instead of English", speed: "Speed", back: "← All stories", next: "Next step →", done: "Story done. Read it again tomorrow: it gets easier every time." },
-  es: { steps: ["1 · Adivina las palabras", "2 · Lee a la vez", "3 · De memoria", "4 · Léelo en voz alta"], aloud: "Lee cada frase en voz alta cuando se ilumine. El móvil marca cada palabra.", startAloud: "🎙️ Empezar a leer", stopAloud: "■ Parar", yourTurn: "🎙️ Te toca: lee la frase", report: "Tu informe de lectura", estimate: "Es la estimación del móvil, no un certificado. Loop Deck no guarda grabaciones de tu voz.", practise: "Palabras para practicar (toca para oírlas):", again: "↺ Léela otra vez desde tu frase más floja", lineAgain: "↺ Esta frase otra vez", noMic: "Este navegador no puede oírte. Abre la página en Chrome o Safari para leer en voz alta.", legend: "🟢 clara · 🟡 casi · 🔴 no se oyó", guess: "Adivina qué significan y toca para comprobarlo.", play: "▶ Léemelo", stop: "■ Parar", show: "Ver español", hide: "Ocultar español", tapLine: "Toca cualquier frase para oírla.", memory: "Di qué significa cada frase, en voz alta. Luego toca para comprobarlo.", check: "Comprobar", print: "🖨️ Imprimir una ficha", blanks: "Líneas en blanco en vez del español", speed: "Velocidad", back: "← Todas las historias", next: "Siguiente paso →", done: "Historia terminada. Léela otra vez mañana: cada vez es más fácil." },
+  en: { steps: ["1 · Guess the words", "2 · Read along", "3 · From memory", "4 · Read it aloud"], aloud: "Read each line out loud when it lights up. The phone marks every word.", startAloud: "🎙️ Start reading", stopAloud: "■ Stop", yourTurn: "🎙️ Your turn: read the line", report: "Your reading report", estimate: "The phone’s estimate, not a certificate. Loop Deck keeps no recordings of your voice.", practise: "Words to practise (tap to hear):", again: "↺ Read it again from your weakest line", lineAgain: "↺ This line again", noMic: "This browser can’t hear you. Open the page in Chrome or Safari to read aloud.", legend: "🟢 clear · 🟡 nearly · 🔴 missed", noHear: "I couldn’t hear anything. Check the microphone is allowed for this site, then tap Start reading again.", guess: "Guess what these mean, then tap to check.", play: "▶ Read it to me", stop: "■ Stop", show: "Show English", hide: "Hide English", tapLine: "Tap any line to hear it.", memory: "Say what each line means, out loud. Then tap to check.", check: "Check", print: "🖨️ Print a handout", blanks: "Blank lines instead of English", speed: "Speed", back: "← All stories", next: "Next step →", done: "Story done. Read it again tomorrow: it gets easier every time." },
+  es: { steps: ["1 · Adivina las palabras", "2 · Lee a la vez", "3 · De memoria", "4 · Léelo en voz alta"], aloud: "Lee cada frase en voz alta cuando se ilumine. El móvil marca cada palabra.", startAloud: "🎙️ Empezar a leer", stopAloud: "■ Parar", yourTurn: "🎙️ Te toca: lee la frase", report: "Tu informe de lectura", estimate: "Es la estimación del móvil, no un certificado. Loop Deck no guarda grabaciones de tu voz.", practise: "Palabras para practicar (toca para oírlas):", again: "↺ Léela otra vez desde tu frase más floja", lineAgain: "↺ Esta frase otra vez", noMic: "Este navegador no puede oírte. Abre la página en Chrome o Safari para leer en voz alta.", legend: "🟢 clara · 🟡 casi · 🔴 no se oyó", noHear: "No te he oído. Comprueba que el micrófono está permitido para esta web y vuelve a pulsar Empezar a leer.", guess: "Adivina qué significan y toca para comprobarlo.", play: "▶ Léemelo", stop: "■ Parar", show: "Ver español", hide: "Ocultar español", tapLine: "Toca cualquier frase para oírla.", memory: "Di qué significa cada frase, en voz alta. Luego toca para comprobarlo.", check: "Comprobar", print: "🖨️ Imprimir una ficha", blanks: "Líneas en blanco en vez del español", speed: "Velocidad", back: "← Todas las historias", next: "Siguiente paso →", done: "Historia terminada. Léela otra vez mañana: cada vez es más fácil." },
 };
 
 export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en" }) {
@@ -49,6 +49,7 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
     setReading(true);
     setMicNote("");
     void primeMic();
+    let silent = 0;
     try {
       for (let i = from; i < (only ? from + 1 : r.lines.length); i++) {
         const text = r.lines[i]![learn];
@@ -64,6 +65,15 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
           setMicNote(micReason(h.error, ui));
           break;
         }
+        // Silence is not a score: hearing nothing twice means the mic is not reaching us.
+        if (!h?.text?.trim()) {
+          if (++silent >= 2 || only) {
+            setMicNote(t.noHear);
+            break;
+          }
+          continue;
+        }
+        silent = 0;
         const g = gradeLine(text, h ? [h.text, ...(h.alts ?? [])].filter(Boolean) : []);
         setResults((xs) => {
           const n = [...xs];
