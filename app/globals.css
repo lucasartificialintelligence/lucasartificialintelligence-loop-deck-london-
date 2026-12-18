@@ -1181,3 +1181,8 @@ button.bookcard.choicecard { width: 100%; border: 0; padding: 0; font: inherit; 
 .fpath .fmore > summary.fstep.pic { display: flex; }
 .fpath .fstep.pic.later { opacity: 1; }
 .btn.fgo { text-decoration: none; }
+/* An open fold-out shows its contents full width; its own box shrinks to a slim header bar. */
+.fpath .fmore[open] > summary .fstep-cover { display: none; }
+.fpath .fmore[open] > summary.fstep.pic { flex-direction: row; align-items: center; gap: 14px; padding: 12px 16px; }
+.fpath .fmore[open] > summary.fstep.pic .fnum { position: static; box-shadow: none; }
+.fpath .fmore[open] > summary.fstep.pic .fbody { padding: 0; }
