@@ -107,6 +107,14 @@ export default async function Home() {
           <small>Escenas, tus trampas, modo trayecto, frases clave, 60 segundos, la cena y el rescate</small>
         </summary>
         <div className="dailypair">
+          <a className="lnext" href="/leer" style={{ ["--c" as string]: "#34d399" }}>
+            <span className="lnext-icon" aria-hidden="true">📖</span>
+            <span className="lnext-body">
+              <small>3 niveles · 9 historias</small>
+              <strong>Lee a la vez: historias cortas, inglés arriba, español debajo</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
           <a className="lnext" href="/escenas" style={{ ["--c" as string]: "#f472b6" }}>
             <span className="lnext-icon" aria-hidden="true">🎬</span>
             <span className="lnext-body">

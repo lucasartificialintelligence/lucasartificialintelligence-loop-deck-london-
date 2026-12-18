@@ -254,6 +254,9 @@ export default function Start() {
             </Fragment>
           ))}
         </ol>
+        <p className="note">
+          <a href={es ? "/leer" : "/leer?c=es"}>{es ? "📖 Lee a la vez: historias cortas para tu nivel" : "📖 Read along: short stories at your level"}</a>
+        </p>
         {level === "intermediate" && (
           <div className="jumpto levelup">
             <strong>{es ? "🚀 Sube de nivel lo básico" : "🚀 Level up the basics"}</strong>

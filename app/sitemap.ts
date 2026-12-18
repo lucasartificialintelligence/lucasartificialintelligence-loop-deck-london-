@@ -1,3 +1,4 @@
+import { READINGS } from "@/content/readings";
 import { EXTENSIONS, ROLEPLAYS } from "@/content/roleplays";
 import type { MetadataRoute } from "next";
 import { ALL_LESSONS } from "@/lib/lessons-list";
@@ -28,6 +29,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...EXTENSIONS.map((r) => ({ url: `${base}/mapa/${r.hack}` })),
     ...[...ROLEPLAYS, ...EXTENSIONS].map((r) => ({ url: `${base}/roleplay/${r.id}` })),
     ...EXTENSIONS.filter((r) => r.hack).map((r) => ({ url: `${base}/llamada/${r.hack}` })),
+    { url: `${base}/leer` },
+    ...READINGS.map((r) => ({ url: `${base}/leer/${r.id}` })),
     { url: `${base}/como-puntuamos` },
     { url: `${base}/privacidad` },
     ...PAISES.map((p) => ({ url: `${base}/para/${p}` })),

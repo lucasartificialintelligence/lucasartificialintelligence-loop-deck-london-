@@ -82,6 +82,7 @@ export default function SiteHeader() {
               <a href="/start?learn=es">Your path</a>
               <a href="/sounds/es">Sounds</a>
               <a href="/alphabet/es">Alphabet</a>
+              <a href="/leer?c=es">📖 Read along</a>
               <a href="/frases?c=es">Clutch phrases</a>
             </span>
           </details>
@@ -106,6 +107,7 @@ export default function SiteHeader() {
           <span>
             <a href="/start?learn=en">Tu camino</a>
             <a href="/practice">Práctica</a>
+            <a href="/leer">📖 Lee a la vez</a>
             <a href="/frases">Frases clave</a>
             {mate && <a href="/mate">London Mate</a>}
           </span>

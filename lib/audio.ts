@@ -151,7 +151,7 @@ export const emitMic = (level: number) => micListeners.forEach((f) => f(level));
 export const CALM = 0.85;
 
 /** Speak a line with the device's voice. Resolves when it has finished. */
-export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flavour; rate: number; signal: AbortSignal }): Promise<void> {
+export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flavour; rate: number; signal: AbortSignal; onWord?: (charIndex: number) => void }): Promise<void> {
   return new Promise((res, rej) => {
     if (typeof speechSynthesis === "undefined") return res();
     const u = new SpeechSynthesisUtterance(text);
@@ -166,7 +166,7 @@ export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flav
     // very computerised, especially the man"). The speakers are told apart by picking different voices instead.
     u.pitch = 1;
     u.onstart = () => emitVoice(0.7, o.voice);
-    u.onboundary = (e) => emitVoice(1, o.voice, visemesOf(wordAt(text, e.charIndex)));
+    u.onboundary = (e) => (emitVoice(1, o.voice, visemesOf(wordAt(text, e.charIndex))), e.name !== "sentence" && o.onWord?.(e.charIndex));
     u.onend = () => (emitVoice(0, null), res());
     u.onerror = () => (emitVoice(0, null), res());
     o.signal.addEventListener("abort", () => (speechSynthesis.cancel(), emitVoice(0, null), rej(new DOMException("stopped", "AbortError"))), { once: true });

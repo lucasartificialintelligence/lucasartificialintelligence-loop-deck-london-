@@ -102,6 +102,14 @@ export default function SpanishHome() {
           <small>Scenes, your traps, commute mode, clutch phrases, 60 seconds and the dinner</small>
         </summary>
         <div className="dailypair">
+          <a className="lnext" href="/leer?c=es" style={{ ["--c" as string]: "#34d399" }}>
+            <span className="lnext-icon" aria-hidden="true">📖</span>
+            <span className="lnext-body">
+              <small>3 levels · 9 stories</small>
+              <strong>Read along: short stories, Spanish on top, English underneath</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
           <a className="lnext" href="/escenas?c=es" style={{ ["--c" as string]: "#f472b6" }}>
             <span className="lnext-icon" aria-hidden="true">🎬</span>
             <span className="lnext-body">

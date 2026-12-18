@@ -952,3 +952,37 @@ main:has(.hmap) { max-width: 1100px; }
   .scenegrid-body span { font-size: 14px; line-height: 1.4; }
   main:has(.scenegrid) .scenebanner { padding: 22px 26px; }
 }
+
+/* Read along (18 Dec) */
+.readalong { max-width: 860px; margin: 0 auto; }
+.read-art { border-radius: 22px; overflow: hidden; aspect-ratio: 16 / 7; }
+.read-art svg { width: 100%; height: 100%; display: block; }
+.read-title { text-align: center; margin: 16px 0 8px; }
+.read-title small { color: var(--soft); font-weight: 700; }
+.read-title h1 { margin: 4px 0 0; font-size: clamp(26px, 4vw, 38px); }
+.read-title p { margin: 2px 0 0; color: var(--soft); font-size: 18px; }
+.read-steps, .read-controls, .read-print { gap: 8px; flex-wrap: wrap; justify-content: center; margin: 12px 0; align-items: center; }
+.read-keys { text-align: center; }
+.read-keyrow { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 12px 0 16px; }
+.read-key { display: grid; gap: 4px; min-width: 150px; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.read-key strong { font-size: 20px; }
+.read-key span { color: var(--soft); }
+.read-key.open { border-color: #34d399; }
+.read-lines { list-style: none; padding: 0; margin: 8px 0 16px; display: grid; gap: 14px; }
+.read-lines li { display: grid; gap: 4px; padding: 10px 14px; border-radius: 14px; transition: background .2s; }
+.read-lines li.now { background: color-mix(in srgb, #34d399 14%, transparent); }
+.read-line { all: unset; cursor: pointer; font-size: clamp(19px, 2.4vw, 24px); font-weight: 700; line-height: 1.45; font-family: Georgia, "Times New Roman", serif; }
+.read-line .w { border-radius: 6px; transition: background .12s; }
+.read-line .w.on { background: #34d399; color: #052e14; }
+.read-src { color: var(--soft); font-size: 16px; }
+.read-check { justify-self: start; }
+.read-blank { display: none; }
+.read-level h2 { margin: 24px 0 4px; }
+@media print {
+  .read-art { display: none; }
+  .readalong, .read-lines li { color: #000; background: none !important; }
+  .read-line { color: #000; font-size: 18px; }
+  .read-src { color: #444; }
+  .print-blanks .read-src { display: none; }
+  .print-blanks .read-blank { display: block; border-bottom: 1px solid #999; height: 24px; }
+}
