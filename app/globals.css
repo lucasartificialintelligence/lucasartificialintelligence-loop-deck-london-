@@ -1227,3 +1227,18 @@ button.bookcard.choicecard { width: 100%; border: 0; padding: 0; font: inherit; 
 @keyframes wswalk { from { transform: translateX(680px); } to { transform: translateX(-40px); } }
 @keyframes wsblink { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .wide-scene * { animation: none !important; } }
+/* Getting the voice ready (18 Dec) */
+.es-pill-prep { background: color-mix(in srgb, var(--acc) 22%, transparent); color: var(--ink); }
+.es-dots i { font-style: normal; animation: esdot 1.2s ease-in-out infinite; }
+.es-dots i:nth-child(2) { animation-delay: .2s; }
+.es-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes esdot { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+/* A moving banner at the top of each conversation (18 Dec) */
+.lessonbanner { margin: 0 0 16px; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 22px rgba(0, 0, 0, .3); }
+.lessonbanner .wide-scene { display: block; width: 100%; height: auto; max-height: 220px; }
+.lessonbanner .ws-mouth { transform-box: fill-box; transform-origin: center; animation: sctalk .4s ease-in-out infinite alternate; }
+.lplan-i { animation: lpbob 3.6s ease-in-out infinite; }
+.lplan-steps li:nth-child(2) .lplan-i { animation-delay: .6s; }
+.lplan-steps li:nth-child(3) .lplan-i { animation-delay: 1.2s; }
+@keyframes lpbob { 0%, 70%, 100% { transform: translateY(0) scale(1); } 80% { transform: translateY(-5px) scale(1.08); } 90% { transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .lplan-i, .es-dots i, .lessonbanner * { animation: none !important; } }

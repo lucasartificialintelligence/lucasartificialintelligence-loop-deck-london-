@@ -17,6 +17,8 @@ import WordBuilder from "@/components/WordBuilder";
 import FadeOut from "@/components/FadeOut";
 import { tipLook } from "@/lib/tip-look";
 import { sceneFor } from "@/content/roleplays";
+import WideScene from "@/components/WideScene";
+import { wideKindFor } from "@/lib/wide-kind";
 
 export function generateStaticParams() {
   return ES_ALL.map((l) => ({ id: l.id }));
@@ -63,6 +65,11 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
         icon={look?.icon ?? (step ? "🧱" : "💬")}
         color={look?.color}
       />
+      {(i >= 0 || l.id === ES_SPEECH.id) && (
+        <div className="lessonbanner" aria-hidden="true">
+          <WideScene kind={l.id === ES_SPEECH.id ? "bridge" : wideKindFor(l.title)} id={`lb${l.id}`} n={i + 1} />
+        </div>
+      )}
       {sceneFor(l.id) && <SceneBanner scene={sceneFor(l.id)!} ui="en" />}
       <LessonPlan ui="en" goal={l.goal} prompts={l.segments.filter((x) => x.kind === "prompt").length} minutes={l.minutes} hasCard={!!l.card} />
       <div className={`lessonlayout${l.card ? "" : " solo"}`} style={look ? { ["--c" as string]: look.color } : undefined}>

@@ -151,7 +151,7 @@ export const emitMic = (level: number) => micListeners.forEach((f) => f(level));
 export const CALM = 0.85;
 
 /** Speak a line with the device's voice. Resolves when it has finished. */
-export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flavour; rate: number; signal: AbortSignal; onWord?: (charIndex: number) => void }): Promise<void> {
+export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flavour; rate: number; signal: AbortSignal; onWord?: (charIndex: number) => void; onStart?: () => void }): Promise<void> {
   return new Promise((res, rej) => {
     if (typeof speechSynthesis === "undefined") return res();
     const u = new SpeechSynthesisUtterance(text);
@@ -165,7 +165,7 @@ export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flav
     // Every voice at its natural pitch: shifted up or down, device voices sound thin and robotic (17 Dec: "they sound
     // very computerised, especially the man"). The speakers are told apart by picking different voices instead.
     u.pitch = 1;
-    u.onstart = () => emitVoice(0.7, o.voice);
+    u.onstart = () => (emitVoice(0.7, o.voice), o.onStart?.());
     u.onboundary = (e) => (emitVoice(1, o.voice, visemesOf(wordAt(text, e.charIndex))), e.name !== "sentence" && o.onWord?.(e.charIndex));
     u.onend = () => (emitVoice(0, null), res());
     u.onerror = () => (emitVoice(0, null), res());
@@ -422,4 +422,33 @@ export function sfx(sound: "espresso" | "doors" | "rain" | "pub" | "bell", signa
     dur = 1.3;
   }
   return wait(dur * 1000, signal);
+}
+
+/**
+ * Wake the device's voice before the lesson starts (18 Dec, the owner on a Mac: "once you start… the thing starts
+ * spinning, and it takes a while… then activate"). Safari loads a voice the first time it is used, which can freeze the
+ * page for a few seconds. Loading the voice list and saying one silent word while the page sits idle moves that wait to
+ * before the learner presses Start. Silent (volume 0), once per page.
+ */
+let warmed = false;
+export function warmVoice(lang: Lang, voice: Voice = "a", flavour: Flavour = "spain"): void {
+  if (warmed || typeof speechSynthesis === "undefined") return;
+  warmed = true;
+  const go = () => {
+    try {
+      speechSynthesis.getVoices();
+      const u = new SpeechSynthesisUtterance(".");
+      const v = pickVoice(lang, voice, flavour);
+      if (v) u.voice = v;
+      u.lang = v?.lang || (lang === "es" ? "es-ES" : "en-GB");
+      u.volume = 0;
+      u.rate = 2;
+      speechSynthesis.speak(u);
+    } catch {
+      /* nothing to warm */
+    }
+  };
+  const idle = (globalThis as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+  if (idle) idle(go, { timeout: 1500 });
+  else setTimeout(go, 600);
 }

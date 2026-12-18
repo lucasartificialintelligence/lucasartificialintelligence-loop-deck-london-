@@ -260,3 +260,16 @@ describe("conversations as long moving banners (18 Dec)", () => {
     expect(readFileSync("app/spanish/page.tsx", "utf8")).toContain('className="convocard"');
   });
 });
+
+describe("lessons start without a frozen wait (18 Dec)", () => {
+  it("warms the device voice while idle and says 'getting the voice ready' until it speaks", () => {
+    const a = readFileSync("lib/audio.ts", "utf8");
+    expect(a).toContain("export function warmVoice(");
+    expect(a).toContain("u.volume = 0;");
+    const sp = readFileSync("components/SpanishPlayer.tsx", "utf8");
+    expect(sp).toContain('useEffect(() => warmVoice("es"), [])');
+    expect(sp).toContain("Getting the voice ready");
+    expect(readFileSync("components/Player.tsx", "utf8")).toContain("warmVoice(\"en\"");
+    expect(readFileSync("app/spanish/[id]/page.tsx", "utf8")).toContain('className="lessonbanner"');
+  });
+});

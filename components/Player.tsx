@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isEcho } from "@/lib/echo";
 import type { Attempt, DecodeSegment, Lesson, PairSegment, PeelSegment, PromptSegment, RhythmSegment, Segment, ShadowSegment, StreetSegment, SubtextSegment, Tag, Voice } from "@/lib/types";
-import { beat, chime, ding, duckBed, envelopeOfUrl, onInterrupt, onMic, playStem, setBed, setVolumes, sfx, speak, wait } from "@/lib/audio";
+import { beat, chime, ding, duckBed, envelopeOfUrl, onInterrupt, onMic, playStem, setBed, setVolumes, sfx, speak, wait, warmVoice } from "@/lib/audio";
 import { browserKind, listenNote, micHelp, type BrowserKind } from "@/lib/browser";
 import { audioSession, canRecognise, isMobile, listen, releaseMic, trackMedia } from "@/lib/listen";
 import { isSavedOffline, prefetch, saveForOffline } from "@/lib/offline";
@@ -50,6 +50,8 @@ function keepsCapsule(): boolean {
 
 export default function Player({ lesson, stems, face = false, onSegment }: { lesson: Lesson; stems: Stems; face?: boolean; onSegment?: (id: string) => void }) {
   const [s, setS] = useState<Settings>(DEFAULTS);
+  // Load the device's English voice while the page sits idle (18 Dec), so Start doesn't freeze on the first line.
+  useEffect(() => warmVoice("en", "a", s.flavour), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [i, setI] = useState(0);
   const [status, setStatus] = useState<"idle" | "playing" | "paused" | "done">("idle");
   const [line, setLine] = useState<{ es?: string; en?: string; who?: string } | null>(null);

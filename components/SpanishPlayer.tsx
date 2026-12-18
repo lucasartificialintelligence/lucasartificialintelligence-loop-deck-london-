@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import type { EsLesson, EsPrompt, EsResult } from "@/lib/spanish";
 import { feedbackEs, gradeEs, type EsAttempt } from "@/lib/spanish";
 import { audioSession, canRecognise, isMobile, listen, primeMic, releaseMic } from "@/lib/listen";
+import { warmVoice } from "@/lib/audio";
 import { isEcho } from "@/lib/echo";
 import { chime, ding, speak, wait } from "@/lib/audio";
 import { PHRASE, count, cue, fresh, locked, tierOf, voiceCommand, wrapPick, type Mastery, type Rep, type Tier } from "@/lib/drill";
@@ -84,7 +85,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
   const modeRef = useRef<"step" | "free">("step");
   useEffect(() => void (modeRef.current = mode), [mode]);
   // What's happening right now, in one pill: the app talking (mic off), your turn (mic on), or waiting for you.
-  const [phase, setPhase] = useState<"" | "listen" | "speak" | "wait">("");
+  const [phase, setPhase] = useState<"" | "prep" | "listen" | "speak" | "wait">("");
   const [gate, setGate] = useState<((v: "next" | "again") => void) | null>(null);
   const waitForYou = (signal: AbortSignal) =>
     new Promise<"next" | "again">((res, rej) => {
@@ -106,11 +107,15 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
       const name = (e as { name?: string })?.name;
       return { text: "", alts: [] as string[], error: name === "NotAllowedError" || name === "SecurityError" ? "not-allowed" : "audio-capture" } as unknown as Awaited<ReturnType<typeof listen>>;
     });
+  // Until the device's voice has actually started once, say so (18 Dec): a calm "getting the voice ready" instead of a
+  // page that seems frozen.
+  const voiceUp = useRef(false);
+  useEffect(() => warmVoice("es"), []);
   const say = async (text: string, lang: "en" | "es", signal: AbortSignal, rate = speed) => {
     lastSaid.current = text;
-    setPhase("listen");
+    setPhase(voiceUp.current ? "listen" : "prep");
     setLine(lang === "en" ? { en: text } : { es: text });
-    await speak(text, { lang, voice: lang === "en" ? "guide" : "a", flavour: "spain", rate, signal });
+    await speak(text, { lang, voice: lang === "en" ? "guide" : "a", flavour: "spain", rate, signal, onStart: () => ((voiceUp.current = true), setPhase("listen")) });
     await wait(250, signal);
   };
 
@@ -337,7 +342,11 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
       )}
       {running && phase && (
         <p className={`es-pill es-pill-${phase}`} aria-live="polite">
-          {phase === "listen" ? "🔊 Listen… (mic off)" : phase === "speak" ? "🎙️ Your turn: speak now" : "✅ Done: tap Next when you're ready"}
+          {phase === "prep" ? (
+            <>
+              ⏳ Getting the voice ready<span className="es-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>
+            </>
+          ) : phase === "listen" ? "🔊 Listen… (mic off)" : phase === "speak" ? "🎙️ Your turn: speak now" : "✅ Done: tap Next when you're ready"}
         </p>
       )}
       {gate && (
