@@ -939,3 +939,16 @@ main:has(.hmap) { max-width: 1100px; }
 .navmore > span { position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; display: grid; min-width: 170px; padding: 6px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
 .navmore > span a { padding: 8px 10px; border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 14px; }
 .navmore > span a:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+
+/* The scenes page on a computer (18 Dec, the owner: "crowded in like it's on a mobile phone"): as wide as the homes,
+   roomier cards, as many columns as fit comfortably. */
+@media (min-width: 900px) {
+  main:has(.scenegrid) { max-width: 1240px; padding-left: 32px; padding-right: 32px; }
+  .scenegrid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)) !important; gap: 18px; margin-top: 20px; }
+  .scenegrid a { padding: 18px 20px; gap: 16px; min-height: 112px; border-radius: 20px; }
+  .scenegrid-icon { width: 56px; height: 56px; font-size: 26px; border-radius: 14px; }
+  .scenegrid-body { gap: 4px; }
+  .scenegrid-body strong { font-size: 18px; line-height: 1.25; }
+  .scenegrid-body span { font-size: 14px; line-height: 1.4; }
+  main:has(.scenegrid) .scenebanner { padding: 22px 26px; }
+}
