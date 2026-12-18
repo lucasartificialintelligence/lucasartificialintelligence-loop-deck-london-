@@ -1194,3 +1194,36 @@ button.bookcard.choicecard { width: 100%; border: 0; padding: 0; font: inherit; 
 .tipcard2.done .tipcard2-cover { filter: saturate(.6); }
 .tipcard2.pic:hover .scene-play, .tipcard2.pic:focus-visible .scene-play { opacity: 1; transform: scale(1); }
 .tipcard2.pic:hover .scene-cover .sc-mouth { transform-box: fill-box; transform-origin: center; animation: sctalk .28s ease-in-out infinite alternate; }
+/* Conversations as long moving banners (18 Dec) */
+.convolist { display: grid; gap: 14px; margin: 12px 0 22px; }
+.convocard { display: grid; text-decoration: none; color: #1c1917; background: #fffaf0; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 22px rgba(0, 0, 0, .3); transition: transform .15s, box-shadow .15s; }
+.convocard:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(0, 0, 0, .38); }
+@media (min-width: 760px) { .convocard { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+.convocard-art { display: block; min-height: 150px; }
+.convocard-art .wide-scene { display: block; width: 100%; height: 100%; min-height: 150px; }
+.convocard-body { position: relative; display: grid; gap: 5px; align-content: center; padding: 16px 20px 16px 22px; }
+.convocard-body strong { font-family: Georgia, "Times New Roman", serif; font-size: 21px; line-height: 1.2; padding-right: 40px; }
+.convocard-body small { color: #57534e; }
+.convocard-body .fmeta { color: #78716c; }
+.convocard-num { position: absolute; top: 14px; right: 16px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: #ede9fe; color: #6d28d9; }
+.convocard-go { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 13px; color: #57534e; }
+.convocard-go b { background: #7c3aed; color: #fff; padding: 6px 14px; border-radius: 999px; }
+.wide-scene .ws-cloud { animation: wsdrift 26s linear infinite; }
+.wide-scene .ws-slow { animation-duration: 40s; animation-delay: -12s; }
+.wide-scene .ws-drive { animation: wsdrive 9s linear infinite; }
+.wide-scene .ws-train { animation: wstrain 6s linear infinite; }
+.wide-scene .ws-walk { animation: wswalk 16s linear infinite; }
+.wide-scene .ws-steam { animation: scsteam 2.4s ease-in-out infinite; }
+.wide-scene .ws-bob { animation: scbob 3s ease-in-out infinite; }
+.wide-scene .ws-late { animation-delay: -1.3s; }
+.wide-scene .ws-swing { transform-box: fill-box; transform-origin: 50% 0; animation: scswing 3.5s ease-in-out infinite; }
+.wide-scene .ws-blink { animation: wsblink 1.6s ease-in-out infinite; }
+.wide-scene .ws-wave { animation: sdwave 1.6s ease-in-out infinite; }
+.wide-scene .ws-bubble { transform-box: fill-box; transform-origin: 30% 100%; animation: scpop 3s ease-in-out infinite; }
+.convocard:hover .wide-scene .ws-mouth { transform-box: fill-box; transform-origin: center; animation: sctalk .28s ease-in-out infinite alternate; }
+@keyframes wsdrift { from { transform: translateX(-160px); } to { transform: translateX(700px); } }
+@keyframes wsdrive { from { transform: translateX(-120px); } to { transform: translateX(680px); } }
+@keyframes wstrain { from { transform: translateX(-240px); } to { transform: translateX(700px); } }
+@keyframes wswalk { from { transform: translateX(680px); } to { transform: translateX(-40px); } }
+@keyframes wsblink { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .wide-scene * { animation: none !important; } }

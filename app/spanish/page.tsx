@@ -5,6 +5,7 @@ import Horizon from "@/components/Horizon";
 import TroubleCard from "@/components/TroubleCard";
 import { ES_LESSONS } from "@/content/spanish";
 import { ES_SPEECH } from "@/content/spanish-conversations";
+import WideScene, { wideKindFor } from "@/components/WideScene";
 import { ES_TIPS, ES_TIP_CHAPTERS } from "@/content/spanish-tips";
 import { sceneFor } from "@/content/roleplays";
 import TipList from "@/components/TipList";
@@ -17,14 +18,21 @@ export const metadata: Metadata = { title: "Loop Deck: Spanish", description: "S
  * and where it all leads. English on the page, Spanish in your ears and your mouth.
  */
 export default function SpanishHome() {
-  const scene = (l: typeof ES_SPEECH, i?: number) => (
-    <a key={l.id} href={`/spanish/${l.id}`} className="fstep">
-      <span className="fnum">{i ?? "⚡"}</span>
-      <span className="fbody">
+  // The conversations as long moving banners (18 Dec): the place across the card, then what you'll do.
+  const convo = (l: typeof ES_SPEECH, i?: number) => (
+    <a key={l.id} href={`/spanish/${l.id}`} className="convocard">
+      <span className="convocard-art">
+        <WideScene kind={i ? wideKindFor(l.title) : "bridge"} id={l.id} n={i ?? 0} />
+      </span>
+      <span className="convocard-body">
+        <span className="convocard-num">{i ?? "⚡"}</span>
         <strong>{l.title}</strong>
         <small>{l.goal}</small>
         {l.trains && <small className="fmeta">Trains: {l.trains}</small>}
-        <small className="fmeta">~{l.minutes} min</small>
+        <span className="convocard-go">
+          <span>~{l.minutes} min</span>
+          <b>▶ Play</b>
+        </span>
       </span>
     </a>
   );
@@ -163,10 +171,10 @@ export default function SpanishHome() {
 
       <h2>The bridge: real speech</h2>
       <p className="note">Native speakers link words and talk fast. Learn to catch the key words and slow people down.</p>
-      <div className="fstage">{scene(ES_SPEECH)}</div>
+      <div className="convolist">{convo(ES_SPEECH)}</div>
       <h2 id="conversations">Conversations</h2>
       <p className="note">Real-life scenes to practise any time once you have the basics. Some turns show two or three ways to answer, so you learn to steer the conversation.</p>
-      <div className="fstage">{ES_LESSONS.map((l, i) => scene(l, i + 1))}</div>
+      <div className="convolist">{ES_LESSONS.map((l, i) => convo(l, i + 1))}</div>
       <Horizon lang="es" />
     </div>
   );
