@@ -15,11 +15,16 @@ const words = (s: string) =>
 /** Everyday English words that aren't Spanish words: a "Spanish answer" made of these is the English guide's echo. */
 const ENGLISH = new Set("the this that is are was where what when who why how it its i you he she we they my your his her our their of to in on at for with and but or not don't do does did have has had be been will would can could should there here then than just so very really yes yeah well thing things time".split(" "));
 
+/** Everyday Spanish words that aren't English words: an "English answer" made of these is the Spanish guide's echo. */
+const SPANISH = new Set("el la los las un una de del que y en es está estoy no sí por para con me te se lo le mi tu su muy pero como cuando dónde qué quién porque bien bueno vale hola gracias ahora aquí eso esto yo tú él ella nosotros dice di".split(" "));
+
 export function isEcho(heard: string, spoken: string, answer: string, answerLang?: "es" | "en"): boolean {
   const h = words(heard);
   if (h.length < 2) return false;
   // Expecting Spanish, heard mostly English: the guide's voice coming back (the screenshot's «This is where»).
   if (answerLang === "es" && h.filter((w) => ENGLISH.has(w)).length / h.length >= 0.67) return true;
+  // Expecting English, heard mostly Spanish: the Spanish guide's voice coming back.
+  if (answerLang === "en" && h.filter((w) => SPANISH.has(w)).length / h.length >= 0.67) return true;
   const s = new Set(words(spoken));
   const a = new Set(words(answer));
   const fromSpoken = h.filter((w) => s.has(w)).length / h.length;

@@ -5,6 +5,7 @@
  * thing back. The lock screen's play, pause, next and back control it. Everything on screen is optional to look at.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { isEcho } from "@/lib/echo";
 import type { Attempt, DecodeSegment, Lesson, PairSegment, PeelSegment, PromptSegment, RhythmSegment, Segment, ShadowSegment, StreetSegment, SubtextSegment, Tag, Voice } from "@/lib/types";
 import { beat, chime, ding, duckBed, envelopeOfUrl, onInterrupt, onMic, playStem, setBed, setVolumes, sfx, speak, wait } from "@/lib/audio";
 import { browserKind, listenNote, micHelp, type BrowserKind } from "@/lib/browser";
@@ -138,9 +139,17 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
     if ((p.bed || p.bedLevel !== undefined) && status === "playing") setBed(lesson.bed ?? n.bed, n.bedLevel ?? 0.12);
   };
 
+  // What the app said last, to spot its own voice coming back through laptop speakers (18 Dec).
+  const lastSpoken = useRef("");
+  const [echoNote, setEchoNote] = useState("");
+  const setStatusNote = (t: string) => {
+    setEchoNote(t);
+    setTimeout(() => setEchoNote(""), 7000);
+  };
   const sayLine = useCallback(
     async (seg: { id: string; text: string; lang: "en" | "es"; voice: Voice }, signal: AbortSignal, rate: number = s.speed) => {
       setLine(seg.lang === "es" ? { es: seg.text, who: seg.voice } : { en: seg.text, who: seg.voice });
+      lastSpoken.current = seg.text;
       const stem = stems[seg.id];
       if (stem) await playStem(stem, { rate, signal, who: seg.voice });
       // Breath groups marked "|" in a script become a short pause in the device voice.
@@ -262,6 +271,11 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         if (said && n <= 4 && SAVE.test(said)) return "save";
         if (said && n <= 3 && SLOWER.test(said)) return "slower";
         if (h.voiced < 10 || (said && n <= 3 && AGAIN.test(said))) return "again";
+        // The app heard itself (its own last line, or Spanish when English was expected): not scored, ask again.
+        if (said && isEcho(said, lastSpoken.current, p.answers[0]?.text ?? "", "en")) {
+          setStatusNote("Eso era la voz de la app saliendo por los altavoces. Con auriculares va mejor. Otra vez tú:");
+          return "again";
+        }
         // Pacing: how far into the thinking time the voice came in.
         if (h.firstVoiceMs !== null) {
           pace.current.lat.push(h.firstVoiceMs);
@@ -1108,7 +1122,17 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
             </a>
           </p>
         )}
-        <p className="state">
+        {/* Step by step or hands-free (18 Dec, as on the Spanish course): one tap, right here, not hidden in Ajustes. */}
+        <div className="row es-mode" role="radiogroup" aria-label="Cómo avanza">
+          <button role="radio" aria-checked={stepRef.current} className={`rp-chip small ${stepRef.current ? "on" : ""}`} onClick={() => update({ stepMode: true })}>
+            👆 Paso a paso: espera por mí
+          </button>
+          <button role="radio" aria-checked={!stepRef.current} className={`rp-chip small ${!stepRef.current ? "on" : ""}`} onClick={() => update({ stepMode: false })}>
+            🎧 Manos libres: sigue solo
+          </button>
+        </div>
+        {echoNote && <p className="flag">🔊 {echoNote}</p>}
+        <p className={`state${listening ? " es-pill es-pill-speak" : gate === "next" ? " es-pill es-pill-wait" : ""}`}>
           {gate === "speak" ? "Tu turno" : gate === "next" ? "Tu resultado" : listening ? "🎙️ Te escucho…" : status === "playing" ? (android ? "Escuchando · deja la pantalla encendida" : "Escuchando · puedes bloquear el móvil") : status === "paused" ? "En pausa" : status === "done" ? "¡Lección terminada!" : "Pulsa play, ponte los auriculares y guarda el móvil"}
         </p>
         {cue && status !== "idle" && (

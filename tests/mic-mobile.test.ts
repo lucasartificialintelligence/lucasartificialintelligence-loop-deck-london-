@@ -115,3 +115,15 @@ describe("the app hearing itself (18 Dec, Mac screenshot: «This is where»)", (
     expect(p).toContain("return turn(p, signal, wrap)");
   });
 });
+
+describe("the English course matches (18 Dec)", () => {
+  it("has the same one-tap step-by-step switch and the same echo filter, the other way round", async () => {
+    const { isEcho } = await import("../lib/echo");
+    expect(isEcho("es que no tengo tiempo", "Es que no tengo tiempo.", "The thing is I don't have time", "en")).toBe(true);
+    expect(isEcho("the thing is I don't have time", "Es que no tengo tiempo.", "The thing is I don't have time", "en")).toBe(false);
+    const { readFileSync } = await import("node:fs");
+    const p = readFileSync("components/Player.tsx", "utf8");
+    expect(p).toContain("update({ stepMode: true })");
+    expect(p).toContain('isEcho(said, lastSpoken.current, p.answers[0]?.text ?? "", "en")');
+  });
+});
