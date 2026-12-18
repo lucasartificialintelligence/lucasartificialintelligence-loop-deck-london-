@@ -57,3 +57,16 @@ describe("a two-way call (18 Dec: 'it feels like a scripted bounce')", () => {
     expect(c).toContain("nod1()");
   });
 });
+
+describe("the call on a laptop (18 Dec, the owner's Mac: 'Marta ignores me')", () => {
+  it("the caller's own voice coming back is never scored, the end screen shows what was heard, and only the lines reached", async () => {
+    const { isEcho } = await import("../lib/echo");
+    expect(isEcho("qué te ha pasado hoy", "¡Vaya cara! ¿Qué te ha pasado hoy?", "Estaba en el metro cuando se paró", "es")).toBe(true);
+    expect(isEcho("estaba en el metro", "¡Vaya cara! ¿Qué te ha pasado hoy?", "Estaba en el metro cuando se paró", "es")).toBe(false);
+    const f = readFileSync("components/CallFinale.tsx", "utf8");
+    expect(f).toContain("raw.filter((h) => !isEcho(h, spoken, tu.answers[0]!, play.lang))");
+    expect(f).toContain("turns.slice(0, results.length).map(");
+    expect(f).toContain("t.iHeard");
+    expect(f).toContain("t.ended(results.length, turns.length)");
+  });
+});

@@ -439,7 +439,7 @@ describe("the 1-minute call (18 Dec)", () => {
 describe("the 1-minute call, polished (18 Dec)", () => {
   it("rings, guards against echo, forgives silence, falls back when the mic dies, goes cold on a return visit, and remembers the best call", () => {
     const c = readFileSync("components/CallFinale.tsx", "utf8");
-    for (const x of ["ring()", "hangUpClick()", "await wait(300, ts)", "FATAL_MIC.includes(error)", "!heard.length", "setShowPill(!cold && (len === 1 || i === 0))", "noteTrouble(", "saveCall(hackId"]) expect(c, x).toContain(x);
+    for (const x of ["ring()", "hangUpClick()", "await wait(450, ts)", "FATAL_MIC.includes(error)", "!heard.length", "setShowPill(!cold && (len === 1 || i === 0))", "noteTrouble(", "saveCall(hackId"]) expect(c, x).toContain(x);
   });
   it("keeps the best call, not the latest", async () => {
     const store: Record<string, string> = {};
