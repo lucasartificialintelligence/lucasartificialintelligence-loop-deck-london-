@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import AlphabetPlayer from "@/components/AlphabetPlayer";
+import SessionHero from "@/components/SessionHero";
+import SoundCover from "@/components/SoundCover";
 import { ALPHA_VOICE, type AlphaLang } from "@/lib/alphabet";
 import { SOUNDS } from "@/lib/sounds";
 
@@ -15,12 +17,12 @@ export default async function SoundSession({ params }: { params: Promise<{ lang:
   const ui = ALPHA_VOICE[lang].ui;
   return (
     <div lang={ui}>
-      <p className="note">
-        <a href={`/sounds/${lang}`}>← {ui === "es" ? "Los sonidos" : "The sounds"}</a> · {ui === "es" ? "Sesión" : "Session"} {g.n} / {SOUNDS[lang].length}
-      </p>
-      <h1>{g.title}</h1>
-      <p className="card alpha-which">
-        {lang === "es" ? (
+      <SessionHero
+        cover={<SoundCover words={g.letters.map((l) => l.ch)} n={g.n} id={`h${lang}${g.n}`} />}
+        back={<><a href={`/sounds/${lang}`}>← {ui === "es" ? "Los sonidos" : "The sounds"}</a> · {ui === "es" ? "Sesión" : "Session"} {g.n} / {SOUNDS[lang].length}</>}
+        title={g.title}
+      >
+        <p>{lang === "es" ? (
           <>
             🇪🇸 <strong>The sounds of Spanish</strong>, for English speakers. You&apos;ll hear each sound in real Spanish words, slowly, and say them back. The phone listens for Spanish.
           </>
@@ -28,8 +30,8 @@ export default async function SoundSession({ params }: { params: Promise<{ lang:
           <>
             🇬🇧 <strong>Los sonidos del inglés</strong>, para hispanohablantes. Oirás cada sonido en palabras inglesas reales, despacio, y las repetirás. El móvil escucha en inglés.
           </>
-        )}
-      </p>
+        )}</p>
+      </SessionHero>
       <AlphabetPlayer lang={lang} group={g.n} set="sounds" />
     </div>
   );

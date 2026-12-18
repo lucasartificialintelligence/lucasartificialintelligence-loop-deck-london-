@@ -195,3 +195,13 @@ describe("animated scene covers (18 Dec)", () => {
     expect(readFileSync("app/globals.css", "utf8")).toContain("@media (prefers-reduced-motion: reduce) { .scene-cover * { animation: none !important; } }");
   });
 });
+
+describe("sound and alphabet sessions (18 Dec)", () => {
+  it("open with an animated cover, and the how-it-works says repeat after me, not translate", () => {
+    for (const f of ["app/sounds/[lang]/[group]/page.tsx", "app/alphabet/[lang]/[group]/page.tsx"]) expect(readFileSync(f, "utf8"), f).toContain("<SessionHero");
+    expect(readFileSync("components/AlphabetPlayer.tsx", "utf8")).toContain('kind={set === "sounds" ? "sounds" : "letters"}');
+    const m = readFileSync("components/MicCheck.tsx", "utf8");
+    expect(m).toContain("You hear a Spanish word, slowly.");
+    expect(m).toContain("{steps.map(");
+  });
+});

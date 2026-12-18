@@ -35,12 +35,12 @@ export default function SoundCover({ words, n, id }: { words: string[]; n: numbe
         <ellipse cx="19" cy="-6" rx="5" ry="7" fill={INK} />
         <circle cx="-30" cy="12" r="7" fill="#f9a8a8" opacity=".7" />
         <circle cx="32" cy="12" r="7" fill="#f9a8a8" opacity=".7" />
-        <ellipse cx="2" cy="24" rx="13" ry="15" fill="#7f1d1d" stroke={INK} strokeWidth="3" />
+        <ellipse className="sd-mouth" cx="2" cy="24" rx="13" ry="15" fill="#7f1d1d" stroke={INK} strokeWidth="3" />
         <path d="M-6 32 q8 -6 16 0" fill="#f472b6" />
       </g>
       {/* sound waves */}
       {[0, 1, 2].map((k) => (
-        <path key={k} d={`M${130 + k * 14} ${84 - k * 10} q${14 + k * 4} ${28 + k * 10} 0 ${56 + k * 20}`} fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" opacity={0.8 - k * 0.2} />
+        <path key={k} className="sd-wave" style={{ animationDelay: `${k * 0.25}s` }} d={`M${130 + k * 14} ${84 - k * 10} q${14 + k * 4} ${28 + k * 10} 0 ${56 + k * 20}`} fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" opacity={0.8 - k * 0.2} />
       ))}
       {/* the words, in speech bubbles */}
       {shown.map((w, k) => {
@@ -49,7 +49,7 @@ export default function SoundCover({ words, n, id }: { words: string[]; n: numbe
         const width = Math.min(130, 26 + w.length * 13);
         const c = BUBBLE[(n + k) % BUBBLE.length]!;
         return (
-          <g key={w + k}>
+          <g key={w + k} className="sd-bubble" style={{ animationDelay: `${k * 0.6}s` }}>
             <rect x={x} y={y - 20} width={width} height="36" rx="18" fill="#fffaf0" stroke={c} strokeWidth="3" />
             <path d={`M${x + 6} ${y + 8} l-12 10 l18 -4 z`} fill="#fffaf0" stroke={c} strokeWidth="3" strokeLinejoin="round" />
             <text x={x + width / 2} y={y + 5} textAnchor="middle" fontFamily="Georgia, 'Times New Roman', serif" fontWeight="800" fontSize="19" fill={c}>

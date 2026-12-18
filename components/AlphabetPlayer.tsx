@@ -352,7 +352,7 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
   const lockedN = g.letters.filter((l) => mastery[l.ch] && locked(mastery[l.ch]!)).length;
   return (
     <div lang={v.ui}>
-      {!running && !done && <MicCheck ui={v.ui} lang={v.rec} />}
+      {!running && !done && <MicCheck ui={v.ui} lang={v.rec} kind={set === "sounds" ? "sounds" : "letters"} />}
       <div className="row" style={{ alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         {running ? (
           <>

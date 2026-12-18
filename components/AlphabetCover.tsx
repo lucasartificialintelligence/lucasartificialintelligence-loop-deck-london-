@@ -43,12 +43,14 @@ export default function AlphabetCover({ letters, n, id }: { letters: string[]; n
           const tilt = ((ci + ri) % 3) - 1;
           return (
             <g key={`${ch}${ri}${ci}`} transform={`rotate(${tilt * 3} ${x + size / 2} ${y + size / 2})`}>
+              <g className="ab-block" style={{ animationDelay: `${-(k * 0.35).toFixed(2)}s` }}>
               <rect x={x + 4} y={y + 5} width={size} height={size} rx="8" fill="#000" opacity=".18" />
               <rect x={x} y={y} width={size} height={size} rx="8" fill={c} stroke="#3b2a1f" strokeWidth="3" />
               <rect x={x + 6} y={y + 6} width={size - 12} height={size - 12} rx="5" fill="#fffaf0" />
               <text x={x + size / 2} y={y + size / 2 + size * 0.17} textAnchor="middle" fontFamily="Georgia, 'Times New Roman', serif" fontWeight="800" fontSize={size * 0.5} fill={c}>
                 {ch}
               </text>
+              </g>
             </g>
           );
         });
