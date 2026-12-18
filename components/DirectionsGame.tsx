@@ -33,7 +33,8 @@ const T = {
     restart: "↺ Back to the start",
     showWay: "🗺️ Show me the way",
     roadEnds: "The road ends there: try another way.",
-    youGot: (p: string) => `✅ You got to ${p}!`,
+    youGot: (p: string, gloss: string) => `✅ You got to «${p}» (${gloss})!`,
+    close: "So close: you're at the right corner, but the place is on the next street along. Check the last turn.",
     next: "Next ➜",
     task: (icon: string, p: string) => `Tell the driver how to get to ${icon} ${p}.`,
     say: "🎤 Say the directions",
@@ -42,7 +43,7 @@ const T = {
     drive: "Drive ▶",
     heard: "I heard:",
     nothing: "I couldn't make out any directions. Try: «Toma la segunda a la derecha…»",
-    madeIt: (p: string) => `✅ The driver got to ${p}. Perfect directions!`,
+    madeIt: (p: string) => `✅ The driver got to «${p}». Perfect directions!`,
     missed: "❌ The driver ended up somewhere else. Watch where your words took them, then try again.",
     model: "💡 How a local would say it",
     followTip: "Listen, then drive: each tap goes one block. You don't see the place until you get there.",
@@ -67,7 +68,8 @@ const T = {
     restart: "↺ Volver al inicio",
     showWay: "🗺️ Enséñame el camino",
     roadEnds: "La calle se acaba ahí: prueba por otro lado.",
-    youGot: (p: string) => `✅ ¡Has llegado a ${p}!`,
+    youGot: (p: string, gloss: string) => `✅ ¡Has llegado a «${p}» (${gloss})!`,
+    close: "¡Casi! Estás en la esquina buena, pero el sitio está en la calle de al lado. Revisa el último giro.",
     next: "Siguiente ➜",
     task: (icon: string, p: string) => `Explícale al conductor cómo llegar a ${icon} ${p}.`,
     say: "🎤 Di las indicaciones",
@@ -76,7 +78,7 @@ const T = {
     drive: "Conducir ▶",
     heard: "He entendido:",
     nothing: "No he entendido ninguna indicación. Prueba: «Take the second right…»",
-    madeIt: (p: string) => `✅ El conductor ha llegado a ${p}. ¡Indicaciones perfectas!`,
+    madeIt: (p: string) => `✅ El conductor ha llegado a «${p}». ¡Indicaciones perfectas!`,
     missed: "❌ El conductor ha acabado en otro sitio. Mira adónde le han llevado tus palabras y vuelve a intentarlo.",
     model: "💡 Cómo lo diría alguien de allí",
     followTip: "Escucha y conduce: cada toque avanza una manzana. No ves el sitio hasta que llegas.",
@@ -424,8 +426,12 @@ export default function DirectionsGame({ course }: { course: Lang }) {
       ding();
       markDone();
     } else {
-      setLost(run.path[run.path.length - 1] ?? null);
-      setNote(t.missed);
+      const end = run.path[run.path.length - 1];
+      setLost(end ?? null);
+      const a = ex.target;
+      const b = { x: a.x + [0, 1, 0, -1][a.h]!, y: a.y + [-1, 0, 1, 0][a.h]! };
+      const near = !!end && ((end.x === a.x && end.y === a.y) || (end.x === b.x && end.y === b.y));
+      setNote(near ? t.close : t.missed);
     }
   };
   const sayIt = async () => {
@@ -571,7 +577,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
             </>
           )}
           {note && <p className={`dg-note${won ? " win" : ""}`}>{note}</p>}
-          {won && mode === "follow" && <p className="dg-note win">{t.youGot(placeName)}</p>}
+          {won && mode === "follow" && <p className="dg-note win">{t.youGot(placeName, ui === "es" ? ex.place.es : ex.place.en)}</p>}
           {won && (
             <button className="btn fgo" onClick={() => setI((n) => (n + 1) % PER_LEVEL)}>
               {t.next}
