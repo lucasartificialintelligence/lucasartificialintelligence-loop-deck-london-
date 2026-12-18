@@ -401,3 +401,16 @@ describe("audit fixes (18 Dec, night)", () => {
     for (const f of ["app/privacidad/page.tsx", "content/packs2.ts"]) expect(readFileSync(f, "utf8")).not.toMatch(/no sale de tu móvil|nunca sale de él/);
   });
 });
+
+describe("one door on both homes (18 Dec)", () => {
+  it("one start button in the hero, and the extra tools wait in a single Extras drawer", () => {
+    for (const f of ["app/page.tsx", "app/spanish/page.tsx"]) {
+      const s = readFileSync(f, "utf8");
+      expect(s.match(/className="btn big"/g)?.length, f).toBe(1);
+      expect(s, f).toContain('<details className="extras">');
+      const drawer = s.slice(s.indexOf('<details className="extras">'), s.indexOf("</details>", s.indexOf('<details className="extras">')));
+      for (const tool of ["/calentamiento", "/frases", "/sesenta", "/escenas", "/roleplay/dinner-"]) expect(drawer, `${f}: ${tool}`).toContain(tool);
+      expect(s, f).not.toContain('className="scenebanner"');
+    }
+  });
+});

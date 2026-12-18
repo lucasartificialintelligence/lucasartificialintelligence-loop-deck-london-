@@ -37,6 +37,14 @@ export default function SpanishHome() {
           Speak Spanish. <span className="grad">Out loud.</span>
         </h1>
         <p>You hear it, you say it, your phone tells you how you did. Ten minutes a day, on the way to work.</p>
+        <div className="homehero-cta">
+          <a className="btn big" href="/start?learn=es">
+            ▶ Start here
+          </a>
+          <a className="btn ghost" href="#foundation">
+            See the path ↓
+          </a>
+        </div>
         <ul className="homehero-proof">
           <li>
             <b>🎧 Hands-free</b>
@@ -51,25 +59,12 @@ export default function SpanishHome() {
             <span>The sentences you miss come round again until you get them right.</span>
           </li>
         </ul>
-        <a className="scenebanner" href="/escenas?c=es">
-          <span className="scenebanner-art" aria-hidden="true">🎬</span>
-          <span className="scenebanner-body">
-            <small>New · a scene for every hack</small>
-            <strong>🎬 Animated scenes: practise every hack by talking in a scene</strong>
-            <span>Café, bar, party, park or restaurant: you answer out loud.</span>
-          </span>
-          <span className="scenebanner-go" aria-hidden="true">▶</span>
-        </a>
         <div className="homehero-chips">
           <span>8 steps</span>
           <span>{ES_TIPS.length} hacks</span>
           <span>Free, no account</span>
         </div>
       </section>
-      <a className="card startcard" href="/start?learn=es">
-        <strong>New here? Start here →</strong>
-        <small>Pick your level and what you want out of it. From zero, we go step by step: sounds first, then letters, then small building blocks.</small>
-      </a>
       <TroubleCard lang="es" />
       <div className="sechead" id="foundation">
         <span className="sechead-icon">🗺️</span>
@@ -100,40 +95,63 @@ export default function SpanishHome() {
           }),
         }))}
       />
-      <div className="dailypair">
-        <a className="lnext" href="/calentamiento?c=es" style={{ ["--c" as string]: "#fb923c" }}>
-          <span className="lnext-icon" aria-hidden="true">🔥</span>
-          <span className="lnext-body">
-            <small>Every day · 5 min</small>
-            <strong>Your traps: only the sentences you keep missing</strong>
-          </span>
-          <span className="lnext-go" aria-hidden="true">→</span>
-        </a>
-        <a className="lnext" href="/spanish/trayecto" style={{ ["--c" as string]: "#38bdf8" }}>
-          <span className="lnext-icon" aria-hidden="true">🎧</span>
-          <span className="lnext-body">
-            <small>Hands-free · 10–30 min</small>
-            <strong>Commute session: earphones in, eyes off the screen</strong>
-          </span>
-          <span className="lnext-go" aria-hidden="true">→</span>
-        </a>
-        <a className="lnext" href="/frases?c=es" style={{ ["--c" as string]: "#fbbf24" }}>
-          <span className="lnext-icon" aria-hidden="true">⭐</span>
-          <span className="lnext-body">
-            <small>Your field guide</small>
-            <strong>My clutch phrases: the ones you saved in the scenes</strong>
-          </span>
-          <span className="lnext-go" aria-hidden="true">→</span>
-        </a>
-      </div>
-      <a className="lnext rpcard" href="/roleplay/dinner-es" style={{ ["--c" as string]: "#f472b6" }}>
-        <span className="lnext-icon" aria-hidden="true">🎭</span>
-        <span className="lnext-body">
-          <small>End of level · roleplay</small>
-          <strong>Going out for dinner in Spain: order, cope, and pay, out loud</strong>
-        </span>
-        <span className="lnext-go" aria-hidden="true">→</span>
-      </a>
+      {/* One door (18 Dec, the spec review): the path is the way in; every other tool waits in this drawer. */}
+      <details className="extras">
+        <summary>
+          <strong>🧰 Extras</strong>
+          <small>Scenes, your traps, commute mode, clutch phrases, 60 seconds and the dinner</small>
+        </summary>
+        <div className="dailypair">
+          <a className="lnext" href="/escenas?c=es" style={{ ["--c" as string]: "#f472b6" }}>
+            <span className="lnext-icon" aria-hidden="true">🎬</span>
+            <span className="lnext-body">
+              <small>A scene for every hack</small>
+              <strong>Animated scenes: practise every hack by talking</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
+          <a className="lnext" href="/calentamiento?c=es" style={{ ["--c" as string]: "#fb923c" }}>
+            <span className="lnext-icon" aria-hidden="true">🔥</span>
+            <span className="lnext-body">
+              <small>Every day · 5 min</small>
+              <strong>Your traps: only the sentences you keep missing</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
+          <a className="lnext" href="/spanish/trayecto" style={{ ["--c" as string]: "#38bdf8" }}>
+            <span className="lnext-icon" aria-hidden="true">🎧</span>
+            <span className="lnext-body">
+              <small>Hands-free · 10–30 min</small>
+              <strong>Commute session: earphones in, eyes off the screen</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
+          <a className="lnext" href="/frases?c=es" style={{ ["--c" as string]: "#fbbf24" }}>
+            <span className="lnext-icon" aria-hidden="true">⭐</span>
+            <span className="lnext-body">
+              <small>Your field guide</small>
+              <strong>My clutch phrases: the ones you saved in the scenes</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
+          <a className="lnext" href="/sesenta?c=es" style={{ ["--c" as string]: "#a78bfa" }}>
+            <span className="lnext-icon" aria-hidden="true">⏱️</span>
+            <span className="lnext-body">
+              <small>1 minute · no prep</small>
+              <strong>60 seconds: quick situations, out loud</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
+          <a className="lnext rpcard" href="/roleplay/dinner-es" style={{ ["--c" as string]: "#f472b6" }}>
+            <span className="lnext-icon" aria-hidden="true">🎭</span>
+            <span className="lnext-body">
+              <small>End of level · roleplay</small>
+              <strong>Going out for dinner in Spain: order, cope, and pay</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </details>
 
       <h2>The bridge: real speech</h2>
       <p className="note">Native speakers link words and talk fast. Learn to catch the key words and slow people down.</p>

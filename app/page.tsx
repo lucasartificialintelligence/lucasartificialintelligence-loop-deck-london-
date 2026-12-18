@@ -64,15 +64,6 @@ export default async function Home() {
             <span>Las frases que fallas salen otra vez, hasta que te salen bien.</span>
           </li>
         </ul>
-        <a className="scenebanner" href="/escenas">
-          <span className="scenebanner-art" aria-hidden="true">🎬</span>
-          <span className="scenebanner-body">
-            <small>Nuevo · una escena por truco</small>
-            <strong>🎬 Escenas animadas: practica cada truco hablando en una escena</strong>
-            <span>Cafetería, pub, fiesta, parque o restaurante: tú contestas en voz alta.</span>
-          </span>
-          <span className="scenebanner-go" aria-hidden="true">▶</span>
-        </a>
         <div className="homehero-chips">
           <span>8 pasos</span>
           <span>{EN_TIPS.length} trucos</span>
@@ -109,40 +100,73 @@ export default async function Home() {
           }),
         }))}
       />
-      <div className="dailypair">
-        <a className="lnext" href="/calentamiento" style={{ ["--c" as string]: "#fb923c" }}>
-          <span className="lnext-icon" aria-hidden="true">🔥</span>
-          <span className="lnext-body">
-            <small>Cada día · 5 min</small>
-            <strong>Tus trampas: solo las frases que más se te resisten</strong>
-          </span>
-          <span className="lnext-go" aria-hidden="true">→</span>
-        </a>
-        <a className="lnext" href="/playlist?min=20" style={{ ["--c" as string]: "#38bdf8" }}>
-          <span className="lnext-icon" aria-hidden="true">🎧</span>
-          <span className="lnext-body">
-            <small>Manos libres · 10–30 min</small>
-            <strong>Sesión de trayecto: con cascos, sin mirar la pantalla</strong>
-          </span>
-          <span className="lnext-go" aria-hidden="true">→</span>
-        </a>
-        <a className="lnext" href="/frases" style={{ ["--c" as string]: "#fbbf24" }}>
-          <span className="lnext-icon" aria-hidden="true">⭐</span>
-          <span className="lnext-body">
-            <small>Tu guía de bolsillo</small>
-            <strong>Mis frases clave: las que guardaste en las escenas</strong>
-          </span>
-          <span className="lnext-go" aria-hidden="true">→</span>
-        </a>
-      </div>
-      <a className="lnext rpcard" href="/roleplay/dinner-en" style={{ ["--c" as string]: "#f472b6" }}>
-        <span className="lnext-icon" aria-hidden="true">🎭</span>
-        <span className="lnext-body">
-          <small>Final de nivel · juego de rol</small>
-          <strong>Salir a cenar en Londres: pide, sal del paso y paga, en voz alta</strong>
-        </span>
-        <span className="lnext-go" aria-hidden="true">→</span>
-      </a>
+      {/* One door (18 Dec, the spec review): the path is the way in; every other tool waits in this drawer. */}
+      <details className="extras">
+        <summary>
+          <strong>🧰 Extras</strong>
+          <small>Escenas, tus trampas, modo trayecto, frases clave, 60 segundos, la cena y el rescate</small>
+        </summary>
+        <div className="dailypair">
+          <a className="lnext" href="/escenas" style={{ ["--c" as string]: "#f472b6" }}>
+            <span className="lnext-icon" aria-hidden="true">🎬</span>
+            <span className="lnext-body">
+              <small>Una escena por truco</small>
+              <strong>Escenas animadas: practica cada truco hablando</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
+          <a className="lnext" href="/calentamiento" style={{ ["--c" as string]: "#fb923c" }}>
+            <span className="lnext-icon" aria-hidden="true">🔥</span>
+            <span className="lnext-body">
+              <small>Cada día · 5 min</small>
+              <strong>Tus trampas: solo las frases que más se te resisten</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
+          <a className="lnext" href="/playlist?min=20" style={{ ["--c" as string]: "#38bdf8" }}>
+            <span className="lnext-icon" aria-hidden="true">🎧</span>
+            <span className="lnext-body">
+              <small>Manos libres · 10–30 min</small>
+              <strong>Sesión de trayecto: con cascos, sin mirar la pantalla</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
+          <a className="lnext" href="/frases" style={{ ["--c" as string]: "#fbbf24" }}>
+            <span className="lnext-icon" aria-hidden="true">⭐</span>
+            <span className="lnext-body">
+              <small>Tu guía de bolsillo</small>
+              <strong>Mis frases clave: las que guardaste en las escenas</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
+          <a className="lnext" href="/sesenta" style={{ ["--c" as string]: "#a78bfa" }}>
+            <span className="lnext-icon" aria-hidden="true">⏱️</span>
+            <span className="lnext-body">
+              <small>1 minuto · sin preparar</small>
+              <strong>60 segundos: situaciones rápidas, en voz alta</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
+          <a className="lnext rpcard" href="/roleplay/dinner-en" style={{ ["--c" as string]: "#f472b6" }}>
+            <span className="lnext-icon" aria-hidden="true">🎭</span>
+            <span className="lnext-body">
+              <small>Final de nivel · juego de rol</small>
+              <strong>Salir a cenar en Londres: pide, sal del paso y paga</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <section className="rescue">
+          <h3>¿Lo necesitas ya? Rescate en 3 minutos</h3>
+          <div className="row">
+            {RESCUES.map((r) => (
+              <a key={r.id} className="btn ghost" href={`/lesson/${r.id}`}>
+                {r.titleEs}
+              </a>
+            ))}
+          </div>
+        </section>
+      </details>
 
       <Horizon lang="en" />
       <p className="note">Auriculares puestos, móvil en el bolsillo. Escuchas, piensas y respondes en voz alta. Tu respuesta se comprueba en tu móvil y te decimos una sola cosa para mejorar.</p>
@@ -151,16 +175,6 @@ export default async function Home() {
         ¿Primera vez? <a href="/lesson/welcome">Escucha la bienvenida (2 min)</a>: cómo funciona y qué decir si te pierdes.
       </p>
       <p className="note privacy">🔒 Loop Deck no guarda grabaciones de tu voz. Sin cuentas. Sin rastreo.</p>
-      <section className="rescue">
-        <h3>¿Lo necesitas ya? Rescate en 3 minutos</h3>
-        <div className="row">
-          {RESCUES.map((r) => (
-            <a key={r.id} className="btn ghost" href={`/lesson/${r.id}`}>
-              {r.titleEs}
-            </a>
-          ))}
-        </div>
-      </section>
       <details className="card">
         <summary>Los 12 módulos</summary>
       <ol className="modules">
