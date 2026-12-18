@@ -1165,7 +1165,7 @@ button.bookcard.choicecard { width: 100%; border: 0; padding: 0; font: inherit; 
 @keyframes sdwave { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .story-cover * { animation: none !important; } }
 /* Path steps with animated scene covers (18 Dec, intermediate and advanced) */
-.fpath .fstep.pic { position: relative; flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
+.fpath .fstep.pic { position: relative; flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
 .fpath .fstep.pic .fstep-cover { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; }
 .fpath .fstep.pic .fstep-cover .story-cover { display: block; width: 100%; height: 100%; }
 .fpath .fstep.pic .fnum { position: absolute; top: 10px; left: 10px; box-shadow: 0 3px 8px rgba(0, 0, 0, .3); background: #fffaf0; color: #1c1917; }
