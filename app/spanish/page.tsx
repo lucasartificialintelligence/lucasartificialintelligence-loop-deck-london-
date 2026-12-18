@@ -113,8 +113,16 @@ export default function SpanishHome() {
           <a className="lnext" href="/leer?c=es" style={{ ["--c" as string]: "#34d399" }}>
             <span className="lnext-icon" aria-hidden="true">📖</span>
             <span className="lnext-body">
-              <small>3 levels · 9 stories</small>
-              <strong>Read along: short stories, Spanish on top, English underneath</strong>
+              <small>3 levels · 21 stories</small>
+              <strong>Read along: read short stories out loud, the phone follows</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
+          <a className="lnext" href="/direcciones?c=es" style={{ ["--c" as string]: "#f59e0b" }}>
+            <span className="lnext-icon" aria-hidden="true">🧭</span>
+            <span className="lnext-body">
+              <small>3 levels · a moving town map</small>
+              <strong>Directions: follow them, then give them out loud</strong>
             </span>
             <span className="lnext-go" aria-hidden="true">→</span>
           </a>

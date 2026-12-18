@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { PER_LEVEL, chip, describe as words, drive, exercise, move, parse, reached, START } from "../lib/directions";
+
+const LANGS = ["es", "en"] as const;
+const LEVELS = ["beginner", "intermediate", "advanced"] as const;
+
+describe("directions (18 Dec)", () => {
+  it("every route, on both courses and all three levels, can be driven, and its own words drive it there", () => {
+    for (const lang of LANGS)
+      for (const lv of LEVELS)
+        for (let i = 0; i < PER_LEVEL; i++) {
+          const ex = exercise(lv, i, lang);
+          expect(reached(drive(ex.cmds, lang), ex), `${lang} ${lv} ${i}`).toBe(true);
+          const said = words(ex, lang).join(" ");
+          expect(reached(drive(parse(said, lang), lang), ex), `${lang} ${lv} ${i}: ${said}`).toBe(true);
+        }
+  });
+  it("levels grow: beginners turn once or twice, advanced learners meet the roundabout", () => {
+    for (const lang of LANGS) {
+      for (let i = 0; i < PER_LEVEL; i++) {
+        const b = exercise("beginner", i, lang);
+        expect(b.cmds.filter((c) => c.k !== "arrive").length).toBeLessThanOrEqual(2);
+        expect(b.cmds.every((c) => c.k === "turn" || c.k === "arrive")).toBe(true);
+      }
+      const adv = Array.from({ length: PER_LEVEL }, (_, i) => exercise("advanced", i, lang));
+      expect(adv.some((e) => e.cmds.some((c) => c.k === "round"))).toBe(true);
+    }
+  });
+  it("hears directions said the learner's way", () => {
+    expect(parse("Sigue recto y toma la segunda a la derecha, luego la primera a la izquierda. El hotel está a la derecha.", "es")).toEqual([
+      { k: "turn", n: 2, d: "R" },
+      { k: "turn", n: 1, d: "L" },
+      { k: "arrive", side: "R" },
+    ]);
+    expect(parse("go straight on, take the 2nd right then the first left and it's on your right", "en")).toEqual([
+      { k: "turn", n: 2, d: "R" },
+      { k: "turn", n: 1, d: "L" },
+      { k: "arrive", side: "R" },
+    ]);
+    expect(parse("En el segundo semáforo, gira a la izquierda", "es")).toEqual([{ k: "lights", n: 2, d: "L" }]);
+    expect(parse("at the roundabout take the third exit", "en")).toEqual([{ k: "round", exit: 3 }]);
+    expect(chip({ k: "turn", n: 3, d: "L" }, "es")).toBe("3ª a la izquierda");
+  });
+  it("roundabouts follow the side of the road: Spain's first exit is right, the UK's is left", () => {
+    const es = drive([{ k: "round", exit: 1 }], "es");
+    const en = drive([{ k: "round", exit: 1 }], "en");
+    expect(es.path[es.path.length - 1]!.h).toBe(1);
+    expect(en.path[en.path.length - 1]!.h).toBe(3);
+  });
+  it("driving by hand stops at the edge of town", () => {
+    expect(move({ x: 0, y: 0, h: 0 }, "S")).toBeNull();
+    expect(move(START, "S")?.to).toEqual({ x: 2, y: 2, h: 0 });
+  });
+  it("is on both courses' menus and homes, and moves only for people who want motion", () => {
+    expect(readFileSync("components/SiteHeader.tsx", "utf8")).toContain('href="/direcciones?c=es"');
+    expect(readFileSync("app/page.tsx", "utf8")).toContain('href="/direcciones"');
+    expect(readFileSync("app/globals.css", "utf8")).toContain(".dg-traffic { display: none; }");
+  });
+});

@@ -1243,3 +1243,44 @@ button.bookcard.choicecard { width: 100%; border: 0; padding: 0; font: inherit; 
 .lplan-steps li:nth-child(3) .lplan-i { animation-delay: 1.2s; }
 @keyframes lpbob { 0%, 70%, 100% { transform: translateY(0) scale(1); } 80% { transform: translateY(-5px) scale(1.08); } 90% { transform: translateY(0) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .lplan-i, .es-dots i, .lessonbanner * { animation: none !important; } }
+/* Directions (18 Dec): a moving town map */
+.dgame { margin: 16px 0 24px; }
+.dg-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.dg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.dg-chips button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+.dg-chips button.on { background: #f59e0b; border-color: #f59e0b; color: #1c1917; }
+.dg-layout { display: grid; gap: 16px; }
+@media (min-width: 900px) { .dg-layout { grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); align-items: start; } main:has(.dgame) { max-width: 1240px; padding-left: 32px; padding-right: 32px; } }
+.dg-mapwrap { position: relative; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 26px rgba(0, 0, 0, .35); }
+.dg-map { display: block; width: 100%; height: auto; }
+.dg-count { position: absolute; left: 10px; bottom: 10px; background: rgba(28, 25, 23, .75); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+.dg-car { transition: transform .45s ease-in-out; }
+.dg-side { display: grid; gap: 10px; align-content: start; padding: 16px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); }
+.dg-side .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.dg-words { margin: 0; padding: 12px 12px 12px 30px; border-radius: 12px; background: #fffaf0; color: #1c1917; font-family: Georgia, "Times New Roman", serif; font-size: 17px; display: grid; gap: 4px; }
+.dg-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.dg-pad button { display: grid; justify-items: center; gap: 2px; padding: 14px 6px; font-size: 30px; border-radius: 16px; border: 2px solid #f59e0b; background: color-mix(in srgb, #f59e0b 14%, transparent); color: var(--ink); cursor: pointer; }
+.dg-pad button small { font-size: 12px; font-weight: 800; }
+.dg-pad button:active { transform: scale(.96); }
+.dg-pad button:disabled { opacity: .45; }
+.dg-task { margin: 0; font-size: 18px; font-weight: 800; }
+.dg-type { display: flex; gap: 8px; }
+.dg-type input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fffaf0; color: #1c1917; font: inherit; }
+.dg-heard em { font-style: normal; font-weight: 700; }
+.dg-chiprow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.dg-chip { padding: 4px 10px; border-radius: 999px; background: #ede9fe; color: #5b21b6; font-size: 13px; font-weight: 700; }
+.dg-note { margin: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #ef4444 14%, transparent); font-weight: 700; }
+.dg-note.win { background: color-mix(in srgb, #22c55e 20%, transparent); }
+.dg-model summary, .dg-phrases summary { cursor: pointer; font-weight: 800; }
+.dg-phrases ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.dg-map .dg-ping { animation: dgping 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.dg-map .dg-red, .dg-map .dg-amber, .dg-map .dg-green { animation: dglight 6s steps(1) infinite; opacity: .2; }
+.dg-map .dg-red { animation-name: dgred; }
+.dg-map .dg-amber { animation-name: dgamber; }
+.dg-map .dg-green { animation-name: dggreen; }
+.dg-map .dg-sway { animation: scbob 4s ease-in-out infinite; }
+@keyframes dgping { from { transform: scale(1); opacity: 1; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes dgred { 0% { opacity: 1; } 45% { opacity: .2; } }
+@keyframes dgamber { 0% { opacity: .2; } 45% { opacity: 1; } 55% { opacity: .2; } }
+@keyframes dggreen { 0% { opacity: .2; } 55% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dg-map *, .dg-car { animation: none !important; transition: none !important; } .dg-traffic { display: none; } }

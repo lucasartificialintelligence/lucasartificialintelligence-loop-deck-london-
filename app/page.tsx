@@ -110,8 +110,16 @@ export default async function Home() {
           <a className="lnext" href="/leer" style={{ ["--c" as string]: "#34d399" }}>
             <span className="lnext-icon" aria-hidden="true">📖</span>
             <span className="lnext-body">
-              <small>3 niveles · 9 historias</small>
-              <strong>Lee a la vez: historias cortas, inglés arriba, español debajo</strong>
+              <small>3 niveles · 21 historias</small>
+              <strong>Lee a la vez: lee historias en voz alta, el móvil te sigue</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
+          <a className="lnext" href="/direcciones" style={{ ["--c" as string]: "#f59e0b" }}>
+            <span className="lnext-icon" aria-hidden="true">🧭</span>
+            <span className="lnext-body">
+              <small>3 niveles · un mapa que se mueve</small>
+              <strong>Indicaciones: síguelas y luego dalas en voz alta</strong>
             </span>
             <span className="lnext-go" aria-hidden="true">→</span>
           </a>

@@ -30,6 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...[...ROLEPLAYS, ...EXTENSIONS].map((r) => ({ url: `${base}/roleplay/${r.id}` })),
     ...EXTENSIONS.filter((r) => r.hack).map((r) => ({ url: `${base}/llamada/${r.hack}` })),
     { url: `${base}/leer` },
+    { url: `${base}/direcciones` },
     ...READINGS.map((r) => ({ url: `${base}/leer/${r.id}` })),
     { url: `${base}/como-puntuamos` },
     { url: `${base}/privacidad` },
