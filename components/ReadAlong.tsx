@@ -9,22 +9,26 @@ import { useEffect, useRef, useState } from "react";
 import StoryScene from "./StoryScene";
 import { chime, ding, speak, wait } from "@/lib/audio";
 import { audioSession, canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
-import { gradeLine, wordsToPractise, type LineResult } from "@/lib/readaloud";
+import { gradeLine, wordsToPractise, type LineResult, type WordMark } from "@/lib/readaloud";
+import { lineFinished, progress, spill, words as spokenWords } from "@/lib/follow";
 import { noteTrouble } from "@/lib/trouble";
 import { checkGap, gapHint, gapIndexes, splitToken, type GapMark } from "@/lib/gapfill";
 import { LEVEL_NAME, tokens, wordAtChar, type Reading } from "@/content/readings";
 
 const T = {
-  en: { steps: ["1 · Guess the words", "2 · Read along", "3 · From memory", "4 · Read it aloud", "5 · Fill the gaps"], gapTip: "Type the missing words. The first letter is there to help.", gapShow: "Show", gapHear: "🔊 Hear it", gapFirst: "right first time", gapAgain: "↺ Empty the gaps and try again", gapNudge: "Nearly: watch the accent.", gapLabel: "Missing word", aloud: "Tap 🎤 and read the line out loud at your own pace. The phone stops listening when you stop, then marks every word.", startAloud: "🎤 Read line 1", nextAloud: "🎤 Read the next line", hearLine: "🔊 Hear", readLine: "🎤 Read", tapWord: "Tap any word to hear it slowly.", stopAloud: "■ Stop", yourTurn: "🎙️ Your turn: read the line", report: "Your reading report", estimate: "The phone’s estimate, not a certificate. Loop Deck keeps no recordings of your voice.", practise: "Words to practise (tap to hear):", again: "↺ Read it again from your weakest line", lineAgain: "↺ This line again", noMic: "This browser can’t hear you. Open the page in Chrome or Safari to read aloud.", legend: "🟢 clear · 🟡 nearly · 🔴 missed", noHear: "I couldn’t hear anything. Check the microphone is allowed for this site, then tap 🎤 again.", guess: "Guess what these mean, then tap to check.", play: "▶ Read it to me", stop: "■ Stop", show: "Show English", hide: "Hide English", tapLine: "Tap any line to hear it.", memory: "Say what each line means, out loud. Then tap to check.", check: "Check", print: "🖨️ Print a handout", blanks: "Blank lines instead of English", speed: "Speed", back: "← All stories", next: "Next step →", done: "Story done. Read it again tomorrow: it gets easier every time." },
-  es: { steps: ["1 · Adivina las palabras", "2 · Lee a la vez", "3 · De memoria", "4 · Léelo en voz alta", "5 · Rellena los huecos"], gapTip: "Escribe las palabras que faltan. La primera letra te ayuda. Si solo falla una tilde, cuenta como bien.", gapShow: "Ver", gapHear: "🔊 Oír", gapFirst: "bien a la primera", gapAgain: "↺ Vaciar los huecos y repetir", gapNudge: "Casi: ojo con la tilde.", gapLabel: "Palabra que falta", aloud: "Toca 🎤 y lee la frase en voz alta, a tu ritmo. El móvil deja de escuchar cuando paras y marca cada palabra.", startAloud: "🎤 Leer la frase 1", nextAloud: "🎤 Leer la siguiente frase", hearLine: "🔊 Oír", readLine: "🎤 Leer", tapWord: "Toca una palabra para oírla despacio.", stopAloud: "■ Parar", yourTurn: "🎙️ Te toca: lee la frase", report: "Tu informe de lectura", estimate: "Es la estimación del móvil, no un certificado. Loop Deck no guarda grabaciones de tu voz.", practise: "Palabras para practicar (toca para oírlas):", again: "↺ Léela otra vez desde tu frase más floja", lineAgain: "↺ Esta frase otra vez", noMic: "Este navegador no puede oírte. Abre la página en Chrome o Safari para leer en voz alta.", legend: "🟢 clara · 🟡 casi · 🔴 no se oyó", noHear: "No te he oído. Comprueba que el micrófono está permitido para esta web y vuelve a pulsar 🎤.", guess: "Adivina qué significan y toca para comprobarlo.", play: "▶ Léemelo", stop: "■ Parar", show: "Ver español", hide: "Ocultar español", tapLine: "Toca cualquier frase para oírla.", memory: "Di qué significa cada frase, en voz alta. Luego toca para comprobarlo.", check: "Comprobar", print: "🖨️ Imprimir una ficha", blanks: "Líneas en blanco en vez del español", speed: "Velocidad", back: "← Todas las historias", next: "Siguiente paso →", done: "Historia terminada. Léela otra vez mañana: cada vez es más fácil." },
+  en: { steps: ["Guess the words", "Listen & read along", "From memory", "🎤 Read it aloud", "Fill the gaps"], follow: "🎤 Start reading: I’ll follow you", following: "■ Stop", listening: "Listening… read this line", followTip: "Tap Start and read the story out loud, at your own pace. The phone follows your voice line by line and marks every word: nothing is read to you.", gapTip: "Type the missing words. The first letter is there to help.", gapShow: "Show", gapHear: "🔊 Hear it", gapFirst: "right first time", gapAgain: "↺ Empty the gaps and try again", gapNudge: "Nearly: watch the accent.", gapLabel: "Missing word", aloud: "Tap 🎤 and read the line out loud at your own pace. The phone stops listening when you stop, then marks every word.", startAloud: "🎤 Read line 1", nextAloud: "🎤 Read the next line", hearLine: "🔊 Hear", readLine: "🎤 Read", tapWord: "Tap any word to hear it slowly.", stopAloud: "■ Stop", yourTurn: "🎙️ Your turn: read the line", report: "Your reading report", estimate: "The phone’s estimate, not a certificate. Loop Deck keeps no recordings of your voice.", practise: "Words to practise (tap to hear):", again: "↺ Read it again from your weakest line", lineAgain: "↺ This line again", noMic: "This browser can’t hear you. Open the page in Chrome or Safari to read aloud.", legend: "🟢 clear · 🟡 nearly · 🔴 missed", noHear: "I couldn’t hear anything. Check the microphone is allowed for this site, then tap 🎤 again.", guess: "Guess what these mean, then tap to check.", play: "▶ Read it to me", stop: "■ Stop", show: "Show English", hide: "Hide English", tapLine: "Tap any line to hear it.", memory: "Say what each line means, out loud. Then tap to check.", check: "Check", print: "🖨️ Print a handout", blanks: "Blank lines instead of English", speed: "Speed", back: "← All stories", next: "Next step →", done: "Story done. Read it again tomorrow: it gets easier every time." },
+  es: { steps: ["Adivina las palabras", "Escucha y lee", "De memoria", "🎤 Léelo en voz alta", "Rellena los huecos"], follow: "🎤 Empieza a leer: yo te sigo", following: "■ Parar", listening: "Escuchando… lee esta frase", followTip: "Pulsa Empezar y lee la historia en voz alta, a tu ritmo. El móvil sigue tu voz frase a frase y marca cada palabra: no te lee nada.", gapTip: "Escribe las palabras que faltan. La primera letra te ayuda. Si solo falla una tilde, cuenta como bien.", gapShow: "Ver", gapHear: "🔊 Oír", gapFirst: "bien a la primera", gapAgain: "↺ Vaciar los huecos y repetir", gapNudge: "Casi: ojo con la tilde.", gapLabel: "Palabra que falta", aloud: "Toca 🎤 y lee la frase en voz alta, a tu ritmo. El móvil deja de escuchar cuando paras y marca cada palabra.", startAloud: "🎤 Leer la frase 1", nextAloud: "🎤 Leer la siguiente frase", hearLine: "🔊 Oír", readLine: "🎤 Leer", tapWord: "Toca una palabra para oírla despacio.", stopAloud: "■ Parar", yourTurn: "🎙️ Te toca: lee la frase", report: "Tu informe de lectura", estimate: "Es la estimación del móvil, no un certificado. Loop Deck no guarda grabaciones de tu voz.", practise: "Palabras para practicar (toca para oírlas):", again: "↺ Léela otra vez desde tu frase más floja", lineAgain: "↺ Esta frase otra vez", noMic: "Este navegador no puede oírte. Abre la página en Chrome o Safari para leer en voz alta.", legend: "🟢 clara · 🟡 casi · 🔴 no se oyó", noHear: "No te he oído. Comprueba que el micrófono está permitido para esta web y vuelve a pulsar 🎤.", guess: "Adivina qué significan y toca para comprobarlo.", play: "▶ Léemelo", stop: "■ Parar", show: "Ver español", hide: "Ocultar español", tapLine: "Toca cualquier frase para oírla.", memory: "Di qué significa cada frase, en voz alta. Luego toca para comprobarlo.", check: "Comprobar", print: "🖨️ Imprimir una ficha", blanks: "Líneas en blanco en vez del español", speed: "Velocidad", back: "← Todas las historias", next: "Siguiente paso →", done: "Historia terminada. Léela otra vez mañana: cada vez es más fácil." },
 };
+
+type SR = { lang: string; continuous: boolean; interimResults: boolean; maxAlternatives: number; start(): void; abort(): void; onresult: ((e: { results: unknown }) => void) | null; onerror: ((e: { error?: string }) => void) | null; onend: (() => void) | null };
 
 export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en" }) {
   const ui = learn === "es" ? "en" : "es";
   const src = ui;
   const t = T[ui];
   // Opens straight on the page, like a book (18 Dec); guessing the words first is one tap away.
-  const [step, setStep] = useState(1);
+  // Opens on reading aloud (18 Dec): the learner reads, the phone listens. Listening to it is one tap away.
+  const [step, setStep] = useState(3);
   const [pos, setPos] = useState(0);
   const [showSrc, setShowSrc] = useState(true);
   const [seen, setSeen] = useState<number[]>([]);
@@ -71,6 +75,118 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
     noteTrouble({ key: `gap:${r.id}:${i}`, kind: "phrase", lang: learn, label: line, href: `/leer/${r.id}${learn === "es" ? "?c=es" : ""}` }, 0);
   };
   useEffect(() => setRec(canRecognise()), []);
+  // Follow mode (18 Dec): one tap, then the phone listens continuously and moves on when each line has been read.
+  const [following, setFollowing] = useState(false);
+  const [live, setLive] = useState<{ i: number; marks: WordMark[] } | null>(null);
+  const follow = (from = 0) => {
+    stop();
+    const R = ((window as unknown as { SpeechRecognition?: new () => SR }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: new () => SR }).webkitSpeechRecognition) as (new () => SR) | undefined;
+    if (!R) return setMicNote(t.noMic);
+    const c = new AbortController();
+    ctl.current = c;
+    setMicNote("");
+    setFollowing(true);
+    setResults((xs) => xs.slice(0, from));
+    let i = from;
+    let carried: string[] = [];
+    let heard: string[] = [];
+    let quietSince = performance.now();
+    let empties = 0;
+    setLine(i);
+    setPos(i);
+    setLive({ i, marks: [] });
+    const sr = new R();
+    sr.lang = learn === "es" ? "es-ES" : "en-GB";
+    sr.continuous = true;
+    sr.interimResults = true;
+    sr.maxAlternatives = 1;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearInterval(tick);
+      setFollowing(false);
+      setLive(null);
+      setLine(-1);
+      try {
+        sr.abort();
+      } catch {
+        /* already stopped */
+      }
+    };
+    const advance = () => {
+      const text = r.lines[i]![learn];
+      const said = [...carried, ...heard];
+      const g = gradeLine(text, said.length ? [said.join(" ")] : []);
+      const at = i;
+      setResults((xs) => {
+        const n = [...xs];
+        n[at] = g;
+        return n;
+      });
+      if (g.score >= 80) ding();
+      noteTrouble({ key: `read:${r.id}:${at}`, kind: "phrase", lang: learn, label: text, href: `/leer/${r.id}${learn === "es" ? "?c=es" : ""}` }, g.score);
+      carried = spill(text, said);
+      heard = [];
+      offset = total;
+      i++;
+      if (i >= r.lines.length) return finish();
+      setLine(i);
+      setPos(i);
+      setLive({ i, marks: progress(r.lines[i]![learn], carried).marks });
+      quietSince = performance.now();
+    };
+    let total = 0;
+    let offset = 0;
+    sr.onresult = (e) => {
+      const all = Array.from(e.results as ArrayLike<ArrayLike<{ transcript: string }>>).map((x) => x[0]?.transcript ?? "").join(" ");
+      const w = spokenWords(all);
+      total = w.length;
+      heard = w.slice(offset);
+      empties = 0;
+      quietSince = performance.now();
+      const p = progress(r.lines[i]![learn], [...carried, ...heard]);
+      setLive({ i, marks: p.marks });
+      if (lineFinished(p, 0)) advance();
+    };
+    sr.onerror = (e) => {
+      const err = e.error ?? "";
+      if (["not-allowed", "service-not-allowed", "audio-capture", "network"].includes(err)) {
+        setMicNote(micReason(err, ui));
+        finish();
+      }
+    };
+    sr.onend = () => {
+      if (done || c.signal.aborted) return;
+      // Browsers stop listening after a pause: keep what this line already heard and listen again.
+      carried = [...carried, ...heard];
+      heard = [];
+      total = 0;
+      offset = 0;
+      if (++empties > 6) {
+        setMicNote(t.noHear);
+        return finish();
+      }
+      try {
+        sr.start();
+      } catch {
+        finish();
+      }
+    };
+    const tick = setInterval(() => {
+      if (c.signal.aborted) return finish();
+      const said = [...carried, ...heard];
+      if (!said.length) return;
+      if (lineFinished(progress(r.lines[i]![learn], said), performance.now() - quietSince)) advance();
+    }, 300);
+    c.signal.addEventListener("abort", finish);
+    try {
+      sr.start();
+    } catch {
+      finish();
+    }
+  };
+
   // One line per tap (18 Dec): the mic never moves on by itself, so nobody is raced.
   const readAloud = async (from: number, only = true) => {
     stop();
@@ -277,8 +393,8 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
                   </button>
                 )}
                 <span className="read-blank" aria-hidden="true" />
-                {step === 3 && hearing === i && <span className="book-turn noprint">{t.yourTurn}</span>}
-                {step === 3 && hearing !== i && (
+                {step === 3 && (hearing === i || live?.i === i) && <span className="book-turn noprint">{live?.i === i ? t.listening : t.yourTurn}</span>}
+                {step === 3 && hearing !== i && !following && (
                   <span className="book-score noprint">
                     {results[i] && <>{results[i]!.score}% · </>}
                     <button className="book-check" onClick={() => void playFrom(i, false)} disabled={reading}>
@@ -293,7 +409,7 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
                   <div className="book-line book-words-line">
                     {tokens(l[learn]).map((tk, j) => (
                       <span key={j}>
-                        <button className={results[i] ? `w mark-${results[i]!.marks[j]}` : line === i && word === j ? "w on" : "w"} onClick={() => hearWord(tk.w, true)} disabled={reading}>
+                        <button className={live?.i === i ? (live.marks[j] && live.marks[j] !== "missed" ? `w mark-${live.marks[j]}` : "w") : results[i] ? `w mark-${results[i]!.marks[j]}` : "w"} onClick={() => hearWord(tk.w, true)} disabled={reading || following}>
                           {tk.w}
                         </button>{" "}
                       </span>
@@ -326,7 +442,7 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
         </section>
       )}
       {step === 3 && micNote && <p className="book-hint noprint">🎙️ {micNote}</p>}
-      {step === 3 && results.filter(Boolean).length === r.lines.length && !reading && (
+      {step === 3 && results.filter(Boolean).length === r.lines.length && !reading && !following && (
         <section className="book-report noprint" lang={ui}>
           <h2>{t.report}</h2>
           <p className="book-big">{Math.round(results.reduce((a, x) => a + (x?.score ?? 0), 0) / r.lines.length)}%</p>
@@ -353,7 +469,7 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
             className="btn"
             onClick={() => {
               const weakest = results.reduce((b, x, i) => ((x?.score ?? 0) < (results[b]?.score ?? 101) ? i : b), 0);
-              void readAloud(weakest);
+              follow(weakest);
             }}
           >
             {t.again}
@@ -368,13 +484,13 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
     <div className={`readalong${blanks ? " print-blanks" : ""}`} translate="no">
       <div className="read-bar noprint" lang={ui}>
         {step === 3 ? (
-          reading ? (
+          reading || following ? (
             <button className="btn" onClick={stop}>
-              {t.stopAloud}
+              {following ? t.following : t.stopAloud}
             </button>
           ) : (
-            <button className="btn" onClick={() => void readAloud(Math.max(0, r.lines.findIndex((_, k) => !results[k])))} disabled={!rec || results.filter(Boolean).length === r.lines.length}>
-              {results.some(Boolean) ? t.nextAloud : t.startAloud}
+            <button className="btn big-mic" onClick={() => follow(0)} disabled={!rec}>
+              {t.follow}
             </button>
           )
         ) : playing ? (
@@ -387,7 +503,7 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
           </button>
         )}
         <span className="read-steps" role="tablist">
-          {t.steps.map((st, i) => (
+          {[3, 0, 1, 2, 4].map((i) => [t.steps[i]!, i] as const).map(([st, i]) => (
             <button key={st} role="tab" aria-selected={step === i} className={`rp-chip small ${step === i ? "on" : ""}`} onClick={() => (stop(), setStep(i), setShowSrc(i !== 2))}>
               {st}
             </button>
@@ -408,7 +524,7 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
         </label>
       </div>
       <p className="note noprint read-tip" lang={ui}>
-        {step === 0 ? t.guess : step === 1 ? t.tapLine : step === 2 ? t.memory : step === 4 ? t.gapTip : rec ? `${t.aloud} ${t.legend} ${t.tapWord}` : t.noMic}
+        {step === 0 ? t.guess : step === 1 ? t.tapLine : step === 2 ? t.memory : step === 4 ? t.gapTip : rec ? `${t.followTip} ${t.legend} ${t.tapWord}` : t.noMic}
       </p>
       {page}
       <div className="row read-print noprint" lang={ui}>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { READINGS, tokens, wordAtChar } from "../content/readings";
+import { lineFinished, progress, spill, words as spokenWords } from "../lib/follow";
 import { checkGap, gapHint, gapIndexes, splitToken } from "../lib/gapfill";
 
 describe("read along (18 Dec)", () => {
@@ -53,8 +54,8 @@ describe("read it aloud (18 Dec)", () => {
 describe("read it aloud in the reader (18 Dec)", () => {
   it("is step 4 on both courses, marks words, ends with a report, and calls itself the phone's estimate", () => {
     const c = readFileSync("components/ReadAlong.tsx", "utf8");
-    expect(c).toContain('"4 · Read it aloud"');
-    expect(c).toContain('"4 · Léelo en voz alta"');
+    expect(c).toContain('"🎤 Read it aloud"');
+    expect(c).toContain('"🎤 Léelo en voz alta"');
     expect(c).toContain("mark-${results[i]!.marks[j]}");
     expect(c).toContain("wordsToPractise(");
     expect(c).toContain("not a certificate");
@@ -95,8 +96,8 @@ describe("fill the gaps (18 Dec)", () => {
   });
   it("is step 5 in the reader on both courses, with no grammar words", () => {
     const c = readFileSync("components/ReadAlong.tsx", "utf8");
-    expect(c).toContain('"5 · Fill the gaps"');
-    expect(c).toContain('"5 · Rellena los huecos"');
+    expect(c).toContain('"Fill the gaps"');
+    expect(c).toContain('"Rellena los huecos"');
     expect(c).not.toMatch(/verb|preposition|subjunctive|tense|tiempo verbal|preposición/i);
   });
 });
@@ -109,5 +110,28 @@ describe("read it aloud is manual (18 Dec)", () => {
     expect(c).toContain("t.readLine");
     expect(c).toContain("hearWord(tk.w, true)");
     expect(c).toContain("slow ? 0.75");
+  });
+});
+
+describe("follow me as I read: the logic", () => {
+  const line = "Son las diez de la mañana.";
+  it("waits while the line is half read, moves on when its end is said", () => {
+    expect(lineFinished(progress(line, spokenWords("son las diez")), 0)).toBe(false);
+    expect(lineFinished(progress(line, spokenWords("son las diez de la manana")), 0)).toBe(true);
+  });
+  it("moves on after a pause only once a fair part was said, never on silence", () => {
+    expect(lineFinished(progress(line, spokenWords("son las diez")), 2000)).toBe(true);
+    expect(lineFinished(progress(line, spokenWords("son")), 2000)).toBe(false);
+    expect(lineFinished(progress(line, []), 5000)).toBe(false);
+  });
+  it("carries words read past the end into the next line", () => {
+    expect(spill(line, spokenWords("son las diez de la mañana estoy en un"))).toEqual(["estoy", "en", "un"]);
+  });
+  it("opens on reading aloud with one start button, and keeps listening after browser pauses", () => {
+    const c = readFileSync("components/ReadAlong.tsx", "utf8");
+    expect(c).toContain("useState(3)");
+    expect(c).toContain("follow(0)");
+    expect(c).toContain("sr.continuous = true");
+    expect(c).toContain("keep what this line already heard and listen again");
   });
 });

@@ -1049,3 +1049,6 @@ main:has(.hmap) { max-width: 1100px; }
 .book-words-line button.w.mark-near { background: rgba(245, 158, 11, .35); }
 .book-words-line button.w.mark-missed { background: rgba(239, 68, 68, .3); text-decoration: underline wavy rgba(185, 28, 28, .7); }
 .book-mic { font-weight: 800; }
+/* Follow me as I read (18 Dec) */
+.read-bar .big-mic { font-size: 17px; padding: 12px 22px; background: #16a34a; border-color: #16a34a; color: #fff; box-shadow: 0 0 0 4px rgba(22, 163, 74, .25); }
+.read-bar .big-mic:hover { background: #15803d; }
