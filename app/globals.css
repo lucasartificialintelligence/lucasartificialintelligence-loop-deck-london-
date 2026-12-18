@@ -1052,3 +1052,19 @@ main:has(.hmap) { max-width: 1100px; }
 /* Follow me as I read (18 Dec) */
 .read-bar .big-mic { font-size: 17px; padding: 12px 22px; background: #16a34a; border-color: #16a34a; color: #fff; box-shadow: 0 0 0 4px rgba(22, 163, 74, .25); }
 .read-bar .big-mic:hover { background: #15803d; }
+/* Read along bookshelf (18 Dec): picture-book covers */
+.howread { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 14px 0 4px; }
+.howread li { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 700; font-size: 14px; }
+.howread b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #16a34a; color: #fff; font-size: 13px; }
+.bookshelf { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.bookcard { --c: #34d399; display: flex; flex-direction: column; height: 100%; border-radius: 6px 16px 16px 6px; overflow: hidden; text-decoration: none; color: #1c1917; background: #fffaf0; box-shadow: inset 7px 0 0 color-mix(in srgb, var(--c) 70%, #000), 0 6px 16px rgba(0, 0, 0, .28); transition: transform .15s ease, box-shadow .15s ease; }
+.bookcard.lv-intermediate { --c: #38bdf8; }
+.bookcard.lv-advanced { --c: #a78bfa; }
+.bookcard:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: inset 7px 0 0 color-mix(in srgb, var(--c) 70%, #000), 0 12px 24px rgba(0, 0, 0, .35); }
+.bookcard-cover { position: relative; display: block; aspect-ratio: 16 / 10; margin-left: 7px; }
+.bookcard-cover .story-cover { display: block; width: 100%; height: 100%; }
+.bookcard-badge { position: absolute; top: 8px; right: 8px; padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--c) 85%, #000); color: #fff; font-size: 12px; font-weight: 800; }
+.bookcard-body { display: grid; gap: 3px; padding: 12px 14px 14px 21px; }
+.bookcard-body strong { font-family: Georgia, "Times New Roman", serif; font-size: 19px; line-height: 1.2; }
+.bookcard-sub { color: #57534e; font-size: 14px; }
+.bookcard-meta { margin-top: 6px; font-size: 12.5px; font-weight: 700; color: #15803d; }

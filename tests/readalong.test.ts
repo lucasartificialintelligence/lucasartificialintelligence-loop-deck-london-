@@ -135,3 +135,15 @@ describe("follow me as I read: the logic", () => {
     expect(c).toContain("keep what this line already heard and listen again");
   });
 });
+
+describe("the bookshelf (18 Dec)", () => {
+  it("has at least 18 stories, six or more per level, each with its own cover", () => {
+    expect(READINGS.length).toBeGreaterThanOrEqual(18);
+    for (const lv of ["beginner", "intermediate", "advanced"] as const) expect(READINGS.filter((r) => r.level === lv).length, lv).toBeGreaterThanOrEqual(6);
+    expect(new Set(READINGS.map((r) => r.cover)).size).toBe(READINGS.length);
+    for (const r of READINGS) expect(r.lines.length, r.id).toBe(8);
+    const c = readFileSync("components/StoryCover.tsx", "utf8");
+    for (const r of READINGS) expect(c, r.cover).toContain(`case "${r.cover}":`);
+    expect(readFileSync("app/leer/page.tsx", "utf8")).toContain("<StoryCover");
+  });
+});
