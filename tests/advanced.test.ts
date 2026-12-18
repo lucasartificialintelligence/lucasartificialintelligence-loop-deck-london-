@@ -44,9 +44,10 @@ describe("the C1–C2 path (18 Dec)", () => {
     expect(HOT_PROMPTS.en.length).toBe(HOT_PROMPTS.es.length);
     const r = score("bueno lo que pasa es que um el tren llegó tarde dicho esto aun así like llegué", 30, "es");
     expect(r.links.filter((l) => l.used).map((l) => l.phrase)).toEqual(["lo que pasa es que", "dicho esto", "aun así"]);
-    expect(r.natural.map((f) => f.phrase)).toContain("bueno");
+    expect(r.natural.map((f) => f.phrase)).toEqual(["bueno"]); // not the «es que» inside «lo que pasa es que»
     expect(r.leaks.map((f) => f.phrase).sort()).toEqual(["like", "um"]);
     expect(r.wpm).toBe(Math.round((r.words / 30) * 60));
+    expect(score("una dos tres cuatro cinco", 2, "es").wpm).toBe(20); // an early stop is measured over 15 seconds
     const e = score("well the thing is o sea I was late having said that bueno even so", 20, "en");
     expect(e.leaks.map((f) => f.phrase).sort()).toEqual(["bueno", "o sea"]);
     expect(e.links.filter((l) => l.used).length).toBe(3);

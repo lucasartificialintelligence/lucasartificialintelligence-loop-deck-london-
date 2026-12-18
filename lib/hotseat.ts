@@ -67,13 +67,17 @@ export type HotReport = {
 /** What the learner said in their minute, measured: words, pace, joining phrases used, fillers. */
 export function score(text: string, seconds: number, course: Course): HotReport {
   const words = norm(text).trim().split(" ").filter(Boolean).length;
-  const wpm = seconds > 0 ? Math.round((words / seconds) * 60) : 0;
+  // A stop after a few seconds would give a silly speed: measure over at least 15 seconds.
+  const wpm = Math.round((words / Math.max(15, seconds)) * 60);
+  // Joining phrases come out before fillers are counted, so the «es que» in «lo que pasa es que» isn't a filler.
+  let rest = norm(text);
+  for (const l of LINKS[course]) rest = rest.split(norm(l)).join(" ");
   return {
     words,
     wpm,
     links: LINKS[course].map((phrase) => ({ phrase, used: count(text, phrase) > 0 })),
-    natural: FILLERS[course].natural.map((phrase) => ({ phrase, n: count(text, phrase) })).filter((x) => x.n > 0),
-    leaks: FILLERS[course].leak.map((phrase) => ({ phrase, n: count(text, phrase) })).filter((x) => x.n > 0),
+    natural: FILLERS[course].natural.map((phrase) => ({ phrase, n: count(rest, phrase) })).filter((x) => x.n > 0),
+    leaks: FILLERS[course].leak.map((phrase) => ({ phrase, n: count(rest, phrase) })).filter((x) => x.n > 0),
     pace: wpm < 70 ? "slow" : wpm < 110 ? "steady" : "fluent",
   };
 }
