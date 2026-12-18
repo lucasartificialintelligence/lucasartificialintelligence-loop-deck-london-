@@ -65,6 +65,12 @@ const LEVEL_ES = [
   { href: "/spanish/esh55", label: "❓ ¿Sabes si…? ¿Te importa si…?" },
   { href: "/spanish/esh56", label: "🍽️ ¿Me lo pone sin…?" },
   { href: "/spanish/esh57", label: "😮 ¡Qué va! ¡Menos mal!" },
+  { href: "/spanish/esh58", label: "🏆 Lo mejor de todo, -ísimo" },
+  { href: "/spanish/esh59", label: "🔀 Quedar, llevar, pedir, conocer" },
+  { href: "/spanish/esh60", label: "🎭 Es listo / está listo" },
+  { href: "/spanish/esh61", label: "💭 Si lo hubiera sabido…" },
+  { href: "/spanish/esh62", label: "📏 5 B1 rules" },
+  { href: "/spanish/esh63", label: "👥 Se dice, se nota, se tarda" },
 ];
 const LEVEL_EN = [
   { href: "/lesson/enh52", label: "⏮️ El pasado: I was …-ing when…" },
@@ -79,6 +85,12 @@ const LEVEL_EN = [
   { href: "/lesson/enh61", label: "❓ Do you know if…? Do you mind if…?" },
   { href: "/lesson/enh62", label: "🍽️ Could I have it without…?" },
   { href: "/lesson/enh63", label: "😮 Come off it! Thank goodness!" },
+  { href: "/lesson/enh64", label: "🏆 The best thing about it, by far" },
+  { href: "/lesson/enh65", label: "🔀 Say/tell, borrow/lend, make/do" },
+  { href: "/lesson/enh66", label: "🎭 Bored o boring" },
+  { href: "/lesson/enh67", label: "💭 If I'd known…" },
+  { href: "/lesson/enh68", label: "📏 5 reglas de B1" },
+  { href: "/lesson/enh69", label: "👥 They say, it takes, how do you say" },
 ];
 
 /** Steps practised on this device: a hack or lesson with any answer kept, or a scene played to the end. */

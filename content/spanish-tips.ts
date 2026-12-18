@@ -2989,11 +2989,279 @@ export const TIP_LV_REACT: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN, TIP_GET, TIP_FILLERS, TIP_FIX, TIP_TRACK, TIP_PLANS, TIP_FAVOURS, TIP_RESCUE, TIP_ROOM, TIP_ADMIN, TIP_PHONE, TIP_FLOW, TIP_CASE, TIP_HOOK, TIP_LV_PAST, TIP_LV_HABER, TIP_LV_PARA, TIP_LV_CMD, TIP_LV_QUE, TIP_LV_SE, TIP_LV_LOLE, TIP_LV_FOUR, TIP_LV_OPINION, TIP_LV_ASK, TIP_LV_ORDER, TIP_LV_REACT];
+/** Level up of esh4 (el / la / lo mejor): the very best, by far, -ísimo. */
+export const TIP_LV_BEST: EsLesson = {
+  id: "esh58",
+  module: 0,
+  title: "Level up the best: lo mejor de todo, el más… del mundo, -ísimo, de lejos",
+  goal: "Go past el mejor: the best thing of all, the most… in the world, really really good, and by far.",
+  trains: "lo mejor de todo, lo más importante es, el más… del mundo, -ísimo, de lejos",
+  minutes: 5,
+  tags: ["intermediate", "hints-and-tips", "level-up", "best", "b1-b2"],
+  card: {
+    title: "Turn it up",
+    lead: "Hack 4 gave you el, la, lo mejor. Here's how to turn it all the way up.",
+    rows: [
+      { say: "Lo mejor de todo · lo más importante es…", means: "The best thing of all · the most important thing is…", lit: "the best of all · the most important is…", then: "lo mejor de todo es la gente" },
+      { say: "El más… del mundo", means: "The most… in the world", lit: "the most… of-the world", then: "el sitio más bonito del mundo" },
+      { say: "-ísimo", means: "Really, really…", lit: "good-est", then: "buenísimo, carísimo, lejísimos" },
+      { say: "De lejos", means: "By far", lit: "from far", then: "es el mejor, de lejos" },
+    ],
+    rules: [
+      "'In the world' is del mundo, not en el mundo: el más alto del mundo.",
+      "-ísimo goes on the end, and swallows the last vowel: bueno → buenísimo, caro → carísimo.",
+      "Lo más + a describing word = the most … thing: lo más difícil es empezar.",
+    ],
+  },
+  segments: [
+    g("s01", "Hack 4 gave you el mejor and lo peor. At B1 you turn it up: the best thing of all, the most in the world, really really, by far."),
+    es("s02", "Lo mejor de todo es la gente. Es el sitio más bonito del mundo. La comida está buenísima. Es el mejor, de lejos."),
+    g("s03", "The best of all."),
+    { id: "p01", kind: "prompt", cue: "The best thing of all is the people.", answers: ["Lo mejor de todo es la gente"], think: 4 },
+    { id: "p02", kind: "prompt", cue: "The most important thing is to start.", answers: ["Lo más importante es empezar"], think: 4 },
+    { id: "p03", kind: "prompt", cue: "It's the prettiest place in the world.", answers: ["Es el sitio más bonito del mundo", "Es el lugar más bonito del mundo"], think: 5, watch: [{ said: "en el mundo", tag: "mejores", fix: "In the world: del mundo." }] },
+    g("s04", "Really, really, and by far."),
+    { id: "p04", kind: "prompt", cue: "The food is really, really good.", answers: ["La comida está buenísima"], think: 3 },
+    { id: "p05", kind: "prompt", cue: "It's ridiculously expensive.", answers: ["Es carísimo", "Está carísimo"], think: 2 },
+    { id: "p06", kind: "prompt", cue: "It's the best, by far.", answers: ["Es el mejor, de lejos", "Es la mejor, de lejos"], think: 3 },
+    g("s05", "Curveball: your friend disagrees. ¿El mejor? Pues a mí no me gustó nada."),
+    { id: "p07", kind: "prompt", cue: "Seriously? For me it's the best restaurant in the city.", answers: ["¿En serio? Para mí es el mejor restaurante de la ciudad"], think: 6 },
+    g("s06", "Two tones: a friend, then a review."),
+    { id: "p08", kind: "prompt", cue: "To a friend: it was the worst film in the world!", answers: ["¡Fue la peor película del mundo!", "Era la peor película del mundo"], think: 4 },
+    { id: "p09", kind: "prompt", cue: "In a review: the most surprising thing was the service.", tip: "Surprising: sorprendente.", answers: ["Lo más sorprendente fue el servicio"], think: 5 },
+    g("s07", "Turn it up. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** Level up of the pairs hacks (esh5, esh21, esh28): the B1 pairs that still trip people up. */
+export const TIP_LV_PAIRS: EsLesson = {
+  id: "esh59",
+  module: 0,
+  title: "Level up the pairs: quedar or quedarse, llevar or traer, pedir or preguntar, saber or conocer",
+  goal: "Sort out the four pairs that still catch people at B1: meet up or stay, bring or take, ask for or ask, know a fact or know a person.",
+  trains: "quedar / quedarse, llevar / traer, pedir / preguntar, saber / conocer",
+  minutes: 7,
+  tags: ["intermediate", "hints-and-tips", "level-up", "pairs", "b1-b2"],
+  card: {
+    title: "Four pairs, sorted",
+    lead: "The pairs hacks gave you tiempo / vez, tomar / llevar, buscar / encontrar. These are the B1 ones.",
+    rows: [
+      { say: "Quedar · quedarse", means: "Meet up · stay", lit: "to-arrange · to-stay-oneself", then: "quedamos a las 8 · me quedo en casa" },
+      { say: "Traer · llevar", means: "Bring (here) · take (there)", lit: "to-bring · to-carry", then: "tráelo aquí · llévalo allí" },
+      { say: "Pedir · preguntar", means: "Ask for something · ask a question", lit: "to-request · to-question", then: "pedir la cuenta · preguntar la hora" },
+      { say: "Saber · conocer", means: "Know a fact, or how to · know a person or place", lit: "to-know · to-be-familiar", then: "sé nadar · conozco a Ana" },
+    ],
+    rules: [
+      "Quedar con alguien = meet up with someone; quedarse = stay (at home, behind, the night).",
+      "Traer comes towards you, llevar goes away from you: ¿me traes agua? · te llevo a casa.",
+      "Pedir is for things (pedir un favor); preguntar is for information (preguntar dónde está).",
+    ],
+  },
+  segments: [
+    g("s01", "The pairs hacks sorted out tiempo and vez, tomar and llevar. Here are the four pairs that still catch people at B1."),
+    es("s02", "Quedamos a las ocho, pero yo me quedo hasta tarde. ¿Me traes agua? Te llevo a casa. Pide la cuenta y pregunta la hora. Sé nadar y conozco a Ana."),
+    g("s03", "Meet up, or stay."),
+    { id: "p01", kind: "prompt", cue: "Shall we meet at eight?", answers: ["¿Quedamos a las ocho?"], think: 3 },
+    { id: "p02", kind: "prompt", cue: "I'm staying at home tonight.", answers: ["Me quedo en casa esta noche", "Esta noche me quedo en casa"], think: 4, watch: [{ said: "quedo en casa", tag: "pair", fix: "Stay is quedarse: me quedo en casa." }] },
+    g("s04", "Bring, or take."),
+    { id: "p03", kind: "prompt", cue: "Can you bring me some water?", answers: ["¿Me traes agua?", "¿Me puedes traer agua?"], think: 3 },
+    { id: "p04", kind: "prompt", cue: "I'll take you home.", answers: ["Te llevo a casa"], think: 3, watch: [{ said: "te traigo a casa", tag: "pair", fix: "Away from here: te llevo a casa." }] },
+    g("s05", "Ask for, or ask; know, or know."),
+    { id: "p05", kind: "prompt", cue: "Ask for the bill, and ask what time it is.", answers: ["Pide la cuenta y pregunta qué hora es", "Pide la cuenta y pregunta la hora"], think: 5 },
+    { id: "p06", kind: "prompt", cue: "I know how to swim, and I know Ana.", answers: ["Sé nadar y conozco a Ana"], think: 4, watch: [{ said: "sé a ana", tag: "pair", fix: "A person: conozco a Ana." }] },
+    g("s06", "Curveball: your friend changes the plan. Mejor quedamos en mi casa, ¿no?"),
+    { id: "p07", kind: "prompt", cue: "Perfect, I'll bring dessert.", answers: ["Perfecto, yo llevo el postre", "Perfecto, llevo el postre"], think: 4 },
+    g("s07", "Two tones: a friend, then a stranger."),
+    { id: "p08", kind: "prompt", cue: "To a friend: do you know Marta? She's lovely.", answers: ["¿Conoces a Marta? Es un encanto", "¿Conoces a Marta? Es muy maja"], think: 4 },
+    { id: "p09", kind: "prompt", cue: "To a stranger: sorry, could I ask you something?", answers: ["Perdone, ¿le puedo preguntar una cosa?", "Perdona, ¿te puedo preguntar algo?"], think: 4 },
+    g("s08", "Four pairs, sorted. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** Level up of es / está, bueno / bien, he sido / he estado (esh11, esh12, esh14): the words that change meaning. */
+export const TIP_LV_ESTA: EsLesson = {
+  id: "esh60",
+  module: 0,
+  title: "Level up es and está: words that change meaning (es listo / está listo, es rico / está rico)",
+  goal: "Learn the describing words whose meaning flips between es and está, so you never call someone boring when they're bored.",
+  trains: "listo, aburrido, rico, malo, abierto, cansado, with es and está",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "level-up", "ser-estar", "b1-b2"],
+  card: {
+    title: "Same word, two meanings",
+    lead: "The 'you are' hacks gave you eres for who and estás for how. With some words, picking the wrong one changes the meaning.",
+    rows: [
+      { say: "Es listo · está listo", means: "He's clever · he's ready", lit: "is clever · is-now ready", then: "¿estás listo? ¡vámonos!" },
+      { say: "Es aburrido · está aburrido", means: "He's boring · he's bored", lit: "is boring · is-now bored", then: "the classic mix-up" },
+      { say: "Es rico · está rico", means: "He's rich · it's tasty", lit: "is rich · is-now tasty", then: "¡qué rico está esto!" },
+      { say: "Es malo · está malo", means: "He's bad / nasty · he's ill", lit: "is bad · is-now ill", then: "hoy no viene, está malo" },
+    ],
+    rules: [
+      "Es = what someone or something is like; está = how they are right now.",
+      "¿Estás aburrido? asks if they're bored. ¿Eres aburrido? asks if they're boring.",
+      "Food you're eating está rica (tastes good); a person who has money es rico.",
+    ],
+  },
+  segments: [
+    g("s01", "You know eres for who someone is and estás for how they are. With some words, the wrong one changes the meaning completely."),
+    es("s02", "Pablo es muy listo, pero nunca está listo a tiempo. La película es aburrida, por eso estoy aburrido. ¡Qué rico está esto!"),
+    g("s03", "Clever, or ready."),
+    { id: "p01", kind: "prompt", cue: "Are you ready? Let's go!", answers: ["¿Estás listo? ¡Vámonos!", "¿Estás lista? ¡Vámonos!"], think: 3 },
+    { id: "p02", kind: "prompt", cue: "My sister is very clever.", answers: ["Mi hermana es muy lista"], think: 3 },
+    g("s04", "Boring, or bored."),
+    { id: "p03", kind: "prompt", cue: "I'm bored.", answers: ["Estoy aburrido", "Estoy aburrida"], think: 2, watch: [{ said: "soy aburrido", tag: "ser-estar", fix: "Soy aburrido = I'm boring! Bored: estoy aburrido." }] },
+    { id: "p04", kind: "prompt", cue: "The film is boring.", answers: ["La película es aburrida"], think: 3 },
+    g("s05", "Rich or tasty, nasty or ill."),
+    { id: "p05", kind: "prompt", cue: "This is delicious!", answers: ["¡Qué rico está esto!", "¡Esto está riquísimo!", "Esto está muy rico"], think: 3 },
+    { id: "p06", kind: "prompt", cue: "He isn't coming today, he's ill.", answers: ["Hoy no viene, está malo", "Hoy no viene porque está malo"], think: 4 },
+    g("s06", "Curveball: your friend teases you. ¿Por qué pones esa cara? ¿Eres aburrido o qué?"),
+    { id: "p07", kind: "prompt", cue: "I'm not boring, I'm tired!", answers: ["¡No soy aburrido, estoy cansado!", "No soy aburrida, estoy cansada"], think: 5 },
+    g("s07", "Two tones: a friend, then a host."),
+    { id: "p08", kind: "prompt", cue: "To a friend: are you ready yet?", answers: ["¿Estás listo ya?", "¿Ya estás lista?"], think: 3 },
+    { id: "p09", kind: "prompt", cue: "To your host: everything is delicious, thank you.", answers: ["Está todo riquísimo, gracias", "Está todo muy rico, muchas gracias"], think: 4 },
+    g("s08", "Same word, two meanings. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** Level up of esh25 (debería haber / podría haber): if I'd known, I would have. */
+export const TIP_LV_IF: EsLesson = {
+  id: "esh61",
+  module: 0,
+  title: "Level up regrets: si lo hubiera sabido…, habría…, ojalá hubiera…",
+  goal: "Talk about what would have happened: if I'd known, I'd have…, and wishing it had gone differently.",
+  trains: "si lo hubiera sabido, no habría…, ojalá hubiera…, si hubieras venido",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "level-up", "regrets", "b1-b2"],
+  card: {
+    title: "If only",
+    lead: "Hack 25 gave you debería haber and podría haber. Now the whole 'if' sentence.",
+    rows: [
+      { say: "Si lo hubiera sabido…", means: "If I'd known…", lit: "if it I-had known…", then: "the 'if' half" },
+      { say: "…no habría venido", means: "…I wouldn't have come", lit: "…not I-would-have come", then: "the 'then' half" },
+      { say: "Ojalá hubiera…", means: "I wish I had…", lit: "God-willing I-had…", then: "ojalá hubiera ido" },
+      { say: "Si hubieras venido…", means: "If you'd come…", lit: "if you-had come…", then: "te habría encantado" },
+    ],
+    rules: [
+      "Two halves: si + hubiera + -ado, then habría + -ado. Si lo hubiera sabido, no habría venido.",
+      "Ojalá hubiera + -ado = I wish I had: ojalá hubiera estudiado más.",
+      "In fast speech, many people say habría in both halves. Learn hubiera for the 'if' half: it always sounds right.",
+    ],
+  },
+  segments: [
+    g("s01", "Hack 25 gave you should have and could have. Now the whole sentence: if I'd known, I would have."),
+    es("s02", "Si lo hubiera sabido, no habría venido. Ojalá hubiera ido. Si hubieras venido, te habría encantado."),
+    g("s03", "If I'd known."),
+    { id: "p01", kind: "prompt", cue: "If I'd known, I wouldn't have come.", answers: ["Si lo hubiera sabido, no habría venido"], think: 6, watch: [{ said: "si lo habría sabido", tag: "would", fix: "The 'if' half: si lo hubiera sabido." }] },
+    { id: "p02", kind: "prompt", cue: "If I'd left earlier, I'd have caught the train.", tip: "Caught: cogido.", answers: ["Si hubiera salido antes, habría cogido el tren"], think: 7 },
+    g("s04", "If you'd…"),
+    { id: "p03", kind: "prompt", cue: "If you'd come, you'd have loved it.", answers: ["Si hubieras venido, te habría encantado"], think: 6 },
+    g("s05", "I wish."),
+    { id: "p04", kind: "prompt", cue: "I wish I'd gone.", answers: ["Ojalá hubiera ido"], think: 3 },
+    { id: "p05", kind: "prompt", cue: "I wish I'd studied more.", answers: ["Ojalá hubiera estudiado más"], think: 4 },
+    g("s06", "Curveball: your friend says it wasn't so great. Tampoco te perdiste mucho, eh."),
+    { id: "p06", kind: "prompt", cue: "Well, if I'd been there, I'd have had fun anyway.", tip: "Anyway: igualmente.", answers: ["Bueno, si hubiera estado allí, me lo habría pasado bien igualmente", "Si hubiera estado, me lo habría pasado bien igualmente"], think: 7 },
+    g("s07", "Two tones: a friend, then work."),
+    { id: "p07", kind: "prompt", cue: "To a friend: if you'd told me, I'd have helped you!", answers: ["¡Si me lo hubieras dicho, te habría ayudado!", "Si me lo hubieras dicho, te habría ayudado"], think: 6 },
+    { id: "p08", kind: "prompt", cue: "At work: if we'd had more time, we'd have finished it.", answers: ["Si hubiéramos tenido más tiempo, lo habríamos terminado"], think: 7 },
+    g("s08", "If only. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** Level up of the rules hacks (esh9, esh22, esh23, esh18): five B1 rules nobody tells you. */
+export const TIP_LV_RULES: EsLesson = {
+  id: "esh62",
+  module: 0,
+  title: "5 B1 rules your teacher hasn't taught you: cuando llegue, suelo, vuelvo a, al llegar, ojalá",
+  goal: "Five small rules that make B1 Spanish sound natural: when you arrive, I usually, again, on arriving, and I hope.",
+  trains: "cuando llegue, cuando puedas, suelo + doing word, volver a + doing word, al + doing word, ojalá",
+  minutes: 7,
+  tags: ["intermediate", "hints-and-tips", "level-up", "rules", "b1-b2"],
+  card: {
+    title: "Five B1 rules",
+    lead: "The rules hacks gave you hace, llevo, al and more. Here are five for B1.",
+    rows: [
+      { say: "Cuando llegue · cuando puedas", means: "When I arrive · when you can", lit: "when I-arrive (soon) · when you-can (soon)", then: "talking about later: the ending changes" },
+      { say: "Suelo + doing word", means: "I usually…", lit: "I-am-used-to…", then: "suelo cenar tarde" },
+      { say: "Vuelvo a + doing word", means: "I… again", lit: "I-return to…", then: "vuelvo a llamarte luego" },
+      { say: "Al + doing word · ojalá", means: "On …-ing / when · I hope", lit: "at-the arrive · God-willing", then: "al llegar, llámame · ¡ojalá!" },
+    ],
+    rules: [
+      "Cuando about later changes the ending: cuando llegue (not cuando llego), cuando puedas.",
+      "Suelo + the doing word as in the dictionary = I usually: suelo ir andando.",
+      "Al + the doing word = when / as soon as: al llegar, al salir.",
+    ],
+  },
+  segments: [
+    g("s01", "The rules hacks gave you hace, llevo and al. Here are five more rules that make B1 Spanish sound natural."),
+    es("s02", "Cuando llegue, te llamo. Suelo cenar tarde. Vuelvo a llamarte luego. Al salir, cierra la puerta. ¡Ojalá haga sol!"),
+    g("s03", "Rule 1: when, about later."),
+    { id: "p01", kind: "prompt", cue: "When I arrive, I'll call you.", answers: ["Cuando llegue, te llamo", "Cuando llegue te llamaré"], think: 4, watch: [{ said: "cuando llego", tag: "when", fix: "About later: cuando llegue." }] },
+    { id: "p02", kind: "prompt", cue: "Call me when you can.", answers: ["Llámame cuando puedas"], think: 3 },
+    g("s04", "Rules 2 and 3: usually, and again."),
+    { id: "p03", kind: "prompt", cue: "I usually have dinner late.", answers: ["Suelo cenar tarde"], think: 3 },
+    { id: "p04", kind: "prompt", cue: "I'll call you again later.", answers: ["Vuelvo a llamarte luego", "Te vuelvo a llamar luego"], think: 4 },
+    g("s05", "Rules 4 and 5: on …-ing, and I hope."),
+    { id: "p05", kind: "prompt", cue: "When you leave, close the door.", answers: ["Al salir, cierra la puerta"], think: 4 },
+    { id: "p06", kind: "prompt", cue: "I hope it's sunny!", answers: ["¡Ojalá haga sol!", "Ojalá haga sol"], think: 3 },
+    g("s06", "Curveball: your friend asks when you'll be home. ¿A qué hora llegas?"),
+    { id: "p07", kind: "prompt", cue: "I don't know, I'll message you when I get out.", answers: ["No sé, te escribo cuando salga", "No lo sé, te mando un mensaje cuando salga"], think: 5 },
+    g("s07", "Two tones: a friend, then a colleague."),
+    { id: "p08", kind: "prompt", cue: "To a friend: I hope you get the job!", answers: ["¡Ojalá te den el trabajo!", "Ojalá consigas el trabajo"], think: 4 },
+    { id: "p09", kind: "prompt", cue: "To a colleague: I'll send it to you when I've finished.", answers: ["Te lo mando cuando termine", "Te lo envío cuando acabe"], think: 5 },
+    g("s08", "Five B1 rules. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** Level up of esh30 (se for 'one'): what people say, what you can tell, how long it takes. */
+export const TIP_LV_SEDICE: EsLesson = {
+  id: "esh63",
+  module: 0,
+  title: "Level up se for people in general: se dice que, se nota que, se tarda, ¿cómo se dice…?",
+  goal: "Talk about what people say, what you can tell, and how long things take, without saying who.",
+  trains: "se dice que, se nota que, se tarda, ¿cómo se dice…?, se vende, no se sabe",
+  minutes: 5,
+  tags: ["intermediate", "hints-and-tips", "level-up", "se", "b1-b2"],
+  card: {
+    title: "No one in particular",
+    lead: "Hack 30 gave you se puede. The same se talks about everyone and no one.",
+    rows: [
+      { say: "Se dice que…", means: "They say that… / people say…", lit: "itself says that…", then: "se dice que va a nevar" },
+      { say: "Se nota que…", means: "You can tell that…", lit: "itself notices that…", then: "se nota que estás cansado" },
+      { say: "Se tarda…", means: "It takes… (time)", lit: "itself delays…", then: "se tarda una hora en tren" },
+      { say: "¿Cómo se dice…? · no se sabe", means: "How do you say…? · nobody knows", lit: "how itself says…? · not itself knows", then: "¿cómo se dice 'jumper'?" },
+    ],
+    rules: [
+      "Se + the doing word = people in general: se dice, se come bien aquí.",
+      "Se tarda + time + en = how long it takes: se tarda media hora en llegar.",
+      "Se nota is great for kindness and teasing: se nota que te gusta.",
+    ],
+  },
+  segments: [
+    g("s01", "Hack 30 gave you se puede. The same little se lets you talk about people in general: what they say, what you can tell, how long it takes."),
+    es("s02", "Se dice que va a nevar. Se nota que estás cansado. Se tarda una hora en tren. ¿Cómo se dice 'jumper' en español?"),
+    g("s03", "What people say, what you can tell."),
+    { id: "p01", kind: "prompt", cue: "They say it's going to snow.", answers: ["Se dice que va a nevar", "Dicen que va a nevar"], think: 4 },
+    { id: "p02", kind: "prompt", cue: "You can tell you're tired.", answers: ["Se nota que estás cansado", "Se nota que estás cansada"], think: 4 },
+    g("s04", "How long it takes."),
+    { id: "p03", kind: "prompt", cue: "It takes an hour by train.", answers: ["Se tarda una hora en tren"], think: 4 },
+    { id: "p04", kind: "prompt", cue: "How long does it take to get there?", answers: ["¿Cuánto se tarda en llegar?"], think: 4 },
+    g("s05", "Asking and not knowing."),
+    { id: "p05", kind: "prompt", cue: "How do you say 'jumper' in Spanish?", answers: ["¿Cómo se dice 'jumper' en español?", "¿Cómo se dice jumper en español?"], think: 4 },
+    { id: "p06", kind: "prompt", cue: "Nobody knows yet.", answers: ["Todavía no se sabe", "No se sabe todavía", "Aún no se sabe"], think: 3 },
+    g("s06", "Curveball: your friend asks about the new restaurant. ¿Qué tal el sitio nuevo?"),
+    { id: "p07", kind: "prompt", cue: "They say you eat really well there.", answers: ["Dicen que se come muy bien", "Se dice que se come muy bien"], think: 5 },
+    g("s07", "Two tones: teasing a friend, then politely."),
+    { id: "p08", kind: "prompt", cue: "Teasing a friend: you can tell you like her!", answers: ["¡Se nota que te gusta!", "Se nota que te gusta"], think: 3 },
+    { id: "p09", kind: "prompt", cue: "Politely: excuse me, how do you say this in Spanish?", answers: ["Perdone, ¿cómo se dice esto en español?", "Perdona, ¿cómo se dice esto en español?"], think: 4 },
+    g("s08", "No one in particular. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN, TIP_GET, TIP_FILLERS, TIP_FIX, TIP_TRACK, TIP_PLANS, TIP_FAVOURS, TIP_RESCUE, TIP_ROOM, TIP_ADMIN, TIP_PHONE, TIP_FLOW, TIP_CASE, TIP_HOOK, TIP_LV_PAST, TIP_LV_HABER, TIP_LV_PARA, TIP_LV_CMD, TIP_LV_QUE, TIP_LV_SE, TIP_LV_LOLE, TIP_LV_FOUR, TIP_LV_OPINION, TIP_LV_ASK, TIP_LV_ORDER, TIP_LV_REACT, TIP_LV_BEST, TIP_LV_PAIRS, TIP_LV_ESTA, TIP_LV_IF, TIP_LV_RULES, TIP_LV_SEDICE];
 
 /** The hints & tips, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall). */
 export const ES_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: string[] }[] = [
-  { title: "Level up: the basics at B1–B2", tag: "Level up", icon: "🚀", color: "#22d3ee", ids: ["esh46", "esh47", "esh48", "esh49", "esh50", "esh51", "esh52", "esh53", "esh54", "esh55", "esh56", "esh57"] },
+  { title: "Level up: the basics at B1–B2", tag: "Level up", icon: "🚀", color: "#22d3ee", ids: ["esh46", "esh47", "esh48", "esh49", "esh50", "esh51", "esh52", "esh53", "esh54", "esh55", "esh56", "esh57", "esh58", "esh59", "esh60", "esh61", "esh62", "esh63"] },
   { title: "Doing words and time", tag: "Verbs", icon: "⏱️", color: "#14b8a6", ids: ["esh1", "esh7", "esh9", "esh11", "esh14", "esh15", "esh22", "esh23", "esh24", "esh25", "esh27", "esh29", "esh32"] },
   { title: "The small words that matter", tag: "Key words", icon: "🔑", color: "#f59e0b", ids: ["esh2", "esh4", "esh6", "esh10", "esh12", "esh13", "esh17", "esh18", "esh20", "esh30"] },
   { title: "Word pairs not to confuse", tag: "Word pairs", icon: "🧩", color: "#8b7bff", ids: ["esh5", "esh21", "esh28"] },
@@ -3027,6 +3295,12 @@ const RECAPS: Record<string, import("@/lib/types").Recap> = {
   esh55: { formula: "¿Sabes si…? · ¿te importa si…? · …, ¿verdad? · me gustaría saber si…", natural: "Fast speech: ¿te importa si…? runs into «teimportasi».", ojo: "Inside ¿sabes…?, dónde and qué keep their accents: ¿sabes dónde está?" },
   esh56: { formula: "¿Qué me recomienda? · ¿me lo pone sin…? · ¿lleva…? · ¿nos trae…, cuando pueda?", natural: "Fast speech: ¿me lo pone? runs into «melopone».", ojo: "Allergies: say it before you order: soy alérgico a…" },
   esh57: { formula: "¡Qué va! · ¡menos mal! · ¡anda ya! · ¡qué fuerte! · ¡ojo! · tú mismo", natural: "Fast speech: ¡menos mal que…! runs into «menosmalke».", ojo: "¡Qué va! is a friendly no, not 'what goes'." },
+  esh58: { formula: "Lo mejor de todo · lo más… es · el más… del mundo · -ísimo · de lejos", natural: "Fast speech: lo mejor de todo runs into «lomejordetodo».", ojo: "In the world: del mundo, not en el mundo." },
+  esh59: { formula: "Quedar / quedarse · traer / llevar · pedir / preguntar · saber / conocer", natural: "Fast speech: ¿quedamos? is the everyday way to suggest meeting.", ojo: "A person you know: conozco a Ana (with a). A fact: sé que…" },
+  esh60: { formula: "Es listo / está listo · es aburrido / está aburrido · es rico / está rico · es malo / está malo", natural: "Fast speech: ¡qué rico está! is what you say at every Spanish table.", ojo: "Soy aburrido = I'm boring. Bored: estoy aburrido." },
+  esh61: { formula: "Si lo hubiera sabido, no habría… · ojalá hubiera… · si hubieras…", natural: "Fast speech: si lo hubiera sabido runs into «silohubierasabido».", ojo: "The 'if' half takes hubiera, never habría." },
+  esh62: { formula: "Cuando llegue · suelo… · vuelvo a… · al salir · ojalá", natural: "Fast speech: cuando llegue te llamo runs into «cuandollegue-tellamo».", ojo: "About later: cuando llegue, not cuando llego." },
+  esh63: { formula: "Se dice que · se nota que · se tarda · ¿cómo se dice…? · no se sabe", natural: "Fast speech: ¿cómo se dice? runs into «comosedice».", ojo: "How long it takes: se tarda + time + en: se tarda una hora en llegar." },
   esh19: { formula: "(No) estoy de acuerdo + para mí / pienso que / en mi opinión.", natural: "Soften it: depende, or por un lado… por otro lado.", ojo: "Estoy de acuerdo, never soy de acuerdo." },
 };
 for (const l of ES_TIPS) if (RECAPS[l.id]) l.recap = RECAPS[l.id];

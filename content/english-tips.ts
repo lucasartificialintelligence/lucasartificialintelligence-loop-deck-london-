@@ -1675,12 +1675,196 @@ export const ENH63 = T(63, "Level up street words: no way!, thank goodness!, com
     g("s08", "Reacciona en dos palabras. " + CLOSE),
   ]);
 
-/** In the blueprint's order (1–63). */
-export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37, ENH38, ENH39, ENH40, ENH41, ENH42, ENH43, ENH44, ENH45, ENH46, ENH47, ENH48, ENH49, ENH50, ENH51, ENH52, ENH53, ENH54, ENH55, ENH56, ENH57, ENH58, ENH59, ENH60, ENH61, ENH62, ENH63];
+export const ENH64 = T(64, "Level up the best: by far, the best thing about…, really, so, such", "Sube de nivel lo mejor: by far, the best thing about…, the most… in the world, so y such", "Ve más allá de the best: lo mejor de todo, lo más… del mundo, súper y de lejos.", 5,
+  { title: "Súbelo al máximo", lead: "El truco 4 te dio better y the best. Así se sube al máximo.", rows: [
+    { say: "The best thing about it is…", means: "Lo mejor de todo es…", lit: "la mejor cosa sobre ello es…", then: "the best thing about it is the people" },
+    { say: "The most… in the world", means: "El más… del mundo", lit: "el más… en el mundo", then: "the most beautiful place in the world" },
+    { say: "So · such a", means: "Tan · tan (con nombre)", lit: "tan · tal un", then: "so good · such a good film" },
+    { say: "By far", means: "De lejos", lit: "por lejos", then: "it's the best by far" },
+  ], rules: [
+    "Del mundo = in the world: the tallest in the world. Nunca «of the world».",
+    "So + descripción (so expensive); such a + descripción + cosa (such an expensive place).",
+    "-ísimo no existe en inglés: really good, so good, amazing.",
+  ] },
+  [
+    g("s01", "El truco 4 te dio better y the best. En B1 lo subes al máximo: lo mejor de todo, lo más del mundo, súper, de lejos."),
+    local("s02", "The best thing about it is the people. It's the most beautiful place in the world. The food is so good. It's the best by far."),
+    g("s03", "Lo mejor de todo."),
+    P("p01", "Lo mejor de todo es la gente.", ["The best thing about it is the people", "The best thing is the people"], ["th"], 4),
+    P("p02", "Lo más importante es empezar.", ["The most important thing is to start", "The most important thing is getting started"], ["th"], 4),
+    P("p03", "Es el sitio más bonito del mundo.", ["It's the most beautiful place in the world"], ["th"], 5, slip("It's the most beautiful place of the world.", "Del mundo = in the world.")),
+    g("s04", "Súper, y de lejos."),
+    P("p04", "La comida está buenísima.", ["The food is so good", "The food is amazing"], ["weak-form"], 3),
+    P("p05", "Es un sitio carísimo.", ["It's such an expensive place", "It's a really expensive place"], ["weak-form"], 4),
+    P("p06", "Es el mejor, de lejos.", ["It's the best by far", "It's by far the best"], ["th"], 3),
+    g("s05", "Imprevisto: tu amigo no está de acuerdo. The best? I didn't like it at all."),
+    P("p07", "¿En serio? Para mí es el mejor restaurante de la ciudad.", ["Seriously For me it's the best restaurant in town", "Really For me it's the best restaurant in the city"], ["th"], 6),
+    g("s06", "Dos tonos: un amigo y una reseña."),
+    P("p08", "A un amigo: ¡fue la peor peli del mundo!", ["It was the worst film in the world", "It was the worst film ever"], ["th"], 4),
+    P("p09", "En una reseña: lo más sorprendente fue el servicio.", ["The most surprising thing was the service"], ["th"], 5),
+    g("s07", "Súbelo al máximo. " + CLOSE),
+  ]);
+
+export const ENH65 = T(65, "Level up the pairs: say or tell, borrow or lend, bring or take, make or do", "Sube de nivel los pares: say o tell, borrow o lend, bring o take, make o do", "Aclara los cuatro pares que todavía pillan en B1: decir, prestar, traer y hacer.", 7,
+  { title: "Cuatro pares, resueltos", lead: "Los trucos de pares te dieron time, take, leave y any. Estos son los de B1.", rows: [
+    { say: "Say · tell", means: "Decir (algo) · decir (a alguien)", lit: "decir · contar", then: "say hello · tell me" },
+    { say: "Borrow · lend", means: "Pedir prestado · prestar", lit: "tomar prestado · dejar prestado", then: "can I borrow? · can you lend me?" },
+    { say: "Bring · take", means: "Traer (aquí) · llevar (allí)", lit: "traer · tomar", then: "bring it here · take it there" },
+    { say: "Make · do", means: "Hacer (crear) · hacer (tarea)", lit: "fabricar · hacer", then: "make dinner · do the washing up" },
+  ], rules: [
+    "Tell lleva persona: tell me, tell her. Say no: say it to me, nunca «say me».",
+    "¿Me prestas…? = can I borrow…? o can you lend me…? Nunca «can you borrow me».",
+    "Make = crear algo (dinner, a cake, a mistake); do = tareas (homework, the shopping).",
+  ] },
+  [
+    g("s01", "Los trucos de pares te dieron time, take, leave y any. Aquí van los cuatro pares que todavía pillan en B1."),
+    local("s02", "Tell me what she said. Can I borrow your pen? Bring it here and take it home. I'll make dinner if you do the washing up."),
+    g("s03", "Say o tell."),
+    P("p01", "Dime lo que dijo.", ["Tell me what she said", "Tell me what he said"], ["weak-form"], 4, slip("Say me what she said.", "Con persona: tell me.")),
+    P("p02", "Dile hola de mi parte.", ["Say hello from me", "Tell her I said hello"], ["weak-form"], 4),
+    g("s04", "Borrow o lend."),
+    P("p03", "¿Me prestas un boli?", ["Can I borrow a pen", "Could you lend me a pen"], ["weak-form"], 3, slip("Can you borrow me a pen?", "Tú pides: can I borrow…? Él presta: can you lend me…?")),
+    g("s05", "Bring o take, make o do."),
+    P("p04", "Tráelo aquí y luego llévatelo a casa.", ["Bring it here and then take it home"], ["weak-form"], 5),
+    P("p05", "Yo hago la cena si tú friegas los platos.", ["I'll make dinner if you do the washing up", "I'll cook dinner if you do the dishes"], ["weak-form"], 6),
+    P("p06", "He cometido un error.", ["I've made a mistake"], ["weak-form"], 3, slip("I've done a mistake.", "Un error se make: I've made a mistake.")),
+    g("s06", "Imprevisto: tu amigo cambia el plan. Let's do it at mine instead."),
+    P("p07", "Perfecto, yo llevo el postre.", ["Perfect I'll bring dessert", "Great I'll bring pudding"], ["weak-form"], 4),
+    g("s07", "Dos tonos: un amigo y un compañero."),
+    P("p08", "A un amigo: ¡no se lo digas a nadie!", ["Don't tell anyone", "Don't say anything to anyone"], ["glottal-t"], 3),
+    P("p09", "A un compañero: ¿me podrías prestar tu cargador?", ["Could you lend me your charger", "Could I borrow your charger"], ["weak-form"], 4),
+    g("s08", "Cuatro pares, resueltos. " + CLOSE),
+  ]);
+
+export const ENH66 = T(66, "Level up feelings: bored or boring, tired or tiring, interested or interesting", "Sube de nivel las sensaciones: bored o boring, tired o tiring, interested o interesting", "Aprende las parejas -ed / -ing para no decir que eres aburrido cuando estás aburrido.", 6,
+  { title: "Estás aburrido, no eres aburrido", lead: "Los trucos de eres y estás te dieron you're. En inglés el lío está en el final: -ed o -ing.", rows: [
+    { say: "I'm bored · it's boring", means: "Estoy aburrido · es aburrido", lit: "estoy aburrido · es aburriendo", then: "-ed: cómo te sientes · -ing: lo que lo causa" },
+    { say: "I'm tired · it's tiring", means: "Estoy cansado · es cansado", lit: "estoy cansado · es cansando", then: "a long day is tiring" },
+    { say: "I'm interested · it's interesting", means: "Me interesa · es interesante", lit: "estoy interesado · es interesando", then: "I'm interested in art" },
+    { say: "I'm embarrassed · it's embarrassing", means: "Me da vergüenza · da vergüenza", lit: "estoy avergonzado · es avergonzando", then: "embarrassed ≠ embarazada (pregnant)" },
+  ], rules: [
+    "-ed = cómo te sientes tú (I'm bored); -ing = lo que lo provoca (the film is boring).",
+    "I'm boring = soy aburrido. Cuidado: casi nunca es lo que quieres decir.",
+    "Embarrassed es vergüenza, no embarazada (pregnant).",
+  ] },
+  [
+    g("s01", "Los trucos de eres y estás te dieron you're. En inglés, el lío de verdad está en el final: -ed o -ing."),
+    local("s02", "I'm bored, the film is boring. It's been a tiring day, I'm so tired. I'm interested in art, it's really interesting."),
+    g("s03", "Aburrido."),
+    P("p01", "Estoy aburrido.", ["I'm bored", "I'm so bored"], ["weak-form"], 2, slip("I'm boring.", "I'm boring = soy aburrido. Lo que sientes: I'm bored.")),
+    P("p02", "La película es aburrida.", ["The film is boring", "The film's boring"], ["th"], 3),
+    g("s04", "Cansado e interesado."),
+    P("p03", "Ha sido un día agotador, estoy muy cansado.", ["It's been a tiring day I'm so tired", "It's been a really tiring day I'm exhausted"], ["glottal-t"], 5),
+    P("p04", "Me interesa el arte.", ["I'm interested in art", "I'm really interested in art"], ["weak-form"], 3),
+    g("s05", "Vergüenza."),
+    P("p05", "¡Qué vergüenza!", ["How embarrassing", "That's so embarrassing"], ["weak-form"], 2),
+    P("p06", "Me dio mucha vergüenza.", ["I was so embarrassed", "I felt really embarrassed"], ["weak-form"], 3, slip("I was so embarrassing.", "Cómo te sentiste: embarrassed.")),
+    g("s06", "Imprevisto: tu amigo se burla. Why the long face? Are you boring or what?"),
+    P("p07", "¡No soy aburrido, estoy cansado!", ["I'm not boring I'm tired", "I'm not boring I'm just tired"], ["glottal-t"], 5),
+    g("s07", "Dos tonos: un amigo y tu anfitrión."),
+    P("p08", "A un amigo: ¡qué aburrimiento de clase!", ["That class was so boring", "What a boring class"], ["weak-form"], 3),
+    P("p09", "A tu anfitrión: ha sido una tarde muy interesante, gracias.", ["It's been a really interesting evening thank you", "It was a really interesting evening thanks"], ["weak-form"], 5),
+    g("s08", "Estás aburrido, no eres aburrido. " + CLOSE),
+  ]);
+
+export const ENH67 = T(67, "Level up regrets: if I'd known…, I would have…, I wish I'd…", "Sube de nivel lo que pudo ser: if I'd known…, I would have…, I wish I'd…", "Habla de lo que habría pasado: si lo hubiera sabido, habría… y ojalá hubiera…", 6,
+  { title: "Si lo hubiera sabido", lead: "El truco 27 te dio I should have y I could have. Ahora la frase entera con if.", rows: [
+    { say: "If I'd known…", means: "Si lo hubiera sabido…", lit: "si yo hubiera sabido…", then: "la mitad del if" },
+    { say: "…I wouldn't have come", means: "…no habría venido", lit: "…yo no habría venido", then: "la otra mitad" },
+    { say: "I wish I'd…", means: "Ojalá hubiera…", lit: "yo deseo yo hubiera…", then: "I wish I'd gone" },
+    { say: "If you'd come…", means: "Si hubieras venido…", lit: "si tú hubieras venido…", then: "you'd have loved it" },
+  ], rules: [
+    "Dos mitades: if + I'd + forma con -ed, luego I would have + forma con -ed. If I'd known, I wouldn't have come.",
+    "Nunca would en la mitad del if: if I had known, no «if I would have known».",
+    "Ojalá hubiera = I wish I'd: I wish I'd studied more.",
+  ] },
+  [
+    g("s01", "El truco 27 te dio should have y could have. Ahora la frase entera: si lo hubiera sabido, habría…"),
+    local("s02", "If I'd known, I wouldn't have come. I wish I'd gone. If you'd come, you'd have loved it."),
+    g("s03", "Si lo hubiera sabido."),
+    P("p01", "Si lo hubiera sabido, no habría venido.", ["If I'd known I wouldn't have come", "If I had known I wouldn't have come"], ["weak-form"], 6, slip("If I would have known I wouldn't have come.", "Sin would en el if: if I'd known.")),
+    P("p02", "Si hubiera salido antes, habría cogido el tren.", ["If I'd left earlier I'd have caught the train", "If I had left earlier I would have caught the train"], ["weak-form"], 7),
+    g("s04", "Si hubieras…"),
+    P("p03", "Si hubieras venido, te habría encantado.", ["If you'd come you'd have loved it", "If you had come you would have loved it"], ["weak-form"], 6),
+    g("s05", "Ojalá."),
+    P("p04", "Ojalá hubiera ido.", ["I wish I'd gone", "I wish I had gone"], ["weak-form"], 3),
+    P("p05", "Ojalá hubiera estudiado más.", ["I wish I'd studied more", "I wish I had studied more"], ["weak-form"], 4),
+    g("s06", "Imprevisto: tu amigo dice que no fue para tanto. You didn't miss much, to be honest."),
+    P("p06", "Bueno, si hubiera estado allí, me lo habría pasado bien igualmente.", ["Well if I'd been there I'd have had fun anyway", "If I'd been there I would have enjoyed it anyway"], ["weak-form"], 7),
+    g("s07", "Dos tonos: un amigo y el trabajo."),
+    P("p07", "A un amigo: ¡si me lo hubieras dicho, te habría ayudado!", ["If you'd told me I'd have helped you", "If you had told me I would have helped"], ["weak-form"], 6),
+    P("p08", "En el trabajo: si hubiéramos tenido más tiempo, lo habríamos terminado.", ["If we'd had more time we'd have finished it", "If we had had more time we would have finished it"], ["weak-form"], 7),
+    g("s08", "Si lo hubiera sabido. " + CLOSE),
+  ]);
+
+export const ENH68 = T(68, "5 B1 rules your teacher hasn't taught you: when I get there, used to, keep -ing, I hope", "5 reglas de B1 que tu profe no te ha contado: when I get there, used to, keep …-ing, I hope", "Cinco reglas pequeñas que hacen sonar natural tu inglés de B1: cuando llegue, solía, seguir haciendo, otra vez y ojalá.", 7,
+  { title: "Cinco reglas de B1", lead: "Los trucos de reglas te dieron ago, how big y would. Aquí van cinco para B1.", rows: [
+    { say: "When I get there · when you can", means: "Cuando llegue · cuando puedas", lit: "cuando yo llego allí · cuando tú puedes", then: "nunca will después de when" },
+    { say: "I used to…", means: "Solía… / antes…", lit: "yo usé a…", then: "I used to live in Madrid" },
+    { say: "I keep …-ing", means: "No paro de… / sigo…", lit: "yo mantengo …-ando", then: "I keep forgetting" },
+    { say: "Again · I hope…", means: "Volver a… · ojalá…", lit: "otra vez · yo espero…", then: "call me again · I hope it's sunny" },
+  ], rules: [
+    "Después de when, nada de will: when I get there, I'll call you. Nunca «when I will get there».",
+    "Solía = used to: I used to smoke. Para ahora: I usually.",
+    "Volver a + acción = la acción + again: I'll call you again.",
+  ] },
+  [
+    g("s01", "Los trucos de reglas te dieron ago, how y would. Aquí van cinco reglas más que hacen sonar natural tu inglés de B1."),
+    local("s02", "When I get there, I'll call you. I used to live in Madrid. I keep forgetting your name. I'll call you again later. I hope it's sunny!"),
+    g("s03", "Regla 1: when, sin will."),
+    P("p01", "Cuando llegue, te llamo.", ["When I get there I'll call you", "I'll call you when I get there"], ["weak-form"], 4, slip("When I will arrive I call you.", "Sin will después de when: when I get there, I'll call you.")),
+    P("p02", "Llámame cuando puedas.", ["Call me when you can", "Give me a call when you can"], ["weak-form"], 3),
+    g("s04", "Reglas 2 y 3: antes, y no paro de."),
+    P("p03", "Antes vivía en Madrid.", ["I used to live in Madrid"], ["weak-form"], 3),
+    P("p04", "No paro de olvidarme de tu nombre.", ["I keep forgetting your name"], ["weak-form"], 4),
+    g("s05", "Reglas 4 y 5: otra vez, y ojalá."),
+    P("p05", "Te vuelvo a llamar luego.", ["I'll call you again later", "I'll ring you back later"], ["weak-form"], 4),
+    P("p06", "¡Ojalá haga sol!", ["I hope it's sunny", "Hopefully it'll be sunny"], ["weak-form"], 3),
+    g("s06", "Imprevisto: tu amigo pregunta a qué hora llegas. What time will you be home?"),
+    P("p07", "No sé, te escribo cuando salga.", ["I don't know I'll text you when I leave", "Not sure I'll message you when I get out"], ["glottal-t"], 5),
+    g("s07", "Dos tonos: un amigo y un compañero."),
+    P("p08", "A un amigo: ¡ojalá te den el trabajo!", ["I hope you get the job", "Fingers crossed you get the job"], ["weak-form"], 4),
+    P("p09", "A un compañero: te lo mando cuando termine.", ["I'll send it to you when I've finished", "I'll send it over when I'm done"], ["weak-form"], 5),
+    g("s08", "Cinco reglas de B1. " + CLOSE),
+  ]);
+
+export const ENH69 = T(69, "Level up 'se' in English: they say, you can tell, it takes, how do you say…?", "Sube de nivel el «se» en inglés: they say, you can tell, it takes, how do you say…?", "Habla de lo que dice la gente, de lo que se nota y de cuánto se tarda, sin decir quién.", 5,
+  { title: "Nadie en concreto", lead: "El truco 18 te dio se puede = you can. El inglés usa you, they o it para hablar de todo el mundo.", rows: [
+    { say: "They say that…", means: "Se dice que…", lit: "ellos dicen que…", then: "they say it's going to snow" },
+    { say: "You can tell…", means: "Se nota que…", lit: "tú puedes decir…", then: "you can tell you're tired" },
+    { say: "It takes…", means: "Se tarda…", lit: "ello toma…", then: "it takes an hour by train" },
+    { say: "How do you say…? · nobody knows", means: "¿Cómo se dice…? · no se sabe", lit: "¿cómo dices tú…? · nadie sabe", then: "how do you say 'jersey'?" },
+  ], rules: [
+    "Se dice que = they say o people say. Nunca «it is said» en una charla normal.",
+    "Se tarda = it takes + tiempo: it takes ten minutes to get there.",
+    "¿Cómo se dice…? = how do you say…? Nunca «how is said».",
+  ] },
+  [
+    g("s01", "El truco 18 te dio se puede. Para hablar de la gente en general, el inglés usa they, you o it."),
+    local("s02", "They say it's going to snow. You can tell you're tired. It takes an hour by train. How do you say 'jersey' in English?"),
+    g("s03", "Lo que dice la gente, lo que se nota."),
+    P("p01", "Se dice que va a nevar.", ["They say it's going to snow", "Apparently it's going to snow"], ["th"], 4),
+    P("p02", "Se nota que estás cansado.", ["You can tell you're tired", "I can tell you're tired"], ["weak-form"], 4),
+    g("s04", "Cuánto se tarda."),
+    P("p03", "Se tarda una hora en tren.", ["It takes an hour by train"], ["weak-form"], 4),
+    P("p04", "¿Cuánto se tarda en llegar?", ["How long does it take to get there"], ["weak-form"], 4, slip("How much is delayed to arrive?", "Cuánto se tarda = how long does it take?")),
+    g("s05", "Preguntar y no saber."),
+    P("p05", "¿Cómo se dice «jersey» en inglés?", ["How do you say jersey in English"], ["weak-form"], 4, slip("How is said jersey in English?", "¿Cómo se dice? = how do you say…?")),
+    P("p06", "Todavía no se sabe.", ["Nobody knows yet", "We don't know yet"], ["weak-form"], 3),
+    g("s06", "Imprevisto: tu amigo pregunta por el restaurante nuevo. What's the new place like?"),
+    P("p07", "Dicen que se come genial.", ["They say the food's great", "Apparently the food's amazing"], ["th"], 5),
+    g("s07", "Dos tonos: picando a un amigo y con educación."),
+    P("p08", "Picando a un amigo: ¡se nota que te gusta!", ["You can tell you fancy her", "It's obvious you like her"], ["weak-form"], 3),
+    P("p09", "Con educación: perdone, ¿cómo se dice esto en inglés?", ["Excuse me how do you say this in English", "Sorry how do you say this in English"], ["weak-form"], 4),
+    g("s08", "Nadie en concreto. " + CLOSE),
+  ]);
+
+/** In the blueprint's order (1–69). */
+export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37, ENH38, ENH39, ENH40, ENH41, ENH42, ENH43, ENH44, ENH45, ENH46, ENH47, ENH48, ENH49, ENH50, ENH51, ENH52, ENH53, ENH54, ENH55, ENH56, ENH57, ENH58, ENH59, ENH60, ENH61, ENH62, ENH63, ENH64, ENH65, ENH66, ENH67, ENH68, ENH69];
 
 /** The 30, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall of cards). */
 export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: number[] }[] = [
-  { title: "Sube de nivel: lo básico en B1–B2", tag: "Nivel", icon: "🚀", color: "#22d3ee", ids: [52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63] },
+  { title: "Sube de nivel: lo básico en B1–B2", tag: "Nivel", icon: "🚀", color: "#22d3ee", ids: [52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69] },
   { title: "Lo básico que lo cambia todo", tag: "Palabras clave", icon: "🔑", color: "#f59e0b", ids: [4, 5, 7, 13, 14, 19, 21, 25, 33, 34, 36] },
   { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29, 31, 32] },
   { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22, 35, 38] },
@@ -1715,6 +1899,12 @@ const RECAPS: Record<string, import("@/lib/types").Recap> = {
   enh61: { formula: "Do you know if…? · do you mind if…? · …, isn't it? · I was wondering if…", natural: "Inglés rápido: do you mind if suena «djə mind if».", ojo: "Orden normal dentro: do you know where the station is? Nunca «where is the station»." },
   enh62: { formula: "What would you recommend? · could I have it without…? · does it have… in it?", natural: "Inglés rápido: what would you suena «wodja».", ojo: "Alergias: dilo antes de pedir: I'm allergic to…" },
   enh63: { formula: "Not at all! · thank goodness! · come off it! · that's mad! · mind out! · up to you", natural: "Inglés rápido: come off it suena «kəmoffit».", ojo: "¡Cuidado! = mind out o watch out, nunca «eye»." },
+  enh64: { formula: "The best thing about it is… · the most… in the world · so / such a · by far", natural: "Inglés rápido: by far suena «baifar».", ojo: "Del mundo = in the world, nunca «of the world»." },
+  enh65: { formula: "Say / tell · borrow / lend · bring / take · make / do", natural: "Inglés rápido: can I borrow suena «kənai borrow».", ojo: "¿Me prestas…? = can I borrow…?, nunca «can you borrow me»." },
+  enh66: { formula: "I'm bored / it's boring · I'm tired / it's tiring · I'm interested / it's interesting", natural: "Inglés rápido: I'm bored suena «aim bord», una sílaba.", ojo: "I'm boring = soy aburrido. Lo que sientes: I'm bored." },
+  enh67: { formula: "If I'd known, I wouldn't have… · I wish I'd… · if you'd…", natural: "Inglés rápido: I'd have suena «aidəv».", ojo: "Nunca would en la mitad del if: if I'd known." },
+  enh68: { formula: "When I get there · I used to · I keep …-ing · …again · I hope", natural: "Inglés rápido: used to suena «yusta».", ojo: "Después de when, sin will: when I get there." },
+  enh69: { formula: "They say · you can tell · it takes · how do you say…? · nobody knows", natural: "Inglés rápido: how do you say suena «haudjə say».", ojo: "¿Cómo se dice? = how do you say…?, nunca «how is said»." },
   enh20: { formula: "I (don't) agree + for me / I think / in my opinion.", natural: "Suaviza: it depends, kind of, I'd say…", ojo: "I agree, nunca «I am agree»." },
 };
 for (const l of EN_TIPS) if (RECAPS[l.id]) l.recap = RECAPS[l.id];
