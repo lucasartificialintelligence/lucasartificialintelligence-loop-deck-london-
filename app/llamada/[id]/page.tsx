@@ -11,7 +11,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const s = sceneFor((await params).id);
   if (!s) return {};
-  return s.ui === "es" ? { title: `Llamada de 1 minuto · ${s.title.replace(/^En escena: /, "")} · Loop Deck` } : { title: `1-minute call · ${s.title.replace(/^In scene: /, "")} · Loop Deck` };
+  return s.ui === "es" ? { title: `Llamada · ${s.title.replace(/^En escena: /, "")} · Loop Deck` } : { title: `Call · ${s.title.replace(/^In scene: /, "")} · Loop Deck` };
 }
 
 /** The 1-minute call for a hack (18 Dec): three lines of its scene, from memory, as a call with a drawn character. */
