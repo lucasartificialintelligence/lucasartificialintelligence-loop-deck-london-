@@ -1672,3 +1672,16 @@ main:has(.advlab){max-width:1180px}
 @keyframes sk-bob{50%{transform:translateY(-6px)}}
 @media (max-width:640px){.ear-two{grid-template-columns:1fr}.ear-pill{position:static;margin-top:4px}}
 @media (prefers-reduced-motion:reduce){.ear-pill{animation:none}}
+
+/* Polish pass (18 Dec): pick up where you left off, and the next step at the end of every lab. */
+.fresume{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:8px 0 16px;padding:10px 14px;border-radius:16px;background:linear-gradient(135deg,#231a42,#1a1433);border:1px solid #8d7bff55}
+.fresume-last{color:var(--soft);font-size:14px}
+.fresume-last b{color:var(--ink)}
+.fresume .btn{margin-left:auto}
+.pathnext{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;margin:18px 0 6px;padding:14px 18px;border-radius:18px;text-decoration:none;color:var(--ink);background:linear-gradient(135deg,#8d7bff26,#f5c45118);border:1px solid #8d7bff77;transition:transform .15s,border-color .15s}
+.pathnext:hover{transform:translateY(-2px);border-color:#f5c451}
+.pathnext small{flex-basis:100%;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#f5c451}
+.pathnext strong{font-size:17px}
+.pathnext span{margin-left:auto;font-size:22px;font-weight:800;color:#f5c451}
+@media (max-width:560px){.fresume .btn{margin-left:0;width:100%}}
+@media (prefers-reduced-motion:reduce){.pathnext{transition:none}}

@@ -1,5 +1,6 @@
 "use client";
 
+import PathNext from "./PathNext";
 import { useEffect, useRef, useState } from "react";
 import { BANNED, BRIEFINGS, CONCEDE, PIVOTS, TURN, checkBriefing, checkPivot, type Course } from "@/lib/advlab";
 import { liveListen, type Live, type LiveState } from "@/lib/live-listen";
@@ -414,6 +415,7 @@ export default function AdvLab({ kind, course }: { kind: "briefing" | "pivot"; c
           </div>
         </section>
       )}
+      {phase === "done" && <PathNext course={course} />}
       <p className="hs-small">{t.note}</p>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import PathNext from "./PathNext";
 import { useEffect, useRef, useState } from "react";
 import { BLINDS, BLIND_SECONDS, CUT_AT, FIRM, FLOOR, INTERRUPTS, SOFT, TONES, TURN_SECONDS, checkBlind, checkInterrupt, checkTone } from "@/lib/friction";
 import type { Course } from "@/lib/advlab";
@@ -417,6 +418,7 @@ export default function FrictionLab({ kind, course }: { kind: Kind; course: Cour
           </div>
         </section>
       )}
+      {phase === "done" && <PathNext course={course} />}
       <p className="hs-small">{t.note}</p>
     </div>
   );

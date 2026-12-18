@@ -1,5 +1,6 @@
 "use client";
 
+import PathNext from "./PathNext";
 import { useEffect, useRef, useState } from "react";
 import { REPAIRS, REPAIR_MOVES, checkRepair, type Course } from "@/lib/advlab";
 import { liveListen, type Live, type LiveState } from "@/lib/live-listen";
@@ -242,6 +243,7 @@ export default function RepairClinic({ course }: { course: Course }) {
           </div>
         </section>
       )}
+      {phase === "done" && <PathNext course={course} />}
       <p className="hs-small">{t.note}</p>
     </div>
   );

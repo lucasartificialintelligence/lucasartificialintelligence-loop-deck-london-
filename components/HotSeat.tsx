@@ -1,5 +1,6 @@
 "use client";
 
+import PathNext from "./PathNext";
 import { useEffect, useRef, useState } from "react";
 import { HOT_PROMPTS, LINKS, PACE_BAND, opener, score, takeaway, type Course, type HotReport } from "@/lib/hotseat";
 import { canRecognise, releaseMic } from "@/lib/listen";
@@ -281,10 +282,27 @@ export default function HotSeat({ course }: { course: Course }) {
         setTimeout(listenRound, 400);
       }
     };
+    // Switching away mid-run: stop listening, keep what was said, let the clock run (18 Dec, polish pass).
+    const onHide = () => {
+      if (document.visibilityState !== "hidden") return;
+      rounds = 999;
+      try {
+        live?.abort();
+      } catch {
+        /* already stopped */
+      }
+      setMic("off");
+    };
     if (usable) {
       releaseMic();
+      document.addEventListener("visibilitychange", onHide);
+      window.addEventListener("pagehide", onHide);
       listenRound();
     }
+    const unhook = () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", onHide);
+    };
 
     const tick = setInterval(() => {
       const secs = Math.max(0, SECONDS - Math.floor((performance.now() - began) / 1000));
@@ -298,6 +316,7 @@ export default function HotSeat({ course }: { course: Course }) {
     const finish = async () => {
       if (over) return;
       over = true;
+      unhook();
       clearInterval(tick);
       // Let the last utterance land before scoring.
       if (live) {
@@ -340,6 +359,7 @@ export default function HotSeat({ course }: { course: Course }) {
     finishRef.current = () => void finish();
     cancelRef.current = () => {
       over = true;
+      unhook();
       clearInterval(tick);
       try {
         live?.abort();
@@ -612,6 +632,7 @@ export default function HotSeat({ course }: { course: Course }) {
           )}
         </section>
       )}
+      {phase === "done" && <PathNext course={course} />}
       <p className="hs-small">{t.note}</p>
     </div>
   );

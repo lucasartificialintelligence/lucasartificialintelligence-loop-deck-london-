@@ -1,5 +1,6 @@
 "use client";
 
+import PathNext from "./PathNext";
 import { useEffect, useRef, useState } from "react";
 import { AUDITS, DIALECTS, PLACES, RADARS, order, type Bucket } from "@/lib/ear";
 import type { Course } from "@/lib/advlab";
@@ -274,6 +275,7 @@ export default function EarLab({ kind, course }: { kind: Kind; course: Course })
           {t.next}
         </button>
       </div>
+      {(pick !== null || checked) && <PathNext course={course} />}
       <p className="hs-small">{t.note}</p>
     </div>
   );

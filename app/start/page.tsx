@@ -17,6 +17,7 @@ import { variantOf } from "@/lib/skill-variant";
 import StageBanner from "@/components/StageBanner";
 import LineIcon from "@/components/LineIcon";
 import { stepLook } from "@/lib/step-look";
+import { ago, labKey, lastLab, readLabs } from "@/lib/lab-progress";
 
 /** A starting choice as a picture card (18 Dec), like the story covers. */
 function PicChoice({ kind, title, line, badge, onClick, lang }: { kind: ChoiceKind; title: string; line?: string; badge?: string; onClick: () => void; lang?: string }) {
@@ -125,9 +126,17 @@ function doneSteps(hrefs: string[]): Set<string> {
   try {
     const en = new Set((JSON.parse(localStorage.getItem("loopdeck.attempts") || "[]") as { lessonId: string }[]).map((a) => a.lessonId));
     const es = new Set((JSON.parse(localStorage.getItem("loopdeck.es.attempts") || "[]") as { lessonId: string }[]).map((a) => a.lessonId));
+    const labs = readLabs();
+    const alpha = JSON.parse(localStorage.getItem("loopdeck.alpha") || "{}") as Record<string, string>;
     for (const h of hrefs) {
       const id = h.split("/").pop()!;
       if ((h.startsWith("/lesson/") && en.has(id)) || (h.startsWith("/spanish/") && es.has(id)) || (h.startsWith("/roleplay/") && localStorage.getItem(`loopdeck.rp.${id}`))) out.add(h);
+      // The labs and the sound sessions (18 Dec): their own small records on this phone.
+      else if (labs[labKey(h)]) out.add(h);
+      else {
+        const snd = /^\/sounds\/(en|es)\/(\d+)$/.exec(h);
+        if (snd && alpha[`sounds:${snd[1]}${snd[2]}`]) out.add(h);
+      }
     }
   } catch {
     /* private mode: nothing marked */
@@ -144,6 +153,17 @@ export default function Start() {
   useEffect(() => {
     const q = new URLSearchParams(location.search).get("learn");
     if (q === "en" || q === "es") setLearn(q);
+    // Coming back (18 Dec, polish pass): straight to your saved path for this course, not the three questions again.
+    try {
+      const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null") as Profile | null;
+      if (p && p.level && p.goal && (!q || q === p.learn)) {
+        setLearn(p.learn);
+        setLevel(p.level);
+        setGoal(p.goal);
+      }
+    } catch {
+      /* private mode */
+    }
     setReady(true);
   }, []);
   useEffect(() => {
@@ -217,6 +237,27 @@ export default function Start() {
       <p className="note">
         {es ? `${LEVELS[level].es} (${LEVELS[level].cefr}) · ${GOALS[goal].es}. Paso a paso: empieza por el primero.` : `${LEVELS[level].en} (${LEVELS[level].cefr}) · ${GOALS[goal].en}. Step by step: start with the first.`}
       </p>
+      {/* Pick up where you left off (18 Dec, polish pass): the last lab you did here, and the next step, above the fold. */}
+      {(() => {
+        const last = lastLab(learn);
+        const nx = next >= 0 ? steps[next] : null;
+        if (!last && !(done.size && nx)) return null;
+        const lastStep = last ? steps.find((x) => labKey(x.href) === last.href) : undefined;
+        return (
+          <div className="fresume">
+            {last && (
+              <span className="fresume-last">
+                {es ? "Lo último" : "Last time"}: <b>{lastStep?.title ?? last.href.split("?")[0]!.slice(1)}</b> · {ago(last.at, es ? "es" : "en")}
+              </span>
+            )}
+            {nx && (
+              <a className="btn" href={nx.href}>
+                {es ? "Seguir" : "Carry on"}: {nx.title} →
+              </a>
+            )}
+          </div>
+        );
+      })()}
       {level === "intermediate" && (
         <p className="note fbridge">
           {es

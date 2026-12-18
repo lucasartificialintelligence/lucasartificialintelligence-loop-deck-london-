@@ -1,5 +1,6 @@
 "use client";
 
+import PathNext from "./PathNext";
 import { useEffect, useRef, useState } from "react";
 import { CRUTCH, FORMAL, LADDERS, RUNG_SECONDS, checkRung, type Course } from "@/lib/advlab";
 import { liveListen, type Live, type LiveState } from "@/lib/live-listen";
@@ -291,6 +292,7 @@ export default function DevilLadder({ course }: { course: Course }) {
           </ul>
         </section>
       )}
+      {phase === "summary" && <PathNext course={course} />}
       <p className="hs-small">{t.note}</p>
     </div>
   );

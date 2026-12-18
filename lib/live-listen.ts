@@ -22,6 +22,9 @@ type SR = {
 };
 
 export type LiveState = "on" | "hearing" | "denied" | "off";
+
+// Leaving the page (Back, closing the tab, the phone locking) silences the voice at once (18 Dec, polish pass).
+if (typeof window !== "undefined") window.addEventListener("pagehide", () => typeof speechSynthesis !== "undefined" && speechSynthesis.cancel());
 export type Live = { finish(): Promise<string>; cancel(): void; usable: boolean };
 
 export function liveListen(o: { lang: string; onText: (text: string) => void; onState: (s: LiveState) => void }): Live {
@@ -76,14 +79,35 @@ export function liveListen(o: { lang: string; onText: (text: string) => void; on
       setTimeout(go, 400);
     }
   };
+  // Switching away mid-answer: stop listening (the phone can't hear a hidden page, and every restart would beep).
+  // What was said so far is kept; the clock carries on.
+  const onHide = () => {
+    if (document.visibilityState !== "hidden") return;
+    rounds = 999;
+    try {
+      live?.abort();
+    } catch {
+      /* already stopped */
+    }
+    o.onState("off");
+  };
+  const unhook = () => {
+    if (typeof document !== "undefined") {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", onHide);
+    }
+  };
   if (usable) {
     releaseMic();
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onHide);
     go();
   } else o.onState("off");
   return {
     usable,
     /** Stop, wait for the last words to land, and return everything heard. */
     async finish() {
+      unhook();
       if (!over) {
         over = true;
         if (live) {
@@ -104,6 +128,7 @@ export function liveListen(o: { lang: string; onText: (text: string) => void; on
       return kept.trim();
     },
     cancel() {
+      unhook();
       over = true;
       try {
         live?.abort();
