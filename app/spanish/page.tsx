@@ -126,6 +126,14 @@ export default function SpanishHome() {
             </span>
             <span className="lnext-go" aria-hidden="true">→</span>
           </a>
+          <a className="lnext" href="/hotseat?c=es" style={{ ["--c" as string]: "#ef4444" }}>
+            <span className="lnext-icon" aria-hidden="true">⏱️</span>
+            <span className="lnext-body">
+              <small>Advanced · C1–C2</small>
+              <strong>60-second hot seat: one topic, a minute without stopping</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
           <a className="lnext" href="/escenas?c=es" style={{ ["--c" as string]: "#f472b6" }}>
             <span className="lnext-icon" aria-hidden="true">🎬</span>
             <span className="lnext-body">

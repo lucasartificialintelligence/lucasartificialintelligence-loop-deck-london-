@@ -123,6 +123,14 @@ export default async function Home() {
             </span>
             <span className="lnext-go" aria-hidden="true">→</span>
           </a>
+          <a className="lnext" href="/hotseat" style={{ ["--c" as string]: "#ef4444" }}>
+            <span className="lnext-icon" aria-hidden="true">⏱️</span>
+            <span className="lnext-body">
+              <small>Avanzado · C1–C2</small>
+              <strong>Reto de 60 segundos: un tema, un minuto sin parar</strong>
+            </span>
+            <span className="lnext-go" aria-hidden="true">→</span>
+          </a>
           <a className="lnext" href="/escenas" style={{ ["--c" as string]: "#f472b6" }}>
             <span className="lnext-icon" aria-hidden="true">🎬</span>
             <span className="lnext-body">

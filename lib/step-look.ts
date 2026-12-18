@@ -18,6 +18,26 @@ export function stepLook(href: string): StepLook {
   const scene = EXTENSIONS.find((x) => x.hack === id);
   const look = tipLook(id);
   if (scene || look) return { setting: scene?.setting ?? "cafe", icon: look?.icon ?? scene?.icon ?? "🎬" };
+  // The C1–C2 path (18 Dec).
+  const adv: Record<string, StepLook> = {
+    hotseat: { setting: "party", icon: "⏱️" },
+    esa1: { setting: "home", icon: "🎭" },
+    ena1: { setting: "home", icon: "🎭" },
+    esa2: { setting: "cafe", icon: "🙅" },
+    ena2: { setting: "cafe", icon: "🙅" },
+    esa3: { setting: "park", icon: "🌠" },
+    ena3: { setting: "park", icon: "🌠" },
+    esa4: { setting: "pub", icon: "⚖️" },
+    ena4: { setting: "pub", icon: "⚖️" },
+    practice: { setting: "home", icon: "🎯" },
+    "3": { setting: "home", icon: "👄" },
+    es03: { setting: "party", icon: "💬" },
+    es02: { setting: "home", icon: "🏠" },
+    "lab-reply": { setting: "pub", icon: "⚡" },
+    "lab-blackout": { setting: "cafe", icon: "🌀" },
+    "boss-th": { setting: "home", icon: "👅" },
+  };
+  if (adv[id]) return adv[id]!;
   if (/lab-mle|esrs/.test(id)) return { setting: "cafe", icon: "☕" };
   if (/office|month|test/.test(id)) return { setting: "home", icon: "📋" };
   return { setting: "cafe", icon: "🎬" };

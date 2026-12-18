@@ -31,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...EXTENSIONS.filter((r) => r.hack).map((r) => ({ url: `${base}/llamada/${r.hack}` })),
     { url: `${base}/leer` },
     { url: `${base}/direcciones` },
+    { url: `${base}/hotseat` },
     ...READINGS.map((r) => ({ url: `${base}/leer/${r.id}` })),
     { url: `${base}/como-puntuamos` },
     { url: `${base}/privacidad` },

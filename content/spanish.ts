@@ -1,4 +1,5 @@
 import { ES_TIPS } from "./spanish-tips";
+import { ES_ADVANCED } from "./advanced";
 import type { EsLesson, EsSegment } from "@/lib/spanish";
 import { FOUNDATION_LESSONS } from "./spanish-foundation";
 import { ES_CAFE, ES_SHOP, ES_SPEECH, ES_WAY } from "./spanish-conversations";
@@ -94,5 +95,5 @@ export const ES_03: EsLesson = {
  * near the station, is the foundation's step 8, so it isn't repeated here. ES_SPEECH is the bridge to real speed.
  */
 export const ES_LESSONS: EsLesson[] = [ES_CAFE, ES_02, ES_WAY, ES_03, ES_SHOP];
-export const ES_ALL: EsLesson[] = [...FOUNDATION_LESSONS, ES_01, ES_SPEECH, ...ES_LESSONS, ...ES_TIPS];
+export const ES_ALL: EsLesson[] = [...FOUNDATION_LESSONS, ES_01, ES_SPEECH, ...ES_LESSONS, ...ES_TIPS, ...ES_ADVANCED];
 export const esLesson = (id: string) => ES_ALL.find((l) => l.id === id) ?? null;

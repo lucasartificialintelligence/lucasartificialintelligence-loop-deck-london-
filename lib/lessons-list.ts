@@ -3,6 +3,7 @@
  * placement check and checkpoints, the London Life packs, the labs, and Track B lessons. lib/lessons.ts serves them; the studio and the
  * Práctica page list them.
  */
+import { EN_ADVANCED } from "@/content/advanced";
 import { LESSON_01 } from "@/content/lesson-01";
 import { LESSON_02 } from "@/content/lesson-02";
 import { LESSON_03 } from "@/content/lesson-03";
@@ -35,7 +36,7 @@ export const CORE_LESSONS: Lesson[] = [LESSON_01, LESSON_02, LESSON_03, LESSON_0
 export const CHECKS: Lesson[] = [PLACEMENT, CHECKPOINT_1, CHECKPOINT_2, CHECKPOINT_3];
 export const GRAMMAR_LESSONS: Lesson[] = [LESSON_13];
 /** The five-minute ear labs first, then the longer drills. */
-export const LABS: Lesson[] = [LAB_GROOVE, ...LABS_2, ...LABS_1, ...LABS_3];
+export const LABS: Lesson[] = [LAB_GROOVE, ...LABS_2, ...LABS_1, ...LABS_3, ...EN_ADVANCED];
 export { BOSSES, WELCOME };
 export const PACKS: Lesson[] = [OVERHEAR, ...PACKS_1, ...PACKS_2];
 export const RESCUES: Lesson[] = [...RESCUES_1, RESCUE_EMERGENCY];
