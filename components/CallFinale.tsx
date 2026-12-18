@@ -131,6 +131,9 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
     doneRef.current?.abort();
   };
   const sendTyped = (v: string | null) => {
+    // Close the box at once and show what you sent, while the mic finishes closing.
+    setTyping(false);
+    if (v && v.trim()) setHeardNow(v.trim());
     typedRes.current?.(v);
     typedRes.current = null;
   };
