@@ -75,7 +75,14 @@ export default function CallFinale({ play, backHref, plans }: { play: RolePlay; 
     setState("listening");
     audioSession("play-and-record");
     chime();
-    const h = await listen({ ms: 9000, signal, lang }).catch(() => null);
+    // Raced against Repeat / Skip / End and a hard time limit (18 Dec: a mic that never opens must not freeze the call).
+    const h = await Promise.race([
+      listen({ ms: 9000, signal, lang }).catch(() => null),
+      new Promise<null>((res) => {
+        const t = setTimeout(() => res(null), 12000);
+        signal.addEventListener("abort", () => (clearTimeout(t), res(null)), { once: true });
+      }),
+    ]);
     audioSession("playback");
     return { texts: h ? [h.text, ...(h.alts ?? [])].filter(Boolean) : [], error: h?.error ?? null };
   };
