@@ -7,6 +7,8 @@
  * examples and syllables are behind a tap, or all of it, every new letter, with "Talk me through each new letter".
  * Pause stops before the next rep, for your own pace.
  */
+import MouthCue from "./MouthCue";
+import { MOUTH_TEXT } from "@/lib/mouth";
 import { useEffect, useRef, useState } from "react";
 import { ALPHABET, ALPHA_VOICE, heardWord, letterScore, type AlphaLang, type Letter } from "@/lib/alphabet";
 import { SOUNDS } from "@/lib/sounds";
@@ -406,12 +408,20 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
           {cur?.syl?.length ? (
             <div className="alpha-syl" lang={v.speak} translate="no">
               {cur.syl.map((x, i) => (
-                <span key={i} className={syl === i ? "on" : ""}>
+                <span key={i} className={`${syl === i ? "on" : ""}${cur.stress === i ? " beat" : ""}`}>
                   {x}
                 </span>
               ))}
             </div>
           ) : null}
+          {cur?.mouth && (
+            <div className="alpha-mouth">
+              <MouthCue kind={cur.mouth} size={150} />
+              <p>
+                <b>{v.ui === "es" ? "👄 La boca" : "👄 Your mouth"}</b> {MOUTH_TEXT[v.ui][cur.mouth]}
+              </p>
+            </div>
+          )}
           {example && (
             <p className="alpha-ex" lang={v.speak} translate="no">
               {example}

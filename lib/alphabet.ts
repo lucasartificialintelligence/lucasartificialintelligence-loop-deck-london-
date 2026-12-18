@@ -11,10 +11,11 @@
  * lists what the recogniser may write for it; anything else gets a second, slower go, then moves on and comes back at the
  * end. The spelling game is checked on the word, which recognisers handle well.
  */
+import type { MouthKind } from "./mouth";
 export type AlphaLang = "en" | "es";
 /** `other`: what the recogniser writes when the learner says the letter the other language's way (an English "ay" for
  * the Spanish A), with the note that explains it: a real, common slip, not a failure to be understood. */
-export type Letter = { ch: string; name: string; hint: string; heard: string[]; other?: { heard: string[]; note: string }; why?: string; ex?: string[]; syl?: string[]; sound?: string };
+export type Letter = { ch: string; name: string; hint: string; heard: string[]; other?: { heard: string[]; note: string }; why?: string; ex?: string[]; syl?: string[]; sound?: string; mouth?: MouthKind; stress?: number };
 export type AlphaGroup = { n: number; title: string; letters: Letter[]; words: { word: string; spelt: string[] }[] };
 
 const L = (ch: string, name: string, hint: string, heard: string[], other?: Letter["other"]): Letter => ({ ch, name, hint, heard: [ch.toLowerCase(), ...heard], ...(other ? { other } : {}) });

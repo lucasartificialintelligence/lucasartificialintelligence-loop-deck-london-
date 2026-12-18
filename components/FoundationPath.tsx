@@ -66,7 +66,7 @@ export default function FoundationPath({ lang, after }: { lang: AlphaLang; after
                     {(() => {
                       const look = foundationLook(s, lang);
                       return look.kind === "sound" ? (
-                        <SoundCover words={look.words} n={s.n} id={`f${lang}${s.n}`} />
+                        <SoundCover words={look.words} n={s.n} id={`f${lang}${s.n}`} mouth={look.mouth} />
                       ) : look.kind === "letters" ? (
                         <AlphabetCover letters={look.letters} n={s.n} id={`f${lang}${s.n}`} />
                       ) : (

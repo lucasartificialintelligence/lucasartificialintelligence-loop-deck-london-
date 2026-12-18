@@ -3,7 +3,7 @@ import AlphabetPlayer from "@/components/AlphabetPlayer";
 import SessionHero from "@/components/SessionHero";
 import SoundCover from "@/components/SoundCover";
 import { ALPHA_VOICE, type AlphaLang } from "@/lib/alphabet";
-import { SOUNDS } from "@/lib/sounds";
+import { SOUNDS, coverMouth } from "@/lib/sounds";
 
 export function generateStaticParams() {
   return (["en", "es"] as AlphaLang[]).flatMap((lang) => SOUNDS[lang].map((g) => ({ lang, group: String(g.n) })));
@@ -18,7 +18,7 @@ export default async function SoundSession({ params }: { params: Promise<{ lang:
   return (
     <div lang={ui}>
       <SessionHero
-        cover={<SoundCover words={g.letters.map((l) => l.ch)} n={g.n} id={`h${lang}${g.n}`} />}
+        cover={<SoundCover words={g.letters.map((l) => l.ch)} n={g.n} id={`h${lang}${g.n}`} mouth={coverMouth(lang, g.n)} />}
         back={<><a href={`/sounds/${lang}`}>← {ui === "es" ? "Los sonidos" : "The sounds"}</a> · {ui === "es" ? "Sesión" : "Session"} {g.n} / {SOUNDS[lang].length}</>}
         title={g.title}
       >

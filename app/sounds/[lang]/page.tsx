@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { ALPHA_VOICE, type AlphaLang } from "@/lib/alphabet";
-import { SOUNDS } from "@/lib/sounds";
+import { SOUNDS, coverMouth } from "@/lib/sounds";
 import SoundCover from "@/components/SoundCover";
 
 export function generateStaticParams() {
@@ -32,7 +32,7 @@ export default async function Sounds({ params }: { params: Promise<{ lang: strin
           <li key={g.n}>
             <a className={`bookcard lv-${["beginner", "intermediate", "advanced"][(g.n - 1) % 3]}`} href={`/sounds/${lang}/${g.n}`}>
               <span className="bookcard-cover">
-                <SoundCover words={g.letters.map((l) => l.ch)} n={g.n} id={`${lang}${g.n}`} />
+                <SoundCover words={g.letters.map((l) => l.ch)} n={g.n} id={`${lang}${g.n}`} mouth={coverMouth(lang, g.n)} />
                 <span className="bookcard-badge">
                   {ui === "es" ? "Sesión" : "Session"} {g.n}
                 </span>
@@ -50,6 +50,16 @@ export default async function Sounds({ params }: { params: Promise<{ lang: strin
           </li>
         ))}
       </ul>
+      {/* The 2-minute drill strip (18 Dec): ears first, before the mic scores anything. */}
+      <h2 className="drills-h">{ui === "es" ? "Ejercicios de 2 minutos" : "2-minute drills"}</h2>
+      <a className="lnext" href={`/sounds/${lang}/pairs`} style={{ ["--c" as string]: "#0ea5e9" }}>
+        <span className="lnext-icon" aria-hidden="true">👂</span>
+        <span className="lnext-body">
+          <small>{ui === "es" ? "Sin micrófono · 10 preguntas" : "No microphone · 10 questions"}</small>
+          <strong>{ui === "es" ? "Entrena el oído: ship o sheep, think o sink" : "Ear trainer: pero or perro, papa or papá"}</strong>
+        </span>
+        <span className="lnext-go" aria-hidden="true">→</span>
+      </a>
     </div>
   );
 }

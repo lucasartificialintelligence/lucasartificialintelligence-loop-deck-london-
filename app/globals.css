@@ -1356,3 +1356,52 @@ main:has(.hotseat){max-width:1180px}
 @keyframes hs-up{from{opacity:0;transform:translateY(12px)}}
 @media (max-width:640px){.hs-stage{grid-template-columns:1fr;justify-items:center;text-align:center;padding:20px}.hs-actions{justify-content:center}.hs-clock{width:160px;height:160px}.hs-clock b{font-size:50px}.hs-clock small{bottom:34px}}
 @media (prefers-reduced-motion:reduce){.hs-stage::after,.hs-stage.talk .hs-clock b,.hs-report{animation:none}.hs-ring{transition:none}}
+
+/* Where the mouth goes (18 Dec): the side view in the sound player, and its moving air. */
+.alpha-mouth{display:flex;gap:14px;align-items:center;margin:12px auto 0;max-width:520px;text-align:left}
+.alpha-mouth svg{flex:none;border-radius:14px}
+.alpha-mouth p{margin:0;color:var(--soft);font-size:15px}
+.alpha-mouth b{color:var(--ink);display:block}
+.alpha-syl span.beat{position:relative;font-weight:900}
+.alpha-syl span.beat::before{content:"";position:absolute;left:50%;top:-8px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--near)}
+.mouthcue .mc-air{animation:mc-air 1.4s ease-in-out infinite}
+.mouthcue .mc-buzz{animation:mc-buzz .18s linear infinite}
+.mouthcue .mc-flick{animation:mc-flick 1.2s ease-in-out infinite}
+.mouthcue .mc-rough{animation:mc-rough .5s ease-in-out infinite alternate}
+.mouthcue .mc-to{animation:mc-glide 2.4s ease-in-out infinite}
+.mouthcue .mc-from{opacity:1}
+@keyframes mc-air{0%{transform:translateX(-4px);opacity:.3}50%{opacity:1}100%{transform:translateX(5px);opacity:0}}
+@keyframes mc-buzz{50%{transform:translateY(1.5px)}}
+@keyframes mc-flick{0%,60%,100%{opacity:0}70%,85%{opacity:1}}
+@keyframes mc-rough{to{transform:translateX(3px)}}
+@keyframes mc-glide{0%,35%{opacity:0}55%,90%{opacity:1}100%{opacity:0}}
+@media (max-width:560px){.alpha-mouth{flex-direction:column;text-align:center}}
+
+/* The ear trainer (18 Dec). */
+.drills-h{margin:34px 0 10px;font-size:20px}
+.pairs{max-width:880px;margin:18px auto 40px;padding:22px 26px}
+.pairs-top{display:flex;gap:12px;align-items:center}
+.pairs-n{color:var(--soft);font-weight:700;font-variant-numeric:tabular-nums}
+.pairs-bar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}.pairs-bar div{height:100%;background:#0ea5e9;transition:width .4s}
+.pairs h2{margin:16px 0 10px}
+.pairs-play{display:flex;gap:10px;flex-wrap:wrap}
+.pair-opts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.pair-opt{display:flex;flex-direction:column;align-items:center;gap:6px;background:#0e0c20;border:2px solid var(--line);border-radius:20px;padding:20px 14px;color:var(--ink);cursor:pointer;font:inherit;transition:transform .15s,border-color .15s}
+.pair-opt:hover{transform:translateY(-2px);border-color:#0ea5e9}
+.pair-pic{font-size:56px;line-height:1.1}
+.pair-means{font-weight:800;font-size:18px}
+.pair-word{font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:800;color:#7dd3fc}
+.pair-mouth{color:var(--soft);font-size:13px;max-width:240px}
+.pair-opt.right{border-color:var(--ok);background:#4ade8014}
+.pair-opt.wrong{border-color:var(--bad);background:#f8717114}
+.pair-opt.dim{opacity:.85}
+.pairs-say{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:16px;padding:12px 16px;border-radius:14px;background:#4ade8014;animation:hs-up .3s ease-out}
+.pairs-say.no{background:#f8717114}
+.pairs-say p{margin:0}
+.pairs-done{max-width:720px;margin:18px auto 40px;text-align:center}
+.pairs-score{font-size:30px;font-weight:900}
+.pairs-miss{list-style:none;padding:0;text-align:left}
+.pairs-miss li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.pairs-miss small{color:var(--soft);flex-basis:100%}
+@media (max-width:560px){.pair-pic{font-size:42px}.pair-opts{gap:10px}}
+@media (prefers-reduced-motion:reduce){.mouthcue *{animation:none!important}.mouthcue .mc-to{opacity:1}.mouthcue .mc-from{opacity:.35}.pair-opt{transition:none}}

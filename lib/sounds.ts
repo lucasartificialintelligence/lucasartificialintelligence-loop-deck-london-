@@ -13,6 +13,7 @@
  * "words" game becomes: hear a word in syllables, say it whole.
  */
 import type { AlphaGroup, AlphaLang, Letter } from "./alphabet";
+import type { MouthKind } from "./mouth";
 
 const W = (word: string, hint: string, why: string, ex: string[], heard: string[] = []): Letter => ({ ch: word, name: word, hint, why, ex, heard: [word.toLowerCase(), ...heard] });
 
@@ -41,6 +42,7 @@ const ES: AlphaGroup[] = [
       W("ciudad", "ciu-DAD: ending in a consonant, stress the last.", "Words ending in other consonants stress the last syllable.", ["hablar", "español"]),
       W("café", "ca-FÉ: the accent mark moves the stress.", "A written accent tells you exactly where the stress goes, so you never have to guess.", ["sofá", "música"], ["cafe"]),
       W("papá", "pa-PÁ, not PA-pa.", "Stress can change the meaning: papa is a potato, papá is dad.", ["mamá", "está"], ["papa"]),
+      W("habló", "ha-BLÓ: he spoke. HA-blo: I speak.", "Same letters, a different beat, a different time: hablo is now, habló is yesterday. The accent mark tells you which.", ["compró", "llegó"], ["hablo"]),
     ],
     words: [
       { word: "música", spelt: ["mú", "si", "ca"] },
@@ -83,8 +85,24 @@ const ES: AlphaGroup[] = [
       W("vaca", "v sounds like b: 'BA-ca'.", "In Spanish, b and v are one sound. Don't bite your lip.", ["vino", "bueno"]),
       W("nada", "d between vowels goes soft, like 'th' in 'this'.", "Soft, not a hard English d.", ["cada", "todo"]),
       W("los amigos", "Linked: lo-sa-MI-gos.", "Spanish runs words together: the s jumps to the next vowel. That's why it sounds fast.", ["mis amigos", "es un"]),
+      W("en el", "Linked: e-NEL, one word to the ear.", "The n jumps on to the next vowel too. Una amiga, para eso: two vowels meeting melt into one.", ["una amiga", "para eso"], ["nel", "en él"]),
     ],
     words: [{ word: "estación", spelt: ["es", "ta", "ción"] }],
+  },
+  {
+    n: 6,
+    title: "Two vowels, one beat",
+    letters: [
+      W("bueno", "BUE-no: two beats, not three.", "The u slides straight into the e. Say «bway-no», never «boo-eh-no».", ["puedo", "nuevo"]),
+      W("tiene", "TIE-ne: the i slides into the e.", "Two vowels together, one beat, as long as one of them is i or u.", ["siete", "bien"]),
+      W("adiós", "a-DIÓS: two beats.", "Not «a-dee-os». The i and o share one beat.", ["Dios", "radio"], ["adios"]),
+      W("aire", "AI-re: like 'eye'.", "a slides to i. Hay and muy work the same way.", ["hay", "baile"]),
+      W("euro", "EU-ro: e slides to u.", "Not «you-ro»: start on the Spanish e.", ["Europa", "deuda"]),
+    ],
+    words: [
+      { word: "ciudad", spelt: ["ciu", "dad"] },
+      { word: "nueve", spelt: ["nue", "ve"] },
+    ],
   },
 ];
 
@@ -134,6 +152,18 @@ const EN: AlphaGroup[] = [
     ],
     words: [{ word: "breakfast", spelt: ["break", "fast"] }],
   },
+  {
+    n: 5,
+    title: "Vocales que se deslizan",
+    letters: [
+      W("day", "«dei»: la e se desliza hacia una i.", "En español «de» es una e pura; en inglés «day» se mueve. Si no se mueve, suena a acento.", ["say", "name"]),
+      W("go", "«gou»: la o acaba en u.", "Ni «go» corto ni «gu»: o, y los labios se cierran hacia u.", ["no", "phone"]),
+      W("my", "«mai», como «hay».", "Esta ya la tienes en español: «hay», «baile».", ["by", "time"]),
+      W("now", "«nau», como en «causa».", "Abre la a y ciérrala en u.", ["how", "town"]),
+      W("boy", "«boi», como en «hoy».", "Otra que ya conoces: «hoy», «voy».", ["toy", "enjoy"]),
+    ],
+    words: [{ word: "today", spelt: ["to", "day"] }],
+  },
 ];
 
 /**
@@ -144,10 +174,39 @@ const EN: AlphaGroup[] = [
 const SYL: Record<string, string[]> = {
   mamá: ["ma", "má"], mesa: ["me", "sa"], todo: ["to", "do"], uno: ["u", "no"], casa: ["ca", "sa"], ciudad: ["ciu", "dad"], café: ["ca", "fé"], papá: ["pa", "pá"],
   pero: ["pe", "ro"], perro: ["pe", "rro"], jamón: ["ja", "món"], hola: ["ho", "la"], llamo: ["lla", "mo"], niño: ["ni", "ño"], cena: ["ce", "na"], queso: ["que", "so"],
-  guitarra: ["gui", "ta", "rra"], vaca: ["va", "ca"], nada: ["na", "da"], "los amigos": ["lo", "sa", "mi", "gos"],
+  guitarra: ["gui", "ta", "rra"], vaca: ["va", "ca"], nada: ["na", "da"], "los amigos": ["lo", "sa", "mi", "gos"], habló: ["ha", "bló"], "en el": ["e", "nel"],
+  bueno: ["bue", "no"], tiene: ["tie", "ne"], adiós: ["a", "diós"], aire: ["ai", "re"], euro: ["eu", "ro"],
   banana: ["ba", "na", "na"], London: ["Lon", "don"], water: ["wa", "ter"], hotel: ["ho", "tel"], very: ["ve", "ry"],
 };
 const VOWEL: Record<string, string> = { mamá: "a", mesa: "e", sí: "i", todo: "o", uno: "u" };
-const extras = (gs: AlphaGroup[]): AlphaGroup[] => gs.map((g) => ({ ...g, letters: g.letters.map((l) => ({ ...l, ...(SYL[l.ch] ? { syl: SYL[l.ch] } : {}), ...(VOWEL[l.ch] ? { sound: VOWEL[l.ch] } : {}) })) }));
+/** Where the mouth goes for each word (18 Dec): drawn by components/MouthCue.tsx. */
+const MOUTH: Record<string, MouthKind> = {
+  mamá: "open", mesa: "spread", sí: "spread", todo: "round", uno: "round",
+  casa: "open", ciudad: "glide", café: "open", papá: "open", habló: "round",
+  pero: "tap", perro: "trill", jamón: "throat", hola: "silent", llamo: "palatal",
+  niño: "palatal", cena: "teeth", queso: "back", guitarra: "back",
+  vaca: "lipsSoft", nada: "softD", "los amigos": "s", "en el": "softD",
+  bueno: "glide", tiene: "glide", adiós: "glide", aire: "glide", euro: "glide",
+  ship: "spread", sheep: "spread", full: "round", fool: "round", cat: "open",
+  banana: "schwa", London: "schwa", water: "schwa", hotel: "schwa",
+  think: "teeth", this: "teethVoiced", hat: "breath", very: "lipTeeth", speak: "s",
+  cats: "s", walked: "stop", big: "back",
+  day: "glide", go: "glide", my: "glide", now: "glide", boy: "glide",
+};
+/** Which syllable carries the beat, for the dot over it (18 Dec). */
+const STRESS: Record<string, number> = {
+  mamá: 1, mesa: 0, todo: 0, uno: 0, casa: 0, ciudad: 1, café: 1, papá: 1, habló: 1, pero: 0, perro: 0, jamón: 1, hola: 0, llamo: 0, niño: 0, cena: 0, queso: 0,
+  guitarra: 1, vaca: 0, nada: 0, "los amigos": 2, "en el": 1, bueno: 0, tiene: 0, adiós: 1, aire: 0, euro: 0,
+  banana: 1, London: 0, water: 0, hotel: 1, very: 0,
+};
+const extras = (gs: AlphaGroup[]): AlphaGroup[] =>
+  gs.map((g) => ({
+    ...g,
+    letters: g.letters.map((l) => ({ ...l, ...(SYL[l.ch] ? { syl: SYL[l.ch] } : {}), ...(VOWEL[l.ch] ? { sound: VOWEL[l.ch] } : {}), ...(MOUTH[l.ch] ? { mouth: MOUTH[l.ch] } : {}), ...(STRESS[l.ch] !== undefined && SYL[l.ch] ? { stress: STRESS[l.ch] } : {}) })),
+  }));
 
 export const SOUNDS: Record<AlphaLang, AlphaGroup[]> = { en: extras(EN), es: extras(ES) };
+
+/** The mouth on each session's cover (18 Dec): a different one per session, the sound the session is about. */
+const COVER: Record<AlphaLang, MouthKind[]> = { es: ["open", "spread", "trill", "palatal", "lipsSoft", "glide"], en: ["spread", "schwa", "teeth", "s", "glide"] };
+export const coverMouth = (lang: AlphaLang, n: number): MouthKind => COVER[lang][n - 1] ?? "open";
