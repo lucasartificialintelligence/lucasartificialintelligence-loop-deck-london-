@@ -1120,3 +1120,30 @@ button.bookcard.choicecard { width: 100%; border: 0; padding: 0; font: inherit; 
 .choiceshelf { margin-top: 16px; }
 .choiceshelf.two { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); max-width: 940px; }
 @media (min-width: 900px) { main:has(.choiceshelf) { max-width: 1240px; padding-left: 32px; padding-right: 32px; } }
+/* Animated scenes as moving picture cards (18 Dec, "make it more animated") */
+.sceneshelf .bookcard, .scenefinal { --c: #f472b6; }
+.scenefinal { flex-direction: column; margin: 18px 0 8px; }
+@media (min-width: 760px) { .scenefinal { flex-direction: row; } .scenefinal .bookcard-cover { width: 46%; flex: none; } .scenefinal .bookcard-body { align-content: center; padding: 22px 26px; } .scenefinal .bookcard-body strong { font-size: 26px; } }
+.scene-play { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .92); color: #db2777; font-size: 20px; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); opacity: 0; transform: scale(.7); transition: opacity .2s, transform .2s; }
+.bookcard:hover .scene-play, .bookcard:focus-visible .scene-play { opacity: 1; transform: scale(1); }
+.scene-cover .sc-bubble { transform-box: fill-box; transform-origin: 30% 100%; animation: scpop 3.2s ease-in-out infinite; }
+.scene-cover .sc-steam { animation: scsteam 2.4s ease-in-out infinite; }
+.scene-cover .sc-bob { animation: scbob 3s ease-in-out infinite; }
+.scene-cover .sc-swing { transform-box: fill-box; transform-origin: 50% 0; animation: scswing 4s ease-in-out infinite; }
+.scene-cover .sc-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: scswing 5s ease-in-out infinite; }
+.scene-cover .sc-wave { animation: scbob 2.6s ease-in-out infinite; }
+.scene-cover .sc-sun { transform-box: fill-box; transform-origin: center; animation: scpulse 3s ease-in-out infinite; }
+.scene-cover .sc-flicker { transform-box: fill-box; transform-origin: 50% 100%; animation: scflicker 1.4s ease-in-out infinite; }
+.scene-cover .sc-late { animation-delay: -1.2s; }
+.scene-cover .sc-person { transition: transform .3s; }
+.bookcard:hover .scene-cover .sc-mouth, .bookcard:focus-visible .scene-cover .sc-mouth { transform-box: fill-box; transform-origin: center; animation: sctalk .28s ease-in-out infinite alternate; }
+.sceneshelf li:nth-child(3n+2) .sc-bubble { animation-delay: -1s; }
+.sceneshelf li:nth-child(3n) .sc-bubble { animation-delay: -2s; }
+@keyframes scpop { 0%, 100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-5px) scale(1.06); } 55% { transform: translateY(-5px) scale(1.06); } }
+@keyframes scsteam { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: .9; } 100% { opacity: 0; transform: translateY(-10px); } }
+@keyframes scbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes scswing { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes scpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes scflicker { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.88); } }
+@keyframes sctalk { from { transform: scaleY(1); } to { transform: scaleY(2.4); } }
+@media (prefers-reduced-motion: reduce) { .scene-cover * { animation: none !important; } }

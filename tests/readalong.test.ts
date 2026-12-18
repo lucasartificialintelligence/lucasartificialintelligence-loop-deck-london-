@@ -185,3 +185,13 @@ describe("the starting questions as picture cards (18 Dec)", () => {
     expect(c).not.toMatch(/<image|https?:\/\//);
   });
 });
+
+describe("animated scene covers (18 Dec)", () => {
+  it("every scene card has a moving cover of its place, and motion stops for reduced-motion users", () => {
+    expect(readFileSync("app/escenas/page.tsx", "utf8")).toContain("<SceneCover");
+    const c = readFileSync("components/SceneCover.tsx", "utf8");
+    for (const s of ["park", "party", "pub", "cafe", "home"]) expect(c, s).toContain(`case "${s}":`);
+    expect(c).not.toMatch(/<image|https?:\/\//);
+    expect(readFileSync("app/globals.css", "utf8")).toContain("@media (prefers-reduced-motion: reduce) { .scene-cover * { animation: none !important; } }");
+  });
+});

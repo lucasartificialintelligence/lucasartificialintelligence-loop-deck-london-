@@ -7,6 +7,7 @@ import { EXTENSIONS, ROLEPLAYS } from "@/content/roleplays";
 import { EN_TIPS } from "@/content/english-tips";
 import { ES_TIPS } from "@/content/spanish-tips";
 import { tipLook } from "@/lib/tip-look";
+import SceneCover from "@/components/SceneCover";
 
 export const metadata: Metadata = { title: "Escenas animadas · Scenes · Loop Deck", description: "Una escena animada por cada truco: practica hablando en una cafetería, un pub, una fiesta o un restaurante." };
 
@@ -41,35 +42,41 @@ export default async function Escenas({ searchParams }: { searchParams: Promise<
           </div>
         </div>
       </header>
-      <a className="scenebanner" href={`/roleplay/${dinner.id}`}>
-        <span className="scenebanner-art" aria-hidden="true">
-          🍽️
+      <a className="bookcard scenefinal" href={`/roleplay/${dinner.id}`}>
+        <span className="bookcard-cover">
+          <SceneCover setting="restaurant" n={2} icon="🍽️" id="final" />
+          <span className="bookcard-badge">{es ? "Final de nivel · 6 min" : "End of level · 6 min"}</span>
+          <span className="scene-play" aria-hidden="true">
+            ▶
+          </span>
         </span>
-        <span className="scenebanner-body">
-          <small>{es ? "Final de nivel · 6 min" : "End of level · 6 min"}</small>
+        <span className="bookcard-body">
           <strong>{dinner.title}</strong>
-          <span>{dinner.goal}</span>
-        </span>
-        <span className="scenebanner-go" aria-hidden="true">
-          ▶
+          <span className="bookcard-sub">{dinner.goal}</span>
+          <span className="bookcard-meta">🎬 {es ? "Escena final, con imprevistos" : "The final scene, with curveballs"}</span>
         </span>
       </a>
-      <ul className="scenegrid">
+      <ul className="bookshelf sceneshelf">
         {scenes.map(({ s, n, hackTitle }) => {
           const look = tipLook(s.hack!) ?? { icon: "🎬", color: "#f472b6" };
           return (
             <li key={s.id}>
-              <a href={`/roleplay/${s.id}`} style={{ ["--c" as string]: look.color }}>
-                <span className="scenegrid-icon" aria-hidden="true">
-                  {look.icon}
-                  <small>{PLACE[s.setting ?? "restaurant"]}</small>
+              <a className="bookcard" href={`/roleplay/${s.id}`} style={{ ["--c" as string]: look.color }}>
+                <span className="bookcard-cover">
+                  <SceneCover setting={s.setting} n={n} icon={look.icon} id={s.id} />
+                  <span className="bookcard-badge">
+                    {es ? "Truco" : "Hack"} {n}
+                  </span>
+                  <span className="scene-play" aria-hidden="true">
+                    ▶
+                  </span>
                 </span>
-                <span className="scenegrid-body">
-                  <small>
-                    {es ? "Truco" : "Hack"} {n} · {s.where}
-                  </small>
+                <span className="bookcard-body">
                   <strong>{s.title.replace(/^(En escena|In scene): /, "")}</strong>
-                  <span>{hackTitle}</span>
+                  <span className="bookcard-sub">{hackTitle}</span>
+                  <span className="bookcard-meta">
+                    {PLACE[s.setting ?? "restaurant"]} {s.where} · ~3 min
+                  </span>
                 </span>
               </a>
             </li>
