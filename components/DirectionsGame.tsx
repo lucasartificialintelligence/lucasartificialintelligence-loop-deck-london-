@@ -7,7 +7,7 @@
  * Our own drawings; no recordings kept; the route logic lives in lib/directions.ts.
  */
 import { useEffect, useRef, useState } from "react";
-import { COLS, LIGHTS, PER_LEVEL, ROUNDABOUT, ROWS, START, chip, describe, drive, exercise, move, parse, reached, sameEdge, type DLevel, type Edge, type Lang, type Pos } from "@/lib/directions";
+import { COLS, LANDMARKS, LIGHTS, PER_LEVEL, ROUNDABOUT, ROWS, START, STREETS, chip, describe, describeCmds, drive, exercise, mistake, move, parse, reached, sameEdge, type Cmd, type DLevel, type Edge, type Lang, type Pos } from "@/lib/directions";
 import { ding, speak, warmVoice } from "@/lib/audio";
 import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
 
@@ -51,6 +51,14 @@ const T = {
     phrases: "Key phrases for this level",
     done: (n: number) => `${n} of ${PER_LEVEL} done`,
     noMic: "This browser can't hear you, but you can type the directions.",
+    spot: "🕵️ Spot the mistake",
+    spotTip: "The purple line is the right way. One of these directions sends the driver somewhere else: tap it.",
+    spotFix: "Now pick what it should say:",
+    spotYes: "✅ Well spotted! That's the line that goes wrong.",
+    spotNo: "Not that one: that line matches the purple route. Look again.",
+    fixYes: "✅ Fixed: now the directions match the route.",
+    fixNo: "That still goes the wrong way. Try the other one.",
+    ghost: "👻 Show the right route",
     of: "of",
   },
   es: {
@@ -86,6 +94,14 @@ const T = {
     phrases: "Frases clave de este nivel",
     done: (n: number) => `${n} de ${PER_LEVEL} hechos`,
     noMic: "Este navegador no te oye, pero puedes escribir las indicaciones.",
+    spot: "🕵️ Encuentra el error",
+    spotTip: "La línea morada es el camino bueno. Una de estas indicaciones lleva al conductor a otro sitio: tócala.",
+    spotFix: "Ahora elige lo que debería decir:",
+    spotYes: "✅ ¡Bien visto! Esa es la indicación que falla.",
+    spotNo: "Esa no: esa coincide con el camino morado. Mira otra vez.",
+    fixYes: "✅ Arreglado: ahora las indicaciones coinciden con el camino.",
+    fixNo: "Así sigue yendo mal. Prueba la otra.",
+    ghost: "👻 Ver el camino bueno",
     of: "de",
   },
 };
@@ -151,7 +167,7 @@ function placeSpot(e: Edge, side: "L" | "R") {
   return { x: mx + DX[rh]! * 36, y: my + DY[rh]! * 36 };
 }
 
-function TownMap({ car, angle, trail, target, show, place, lost }: { car: Pos; angle: number; trail: Pos[]; target: { e: Edge; side: "L" | "R" }; show: boolean; place: { icon: string; label: string }; lost?: Pos | null }) {
+function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, course }: { car: Pos; angle: number; trail: Pos[]; target: { e: Edge; side: "L" | "R" }; show: boolean; place: { icon: string; label: string }; lost?: Pos | null; ghost?: Pos[] | null; exits?: { x: number; y: number; n: number }[]; course: Lang }) {
   const spot = placeSpot(target.e, target.side);
   const blockColours = ["#fde68a", "#fbcfe8", "#bfdbfe", "#bbf7d0", "#fed7aa", "#ddd6fe"];
   return (
@@ -167,7 +183,9 @@ function TownMap({ car, angle, trail, target, show, place, lost }: { car: Pos; a
           const park = (bx * 3 + by * 5) % 7 === 0;
           return (
             <g key={`${bx}-${by}`}>
-              <rect x={x0} y={y0} width={Math.max(0, x1 - x0)} height={Math.max(0, y1 - y0)} rx="8" fill={park ? "#86c96a" : blockColours[(bx + by * 2) % blockColours.length]} opacity=".9" />
+              {!park && <rect x={x0} y={y0 + 7} width={Math.max(0, x1 - x0)} height={Math.max(0, y1 - y0)} rx="8" fill="#000" opacity=".22" />}
+              <rect x={x0} y={y0} width={Math.max(0, x1 - x0)} height={Math.max(0, y1 - y0)} rx="8" fill={park ? "#86c96a" : blockColours[(bx + by * 2) % blockColours.length]} opacity=".95" />
+              {!park && <rect x={x0} y={y0} width={Math.max(0, x1 - x0)} height="6" rx="3" fill="#fff" opacity=".35" />}
               {park ? (
                 <g className="dg-sway">
                   <circle cx={(x0 + x1) / 2} cy={(y0 + y1) / 2} r="12" fill="#4d9a3a" />
@@ -204,6 +222,38 @@ function TownMap({ car, angle, trail, target, show, place, lost }: { car: Pos; a
           </g>
         );
       })()}
+      {/* street names */}
+      {Array.from({ length: ROWS }, (_, y) => (
+        <text key={`rn${y}`} x={X(0) + 24} y={Y(y) - 19} fontSize="10" fontWeight="800" fill="#334155" className="dg-street">
+          {STREETS[course][`r${y}`]!.replace(/^la /, "")}
+        </text>
+      ))}
+      {Array.from({ length: COLS }, (_, x) => (
+        <text key={`cn${x}`} x={X(x) + 19} y={Y(ROWS - 1) - 24} fontSize="10" fontWeight="800" fill="#334155" transform={`rotate(-90 ${X(x) + 19} ${Y(ROWS - 1) - 24})`} className="dg-street">
+          {STREETS[course][`c${x}`]!.replace(/^la /, "")}
+        </text>
+      ))}
+      {/* landmarks on the corners */}
+      {LANDMARKS.map((l) => {
+        const [lx, ly] = l.at.split(",").map(Number) as [number, number];
+        return (
+          <g key={l.at} transform={`translate(${X(lx) - 30} ${Y(ly) + 30})`} className="dg-mark">
+            <circle r="15" fill="#fffaf0" stroke={INK} strokeWidth="2" />
+            <text y="6" textAnchor="middle" fontSize="16">
+              {l.icon}
+            </text>
+          </g>
+        );
+      })}
+      {/* roundabout exits, numbered the way you'd count them from where you come in */}
+      {exits?.map((e) => (
+        <g key={e.n} transform={`translate(${e.x} ${e.y})`} className="dg-exit">
+          <circle r="11" fill="#7c3aed" stroke="#fff" strokeWidth="2" />
+          <text y="4" textAnchor="middle" fontSize="12" fontWeight="900" fill="#fff">
+            {e.n}
+          </text>
+        </g>
+      ))}
       {/* traffic lights, changing colour */}
       {[...LIGHTS].map((k, i) => {
         const [lx, ly] = k.split(",").map(Number) as [number, number];
@@ -233,6 +283,8 @@ function TownMap({ car, angle, trail, target, show, place, lost }: { car: Pos; a
       </g>
       {/* where you've been */}
       {trail.length > 1 && <polyline points={trail.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ")} fill="none" stroke="#a78bfa" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="2 10" opacity=".9" />}
+      {/* the right way, drawn in after a miss or for spotting the mistake */}
+      {ghost && ghost.length > 1 && <polyline className="dg-ghost" pathLength={1} points={ghost.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ")} fill="none" stroke="#7c3aed" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" opacity=".75" />}
       {/* the place */}
       {show && (
         <g transform={`translate(${spot.x} ${spot.y})`} className="dg-place">
@@ -268,7 +320,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
   const ui = course === "es" ? "en" : "es";
   const t = T[ui];
   const [level, setLevel] = useState<DLevel>("beginner");
-  const [mode, setMode] = useState<"follow" | "give">("follow");
+  const [mode, setMode] = useState<"follow" | "give" | "spot">("follow");
   const [i, setI] = useState(0);
   const ex = exercise(level, i, course);
   const placeName = course === "es" ? ex.place.es : ex.place.en;
@@ -285,12 +337,31 @@ export default function DirectionsGame({ course }: { course: Lang }) {
   const [busy, setBusy] = useState(false);
   const [lost, setLost] = useState<Pos | null>(null);
   const [shown, setShown] = useState(false);
+  const [ghost, setGhost] = useState<Pos[] | null>(null);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [fixed, setFixed] = useState(false);
   const [doneIds, setDoneIds] = useState<string[]>([]);
   const [rec, setRec] = useState(true);
   const ctl = useRef<AbortController | null>(null);
   const angleRef = useRef(0);
   const hRef = useRef(0);
   const words = describe(ex, course);
+  // Numbered exits: only on routes that use the roundabout, counted from the side the car comes in.
+  const exits = (() => {
+    if (!ex.cmds.some((c) => c.k === "round")) return undefined;
+    const [rx, ry] = ROUNDABOUT.split(",").map(Number) as [number, number];
+    const k = ex.path.findIndex((p) => p.x === rx && p.y === ry);
+    if (k < 1) return undefined;
+    const inH = DIRH(ex.path[k - 1]!, { x: rx, y: ry, h: 0 });
+    const order = course === "es" ? [1, 0, 3] : [3, 0, 1];
+    return order.map((turn, i) => {
+      const h = (inH + turn) % 4;
+      return { x: X(rx) + DX[h]! * 44, y: Y(ry) + DY[h]! * 44, n: i + 1 };
+    });
+  })();
+  const spot = mode === "spot" ? mistake(ex, course, i) : null;
+  const spotLines = spot ? describeCmds(ex.cmds.map((c, k) => (k === spot.at ? spot.wrong : c)), ex, course) : [];
+  const fixOptions: Cmd[] = spot ? [ex.cmds[spot.at]!, spot.other].sort(() => (i % 2 ? 1 : -1)) : [];
   const doneKey = (m: string, id: string) => `${course}:${m}:${id}`;
 
   useEffect(() => {
@@ -318,6 +389,9 @@ export default function DirectionsGame({ course }: { course: Lang }) {
     setNote("");
     setLost(null);
     setShown(false);
+    setGhost(null);
+    setPicked(null);
+    setFixed(false);
     setBusy(false);
   };
   useEffect(() => {
@@ -345,6 +419,17 @@ export default function DirectionsGame({ course }: { course: Lang }) {
     ctl.current = c;
     try {
       for (const w of words) await speak(w, { lang: course, voice: "a", flavour: course === "es" ? "spain" : "neutral", rate, signal: c.signal });
+    } catch {
+      /* stopped */
+    }
+  };
+
+  const sayLines = async (lines: string[]) => {
+    ctl.current?.abort();
+    const c = new AbortController();
+    ctl.current = c;
+    try {
+      for (const w of lines) await speak(w, { lang: course, voice: "a", flavour: course === "es" ? "spain" : "neutral", rate: 0.9, signal: c.signal });
     } catch {
       /* stopped */
     }
@@ -428,6 +513,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
       ding();
       markDone();
     } else {
+      setGhost(null);
       const end = run.path[run.path.length - 1];
       setLost(end ?? null);
       const a = ex.target;
@@ -470,7 +556,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
           ))}
         </div>
         <div className="dg-chips" role="tablist">
-          {(["follow", "give"] as const).map((m) => (
+          {(["follow", "give", "spot"] as const).map((m) => (
             <button key={m} role="tab" aria-selected={mode === m} className={mode === m ? "on" : ""} onClick={() => setMode(m)}>
               {t[m]}
             </button>
@@ -480,14 +566,60 @@ export default function DirectionsGame({ course }: { course: Lang }) {
 
       <div className="dg-layout">
         <div className="dg-mapwrap">
-          <TownMap car={car} angle={angle} trail={trail} target={{ e: ex.target, side: ex.side }} show={mode === "give" || won || shown} place={{ icon: ex.place.icon, label: placeName }} lost={lost} />
+          <TownMap car={car} angle={angle} trail={trail} target={{ e: ex.target, side: ex.side }} show={mode !== "follow" || won || shown} place={{ icon: ex.place.icon, label: placeName }} lost={lost} ghost={mode === "spot" ? ex.path : ghost} exits={level === "advanced" ? exits : undefined} course={course} />
           <span className="dg-count">
             {i + 1} {t.of} {PER_LEVEL} · {t.done(doneHere)}
           </span>
         </div>
 
         <div className="dg-side">
-          {mode === "follow" ? (
+          {mode === "spot" ? (
+            <>
+              <p className="dg-task">{t.task(ex.place.icon, placeName).replace(/^Tell the driver how to get to|^Explícale al conductor cómo llegar a/, "🗺️")}</p>
+              <p className="note">{t.spotTip}</p>
+              <div className="row">
+                <button className="btn ghost" onClick={() => void sayLines(spotLines)}>
+                  {t.again}
+                </button>
+              </div>
+              <ol className="dg-spot" lang={course}>
+                {spotLines.map((w, k) => (
+                  <li key={k}>
+                    <button className={picked === k ? (k === spot?.at ? "yes" : "no") : fixed && k === spot?.at ? "yes" : ""} onClick={() => !fixed && setPicked(k)}>
+                      {fixed && k === spot?.at ? describe(ex, course)[k] : w}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              {picked !== null && spot && picked !== spot.at && <p className="dg-note">{t.spotNo}</p>}
+              {picked === spot?.at && !fixed && (
+                <>
+                  <p className="dg-note win">{t.spotYes}</p>
+                  <p className="note">{t.spotFix}</p>
+                  <div className="dg-chiprow">
+                    {fixOptions.map((c) => (
+                      <button
+                        key={JSON.stringify(c)}
+                        className="dg-chip dg-fix"
+                        lang={course}
+                        onClick={() => {
+                          if (JSON.stringify(c) === JSON.stringify(ex.cmds[spot.at])) {
+                            setFixed(true);
+                            setWon(true);
+                            ding();
+                            markDone();
+                          } else setNote(t.fixNo);
+                        }}
+                      >
+                        {chip(c, course)}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              {fixed && <p className="dg-note win">{t.fixYes}</p>}
+            </>
+          ) : mode === "follow" ? (
             <>
               <p className="note">{t.followTip}</p>
               <div className="row">
@@ -564,6 +696,11 @@ export default function DirectionsGame({ course }: { course: Lang }) {
                     ))}
                   </div>
                 </div>
+              )}
+              {lost && (
+                <button className="btn ghost" onClick={() => setGhost(ex.path)}>
+                  {t.ghost}
+                </button>
               )}
               <details className="dg-model">
                 <summary>{t.model}</summary>

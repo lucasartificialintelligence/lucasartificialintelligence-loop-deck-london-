@@ -70,3 +70,39 @@ describe("directions: sensible routes (18 Dec)", () => {
         }
   });
 });
+
+describe("directions, round 2 (18 Dec)", () => {
+  it("hears landmarks and street names, and Church Road is a street, not the church", async () => {
+    const { parse: p } = await import("../lib/directions");
+    expect(p("when you get to the church, turn right", "en")).toEqual([{ k: "mark", m: 0, d: "R" }]);
+    expect(p("turn right into Church Road", "en")).toEqual([{ k: "street", s: "r1", d: "R" }]);
+    expect(p("Al llegar a la fuente, gira a la derecha", "es")).toEqual([{ k: "mark", m: 4, d: "R" }]);
+    expect(p("Gira a la izquierda en la calle Goya", "es")).toEqual([{ k: "street", s: "c0", d: "L" }]);
+  });
+  it("intermediate routes use landmarks, advanced ones street names", () => {
+    for (const lang of LANGS) {
+      const inter = Array.from({ length: PER_LEVEL }, (_, i) => exercise("intermediate", i, lang));
+      const adv = Array.from({ length: PER_LEVEL }, (_, i) => exercise("advanced", i, lang));
+      expect(inter.some((e) => e.cmds.some((c) => c.k === "mark"))).toBe(true);
+      expect(adv.some((e) => e.cmds.some((c) => c.k === "street"))).toBe(true);
+    }
+  });
+  it("spot the mistake: one line changed, and the changed route really goes wrong", async () => {
+    const { mistake } = await import("../lib/directions");
+    for (const lang of LANGS)
+      for (const lv of LEVELS)
+        for (let i = 0; i < PER_LEVEL; i++) {
+          const ex = exercise(lv, i, lang);
+          const m = mistake(ex, lang, i);
+          expect(m, `${lang} ${lv} ${i}`).not.toBeNull();
+          const cmds = ex.cmds.map((c, k) => (k === m!.at ? m!.wrong : c));
+          expect(reached(drive(cmds, lang), ex)).toBe(false);
+          expect(JSON.stringify(m!.wrong)).not.toBe(JSON.stringify(ex.cmds[m!.at]));
+        }
+  });
+  it("the map is tilted in 3D and flat again for reduced motion", () => {
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toContain(".dg-map { transform: rotateX(22deg)");
+    expect(css).toContain("@media (prefers-reduced-motion: reduce) { .dg-map { transform: none; }");
+  });
+});

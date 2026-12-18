@@ -1284,3 +1284,18 @@ button.bookcard.choicecard { width: 100%; border: 0; padding: 0; font: inherit; 
 @keyframes dgamber { 0% { opacity: .2; } 45% { opacity: 1; } 55% { opacity: .2; } }
 @keyframes dggreen { 0% { opacity: .2; } 55% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .dg-map *, .dg-car { animation: none !important; transition: none !important; } .dg-traffic { display: none; } }
+/* Directions, round 2 (18 Dec): a tilted 3D town, street names, landmarks, exits, the ghost route, spot the mistake */
+.dg-mapwrap { perspective: 1400px; background: #0f172a; }
+.dg-map { transform: rotateX(22deg) scale(1.06); transform-origin: 50% 60%; }
+.dg-map .dg-street { paint-order: stroke; stroke: #e2e8f0; stroke-width: 3px; letter-spacing: .02em; }
+.dg-map .dg-mark { filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .3)); }
+.dg-map .dg-exit { animation: dgexit 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.dg-map .dg-ghost { stroke-dasharray: 1; stroke-dashoffset: 1; animation: dgdraw 2.4s ease-out forwards; }
+@keyframes dgdraw { to { stroke-dashoffset: 0; } }
+@keyframes dgexit { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+.dg-spot { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.dg-spot button { width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: #fffaf0; color: #1c1917; font-family: Georgia, "Times New Roman", serif; font-size: 16px; cursor: pointer; }
+.dg-spot button.yes { border-color: #16a34a; background: #dcfce7; }
+.dg-spot button.no { border-color: #dc2626; background: #fee2e2; animation: gapshake .25s; }
+.dg-fix { border: 2px solid #7c3aed; cursor: pointer; font-size: 15px; padding: 8px 14px; }
+@media (prefers-reduced-motion: reduce) { .dg-map { transform: none; } .dg-map .dg-ghost { stroke-dashoffset: 0; } }
