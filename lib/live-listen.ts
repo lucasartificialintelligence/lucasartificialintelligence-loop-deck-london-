@@ -36,9 +36,10 @@ export function liveListen(o: { lang: string; onText: (text: string) => void; on
   let rounds = 0;
   let live: SR | null = null;
   let endWait: (() => void) | null = null;
+  let paused = false;
   const show = () => o.onText(`${kept} ${round}`.trim());
   const go = () => {
-    if (over || !R || rounds++ > 80) return;
+    if (over || paused || !R || rounds++ > 80) return;
     const rec = new R();
     live = rec;
     rec.lang = o.lang;
@@ -70,7 +71,7 @@ export function liveListen(o: { lang: string; onText: (text: string) => void; on
       show();
       if (live === rec) live = null;
       if (over) return endWait?.();
-      if (rounds < 80) setTimeout(go, 120);
+      if (!paused && rounds < 80) setTimeout(go, 120);
     };
     try {
       rec.start();
@@ -79,17 +80,23 @@ export function liveListen(o: { lang: string; onText: (text: string) => void; on
       setTimeout(go, 400);
     }
   };
-  // Switching away mid-answer: stop listening (the phone can't hear a hidden page, and every restart would beep).
-  // What was said so far is kept; the clock carries on.
+  // Switching away mid-answer: pause listening (the phone can't hear a hidden page, and every restart would beep), and
+  // pick up again when the page is back. What was said so far is kept; the clock carries on.
   const onHide = () => {
-    if (document.visibilityState !== "hidden") return;
-    rounds = 999;
-    try {
-      live?.abort();
-    } catch {
-      /* already stopped */
+    if (document.visibilityState === "hidden") {
+      if (paused || rounds >= 999) return;
+      paused = true;
+      try {
+        live?.abort();
+      } catch {
+        /* already stopped */
+      }
+      o.onState("off");
+    } else if (paused && !over) {
+      paused = false;
+      rounds = 0;
+      go();
     }
-    o.onState("off");
   };
   const unhook = () => {
     if (typeof document !== "undefined") {

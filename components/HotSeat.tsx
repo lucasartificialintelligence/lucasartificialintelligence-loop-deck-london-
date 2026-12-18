@@ -283,15 +283,24 @@ export default function HotSeat({ course }: { course: Course }) {
       }
     };
     // Switching away mid-run: stop listening, keep what was said, let the clock run (18 Dec, polish pass).
+    let paused = false;
     const onHide = () => {
-      if (document.visibilityState !== "hidden") return;
-      rounds = 999;
-      try {
-        live?.abort();
-      } catch {
-        /* already stopped */
+      if (document.visibilityState === "hidden") {
+        if (paused || rounds >= 999) return;
+        paused = true;
+        rounds = 999;
+        try {
+          live?.abort();
+        } catch {
+          /* already stopped */
+        }
+        setMic("off");
+      } else if (paused && !over) {
+        // Back again: listen again, from where it stopped.
+        paused = false;
+        rounds = 0;
+        listenRound();
       }
-      setMic("off");
     };
     if (usable) {
       releaseMic();
