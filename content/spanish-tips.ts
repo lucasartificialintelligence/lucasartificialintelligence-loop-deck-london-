@@ -2092,14 +2092,193 @@ export const TIP_PLANS: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN, TIP_GET, TIP_FILLERS, TIP_FIX, TIP_TRACK, TIP_PLANS];
+/** B1–B2 (18 Dec): requests, favours and negotiating terms. */
+export const TIP_FAVOURS: EsLesson = {
+  id: "esh38",
+  module: 0,
+  title: "Requests and favours: ¿te importaría…?, me vendría mejor…, lo siento, pero no puedo",
+  goal: "Ask for help, move a plan to what suits you, and say no to a favour while keeping it warm.",
+  trains: "¿te importaría…?, ¿me harías un favor?, me vendría mejor…, a ver si podemos…, lo siento, pero no puedo",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "requests", "favours", "negotiating", "b1-b2"],
+  card: {
+    title: "Ask, adjust, say no warmly",
+    lead: "Not too blunt, not too sorry.",
+    rows: [
+      { say: "¿Te importaría…?", means: "Would you mind…?", then: "¿te importaría cerrar la ventana?" },
+      { say: "¿Me harías un favor?", means: "Could you do me a favour?", then: "everyday: ¿me haces un favor?" },
+      { say: "Me vendría mejor…", means: "…would suit me better", then: "me vendría mejor el jueves" },
+      { say: "Lo siento, pero no puedo…", means: "I'm sorry, but I can't…", then: "+ another option: ¿qué tal el viernes?" },
+    ],
+    rules: [
+      "After ¿te importaría…?, the doing word as you'd find it in the dictionary: ¿te importaría ayudarme?",
+      "Say no warmly: sorry, a reason, and another option. A flat no sounds rude.",
+      "A ver si podemos… is a soft way to propose a deal: a ver si podemos quedar antes.",
+    ],
+  },
+  segments: [
+    g("s01", "At B1 and B2 you ask for things, adjust plans and sometimes say no. Here's how to do it without being too blunt or too sorry."),
+    es("s02", "¿Te importaría ayudarme? Me vendría mejor el jueves. Lo siento, pero el sábado no puedo."),
+    g("s03", "Asking."),
+    { id: "p01", kind: "prompt", cue: "Would you mind closing the window?", tip: "To close: cerrar.", answers: ["¿Te importaría cerrar la ventana?"], think: 3, watch: [{ said: "importaria a cerrar", tag: "pair", fix: "No a: ¿te importaría cerrar la ventana?" }] },
+    { id: "p02", kind: "prompt", cue: "Could you do me a favour?", answers: ["¿Me harías un favor?", "¿Me haces un favor?"], think: 3 },
+    { id: "p03", kind: "prompt", cue: "Would you mind helping me with the suitcase?", answers: ["¿Te importaría ayudarme con la maleta?"], think: 4 },
+    g("s04", "Adjusting the plan."),
+    { id: "p04", kind: "prompt", cue: "Thursday would suit me better.", answers: ["Me vendría mejor el jueves"], think: 3 },
+    { id: "p05", kind: "prompt", cue: "Let's see if we can meet earlier.", answers: ["A ver si podemos quedar antes"], think: 4 },
+    g("s05", "Saying no, warmly: sorry, then another option."),
+    { id: "p06", kind: "prompt", cue: "I'm sorry, but I can't on Saturday.", answers: ["Lo siento, pero el sábado no puedo", "Lo siento, pero no puedo el sábado"], think: 4 },
+    { id: "p07", kind: "prompt", cue: "How about Friday?", answers: ["¿Qué tal el viernes?"], think: 2 },
+    g("s06", "Curveball: they say yes, with a catch. Vale, pero tiene que ser antes de las cinco."),
+    { id: "p08", kind: "prompt", cue: "OK, at four, then?", answers: ["Vale, ¿a las cuatro, entonces?", "Vale, entonces a las cuatro"], think: 3 },
+    g("s07", "Two tones: a friend, then a neighbour you don't know well."),
+    { id: "p09", kind: "prompt", cue: "To a friend: can you lend me your charger?", answers: ["¿Me dejas tu cargador?", "¿Me dejas el cargador?"], think: 3 },
+    { id: "p10", kind: "prompt", cue: "To a neighbour: would you mind keeping my parcel for me?", tip: "Polite you: le importaría.", answers: ["¿Le importaría guardarme el paquete?", "¿Te importaría guardarme el paquete?"], think: 4 },
+    g("s08", "Ask, adjust, say no warmly. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** B1–B2 (18 Dec): word rescue, when the word won't come. */
+export const TIP_RESCUE: EsLesson = {
+  id: "esh39",
+  module: 0,
+  title: "When the word won't come: es una especie de…, sirve para…, el sitio donde…",
+  goal: "Describe anything on the fly instead of freezing or switching to English, and refine it when they guess wrong.",
+  trains: "no me sale la palabra, es una especie de, sirve para, es el sitio donde, la persona que, no exactamente, es más bien",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "circumlocution", "word-rescue", "b1-b2"],
+  card: {
+    title: "Rescue the word",
+    lead: "La cosa (hack 8), grown up: what it's like, what it's for, where it lives.",
+    rows: [
+      { say: "No me sale la palabra, pero…", means: "The word won't come, but…", then: "honest, and it buys you a second" },
+      { say: "Es una especie de…", means: "It's a kind of…", then: "es una especie de sartén grande" },
+      { say: "Sirve para…", means: "It's for…", then: "sirve para abrir latas" },
+      { say: "Es el sitio donde… · la persona que…", means: "It's the place where… · the person who…", then: "la persona que arregla las tuberías" },
+    ],
+    rules: [
+      "Describe it three ways: what it's like, what it's for, where you find it.",
+      "When they guess wrong: no exactamente, es más bien… (not exactly, it's more like…).",
+      "Don't switch to English: keep describing until they get it.",
+    ],
+  },
+  segments: [
+    g("s01", "At B1 and B2 you'll still forget words. The skill is describing them, fast, without switching to English."),
+    es("s02", "No me sale la palabra, pero es una especie de sartén grande. Sirve para hacer paella."),
+    g("s03", "Describe it."),
+    { id: "p01", kind: "prompt", cue: "The word won't come, but it's a kind of big pan.", tip: "Pan: sartén.", answers: ["No me sale la palabra, pero es una especie de sartén grande"], think: 6 },
+    { id: "p02", kind: "prompt", cue: "It's for opening tins.", tip: "Tins: latas.", answers: ["Sirve para abrir latas"], think: 3 },
+    { id: "p03", kind: "prompt", cue: "It's the place where they fix cars.", answers: ["Es el sitio donde arreglan los coches", "Es el sitio donde arreglan coches"], think: 4 },
+    { id: "p04", kind: "prompt", cue: "It's the person who fixes the pipes.", tip: "Pipes: tuberías.", answers: ["Es la persona que arregla las tuberías"], think: 4 },
+    { id: "p05", kind: "prompt", cue: "It's like a coat, but for the rain.", answers: ["Es como un abrigo, pero para la lluvia"], think: 4 },
+    g("s04", "Curveball: they guess wrong. Refine it."),
+    { id: "p06", kind: "prompt", cue: "Not exactly; it's more like a big cup.", answers: ["No exactamente, es más bien una taza grande", "No exactamente; es más bien una taza grande"], think: 4 },
+    { id: "p07", kind: "prompt", cue: "They guess paraguas. No, it's more like a jacket for the rain.", answers: ["No, es más bien una chaqueta para la lluvia", "No exactamente, es más bien una chaqueta para la lluvia"], think: 5 },
+    g("s05", "Two tones: a friend, then a shop assistant."),
+    { id: "p08", kind: "prompt", cue: "To a friend: ugh, what's it called?", answers: ["Uf, ¿cómo se llama?", "¿Cómo se llama?", "¿Cómo se llamaba?"], think: 2 },
+    { id: "p09", kind: "prompt", cue: "To a shop assistant: excuse me, I'm looking for something to hang pictures.", tip: "To hang pictures: colgar cuadros.", answers: ["Perdone, busco algo para colgar cuadros", "Disculpe, busco algo para colgar cuadros"], think: 5 },
+    g("s06", "What it's like, what it's for, where it lives. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** B1–B2 (18 Dec): reading the room. */
+export const TIP_ROOM: EsLesson = {
+  id: "esh40",
+  module: 0,
+  title: "Read the room: bueno, ya veremos; tú sabrás; tampoco es para tanto",
+  goal: "Catch when someone isn't saying what they mean, a polite brush-off, a warning, a dry joke, and answer the feeling.",
+  trains: "ya veremos, tú sabrás, tampoco es para tanto, no sé yo, ¿no te apetece?, ¿tú qué harías?",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "tone", "subtext", "b1-b2"],
+  card: {
+    title: "What they say vs what they mean",
+    lead: "The words are easy. The meaning is in the tone.",
+    rows: [
+      { say: "Bueno, ya veremos", means: "Well, we'll see", then: "often means: probably not" },
+      { say: "Tú sabrás", means: "It's up to you", then: "often means: I'd think twice" },
+      { say: "Hombre, tampoco es para tanto", means: "Come on, it's not that big a deal", then: "calming down, or brushing it off" },
+      { say: "No sé yo…", means: "I'm not so sure…", then: "polite doubt" },
+    ],
+    rules: [
+      "Ya veremos after an invitation often means no: don't push, offer another day.",
+      "Tú sabrás sounds neutral but it's a warning: ask ¿tú qué harías? (what would you do?).",
+      "Answer the feeling, not just the words: ¿no te apetece? (don't you fancy it?).",
+    ],
+  },
+  segments: [
+    g("s01", "At B1 and B2 you understand the words. Now catch what people really mean, and answer at the right level."),
+    es("s02", "Bueno, ya veremos. Tú sabrás. Hombre, tampoco es para tanto. No sé yo…"),
+    g("s03", "First, say them with the right tone."),
+    { id: "p01", kind: "prompt", cue: "Well, we'll see.", answers: ["Bueno, ya veremos", "Ya veremos"], think: 2 },
+    { id: "p02", kind: "prompt", cue: "It's up to you. Your call.", answers: ["Tú sabrás"], think: 2 },
+    { id: "p03", kind: "prompt", cue: "Come on, it's not that big a deal.", answers: ["Hombre, tampoco es para tanto", "Tampoco es para tanto"], think: 3 },
+    { id: "p04", kind: "prompt", cue: "I'm not so sure…", answers: ["No sé yo", "Uf, no sé yo"], think: 2 },
+    g("s04", "Now answer what they really mean."),
+    { id: "p05", kind: "prompt", cue: "You invite a friend; they say «bueno, ya veremos». Don't push: no worries, another day.", answers: ["No pasa nada, otro día", "Vale, no pasa nada, otro día"], think: 3 },
+    { id: "p06", kind: "prompt", cue: "They say «tú sabrás» about your plan. Ask: what would you do?", answers: ["¿Tú qué harías?", "¿Y tú qué harías?"], think: 3 },
+    { id: "p07", kind: "prompt", cue: "They sound unenthusiastic. Ask: don't you fancy it?", answers: ["¿No te apetece?"], think: 2 },
+    g("s05", "Curveball: they brush off something that hurt you."),
+    { id: "p08", kind: "prompt", cue: "Calmly: I know, but it matters to me.", answers: ["Ya, pero a mí me importa", "Bueno, pero para mí es importante"], think: 4 },
+    g("s06", "Two tones: a friend's wild plan, then your boss's new idea."),
+    { id: "p09", kind: "prompt", cue: "To a friend: hmm, I'm not so sure…", answers: ["Uf, no sé yo", "No sé yo"], think: 2 },
+    { id: "p10", kind: "prompt", cue: "To your boss: I'm not sure it's the best idea.", answers: ["No estoy seguro de que sea la mejor idea", "No estoy segura de que sea la mejor idea"], think: 5 },
+    g("s07", "Hear the tone, answer the feeling. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** B1–B2 (18 Dec): high-friction real life: landlords, repairs, refunds, being passed on. */
+export const TIP_ADMIN: EsLesson = {
+  id: "esh41",
+  module: 0,
+  title: "Real-life problems: le explico…, necesito que alguien venga hoy, ¿con quién tengo que hablar?",
+  goal: "Explain a problem clearly, say what you need next, and stay calm when you're passed from one person to another.",
+  trains: "le llamo porque, le explico, necesito que alguien venga, ¿con quién tengo que hablar?, ¿me lo puede poner por escrito?",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "admin", "repairs", "refunds", "b1-b2"],
+  card: {
+    title: "Problem, need, next step",
+    lead: "Landlords, call centres, stations: say it in one line, then ask for what you need.",
+    rows: [
+      { say: "Le llamo porque…", means: "I'm calling because…", then: "le llamo porque la caldera no funciona" },
+      { say: "Necesito que alguien venga hoy", means: "I need someone to come today", then: "learn it as one chunk" },
+      { say: "¿Con quién tengo que hablar?", means: "Who do I need to speak to?", then: "when they say eso no me toca a mí" },
+      { say: "¿Me lo puede poner por escrito?", means: "Can you put that in writing?", then: "for refunds and promises" },
+    ],
+    rules: [
+      "Use usted with landlords, receptionists and call centres: le llamo, ¿me puede ayudar?",
+      "Problem, then what you need, then when: la caldera no funciona; necesito que alguien venga hoy.",
+      "Eso no me toca a mí (that's not my job) isn't a dead end: ask who it is, calmly.",
+    ],
+  },
+  segments: [
+    g("s01", "The boiler breaks, the train's cancelled, you've been charged twice. At B1 and B2 you sort it out in Spanish: problem, need, next step."),
+    es("s02", "Le llamo porque la caldera no funciona. Necesito que alguien venga hoy."),
+    g("s03", "The problem, in one line."),
+    { id: "p01", kind: "prompt", cue: "Let me explain: the boiler isn't working.", tip: "Boiler: caldera.", answers: ["Le explico: la caldera no funciona", "Le explico, la caldera no funciona"], think: 4 },
+    { id: "p02", kind: "prompt", cue: "There's been no hot water since Monday.", answers: ["No hay agua caliente desde el lunes"], think: 4 },
+    { id: "p03", kind: "prompt", cue: "My train's been cancelled. What are my options?", answers: ["Me han cancelado el tren. ¿Qué opciones tengo?"], think: 5 },
+    { id: "p04", kind: "prompt", cue: "They've charged me twice.", answers: ["Me han cobrado dos veces"], think: 3 },
+    g("s04", "What you need, and who."),
+    { id: "p05", kind: "prompt", cue: "I need someone to come today.", answers: ["Necesito que alguien venga hoy"], think: 4 },
+    { id: "p06", kind: "prompt", cue: "Who do I need to speak to?", answers: ["¿Con quién tengo que hablar?"], think: 3 },
+    { id: "p07", kind: "prompt", cue: "Can you put that in writing?", answers: ["¿Me lo puede poner por escrito?"], think: 4 },
+    g("s05", "Curveball: they say eso no me toca a mí."),
+    { id: "p08", kind: "prompt", cue: "Calmly: I understand. So who can fix it?", answers: ["Entiendo. Entonces, ¿quién lo puede arreglar?", "Entiendo. ¿Quién me lo puede solucionar, entonces?"], think: 5 },
+    g("s06", "Two tones: your flatmate, then the landlord."),
+    { id: "p09", kind: "prompt", cue: "To your flatmate: the boiler's broken again!", answers: ["¡La caldera se ha vuelto a romper!", "¡Otra vez se ha roto la caldera!"], think: 4 },
+    { id: "p10", kind: "prompt", cue: "To the landlord: good morning, I'm calling because the boiler isn't working.", answers: ["Buenos días, le llamo porque la caldera no funciona"], think: 5 },
+    g("s07", "Problem, need, next step, and get it in writing. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN, TIP_GET, TIP_FILLERS, TIP_FIX, TIP_TRACK, TIP_PLANS, TIP_FAVOURS, TIP_RESCUE, TIP_ROOM, TIP_ADMIN];
 
 /** The hints & tips, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall). */
 export const ES_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: string[] }[] = [
   { title: "Doing words and time", tag: "Verbs", icon: "⏱️", color: "#14b8a6", ids: ["esh1", "esh7", "esh9", "esh11", "esh14", "esh15", "esh22", "esh23", "esh24", "esh25", "esh27", "esh29", "esh32"] },
   { title: "The small words that matter", tag: "Key words", icon: "🔑", color: "#f59e0b", ids: ["esh2", "esh4", "esh6", "esh10", "esh12", "esh13", "esh17", "esh18", "esh20", "esh30"] },
   { title: "Word pairs not to confuse", tag: "Word pairs", icon: "🧩", color: "#8b7bff", ids: ["esh5", "esh21", "esh28"] },
-  { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26", "esh31", "esh33", "esh34", "esh35", "esh36", "esh37"] },
+  { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26", "esh31", "esh33", "esh34", "esh35", "esh36", "esh37", "esh38", "esh39", "esh40", "esh41"] },
 ];
 
 /** B1–B2 pocket cheat sheets (17 Dec): the steps of the intermediate path. */
@@ -2109,6 +2288,10 @@ const RECAPS: Record<string, import("@/lib/types").Recap> = {
   esh26: { formula: "Primero… después… al final: three beats for any story.", natural: "Fast speech: me dijo que blends into «medijoque».", ojo: "I told him is le dije. Le dijo means he told him." },
   esh36: { formula: "¿Te refieres a…? · o sea, ¿lo que quieres decir es que…?", natural: "Fast speech: a lo que iba runs into «alokiba».", ojo: "A + el = al: ¿te refieres al sábado?, never a el." },
   esh37: { formula: "Me ha surgido algo + ¿lo dejamos para…?", natural: "Fast speech: yo que tú runs into «yoketú».", ojo: "Yo que tú + the -ía word: iría, llamaría. Never yo que tú voy." },
+  esh38: { formula: "¿Te importaría + doing word? · me vendría mejor…", natural: "Fast speech: ¿te importaría…? runs into «teimportaría»; ¿me haces un favor? is the everyday one.", ojo: "Say no warmly: lo siento + a reason + another option. A flat no sounds rude." },
+  esh39: { formula: "Es una especie de… · sirve para… · es el sitio donde…", natural: "Fast speech: no me sale runs into «nomesale»; es una especie de, «esunaespeciede».", ojo: "Don't switch to English: describe it. When they guess wrong: no exactamente, es más bien…" },
+  esh40: { formula: "Ya veremos = probably not · tú sabrás = I'd think twice", natural: "Tone does the work: a long «bueeeno» and a shrug say more than the words.", ojo: "Don't take ya veremos as a yes, or tú sabrás as approval: answer the feeling." },
+  esh41: { formula: "Le llamo porque… · necesito que alguien venga hoy · ¿con quién tengo que hablar?", natural: "Fast speech: ¿con quién tengo que hablar? runs into «conkién tengo kablar».", ojo: "Eso no me toca a mí isn't a dead end: ask who it is, calmly, and get it in writing." },
   esh19: { formula: "(No) estoy de acuerdo + para mí / pienso que / en mi opinión.", natural: "Soften it: depende, or por un lado… por otro lado.", ojo: "Estoy de acuerdo, never soy de acuerdo." },
 };
 for (const l of ES_TIPS) if (RECAPS[l.id]) l.recap = RECAPS[l.id];

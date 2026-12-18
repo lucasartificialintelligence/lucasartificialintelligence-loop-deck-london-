@@ -1057,8 +1057,131 @@ export const ENH43 = T(43, "When plans change: something's come up, if I were yo
     g("s07", "Cancela con suavidad, propón otro día y da consejos. " + CLOSE),
   ]);
 
-/** In the blueprint's order (1–43). */
-export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37, ENH38, ENH39, ENH40, ENH41, ENH42, ENH43];
+export const ENH44 = T(44, "Requests and favours: would you mind…?, I'm afraid I can't", "Pedir favores y negociar: would you mind…?, could you do me a favour?, I'm afraid I can't", "Pide ayuda, ajusta un plan a lo que te viene mejor y di que no a un favor sin sonar seco.", 6,
+  { title: "Pide, ajusta, di que no con cariño", lead: "Ni demasiado seco ni demasiado arrepentido.", rows: [
+    { say: "Would you mind + -ing?", means: "¿Te importaría…?", then: "Would you mind closing the window?" },
+    { say: "Could you do me a favour?", means: "¿Me harías un favor?", then: "Can you do me a favour? (más de calle)" },
+    { say: "… works better for me", means: "Me vendría mejor…", then: "Thursday works better for me" },
+    { say: "I'm afraid I can't…", means: "Lo siento, pero no puedo…", then: "+ otra opción: How about Friday?" },
+  ], rules: [
+    "Would you mind + la acción con -ing: would you mind helping me? Nunca «would you mind to help».",
+    "Di que no con cariño: I'm afraid I can't + motivo + otra opción.",
+    "Pedir prestado es borrow: Can I borrow your charger? Nunca «can I lend».",
+  ] },
+  [
+    g("s01", "En B1 y B2 pides cosas, ajustas planes y a veces dices que no. Así se hace sin sonar seco ni pedir perdón de más."),
+    local("s02", "Would you mind helping me? Thursday works better for me. I'm afraid I can't on Saturday."),
+    g("s03", "Pedir."),
+    P("p01", "¿Te importaría cerrar la ventana?", ["Would you mind closing the window"], ["weak-form"], 3, slip("Would you mind to close the window?", "Con -ing: Would you mind closing the window?")),
+    P("p02", "¿Me harías un favor?", ["Could you do me a favour", "Can you do me a favour"], ["weak-form"], 3),
+    P("p03", "¿Te importaría ayudarme con la maleta?", ["Would you mind helping me with my suitcase", "Would you mind helping me with the suitcase"], ["weak-form"], 4),
+    g("s04", "Ajustar el plan."),
+    P("p04", "Me vendría mejor el jueves.", ["Thursday would suit me better", "Thursday works better for me"], ["th"], 3),
+    P("p05", "A ver si podemos quedar antes.", ["Let's see if we can meet earlier", "Maybe we could meet earlier"], ["weak-form"], 4),
+    g("s05", "Decir que no, con cariño: lo siento y otra opción."),
+    P("p06", "Lo siento, pero el sábado no puedo.", ["I'm afraid I can't on Saturday", "Sorry I can't do Saturday", "I'm afraid I can't make Saturday"], ["glottal-t"], 4, slip("I don't can on Saturday.", "Con can't: I'm afraid I can't on Saturday.")),
+    P("p07", "¿Qué tal el viernes?", ["How about Friday", "What about Friday"], ["weak-form"], 2),
+    g("s06", "Imprevisto: te dicen que sí, con condiciones. Fine, but it has to be before five."),
+    P("p08", "Vale, ¿a las cuatro, entonces?", ["OK four o'clock then", "Okay how about four then", "Four o'clock then"], ["weak-form"], 3),
+    g("s07", "Dos tonos: un amigo y un vecino que apenas conoces."),
+    P("p09", "A un amigo: ¿me dejas tu cargador?", ["Can I borrow your charger", "Could I borrow your charger"], ["weak-form"], 3, slip("Can I lend your charger?", "Pedir prestado: borrow. Can I borrow your charger?")),
+    P("p10", "A un vecino: ¿le importaría guardarme el paquete?", ["Would you mind keeping my parcel for me", "Would you mind taking in my parcel", "Would you mind holding on to my parcel"], ["weak-form"], 4),
+    g("s08", "Pide, ajusta y di que no con cariño. " + CLOSE),
+  ]);
+
+export const ENH45 = T(45, "When the word won't come: it's a kind of…, it's for…", "Cuando no te sale la palabra: it's a kind of…, it's for…, it's the place where…", "Describe cualquier cosa sobre la marcha en vez de quedarte en blanco o pasarte al español, y precisa si no lo adivinan.", 6,
+  { title: "Rescata la palabra", lead: "La cosa del truco 8, en versión mayor: cómo es, para qué sirve, dónde está.", rows: [
+    { say: "I can't think of the word, but…", means: "No me sale la palabra, pero…", then: "sincero, y te da un segundo" },
+    { say: "It's a kind of…", means: "Es una especie de…", then: "It's a kind of big pan" },
+    { say: "It's for + -ing", means: "Sirve para…", then: "It's for opening tins" },
+    { say: "It's the place where… · the person who…", means: "Es el sitio donde… · la persona que…", then: "the person who fixes pipes" },
+  ], rules: [
+    "It's for + -ing: it's for opening tins. Nunca «it's for open».",
+    "Si adivinan mal: not exactly, it's more like…",
+    "No te pases al español: sigue describiendo hasta que lo pillen.",
+  ] },
+  [
+    g("s01", "En B1 y B2 se te seguirán olvidando palabras. La habilidad es describirlas, rápido, sin pasarte al español."),
+    local("s02", "I can't think of the word, but it's a kind of big pan. It's for making paella."),
+    g("s03", "Descríbelo."),
+    P("p01", "No me sale la palabra, pero es una especie de sartén grande.", ["I can't think of the word but it's a kind of big pan", "I can't remember the word but it's a kind of big pan"], ["weak-form"], 6),
+    P("p02", "Sirve para abrir latas.", ["It's for opening tins", "It's used for opening tins", "It's for opening cans"], ["final-consonant"], 3, slip("It's for open tins.", "It's for + -ing: It's for opening tins.")),
+    P("p03", "Es el sitio donde arreglan los coches.", ["It's the place where they fix cars", "It's where they fix cars"], ["th"], 4),
+    P("p04", "Es la persona que arregla las tuberías.", ["It's the person who fixes pipes", "It's the person who fixes the pipes"], ["th"], 4),
+    P("p05", "Es como un abrigo, pero para la lluvia.", ["It's like a coat but for the rain", "It's like a coat but for when it rains"], ["th"], 4),
+    g("s04", "Imprevisto: adivinan mal. Precisa."),
+    P("p06", "No exactamente; es más bien una taza grande.", ["Not exactly it's more like a big cup", "Not really it's more like a big cup"], ["glottal-t"], 4),
+    P("p07", "Dicen «umbrella». No, es más bien una chaqueta para la lluvia.", ["No it's more like a jacket for the rain", "Not exactly it's more like a rain jacket"], ["glottal-t"], 5),
+    g("s05", "Dos tonos: un amigo y un dependiente."),
+    P("p08", "A un amigo: uf, ¿cómo se llama?", ["Ugh what's it called", "What's it called again"], ["glottal-t"], 2),
+    P("p09", "A un dependiente: perdone, busco algo para colgar cuadros.", ["Excuse me I'm looking for something to hang pictures", "Excuse me I'm looking for something for hanging pictures"], ["weak-form"], 5),
+    g("s06", "Cómo es, para qué sirve, dónde está. " + CLOSE),
+  ]);
+
+export const ENH46 = T(46, "Read the room: we'll see, it's up to you, it's not a big deal", "Lee entre líneas: we'll see, it's up to you, it's not a big deal", "Pilla cuándo alguien no dice lo que piensa: un no educado, un aviso, una broma seca. Y responde al sentimiento.", 6,
+  { title: "Lo que dicen y lo que quieren decir", lead: "Las palabras son fáciles. El significado está en el tono.", rows: [
+    { say: "We'll see", means: "Bueno, ya veremos", then: "muchas veces significa: probablemente no" },
+    { say: "It's up to you", means: "Tú sabrás", then: "a veces avisa: yo me lo pensaría" },
+    { say: "It's not a big deal", means: "Tampoco es para tanto", then: "para calmar, o para quitarle importancia" },
+    { say: "I'm not so sure…", means: "No sé yo…", then: "duda educada" },
+  ], rules: [
+    "En Inglaterra, «that's interesting…» o «I'll think about it» a veces es un no educado.",
+    "«It's up to you» puede ser neutro o un aviso: pregunta what would you do?",
+    "Responde al sentimiento, no solo a las palabras: don't you fancy it?",
+  ] },
+  [
+    g("s01", "En B1 y B2 entiendes las palabras. Ahora pilla lo que la gente quiere decir de verdad, y responde en el tono justo."),
+    local("s02", "Well, we'll see. It's up to you. Come on, it's not a big deal. Hmm, I'm not so sure…"),
+    g("s03", "Primero, dilas con el tono justo."),
+    P("p01", "Bueno, ya veremos.", ["Well we'll see", "We'll see"], ["weak-form"], 2),
+    P("p02", "Tú sabrás.", ["It's up to you", "Your call"], ["weak-form"], 2),
+    P("p03", "Hombre, tampoco es para tanto.", ["Come on it's not a big deal", "It's not that big a deal", "Come on it's no big deal"], ["glottal-t"], 3),
+    P("p04", "No sé yo…", ["I'm not so sure", "I'm not sure about that"], ["glottal-t"], 2),
+    g("s04", "Ahora responde a lo que quieren decir."),
+    P("p05", "Invitas a un amigo y dice «we'll see». No insistas: no pasa nada, otro día.", ["No worries another time", "No problem maybe another time"], ["glottal-t"], 3),
+    P("p06", "Te dicen «it's up to you» sobre tu plan. Pregunta: ¿tú qué harías?", ["What would you do", "What would you do if you were me"], ["weak-form"], 3),
+    P("p07", "Suena poco animado. Pregunta: ¿no te apetece?", ["Don't you fancy it", "Are you not up for it"], ["weak-form"], 2),
+    g("s05", "Imprevisto: le quitan importancia a algo que te dolió."),
+    P("p08", "Con calma: ya, pero a mí me importa.", ["I know but it matters to me", "Well it's important to me"], ["glottal-t"], 4),
+    g("s06", "Dos tonos: el plan loco de un amigo y la idea nueva de tu jefe."),
+    P("p09", "A un amigo: uf, no sé yo…", ["Hmm I'm not so sure", "Ooh I don't know about that"], ["glottal-t"], 2),
+    P("p10", "A tu jefe: no estoy seguro de que sea la mejor idea.", ["I'm not sure it's the best idea", "I'm not convinced it's the best idea"], ["glottal-t"], 4),
+    g("s07", "Escucha el tono y responde al sentimiento. " + CLOSE),
+  ]);
+
+export const ENH47 = T(47, "Real-life problems: I'm calling about…, who should I speak to?", "Problemas de verdad: I'm calling about…, I need someone to come out today, who should I speak to?", "Explica un problema con claridad, di lo que necesitas y no pierdas la calma cuando te pasan de uno a otro.", 6,
+  { title: "Problema, lo que necesitas, siguiente paso", lead: "Caseros, centralitas, estaciones: dilo en una frase y pide lo que necesitas.", rows: [
+    { say: "I'm calling about…", means: "Le llamo por…", then: "I'm calling about the boiler" },
+    { say: "I need someone to come out today", means: "Necesito que alguien venga hoy", then: "apréndelo como un bloque" },
+    { say: "Who should I speak to?", means: "¿Con quién tengo que hablar?", then: "cuando te dicen that's not my department" },
+    { say: "Could you put that in writing?", means: "¿Me lo puede poner por escrito?", then: "para reembolsos y promesas" },
+  ], rules: [
+    "Problema, lo que necesitas y cuándo: the boiler's not working; I need someone to come out today.",
+    "Si te pasan de uno a otro: I understand. Who should I speak to?",
+    "Desde el lunes hasta hoy: there's been no hot water since Monday. Nunca «there is no hot water since».",
+  ] },
+  [
+    g("s01", "Se rompe la caldera, cancelan el tren, te cobran dos veces. En B1 y B2 lo arreglas en inglés: problema, lo que necesitas y el siguiente paso."),
+    local("s02", "I'm calling about the boiler. It's not working. I need someone to come out today."),
+    g("s03", "El problema, en una frase."),
+    P("p01", "Le llamo por la caldera: no funciona.", ["I'm calling about the boiler it's not working", "I'm calling about the boiler it isn't working"], ["weak-form"], 4),
+    P("p02", "No hay agua caliente desde el lunes.", ["There's been no hot water since Monday", "We haven't had hot water since Monday"], ["th"], 4, slip("There is no hot water since Monday.", "Desde el lunes hasta hoy: There's been no hot water since Monday.")),
+    P("p03", "Me han cancelado el tren. ¿Qué opciones tengo?", ["My train's been cancelled what are my options", "My train has been cancelled what are my options"], ["weak-form"], 5),
+    P("p04", "Me han cobrado dos veces.", ["I've been charged twice", "You've charged me twice"], ["final-consonant"], 3),
+    g("s04", "Lo que necesitas, y con quién."),
+    P("p05", "Necesito que alguien venga hoy.", ["I need someone to come out today", "I need someone to come today"], ["weak-form"], 4, slip("I need that someone comes today.", "Lo natural: I need someone to come out today.")),
+    P("p06", "¿Con quién tengo que hablar?", ["Who should I speak to", "Who do I need to speak to"], ["weak-form"], 3),
+    P("p07", "¿Me lo puede poner por escrito?", ["Could you put that in writing", "Could you send me that in an email", "Can I have that in writing"], ["weak-form"], 4),
+    g("s05", "Imprevisto: te dicen that's not my department."),
+    P("p08", "Con calma: lo entiendo. ¿Quién puede solucionarlo?", ["I understand who can sort it out then", "I understand so who can fix it"], ["weak-form"], 5),
+    g("s06", "Dos tonos: tu compañero de piso y el casero."),
+    P("p09", "A tu compañero de piso: ¡se ha vuelto a romper la caldera!", ["The boiler's broken again", "The boiler's packed up again"], ["glottal-t"], 3),
+    P("p10", "Al casero: buenos días, le llamo porque la caldera no funciona.", ["Good morning I'm calling because the boiler isn't working", "Hi I'm calling because the boiler's not working"], ["weak-form"], 5),
+    g("s07", "Problema, lo que necesitas y el siguiente paso, y por escrito. " + CLOSE),
+  ]);
+
+/** In the blueprint's order (1–47). */
+export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37, ENH38, ENH39, ENH40, ENH41, ENH42, ENH43, ENH44, ENH45, ENH46, ENH47];
 
 /** The 30, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall of cards). */
 export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: number[] }[] = [
@@ -1066,7 +1189,7 @@ export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color:
   { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29, 31, 32] },
   { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22, 35, 38] },
   { title: "Sonidos y pronunciación", tag: "Pronunciación", icon: "👄", color: "#f472b6", ids: [2, 24, 28] },
-  { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30, 37, 39, 40, 41, 42, 43] },
+  { title: "Conversación", tag: "Hablar", icon: "💬", color: "#38bdf8", ids: [3, 8, 20, 23, 30, 37, 39, 40, 41, 42, 43, 44, 45, 46, 47] },
 ];
 
 /** B1–B2 pocket cheat sheets (17 Dec): the steps of the intermediate path. */
@@ -1076,6 +1199,10 @@ const RECAPS: Record<string, import("@/lib/types").Recap> = {
   enh30: { formula: "First… afterwards… in the end: tres tiempos para cualquier historia.", natural: "Inglés rápido: I was going to suena «I was gonna».", ojo: "Con persona, told: he told me. Nunca «he said me»." },
   enh42: { formula: "Do you mean…? · So what you're saying is…?", natural: "Inglés rápido: what you're saying suena «wotcha sayin».", ojo: "Nunca «do you refer to…?» en una charla: do you mean…?" },
   enh43: { formula: "Something's come up + can we move it to…?", natural: "Inglés rápido: could we suena «cudwee»; I'd, «aid».", ojo: "Yo que tú: if I were you, I'd… Nunca «I that you»." },
+  enh44: { formula: "Would you mind + -ing? · … works better for me", natural: "Inglés rápido: would you mind suena «wudja mind».", ojo: "Would you mind + -ing: nunca «would you mind to…». Y pedir prestado es borrow, no lend." },
+  enh45: { formula: "It's a kind of… · it's for + -ing · it's the place where…", natural: "Inglés rápido: what's it called suena «wossit called».", ojo: "It's for + -ing: «it's for opening», nunca «it's for open»." },
+  enh46: { formula: "We'll see = probablemente no · it's up to you = yo me lo pensaría", natural: "En Londres, «that's interesting…» con pausa a veces significa «qué mala idea».", ojo: "No tomes «we'll see» como un sí: no insistas y propón otro día." },
+  enh47: { formula: "I'm calling about… · I need someone to come out today · who should I speak to?", natural: "Inglés rápido: who should I speak to suena «hoo shdai speak tu».", ojo: "«That's not my department» no es un callejón sin salida: pregunta quién, con calma, y pídelo por escrito." },
   enh20: { formula: "I (don't) agree + for me / I think / in my opinion.", natural: "Suaviza: it depends, kind of, I'd say…", ojo: "I agree, nunca «I am agree»." },
 };
 for (const l of EN_TIPS) if (RECAPS[l.id]) l.recap = RECAPS[l.id];
