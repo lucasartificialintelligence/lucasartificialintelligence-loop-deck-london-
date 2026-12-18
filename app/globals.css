@@ -1032,7 +1032,7 @@ main:has(.hmap) { max-width: 1100px; }
 .book-small { font-size: 13px; color: #78716c; }
 /* Fill the gaps (18 Dec) */
 .book-gapline { cursor: default; line-height: 2.1; }
-.book-gapline input.gap { font: inherit; font-size: .9em; padding: 0 6px; margin: 0 2px; border: 0; border-bottom: 2px dashed #a8a29e; background: rgba(250, 245, 235, .9); border-radius: 6px 6px 0 0; color: #1c1917; width: auto; min-width: 3ch; }
+.book-gapline input.gap { font: inherit; font-size: .9em; padding: 0 5px; margin: 0 1px; box-sizing: border-box; border: 0; border-bottom: 2px dashed #a8a29e; background: rgba(250, 245, 235, .9); border-radius: 6px 6px 0 0; color: #1c1917; width: auto; min-width: 3ch; }
 .book-gapline input.gap:focus { outline: 2px solid #8b5cf6; border-bottom-color: #8b5cf6; }
 .book-gapline input.gap::placeholder { color: #a8a29e; letter-spacing: .08em; }
 .book-gapline input.gap-ok { background: rgba(76, 175, 80, .25); border-bottom: 2px solid #16a34a; }

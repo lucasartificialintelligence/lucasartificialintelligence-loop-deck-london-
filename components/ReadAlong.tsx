@@ -227,7 +227,8 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
                             autoCorrect="off"
                             autoComplete="off"
                             spellCheck={false}
-                            size={Math.max(3, [...part.word].length + 1)}
+                            size={Math.max(3, [...part.word].length)}
+                            style={{ width: `calc(${Math.max(3, [...part.word].length) * 0.58}em + 14px)` }}
                             onChange={(e) => {
                               const v = e.target.value;
                               setGaps((x) => ({ ...x, [k]: { typed: v, tries: x[k]?.tries ?? 0, mark: undefined } }));
