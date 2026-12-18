@@ -39,6 +39,36 @@ export const isRight = (built: string[], answer: string): boolean => built.map(n
 /** How much of the sentence a spoken attempt contains, 0–1 (for the say-it check after building). */
 export function spokenMatch(heard: string, answer: string): number {
   const want = tileWords(answer).map(norm);
-  const got = new Set(tileWords(heard).map(norm));
-  return want.length ? want.filter((w) => got.has(w)).length / want.length : 0;
+  const gotList = tileWords(heard).map(norm);
+  const got = new Set(gotList);
+  if (!want.length) return 0;
+  // 18 Dec (mic complaints): phones drop tiny words ("a", "de", "el", "se") and mishear one letter of longer ones.
+  // A tiny word counts half as much; a word of 4+ letters one letter off (llamó / llamo, cancel / cancelled aside) still counts.
+  let total = 0;
+  let hit = 0;
+  for (const w of want) {
+    const weight = w.length <= 2 ? 0.5 : 1;
+    total += weight;
+    if (got.has(w)) hit += weight;
+    else if (w.length >= 4 && gotList.some((g) => g.length >= 3 && oneOff(g, w))) hit += weight * 0.85;
+  }
+  return total ? hit / total : 0;
+}
+
+/** True when two words differ by one letter: changed, added or missing. */
+function oneOff(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  let j = 0;
+  let diff = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) (i++, j++);
+    else {
+      if (++diff > 1) return false;
+      if (a.length > b.length) i++;
+      else if (b.length > a.length) j++;
+      else (i++, j++);
+    }
+  }
+  return diff + (a.length - i) + (b.length - j) <= 1;
 }

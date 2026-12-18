@@ -71,13 +71,13 @@ export default function CallFinale({ play, backHref, plans }: { play: RolePlay; 
 
   const say = (text: string, signal: AbortSignal, rate = 0.9) => speak(text, { lang: play.lang, voice: "b", flavour: "spain", rate, signal }).catch(() => {});
 
-  const hear = async (signal: AbortSignal) => {
+  const hear = async (signal: AbortSignal, expect?: number) => {
     setState("listening");
     audioSession("play-and-record");
     chime();
     // Raced against Repeat / Skip / End and a hard time limit (18 Dec: a mic that never opens must not freeze the call).
     const h = await Promise.race([
-      listen({ ms: 9000, signal, lang }).catch(() => null),
+      listen({ ms: 9000, signal, lang, expect }).catch(() => null),
       new Promise<null>((res) => {
         const t = setTimeout(() => res(null), 12000);
         signal.addEventListener("abort", () => (clearTimeout(t), res(null)), { once: true });
@@ -157,7 +157,7 @@ export default function CallFinale({ play, backHref, plans }: { play: RolePlay; 
             for (let go = 0, asks = 0, quiet = 0; go < 2; go++) {
               // Echo guard: a beat after the voice ends, so the speaker's tail isn't taken as your answer.
               await wait(300, ts);
-              const { texts: heard, error } = await hear(ts);
+              const { texts: heard, error } = await hear(ts, tu.answers[0]!.split(/\s+/).length);
               if (ts.aborted) throw new DOMException("stopped", "AbortError");
               // The mic died (blocked, no network…): the rest of the call is "say it, then tap".
               if (error && FATAL_MIC.includes(error)) {
@@ -244,7 +244,7 @@ export default function CallFinale({ play, backHref, plans }: { play: RolePlay; 
     ctl.current = c;
     try {
       await wait(300, c.signal);
-      const { texts } = await hear(c.signal);
+      const { texts } = await hear(c.signal, tu.answers[0]!.split(/\s+/).length);
       setState("");
       if (Math.max(0, ...texts.map((h) => judge(tu, h).score)) >= OK) {
         ding();

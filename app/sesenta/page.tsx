@@ -48,7 +48,7 @@ export default function Sesenta() {
     if (!it || busy) return;
     setBusy(true);
     chime();
-    const h = await listen({ ms: 6000, signal: new AbortController().signal, lang: course === "en" ? "en-GB" : "es-ES" }).catch(() => null);
+    const h = await listen({ ms: 6000, signal: new AbortController().signal, lang: course === "en" ? "en-GB" : "es-ES", expect: it.answers[0]!.split(/\s+/).length }).catch(() => null);
     const heard = h?.text.trim() ?? "";
     const ok = !!heard && Math.max(...it.answers.map((a) => spokenMatch(heard, a))) >= 0.75;
     if (ok) ding();

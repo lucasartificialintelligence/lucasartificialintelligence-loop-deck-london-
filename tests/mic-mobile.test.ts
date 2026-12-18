@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+
+/**
+ * Phones (18 Dec, "too many people complaining the microphone isn't picking up their voices"): a fake recogniser that
+ * behaves like Android Chrome, to check the words-only listener keeps what was said.
+ */
+type Res = { transcript: string; isFinal: boolean }[];
+function fakePhone(script: Res[][]) {
+  let round = 0;
+  class FakeRec {
+    lang = "";
+    interimResults = false;
+    continuous = false;
+    maxAlternatives = 1;
+    onresult: ((e: unknown) => void) | null = null;
+    onend: (() => void) | null = null;
+    onerror: ((e: { error?: string }) => void) | null = null;
+    onspeechstart: (() => void) | null = null;
+    stopped = false;
+    start() {
+      const events = script[round++] ?? [];
+      setTimeout(() => {
+        for (const ev of events) {
+          if (ev.length) this.onspeechstart?.();
+          const results = ev.map((r) => Object.assign([{ transcript: r.transcript, confidence: 0.9 }], { isFinal: r.isFinal }));
+          this.onresult?.({ results });
+        }
+        if (!events.length) this.onerror?.({ error: "no-speech" });
+        this.onend?.();
+      }, 20);
+    }
+    stop() {
+      this.stopped = true;
+    }
+  }
+  const g = globalThis as unknown as Record<string, unknown>;
+  g.window = { webkitSpeechRecognition: FakeRec };
+  Object.defineProperty(globalThis, "navigator", { value: { userAgent: "Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile", maxTouchPoints: 5 }, configurable: true });
+  return () => round;
+}
+
+describe("listening on phones (18 Dec)", () => {
+  it("keeps the rest of the answer when a pause mid-sentence ends the recogniser", async () => {
+    const rounds = fakePhone([[[{ transcript: "lo siento", isFinal: true }]], [[{ transcript: "pero el sábado no puedo", isFinal: true }]]]);
+    const { listen } = await import("../lib/listen");
+    const h = await listen({ ms: 8000, signal: new AbortController().signal, lang: "es-ES", expect: 7 });
+    expect(h.text).toBe("lo siento pero el sábado no puedo");
+    expect(rounds()).toBe(2);
+  });
+  it("keeps an unfinished reading when the phone ends without a final one", async () => {
+    fakePhone([[[{ transcript: "quiero el pollo", isFinal: false }]]]);
+    const { listen } = await import("../lib/listen");
+    const h = await listen({ ms: 4000, signal: new AbortController().signal, lang: "es-ES" });
+    expect(h.text).toBe("quiero el pollo");
+  });
+  it("doesn't keep someone waiting when a short answer was complete", async () => {
+    fakePhone([[[{ transcript: "vale", isFinal: true }]], []]);
+    const { listen } = await import("../lib/listen");
+    const t0 = Date.now();
+    const h = await listen({ ms: 8000, signal: new AbortController().signal, lang: "es-ES", expect: 3 });
+    expect(h.text).toBe("vale");
+    expect(h.error).toBeNull();
+    expect(Date.now() - t0).toBeLessThan(3000);
+  });
+  it("still waits through thinking time (silence) before the answer comes", async () => {
+    fakePhone([[], [], [[{ transcript: "can I have the bill please", isFinal: true }]]]);
+    const { listen } = await import("../lib/listen");
+    const h = await listen({ ms: 8000, signal: new AbortController().signal, lang: "en-GB", expect: 6 });
+    expect(h.text).toBe("can I have the bill please");
+  });
+});
+
+describe("forgiving matches (18 Dec)", () => {
+  it("a dropped tiny word or one letter off still passes", async () => {
+    const { spokenMatch } = await import("../lib/wordbank");
+    expect(spokenMatch("lo siento pero sábado no puedo", "Lo siento, pero el sábado no puedo")).toBeGreaterThanOrEqual(0.9);
+    expect(spokenMatch("vale ahora llamó", "Vale, ahora llamo")).toBeGreaterThanOrEqual(0.9);
+    expect(spokenMatch("can I get the bill", "Can I get the bill?")).toBe(1);
+    expect(spokenMatch("hello there", "Lo siento, pero el sábado no puedo")).toBeLessThan(0.3);
+  });
+});
+
+describe("inside Instagram or WhatsApp (18 Dec)", () => {
+  it("every page warns that the mic won't work and says how to open the real browser", async () => {
+    const { readFileSync } = await import("node:fs");
+    const h = readFileSync("components/SiteHeader.tsx", "utf8");
+    expect(h).toContain("inAppBrowser()");
+    expect(h).toContain("Open in browser");
+    expect(h).toContain("Abrir en el navegador");
+  });
+});

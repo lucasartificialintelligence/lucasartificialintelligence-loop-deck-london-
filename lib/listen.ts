@@ -152,7 +152,9 @@ export function trackMedia(m: HTMLMediaElement): void {
 }
 onMediaMade(trackMedia);
 
-type Opts = { ms: number; signal: AbortSignal; keepAudio?: boolean; done?: AbortSignal; hold?: boolean; lang?: string };
+/** `expect`: how many words the answer should have, roughly. When the phone cuts the learner off well short of it (a
+ * pause mid-sentence ends Android's recogniser), it listens once more for the rest. */
+type Opts = { ms: number; signal: AbortSignal; keepAudio?: boolean; done?: AbortSignal; hold?: boolean; lang?: string; expect?: number };
 
 /** The recogniser alone, for the whole window: restarted if Android ends it early on silence (thinking time). */
 async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
@@ -163,6 +165,10 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
   let alts: string[] = [];
   let confidence: number | null = null;
   let recError: string | null = null;
+  // The latest unfinished reading (18 Dec, mic complaints): some phones end without a final result when the window
+  // closes or the learner pauses, and everything said was lost. The unfinished reading is kept as the fallback.
+  let interim = "";
+  let extra = 0;
   let first: number | null = null;
   let spokeAt: number | null = null;
   let doneAt: number | null = null;
@@ -184,7 +190,12 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
   // A gentle pulse on the mic meter, so the learner can see it's listening.
   const pulse = setInterval(() => emitMic(0.04 + Math.random() * 0.03), 120);
   try {
-    while (!stop && !text && performance.now() - started < o.ms) {
+    for (;;) {
+      // Cut short? A pause mid-sentence ends the recogniser on Android: listen once more for the rest (at most twice).
+      const words = text ? text.split(/\s+/).length : 0;
+      const short = !stop && !!text && !!o.expect && words < Math.ceil(o.expect * 0.6) && extra < 2 && performance.now() - started < o.ms - 1200;
+      if (short) extra++;
+      else if (stop || text || performance.now() - started >= o.ms) break;
       // Hidden (the learner left the app): the mic can't hear, and every restart beeps. Stop.
       if (typeof document !== "undefined" && document.visibilityState === "hidden") {
         recError = recError || "hidden";
@@ -195,23 +206,49 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
       if (rounds > 6 || stop) break;
       const rec = new R();
       live = rec;
+      const before = text;
+      const beforeAlts = alts;
       rec.lang = o.lang || "en-GB";
-      rec.interimResults = false;
+      // Unfinished readings on, so nothing said is lost if the phone ends without a final one.
+      rec.interimResults = true;
       // Android's continuous mode repeats and drops words; one utterance at a time is reliable.
       rec.continuous = false;
       rec.maxAlternatives = 5;
+      // A continuation round waits at most 2.5 s for more speech, so a short answer that was complete isn't kept waiting.
+      let more = false;
       rec.onspeechstart = () => {
+        more = true;
         if (spokeAt === null) spokeAt = performance.now();
       };
+      const cap = before
+        ? setTimeout(() => {
+            if (!more)
+              try {
+                rec.stop();
+              } catch {
+                /* not running */
+              }
+          }, 2500)
+        : null;
       await new Promise<void>((res) => {
         const safety = setTimeout(res, Math.max(1500, o.ms - (performance.now() - started)) + 4000);
         rec.onresult = (e) => {
-          const results = Array.from(e.results as ArrayLike<ArrayLike<Alt>>);
-          text = results.map((r) => r[0]!.transcript).join(" ").trim();
-          confidence = results.length ? (results[results.length - 1]![0]!.confidence ?? null) : null;
-          alts = [0, 1, 2, 3, 4].map((k) => results.map((r) => (r[Math.min(k, r.length - 1)] ?? r[0]!).transcript).join(" ")).filter((x, i, xs) => x.trim() && xs.indexOf(x) === i);
-          if (text) doneAt = performance.now();
-          if (first === null && text) first = (spokeAt ?? performance.now()) - started;
+          const all = Array.from(e.results as ArrayLike<ArrayLike<Alt> & { isFinal?: boolean }>);
+          const finals = all.filter((r) => r.isFinal !== false);
+          const said = all.map((r) => r[0]!.transcript).join(" ").trim();
+          if (said) {
+            more = true;
+            interim = [before, said].filter(Boolean).join(" ");
+            if (first === null) first = (spokeAt ?? performance.now()) - started;
+          }
+          if (!finals.length) return;
+          const now = finals.map((r) => r[0]!.transcript).join(" ").trim();
+          if (!now) return;
+          text = [before, now].filter(Boolean).join(" ");
+          confidence = finals[finals.length - 1]![0]!.confidence ?? null;
+          const readings = [0, 1, 2, 3, 4].map((k) => finals.map((r) => (r[Math.min(k, r.length - 1)] ?? r[0]!).transcript).join(" ")).filter((x, i, xs) => x.trim() && xs.indexOf(x) === i);
+          alts = before ? readings.map((m) => `${before} ${m}`) : readings;
+          doneAt = performance.now();
         };
         rec.onerror = (e) => {
           recError = e?.error || "error";
@@ -221,6 +258,7 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
         };
         rec.onend = () => {
           clearTimeout(safety);
+          if (cap) clearTimeout(cap);
           res();
         };
         try {
@@ -230,6 +268,17 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
           res();
         }
       });
+      // The phone ended with only an unfinished reading: keep it rather than lose the answer.
+      if (interim && interim !== text && interim.length > text.length && text === before) {
+        text = interim;
+        alts = [interim, ...beforeAlts.map((a) => `${a} ${interim.slice(before.length).trim()}`)].filter((x, i, xs) => x.trim() && xs.indexOf(x) === i);
+        doneAt = performance.now();
+      }
+      // A continuation round that heard nothing more: the answer was complete after all.
+      if (before && text === before) {
+        if (recError === "no-speech") recError = null;
+        break;
+      }
       // "no-speech" just means silence so far (thinking): go round again until the window closes.
       if (!text && recError === "no-speech") {
         recError = null;

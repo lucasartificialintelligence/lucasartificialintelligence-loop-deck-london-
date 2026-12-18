@@ -99,7 +99,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
         setStatus("🎙️ Say it in Spanish…");
         audioSession("play-and-record");
         chime();
-        const heard = await listen({ ms: ((p.think ?? 4) + 6) * 1000, signal, lang: "es-ES" });
+        const heard = await listen({ ms: ((p.think ?? 4) + 6) * 1000, signal, lang: "es-ES", expect: p.answers[0]!.split(/\s+/).length });
         audioSession("playback");
         setStatus("");
         if (heard.error === "not-allowed") {

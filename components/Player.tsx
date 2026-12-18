@@ -248,7 +248,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
       const r = new AbortController();
       ready.current = r;
       try {
-        const h = await listen({ ms: thinkMs + 2500, signal, keepAudio: s.keepTake, done: r.signal });
+        const h = await listen({ ms: thinkMs + 2500, signal, keepAudio: s.keepTake, done: r.signal, expect: p.answers[0]?.text.split(/\s+/).length });
         setListening(false);
         duckBed(false);
         ready.current = null;

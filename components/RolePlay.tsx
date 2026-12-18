@@ -201,7 +201,7 @@ export default function RolePlay({ play: base }: { play: Play }) {
     setCompMood("listen");
     if (turn.by !== "companion") setWaiterMood("listen");
     chime();
-    const h = await listen({ ms: 8000, signal: new AbortController().signal, lang: play.lang === "en" ? "en-GB" : "es-ES" }).catch(() => null);
+    const h = await listen({ ms: 8000, signal: new AbortController().signal, lang: play.lang === "en" ? "en-GB" : "es-ES", expect: turn.answers[0]!.split(/\s+/).length }).catch(() => null);
     const heard = h?.text.trim() || "";
     if (heard && asksAgain(heard)) {
       // "Sorry?" / "más despacio": a repair, which is a skill (17 Dec). Praised, never scored down; they say it again slowly.

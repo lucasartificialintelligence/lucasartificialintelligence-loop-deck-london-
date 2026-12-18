@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { spanishTrack } from "@/lib/track";
 import { DIRECTION_KEY } from "@/lib/spanish";
+import { inAppBrowser } from "@/lib/listen";
 
 /**
  * The language switch at the top of every page (the owner, 17 Dec): English | Spanish, the language you're learning.
@@ -46,8 +47,22 @@ export default function SiteHeader() {
       .catch(() => {});
   }, []);
   useEffect(() => setLearn(new URLSearchParams(location.search).get("learn")), [path]);
+  // Opened from an ad or a link inside Instagram, WhatsApp, Facebook, TikTok… (18 Dec, mic complaints): their built-in
+  // browsers can't hear you. Say so on every page, before anyone tries to speak.
+  const [inApp, setInApp] = useState(false);
+  useEffect(() => setInApp(inAppBrowser()), []);
+  const es = !spanishTrack(path, learn);
+  const warn = inApp && (
+    <p className="inapp-warn" role="alert">
+      {es
+        ? "🎙️ Estás dentro de otra app (Instagram, WhatsApp…), y aquí el micrófono no funciona. Toca ⋯ o ⋮ arriba y elige «Abrir en el navegador» (Chrome o Safari)."
+        : "🎙️ You're inside another app (Instagram, WhatsApp…), and the microphone doesn't work here. Tap ⋯ or ⋮ at the top and choose \"Open in browser\" (Chrome or Safari)."}
+    </p>
+  );
   if (spanishTrack(path, learn))
     return (
+      <>
+      {warn}
       <header className="top" lang="en">
         <a href="/spanish" className="brand">
           Loop Deck <span>Spanish</span>
@@ -60,8 +75,11 @@ export default function SiteHeader() {
           <a href="/alphabet/es">Alphabet</a>
         </nav>
       </header>
+      </>
     );
   return (
+    <>
+    {warn}
     <header className="top">
       <a href="/" className="brand">
         Loop Deck <span>London English</span>
@@ -74,5 +92,6 @@ export default function SiteHeader() {
         {mate && <a href="/mate">London Mate</a>}
       </nav>
     </header>
+    </>
   );
 }
