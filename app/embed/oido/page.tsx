@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 
 const ITEMS: { line: string; options: string[]; right: number }[] = [
-  { line: "Can I get a flat white to take away?", options: ["¿Me pones un café con leche para llevar?", "¿Me das un vaso de agua?", "¿Dónde está la salida?"], right: 0 },
+  { line: "Can I get a tea with milk to take away?", options: ["¿Me pones un té con leche para llevar?", "¿Me das un vaso de agua?", "¿Dónde está la salida?"], right: 0 },
   { line: "D'you wanna grab something to eat?", options: ["¿Has comido ya?", "¿Quieres pillar algo de comer?", "¿Me pasas la comida?"], right: 1 },
   { line: "Bills are extra, about eighty a month.", options: ["Las facturas son unas dieciocho al mes.", "El alquiler es de ochenta a la semana.", "Las facturas van aparte, unas ochenta al mes."], right: 2 },
   { line: "Sorry, you're breaking up. Can you say that again?", options: ["Perdona, se corta. ¿Lo repites?", "Perdona, me tengo que ir.", "Lo siento, hemos terminado."], right: 0 },

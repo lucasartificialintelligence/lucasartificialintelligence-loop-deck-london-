@@ -32,10 +32,10 @@ export const LAB_CUTS = fiveMin({
   titleEs: "Cortes de garganta y ritmo de calle",
   goalEs: "Entender cómo Londres corta la «t» en frases rápidas y decirlo con ese mismo ritmo, en cinco minutos.",
   intro: "Primero, una frase real de Londres a velocidad de calle.",
-  peel: { fast: "C'n I ge' a fla' whi'?", full: "Can I get a flat white?", slow: "Can I – get a – flat – white?", es: "¿Me das un flat white?", askEs: "¿Qué bebida ha pedido? Dilo.", anchors: ["flat white", "white", "flat"], tags: ["glottal-t", "linking", "schwa"] },
-  rhythm: { chunk: "can i GET a flat WHITE", bpm: 88, tags: ["stress", "glottal-t"] },
+  peel: { fast: "C'n I ge' a tea wi' milk?", full: "Can I get a tea with milk?", slow: "Can I – get a – tea – with milk?", es: "¿Me das un té con leche?", askEs: "¿Qué bebida ha pedido? Dilo.", anchors: ["tea with milk", "tea", "milk"], tags: ["glottal-t", "linking", "schwa"] },
+  rhythm: { chunk: "can i GET a TEA with MILK", bpm: 88, tags: ["stress", "glottal-t"] },
   prompts: [
-    { es: "¿Me das un flat white?", answers: [{ text: "Can I get a flat white" }, { text: "Can I have a flat white" }], think: 3.5, tags: ["glottal-t", "linking"] },
+    { es: "¿Me das un té con leche?", answers: [{ text: "Can I get a tea with milk" }, { text: "Can I have a tea with milk" }], think: 3.5, tags: ["glottal-t", "linking"] },
     { es: "¿Me das un café con leche para llevar?", answers: [{ text: "Can I get a latte to take away" }, { text: "Can I get a white coffee to take away" }], think: 4.5, tags: ["glottal-t", "linking"] },
   ],
   cue: "cuando escuches inglés en la calle, en una serie o en un pódcast, fíjate en si la «t» final se corta suave en vez de sonar seca.",
@@ -186,7 +186,7 @@ export const LAB_GROOVE: Lesson = {
   minutes: 7,
   segments: [
     { id: "s01", kind: "say", voice: "guide", lang: "es", text: "Laboratorio de sombra. El inglés de Londres es un ritmo: las sílabas fuertes caen en el golpe. Como aprender un groove: primero escuchas, luego tocas a la vez, luego solo." },
-    { id: "g01", kind: "shadow", chunk: "can i GET a flat WHITE", bpm: 88, tags: ["glottal-t", "stress"] },
+    { id: "g01", kind: "shadow", chunk: "can i GET a TEA with MILK", bpm: 88, tags: ["glottal-t", "stress"] },
     { id: "g02", kind: "shadow", chunk: "it's NOT WORTH WAITing", bpm: 84, tags: ["glottal-t", "stress"] },
     { id: "g03", kind: "shadow", chunk: "i'm GONna be LATE", bpm: 90, tags: ["gonna", "stress"] },
     { id: "g04", kind: "shadow", chunk: "would you MIND CHECKing", bpm: 84, tags: ["polite", "stress"] },

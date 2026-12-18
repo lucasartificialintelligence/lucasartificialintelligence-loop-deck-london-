@@ -37,6 +37,14 @@ function LangSwitch({ on }: { on: "en" | "es" }) {
 export default function SiteHeader() {
   const path = usePathname() || "/";
   const [learn, setLearn] = useState<string | null>(null);
+  // London Mate is off on the server (paid AI on hold): only link to it when it's switched on (18 Dec).
+  const [mate, setMate] = useState(false);
+  useEffect(() => {
+    fetch("/api/spar")
+      .then((r) => r.json())
+      .then((j: { on?: boolean }) => setMate(!!j.on))
+      .catch(() => {});
+  }, []);
   useEffect(() => setLearn(new URLSearchParams(location.search).get("learn")), [path]);
   if (spanishTrack(path, learn))
     return (
@@ -63,7 +71,7 @@ export default function SiteHeader() {
         <a href="/escenas">🎬 Escenas</a>
         <a href="/practice">Práctica</a>
         <a href="/capsule">Mi progreso</a>
-        <a href="/mate">London Mate</a>
+        {mate && <a href="/mate">London Mate</a>}
       </nav>
     </header>
   );

@@ -14,6 +14,19 @@
  */
 
 export type Tier = "clean" | "near" | "miss";
+
+/**
+ * Voice commands in a drill (18 Dec, both tracks): a short "again", "slower" or "skip", in either language. Only when the
+ * answer itself didn't land, so a real answer that happens to be "otra vez" is never taken as a command.
+ */
+export function voiceCommand(heard: string): "again" | "slower" | "skip" | null {
+  const t = heard.trim().toLowerCase();
+  if (!t || t.split(/\s+/).length > 3) return null;
+  if (/^(skip|next|salta|s[aá]ltala|siguiente|paso)\b/.test(t)) return "skip";
+  if (/^(slower|slowly|slow down|more slowly|m[aá]s despacio|despacio|m[aá]s lento)\b/.test(t)) return "slower";
+  if (/^(again|repeat|one more time|sorry|pardon|otra vez|repite|rep[ií]telo|de nuevo)\b/.test(t)) return "again";
+  return null;
+}
 export type Rep = "guided" | "recall";
 export type Bands = { clean: number; near: number };
 

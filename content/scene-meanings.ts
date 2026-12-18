@@ -425,7 +425,6 @@ export const MEANS: { en: Record<string, string>; es: Record<string, string> } =
   "I'll pay this time": "Esta vez pago yo",
   "Can I get a coffee please": "¿Me das un café, por favor?",
   "Could I have a coffee please": "¿Me podría poner un café, por favor?",
-  "Can I get a flat white please": "¿Me pones un café con leche?",
   "Can I get two chicken sandwiches": "¿Me pones dos sándwiches de pollo?",
   "Could I have two chicken sandwiches please": "¿Me podría poner dos sándwiches de pollo?",
   "Can I get two toasties please": "¿Me pones dos sándwiches calientes?",
@@ -628,7 +627,6 @@ export const MEANS: { en: Record<string, string>; es: Record<string, string> } =
   "Yes and in the end I got the job": "Sí, y al final me dieron el trabajo",
   "Just in time and in the end I got the job": "Justo a tiempo, y al final me dieron el trabajo",
   "Only just but the best bit is I got the job": "Por los pelos, pero lo mejor es que me dieron el trabajo",
-  "A flat white and a croissant please": "Un café con leche y un cruasán, por favor",
   "A latte please": "Un latte, por favor",
   "Oh then just the coffee please": "Uf, entonces solo el café, por favor",
   "Fair enough that's fine": "Vale, no pasa nada",
@@ -643,7 +641,9 @@ export const MEANS: { en: Record<string, string>; es: Record<string, string> } =
   "Sorry I can't I've got a train to catch": "Lo siento, no puedo, tengo que coger un tren",
   "That's fine I'll wait": "Vale, espero",
   "Can I pay by phone": "¿Puedo pagar con el móvil?",
-  "Here you go": "Aquí tienes"
+  "Here you go": "Aquí tienes",
+  "A tea with milk and a croissant please": "Un té con leche y un cruasán, por favor",
+  "Can I get a tea with milk please": "¿Me pones un té con leche?"
  },
  "es": {
   "Para dos, por favor": "For two, please",

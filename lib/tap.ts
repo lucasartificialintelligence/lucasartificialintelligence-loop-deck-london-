@@ -3,7 +3,7 @@
  * from the course's own lines, graded on the phone, and saved into progress like any answer:
  *
  *   ear    a fast London line is played; tap what it means (three choices)
- *   order  tap the chunks of a London sentence in order: [Can I get] [a flat white] [to take away?]
+ *   order  tap the chunks of a London sentence in order: [Can I get] [a tea with milk] [to take away?]
  *   habit  two versions of a sentence; tap the one with the Spanish-speaker habit in it
  *
  * Speaking stays the core: tap mode is a booster, and it says so.

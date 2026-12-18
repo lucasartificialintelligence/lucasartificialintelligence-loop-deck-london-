@@ -376,3 +376,28 @@ describe("word by word, two kinds of Watch out, clear speed (18 Dec, night)", ()
     expect(rp).toContain("rate * 0.8");
   });
 });
+
+describe("audit fixes (18 Dec, night)", () => {
+  it("voice commands work the same on both tracks, and a real answer is never taken as a command", async () => {
+    const { voiceCommand } = await import("../lib/drill");
+    expect(voiceCommand("otra vez")).toBe("again");
+    expect(voiceCommand("más despacio")).toBe("slower");
+    expect(voiceCommand("skip")).toBe("skip");
+    expect(voiceCommand("salta")).toBe("skip");
+    expect(voiceCommand("quiero el pollo por favor")).toBeNull();
+    const es = readFileSync("components/SpanishPlayer.tsx", "utf8");
+    expect(es).toContain("voiceCommand(heard.text)");
+    expect(es).toContain("r.score < PHRASE.near");
+  });
+  it("players never get machine-translated, no flat white is left, Lesson 1 recordings are opt-in, Mate is hidden while off", async () => {
+    for (const f of ["components/Player.tsx", "components/SpanishPlayer.tsx", "components/RolePlay.tsx"]) expect(readFileSync(f, "utf8"), f).toContain('translate="no"');
+    const { execSync } = await import("node:child_process");
+    const left = execSync("grep -rniI 'flat white' app components lib content || true", { encoding: "utf8" })
+      .split("\n")
+      .filter((l: string) => l && !/keys: \[\[/.test(l));
+    expect(left).toEqual([]);
+    expect(readFileSync("components/Player.tsx", "utf8")).toContain("keepsCapsule()");
+    expect(readFileSync("components/SiteHeader.tsx", "utf8")).toContain('{mate && <a href="/mate">');
+    for (const f of ["app/privacidad/page.tsx", "content/packs2.ts"]) expect(readFileSync(f, "utf8")).not.toMatch(/no sale de tu móvil|nunca sale de él/);
+  });
+});

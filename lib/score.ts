@@ -1,5 +1,5 @@
 /**
- * Scoring a spoken answer on the device: no paid API, no audio leaves the phone. What it can measure honestly:
+ * Scoring a spoken answer on the device: no paid API, and Loop Deck uploads no audio (the browser's own speech recognition may process it to return text). What it can measure honestly:
  *
  *   completeness  how many of the target's words were said
  *   accuracy      how closely the words heard match the closest accepted answer (word by word, near misses part-credit)

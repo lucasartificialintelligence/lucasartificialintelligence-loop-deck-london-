@@ -38,6 +38,15 @@ type Stems = Record<string, string>;
 const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 
 
+/** Lesson 1 takes are kept on this phone only when the learner turns that on in Mi progreso (18 Dec: no silent recordings). */
+function keepsCapsule(): boolean {
+  try {
+    return localStorage.getItem("loopdeck.capsule.keep") === "1";
+  } catch {
+    return false;
+  }
+}
+
 export default function Player({ lesson, stems, face = false, onSegment }: { lesson: Lesson; stems: Stems; face?: boolean; onSegment?: (id: string) => void }) {
   const [s, setS] = useState<Settings>(DEFAULTS);
   const [i, setI] = useState(0);
@@ -313,7 +322,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         };
         saveAttempt({ ...a, tags: p.tags });
         // Lesson 1's phrases keep the very first take and the latest one, on this phone, for "first day vs today".
-        if (lesson.id === "l01" && h.blob && kind === "prompt") {
+        if (lesson.id === "l01" && h.blob && kind === "prompt" && keepsCapsule()) {
           const take = { at: a.at, blob: h.blob, scores: a.scores, target: a.target };
           void getCapsule(`first:${p.id}`).then((f) => (f ? null : putCapsule(`first:${p.id}`, take))).then(() => putCapsule(`last:${p.id}`, take)).catch(() => {});
         }
@@ -1004,7 +1013,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   const pct = Math.round((i / Math.max(1, lesson.segments.length - 1)) * 100);
 
   return (
-    <div className="player">
+    <div className="player" translate="no">
       {/* Pocket mode: the whole screen is one control. Tap: play or pause. Swipe right: I'm ready / next. Swipe left: this
           part again, Spanish first. Swipe down: leave. */}
       {pocket && (

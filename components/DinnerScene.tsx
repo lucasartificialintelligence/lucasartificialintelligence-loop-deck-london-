@@ -135,7 +135,7 @@ export default function DinnerScene({
         <g>
           <rect x="230" y="30" width="180" height="104" rx="6" fill="#20302c" stroke="#a7825a" strokeWidth="6" />
           <text x="320" y="62" textAnchor="middle" fontSize="20" fontWeight="800" fill="#f5efe0">{place === "london" ? "COFFEE" : "CAFÉ"}</text>
-          <text x="320" y="88" textAnchor="middle" fontSize="12" fill="#cfe7dc">{place === "london" ? "flat white · tea · scones" : "café con leche · churros"}</text>
+          <text x="320" y="88" textAnchor="middle" fontSize="12" fill="#cfe7dc">{place === "london" ? "tea · coffee · scones" : "café con leche · churros"}</text>
           <text x="320" y="110" textAnchor="middle" fontSize="12" fill="#cfe7dc">{place === "london" ? "cakes · toasties" : "tostadas · zumo"}</text>
           {[60, 140, 500, 580].map((x) => (
             <g key={x}>

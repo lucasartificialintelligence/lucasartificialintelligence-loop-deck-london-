@@ -14,7 +14,7 @@ import type { EsLesson, EsPrompt, EsResult } from "@/lib/spanish";
 import { feedbackEs, gradeEs, type EsAttempt } from "@/lib/spanish";
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
 import { chime, ding, speak, wait } from "@/lib/audio";
-import { PHRASE, count, cue, fresh, locked, tierOf, wrapPick, type Mastery, type Rep, type Tier } from "@/lib/drill";
+import { PHRASE, count, cue, fresh, locked, tierOf, voiceCommand, wrapPick, type Mastery, type Rep, type Tier } from "@/lib/drill";
 import Pips from "./Pips";
 import VoicePicker from "./VoicePicker";
 import { noteTrouble } from "@/lib/trouble";
@@ -91,6 +91,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     await say(p.cue, "en", signal);
     const recognise = canRecognise();
     let result: EsResult | null = null;
+    let commands = 0;
     for (let attempt = 0; attempt < (wrap ? 1 : 2); attempt++) {
       // The first answer to the English cue is from memory; a retry right after hearing the Spanish is a heard rep.
       const rep: Rep = attempt === 0 ? "recall" : "guided";
@@ -105,6 +106,18 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
           setStatus("The microphone is blocked. Allow it in your browser settings, or grade yourself.");
         }
         const r = gradeEs(p, [heard.text, ...heard.alts]);
+        // "Again", "slower", "skip" (18 Dec, as on the English course): never scored, at most three per line.
+        const cmd = r.score < PHRASE.near && commands < 3 ? voiceCommand(heard.text) : null;
+        if (cmd === "skip") {
+          setRows((xs) => xs.filter((x) => x.id !== p.id));
+          return;
+        }
+        if (cmd) {
+          commands++;
+          attempt--;
+          await say(p.cue, "en", signal, cmd === "slower" ? 0.7 : speed);
+          continue;
+        }
         if (!result || r.score > result.score) result = r;
         bestRef.current[p.id] = Math.max(bestRef.current[p.id] ?? 0, r.score);
         setRows((xs) => [...xs.filter((x) => x.id !== p.id), { id: p.id, cue: p.cue, result }]);
@@ -201,8 +214,9 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
   const avg = scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) : null;
   const lockedN = rows.filter((r) => mastery[r.id] && locked(mastery[r.id]!)).length;
   return (
-    <div lang="en">
+    <div lang="en" translate="no">
       {!running && !rows.length && <MicCheck ui="en" lang="es-ES" />}
+      {running && canRecognise() && <p className="note">Lost? Say «again», «slower» or «skip» when it's your turn.</p>}
       <div className="row" style={{ alignItems: "center", gap: 12 }}>
         {running ? (
           <button className="btn" onClick={stop}>

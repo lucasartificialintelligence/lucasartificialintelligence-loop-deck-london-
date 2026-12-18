@@ -83,7 +83,7 @@ export const ROLEPLAYS: RolePlay[] = [
       { say: "Could I get it to take away?", means: "¿Me lo pones para llevar?" },
     ],
     turns: [
-      { say: "Hiya, what can I get you?", means: "¡Hola! ¿Qué te pongo?", answers: ["A flat white and a croissant please", "Can I get a flat white please", "A latte please"], keys: ["flat", "latte", "coffee", "tea"], whisper: "Pide: «A flat white and a croissant, please.»" },
+      { say: "Hiya, what can I get you?", means: "¡Hola! ¿Qué te pongo?", answers: ["A tea with milk and a croissant please", "Can I get a tea with milk please", "A latte please"], keys: ["tea", "latte", "coffee"], whisper: "Pide: «A tea with milk and a croissant, please.»" },
       { say: "Just so you know, croissants are four quid from today.", means: "Que sepas que desde hoy los cruasanes cuestan cuatro libras.", answers: ["Oh then just the coffee please", "Fair enough that's fine", "Four quid then no croissant thanks"], keys: ["just", "fine", "no"], whisper: "Decide rápido: «Oh, then just the coffee, please.»", curve: true, aside: "Four quid? Wow." },
       { say: "What milk? Regular, oat or soya?", means: "¿Qué leche? ¿Normal, de avena o de soja?", answers: ["Regular please", "Oat please", "Soya please"], keys: ["regular", "oat", "soya"], whisper: "Elige una: «Regular, please.»", curve: true, aside: "So many choices!" },
       { say: "You're not from round here, are you? Where are you from?", means: "Tú no eres de aquí, ¿no? ¿De dónde eres?", answers: ["No I'm from Madrid", "I'm Spanish what about you", "Madrid is it that obvious"], keys: ["from", "spanish", "obvious"], whisper: "Responde y sigue con buen rollo: «No, I'm from Madrid. Is it that obvious?»", curve: true, aside: "Ha, just a little bit!" },

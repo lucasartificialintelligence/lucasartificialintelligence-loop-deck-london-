@@ -106,6 +106,6 @@ export const WELCOME: Lesson = {
     g("s03", "Si te pierdes, di «otra vez» y lo repito. Si quieres más despacio, di «más despacio». Si no sabes qué decir, di «no sé» o «ayuda» y te doy una pista. Y para saltar una frase, di «siguiente»."),
     { id: "p01", kind: "prompt", es: "Probemos. Di: hola.", answers: [{ text: "Hello" }, { text: "Hi" }, { text: "Hiya" }], think: 2, tags: ["silent-h"] },
     { id: "a01", kind: "say", voice: "a", lang: "en", text: "Hiya!" },
-    g("s04", "Perfecto. Tu voz se comprueba en tu propio móvil, y nunca sale de él. Ahora sí: empieza la lección uno."),
+    g("s04", "Perfecto. Tu nota se calcula en tu propio móvil, y Loop Deck no guarda grabaciones de tu voz. Ahora sí: empieza la lección uno."),
   ],
 };

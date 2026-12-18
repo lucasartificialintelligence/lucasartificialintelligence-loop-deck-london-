@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Privacidad · Loop Deck London English", description: "Qué guarda Loop Deck, dónde, y cómo borrarlo. Tu voz no sale de tu móvil." };
+export const metadata: Metadata = { title: "Privacidad · Loop Deck London English", description: "Qué guarda Loop Deck, dónde, y cómo borrarlo. Loop Deck no guarda ni sube grabaciones de tu voz." };
 
 /** What the app keeps, where, and how to delete it: practices, plainly, not legal promises. */
 export default function Privacy() {
@@ -19,7 +19,7 @@ export default function Privacy() {
         <h3>Qué se guarda en tu móvil</h3>
         <ul>
           <li>Tus ajustes, tus notas y tu repaso (en el almacenamiento del navegador).</li>
-          <li>Tus grabaciones del día 1 y de la lección 1, solo si las haces (en la base de datos del navegador).</li>
+          <li>Tus grabaciones de la cápsula del tiempo (día 1 y lección 1), solo si las activas tú en Mi progreso. Se quedan en este móvil, en la base de datos del navegador, y nunca se suben.</li>
           <li>Las lecciones que guardes para el metro.</li>
         </ul>
         <p className="note">Lo borras todo en Mi progreso → Borrar todos mis datos. Puedes protegerlo con un PIN y cifrar tus copias con una contraseña.</p>

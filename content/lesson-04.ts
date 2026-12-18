@@ -20,7 +20,7 @@ export const LESSON_04: Lesson = {
       kind: "street",
       line: "Hiya, you alright? What can I get you?",
       hintEs: "Te saluda y pregunta qué quieres.",
-      answers: [{ text: "Yeah good thanks can I get a flat white please" }, { text: "Hi can I get a flat white please" }, { text: "Can I have a flat white please" }],
+      answers: [{ text: "Yeah good thanks can I get a tea with milk please" }, { text: "Hi can I get a tea with milk please" }, { text: "Can I have a tea with milk please" }],
       keys: [["flat white", "coffee", "latte", "cappuccino", "tea", "americano"]],
       good: "Lovely. Eat in or take away?",
       retry: "Sorry, what was that, love? What did you want?",

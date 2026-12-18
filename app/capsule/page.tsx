@@ -52,6 +52,23 @@ export default function CapsulePage() {
   useEffect(() => {
     void firstAndLast().then(setPairs).catch(() => {});
   }, []);
+  // Lesson 1 takes are kept only if the learner turns it on (18 Dec): no recordings by default.
+  const [keep, setKeep] = useState(false);
+  useEffect(() => {
+    try {
+      setKeep(localStorage.getItem("loopdeck.capsule.keep") === "1");
+    } catch {
+      /* private mode */
+    }
+  }, []);
+  const pickKeep = (v: boolean) => {
+    setKeep(v);
+    try {
+      localStorage.setItem("loopdeck.capsule.keep", v ? "1" : "0");
+    } catch {
+      /* private mode */
+    }
+  };
   /** The coach plays your first take, a beat, today's, then says what changed. */
   const compare = async (p: { id: string; first: Capsule; last: Capsule }) => {
     setPlaying(p.id);
@@ -296,9 +313,17 @@ export default function CapsulePage() {
           )}
         </section>
       )}
+      <section className="card">
+        <h3>Tu primer día vs hoy</h3>
+        <label className="row" style={{ alignItems: "center", gap: 8 }}>
+          <input type="checkbox" checked={keep} onChange={(e) => pickKeep(e.target.checked)} />
+          <span>Guardar en este móvil mi primera y mi última toma de cada frase de la lección 1, para comparar.</span>
+        </label>
+        <p className="note">Desactivado por defecto. Las grabaciones se quedan en este móvil y nunca se suben. Las borras con «Borrar todos mis datos».</p>
+      </section>
       {pairs.length > 0 && (
         <section className="card">
-          <h3>Tu primer día vs hoy</h3>
+          <h3>Tus frases de la lección 1</h3>
           <p className="note">Las frases de la lección 1: tu primera vez y la última. El coach te las pone una detrás de otra.</p>
           {playing && <CoachFace listening={false} shape={null} size={110} />}
           {pairs.map((p) => (
