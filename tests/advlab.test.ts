@@ -28,6 +28,8 @@ describe("Pass it on and Concede and turn (18 Dec)", () => {
     expect(checkPivot("es", "reconozco que sí, pero no").banned).toEqual(["pero"]);
     expect(checkPivot("en", "fair enough. However, it's cheaper").order).toBe(true);
     expect(checkPivot("en", "yes but no").banned).toEqual(["but"]);
+    // Shown to learners as written (with accents); matched without them.
+    expect(checkPivot("es", "es cierto que cuesta. Aun asi, merece la pena").turn).toBe("aun así");
   });
   it("sits on the Advanced path on both courses, each step tagged with its skill", () => {
     expect(existsSync("app/briefing/page.tsx") && existsSync("app/pivot/page.tsx")).toBe(true);

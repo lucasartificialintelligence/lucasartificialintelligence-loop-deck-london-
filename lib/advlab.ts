@@ -166,11 +166,11 @@ export const PIVOTS: Record<Course, Pivot[]> = {
 
 /** The moves: grant the point first, then turn. And the easy words that aren't allowed. */
 export const CONCEDE: Record<Course, string[]> = {
-  es: ["reconozco que", "es cierto que", "por mucho que", "si bien", "entiendo que", "tienes razon en que", "tiene razon en que", "no te digo que no", "esta claro que"],
+  es: ["reconozco que", "es cierto que", "por mucho que", "si bien", "entiendo que", "tienes razón en que", "tiene razón en que", "no te digo que no", "está claro que"],
   en: ["i take your point", "fair enough", "i accept that", "admittedly", "granted", "you're right that", "you've got a point", "i see what you mean", "it's true that"],
 };
 export const TURN: Record<Course, string[]> = {
-  es: ["sin embargo", "ahora bien", "dicho esto", "aun asi", "lo que pasa es que", "no obstante", "eso si"],
+  es: ["sin embargo", "ahora bien", "dicho esto", "aun así", "lo que pasa es que", "no obstante", "eso sí"],
   en: ["however", "that said", "having said that", "even so", "then again", "on the other hand", "the thing is"],
 };
 export const BANNED: Record<Course, string[]> = { es: ["pero", "problema"], en: ["but", "problem"] };
