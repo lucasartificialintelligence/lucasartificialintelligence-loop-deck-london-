@@ -11,11 +11,12 @@ import { chime, ding, speak, wait } from "@/lib/audio";
 import { audioSession, canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
 import { gradeLine, wordsToPractise, type LineResult } from "@/lib/readaloud";
 import { noteTrouble } from "@/lib/trouble";
+import { checkGap, gapHint, gapIndexes, splitToken, type GapMark } from "@/lib/gapfill";
 import { LEVEL_NAME, tokens, wordAtChar, type Reading } from "@/content/readings";
 
 const T = {
-  en: { steps: ["1 · Guess the words", "2 · Read along", "3 · From memory", "4 · Read it aloud"], aloud: "Read each line out loud when it lights up. The phone marks every word.", startAloud: "🎙️ Start reading", stopAloud: "■ Stop", yourTurn: "🎙️ Your turn: read the line", report: "Your reading report", estimate: "The phone’s estimate, not a certificate. Loop Deck keeps no recordings of your voice.", practise: "Words to practise (tap to hear):", again: "↺ Read it again from your weakest line", lineAgain: "↺ This line again", noMic: "This browser can’t hear you. Open the page in Chrome or Safari to read aloud.", legend: "🟢 clear · 🟡 nearly · 🔴 missed", noHear: "I couldn’t hear anything. Check the microphone is allowed for this site, then tap Start reading again.", guess: "Guess what these mean, then tap to check.", play: "▶ Read it to me", stop: "■ Stop", show: "Show English", hide: "Hide English", tapLine: "Tap any line to hear it.", memory: "Say what each line means, out loud. Then tap to check.", check: "Check", print: "🖨️ Print a handout", blanks: "Blank lines instead of English", speed: "Speed", back: "← All stories", next: "Next step →", done: "Story done. Read it again tomorrow: it gets easier every time." },
-  es: { steps: ["1 · Adivina las palabras", "2 · Lee a la vez", "3 · De memoria", "4 · Léelo en voz alta"], aloud: "Lee cada frase en voz alta cuando se ilumine. El móvil marca cada palabra.", startAloud: "🎙️ Empezar a leer", stopAloud: "■ Parar", yourTurn: "🎙️ Te toca: lee la frase", report: "Tu informe de lectura", estimate: "Es la estimación del móvil, no un certificado. Loop Deck no guarda grabaciones de tu voz.", practise: "Palabras para practicar (toca para oírlas):", again: "↺ Léela otra vez desde tu frase más floja", lineAgain: "↺ Esta frase otra vez", noMic: "Este navegador no puede oírte. Abre la página en Chrome o Safari para leer en voz alta.", legend: "🟢 clara · 🟡 casi · 🔴 no se oyó", noHear: "No te he oído. Comprueba que el micrófono está permitido para esta web y vuelve a pulsar Empezar a leer.", guess: "Adivina qué significan y toca para comprobarlo.", play: "▶ Léemelo", stop: "■ Parar", show: "Ver español", hide: "Ocultar español", tapLine: "Toca cualquier frase para oírla.", memory: "Di qué significa cada frase, en voz alta. Luego toca para comprobarlo.", check: "Comprobar", print: "🖨️ Imprimir una ficha", blanks: "Líneas en blanco en vez del español", speed: "Velocidad", back: "← Todas las historias", next: "Siguiente paso →", done: "Historia terminada. Léela otra vez mañana: cada vez es más fácil." },
+  en: { steps: ["1 · Guess the words", "2 · Read along", "3 · From memory", "4 · Read it aloud", "5 · Fill the gaps"], gapTip: "Type the missing words. The first letter is there to help.", gapShow: "Show", gapHear: "🔊 Hear it", gapFirst: "right first time", gapAgain: "↺ Empty the gaps and try again", gapNudge: "Nearly: watch the accent.", gapLabel: "Missing word", aloud: "Read each line out loud when it lights up. The phone marks every word.", startAloud: "🎙️ Start reading", stopAloud: "■ Stop", yourTurn: "🎙️ Your turn: read the line", report: "Your reading report", estimate: "The phone’s estimate, not a certificate. Loop Deck keeps no recordings of your voice.", practise: "Words to practise (tap to hear):", again: "↺ Read it again from your weakest line", lineAgain: "↺ This line again", noMic: "This browser can’t hear you. Open the page in Chrome or Safari to read aloud.", legend: "🟢 clear · 🟡 nearly · 🔴 missed", noHear: "I couldn’t hear anything. Check the microphone is allowed for this site, then tap Start reading again.", guess: "Guess what these mean, then tap to check.", play: "▶ Read it to me", stop: "■ Stop", show: "Show English", hide: "Hide English", tapLine: "Tap any line to hear it.", memory: "Say what each line means, out loud. Then tap to check.", check: "Check", print: "🖨️ Print a handout", blanks: "Blank lines instead of English", speed: "Speed", back: "← All stories", next: "Next step →", done: "Story done. Read it again tomorrow: it gets easier every time." },
+  es: { steps: ["1 · Adivina las palabras", "2 · Lee a la vez", "3 · De memoria", "4 · Léelo en voz alta", "5 · Rellena los huecos"], gapTip: "Escribe las palabras que faltan. La primera letra te ayuda. Si solo falla una tilde, cuenta como bien.", gapShow: "Ver", gapHear: "🔊 Oír", gapFirst: "bien a la primera", gapAgain: "↺ Vaciar los huecos y repetir", gapNudge: "Casi: ojo con la tilde.", gapLabel: "Palabra que falta", aloud: "Lee cada frase en voz alta cuando se ilumine. El móvil marca cada palabra.", startAloud: "🎙️ Empezar a leer", stopAloud: "■ Parar", yourTurn: "🎙️ Te toca: lee la frase", report: "Tu informe de lectura", estimate: "Es la estimación del móvil, no un certificado. Loop Deck no guarda grabaciones de tu voz.", practise: "Palabras para practicar (toca para oírlas):", again: "↺ Léela otra vez desde tu frase más floja", lineAgain: "↺ Esta frase otra vez", noMic: "Este navegador no puede oírte. Abre la página en Chrome o Safari para leer en voz alta.", legend: "🟢 clara · 🟡 casi · 🔴 no se oyó", noHear: "No te he oído. Comprueba que el micrófono está permitido para esta web y vuelve a pulsar Empezar a leer.", guess: "Adivina qué significan y toca para comprobarlo.", play: "▶ Léemelo", stop: "■ Parar", show: "Ver español", hide: "Ocultar español", tapLine: "Toca cualquier frase para oírla.", memory: "Di qué significa cada frase, en voz alta. Luego toca para comprobarlo.", check: "Comprobar", print: "🖨️ Imprimir una ficha", blanks: "Líneas en blanco en vez del español", speed: "Velocidad", back: "← Todas las historias", next: "Siguiente paso →", done: "Historia terminada. Léela otra vez mañana: cada vez es más fácil." },
 };
 
 export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en" }) {
@@ -41,6 +42,34 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
   const [reading, setReading] = useState(false);
   const [micNote, setMicNote] = useState("");
   const [rec, setRec] = useState(true);
+  // Fill the gaps (18 Dec): what was typed in each gap, how it was marked, and how many tries it took.
+  type Gap = { typed: string; mark?: GapMark | "shown"; tries: number };
+  const [gaps, setGaps] = useState<Record<string, Gap>>({});
+  const gapsOf = (i: number) => gapIndexes(r.lines[i]![learn], learn, r.level);
+  const allGaps = r.lines.flatMap((_, i) => gapsOf(i).map((j) => `${i}:${j}`));
+  const gapDone = allGaps.length > 0 && allGaps.every((k) => gaps[k]?.mark && gaps[k]!.mark !== "wrong");
+  const firstTime = allGaps.filter((k) => (gaps[k]?.mark === "ok" || gaps[k]?.mark === "accent") && gaps[k]!.tries <= 1).length;
+  const tryGap = (i: number, j: number, typed: string) => {
+    const k = `${i}:${j}`;
+    const answer = splitToken(tokens(r.lines[i]![learn])[j]!.w).word;
+    if (!typed.trim() || gaps[k]?.mark === "ok" || gaps[k]?.mark === "accent" || gaps[k]?.mark === "shown") return;
+    const mark = checkGap(typed, answer);
+    setGaps((g) => ({ ...g, [k]: { typed: mark === "wrong" ? typed : answer, mark, tries: (g[k]?.tries ?? 0) + 1 } }));
+    if (mark !== "wrong") ding();
+  };
+  const showGaps = (i: number) => {
+    const line = r.lines[i]![learn];
+    setGaps((g) => {
+      const n = { ...g };
+      for (const j of gapsOf(i)) {
+        const k = `${i}:${j}`;
+        if (n[k]?.mark === "ok" || n[k]?.mark === "accent") continue;
+        n[k] = { typed: splitToken(tokens(line)[j]!.w).word, mark: "shown", tries: (n[k]?.tries ?? 0) + 1 };
+      }
+      return n;
+    });
+    noteTrouble({ key: `gap:${r.id}:${i}`, kind: "phrase", lang: learn, label: line, href: `/leer/${r.id}${learn === "es" ? "?c=es" : ""}` }, 0);
+  };
   useEffect(() => setRec(canRecognise()), []);
   const readAloud = async (from: number, only = false) => {
     stop();
@@ -168,7 +197,71 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
       ) : (
         <ol className="book-lines">
           {r.lines.map((l, i) => {
-            const open = step === 1 ? showSrc : step === 3 ? true : seen.includes(i);
+            const open = step === 1 ? showSrc : step >= 3 ? true : seen.includes(i);
+            if (step === 4) {
+              const gi = gapsOf(i);
+              return (
+                <li key={i} className={line === i ? "now" : ""}>
+                  <span className="book-src" lang={src}>
+                    {l[src]}
+                  </span>
+                  <span className="read-blank" aria-hidden="true" />
+                  <div className="book-line book-gapline">
+                    {tokens(l[learn]).map((tk, j) => {
+                      if (!gi.includes(j)) return <span key={j}>{tk.w} </span>;
+                      const part = splitToken(tk.w);
+                      const k = `${i}:${j}`;
+                      const g = gaps[k];
+                      const locked = g?.mark === "ok" || g?.mark === "accent" || g?.mark === "shown";
+                      return (
+                        <span key={j}>
+                          {part.lead}
+                          <input
+                            className={`gap ${g?.mark ? `gap-${g.mark}` : ""}`}
+                            aria-label={t.gapLabel}
+                            title={g?.mark === "accent" ? t.gapNudge : undefined}
+                            placeholder={gapHint(part.word)}
+                            value={g?.typed ?? ""}
+                            readOnly={locked}
+                            autoCapitalize="off"
+                            autoCorrect="off"
+                            autoComplete="off"
+                            spellCheck={false}
+                            size={Math.max(3, [...part.word].length + 1)}
+                            onChange={(e) => {
+                              const v = e.target.value;
+                              setGaps((x) => ({ ...x, [k]: { typed: v, tries: x[k]?.tries ?? 0, mark: undefined } }));
+                            }}
+                            onBlur={(e) => tryGap(i, j, e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                tryGap(i, j, (e.target as HTMLInputElement).value);
+                                const next = (e.target as HTMLElement).closest("ol")?.querySelectorAll<HTMLInputElement>("input.gap:not([readonly])");
+                                const list = next ? [...next] : [];
+                                const at = list.indexOf(e.target as HTMLInputElement);
+                                list[at + 1]?.focus();
+                              }
+                            }}
+                          />
+                          {part.tail}{" "}
+                        </span>
+                      );
+                    })}
+                  </div>
+                  <span className="book-score noprint">
+                    <button className="book-check" onClick={() => void playFrom(i, false)}>
+                      {t.gapHear}
+                    </button>{" "}
+                    {gi.some((j) => !gaps[`${i}:${j}`]?.mark || gaps[`${i}:${j}`]!.mark === "wrong") && (
+                      <button className="book-check" onClick={() => showGaps(i)}>
+                        {t.gapShow}
+                      </button>
+                    )}
+                    {gi.some((j) => gaps[`${i}:${j}`]?.mark === "accent") && <em> {t.gapNudge}</em>}
+                  </span>
+                </li>
+              );
+            }
             return (
               <li key={i} className={line === i ? "now" : ""}>
                 {open ? (
@@ -203,6 +296,17 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
         </ol>
       )}
       {step === 2 && seen.length === r.lines.length && <p className="book-hint noprint">✅ {t.done}</p>}
+      {step === 4 && gapDone && (
+        <section className="book-report noprint" lang={ui}>
+          <p className="book-big">
+            ✅ {firstTime} / {allGaps.length}
+          </p>
+          <p>{t.gapFirst}</p>
+          <button className="btn" onClick={() => setGaps({})}>
+            {t.gapAgain}
+          </button>
+        </section>
+      )}
       {step === 3 && micNote && <p className="book-hint noprint">🎙️ {micNote}</p>}
       {step === 3 && results.filter(Boolean).length === r.lines.length && !reading && (
         <section className="book-report noprint" lang={ui}>
@@ -286,11 +390,11 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
         </label>
       </div>
       <p className="note noprint read-tip" lang={ui}>
-        {step === 0 ? t.guess : step === 1 ? t.tapLine : step === 2 ? t.memory : rec ? `${t.aloud} ${t.legend}` : t.noMic}
+        {step === 0 ? t.guess : step === 1 ? t.tapLine : step === 2 ? t.memory : step === 4 ? t.gapTip : rec ? `${t.aloud} ${t.legend}` : t.noMic}
       </p>
       {page}
       <div className="row read-print noprint" lang={ui}>
-        <button className="btn ghost" onClick={() => (setStep(1), setShowSrc(true), setTimeout(() => window.print(), 50))}>
+        <button className="btn ghost" onClick={() => (step !== 4 && (setStep(1), setShowSrc(true)), setTimeout(() => window.print(), 50))}>
           {t.print}
         </button>
         <label className="note">

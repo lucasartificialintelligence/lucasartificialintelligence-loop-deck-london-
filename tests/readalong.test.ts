@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { READINGS, tokens, wordAtChar } from "../content/readings";
+import { checkGap, gapHint, gapIndexes, splitToken } from "../lib/gapfill";
 
 describe("read along (18 Dec)", () => {
   it("has stories at all three levels, each line in both languages, with three key words", () => {
@@ -60,5 +61,42 @@ describe("read it aloud in the reader (18 Dec)", () => {
     expect(c).toContain("Silence is not a score");
     expect(c).toContain("no guarda grabaciones");
     expect(c).not.toMatch(/MediaRecorder|getUserMedia\(/);
+  });
+});
+
+describe("fill the gaps (18 Dec)", () => {
+  it("blanks 1–3 real words on every line of every story, both courses, never a name", () => {
+    for (const r of READINGS)
+      for (const l of r.lines)
+        for (const lang of ["es", "en"] as const) {
+          const g = gapIndexes(l[lang], lang, r.level);
+          expect(g.length, `${r.id}: ${l[lang]}`).toBeGreaterThanOrEqual(1);
+          expect(g.length).toBeLessThanOrEqual(3);
+          for (const j of g) {
+            const w = splitToken(tokens(l[lang])[j]!.w).word;
+            expect(w.length, w).toBeGreaterThanOrEqual(4);
+            expect(j === 0 || !/^\p{Lu}/u.test(w), w).toBe(true);
+          }
+        }
+  });
+  it("marks right, right-but-the-accent, and not yet; ignores capitals and punctuation", () => {
+    expect(checkGap("Mañana", "mañana")).toBe("ok");
+    expect(checkGap("manana", "mañana")).toBe("accent");
+    expect(checkGap("reimos", "reímos")).toBe("accent");
+    expect(checkGap("tostada.", "tostada")).toBe("ok");
+    expect(checkGap("tostadas", "tostada")).toBe("wrong");
+    expect(checkGap("", "tostada")).toBe("wrong");
+    expect(checkGap("wasn’t", "wasn't")).toBe("ok");
+  });
+  it("splits punctuation off and hints with the first letter", () => {
+    expect(splitToken("«¿Qué")).toEqual({ lead: "«¿", word: "Qué", tail: "" });
+    expect(splitToken("pongo?».")).toEqual({ lead: "", word: "pongo", tail: "?»." });
+    expect(gapHint("tostada")).toBe("t······");
+  });
+  it("is step 5 in the reader on both courses, with no grammar words", () => {
+    const c = readFileSync("components/ReadAlong.tsx", "utf8");
+    expect(c).toContain('"5 · Fill the gaps"');
+    expect(c).toContain('"5 · Rellena los huecos"');
+    expect(c).not.toMatch(/verb|preposition|subjunctive|tense|tiempo verbal|preposición/i);
   });
 });
