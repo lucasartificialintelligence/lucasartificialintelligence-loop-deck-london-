@@ -167,7 +167,7 @@ export const PIVOTS: Record<Course, Pivot[]> = {
 /** The moves: grant the point first, then turn. And the easy words that aren't allowed. */
 export const CONCEDE: Record<Course, string[]> = {
   es: ["reconozco que", "es cierto que", "por mucho que", "si bien", "entiendo que", "tienes razón en que", "tiene razón en que", "no te digo que no", "está claro que"],
-  en: ["i take your point", "fair enough", "i accept that", "admittedly", "granted", "you're right that", "you've got a point", "i see what you mean", "it's true that"],
+  en: ["I take your point", "fair enough", "I accept that", "admittedly", "granted", "you're right that", "you've got a point", "I see what you mean", "it's true that"],
 };
 export const TURN: Record<Course, string[]> = {
   es: ["sin embargo", "ahora bien", "dicho esto", "aun así", "lo que pasa es que", "no obstante", "eso sí"],
@@ -207,4 +207,120 @@ export function checkPivot(course: Course, said: string): { concede: string | nu
     order: !!(first && after),
     banned: BANNED[course].filter((w) => t.includes(` ${w} `)),
   };
+}
+
+/**
+ * The devil's advocate ladder (18 Dec): one stance, three pushes, each with a tighter rule. Turn 1: 30 seconds, say
+ * it your way. Turn 2: 20 seconds, no crutch words. Turn 3: 15 seconds, and the person now outranks you: go formal.
+ */
+export type Rung = { says: string; gloss: string; model: string };
+export type Ladder = { id: string; stance: string; rungs: [Rung, Rung, Rung] };
+export const RUNG_SECONDS = [30, 20, 15] as const;
+export const CRUTCH: Record<Course, string[]> = { es: ["pero", "bueno", "o sea", "problema"], en: ["but", "like", "basically", "problem"] };
+export const FORMAL: Record<Course, string[]> = { es: ["usted", "con todo respeto", "con el debido respeto", "le agradezco", "si me permite"], en: ["with respect", "with all due respect", "I appreciate", "if I may", "I'd suggest"] };
+
+export const LADDERS: Record<Course, Ladder[]> = {
+  es: [
+    {
+      id: "coches",
+      stance: "Defend banning cars from the city centre.",
+      rungs: [
+        { says: "Prohibir los coches en el centro va a hundir las tiendas.", gloss: "Banning cars from the centre will sink the shops.", model: "Lo que pasa es que la gente compra más cuando pasea tranquila. En las ciudades que lo han hecho, las tiendas del centro han ganado clientes, no los han perdido." },
+        { says: "Ya, y la gente mayor no puede ir andando a todas partes.", gloss: "Sure, and older people can't walk everywhere.", model: "Tienes razón en eso; sin embargo, se puede resolver con autobuses pequeños y frecuentes, y con permisos para quien lo necesite de verdad." },
+        { says: "Soy la alcaldesa. Explíqueme por qué debería arriesgarme.", gloss: "I'm the mayor. Explain why I should take the risk.", model: "Con todo respeto, el riesgo es no hacer nada: le propongo empezar con una prueba de seis meses en dos calles y medir los resultados." },
+      ],
+    },
+    {
+      id: "cuatro",
+      stance: "Defend a four-day working week.",
+      rungs: [
+        { says: "Una semana de cuatro días es imposible para una empresa pequeña.", gloss: "A four-day week is impossible for a small business.", model: "No tiene por qué: si cada persona descansa un día distinto, la oficina sigue abierta cinco días y la gente vuelve con más energía." },
+        { says: "¿Y qué pasa con los clientes que llaman el viernes?", gloss: "And what about customers who call on Friday?", model: "Siempre habrá alguien para atenderlos, porque los turnos se reparten. De hecho, los clientes notan más un equipo descansado que un día libre." },
+        { says: "Soy el director general. Convénzame en quince segundos.", gloss: "I'm the managing director. Convince me in fifteen seconds.", model: "Si me permite: más productividad, menos bajas y nadie se va a la competencia. Le propongo probarlo tres meses con un solo equipo." },
+      ],
+    },
+    {
+      id: "adulto",
+      stance: "Defend learning a language as an adult.",
+      rungs: [
+        { says: "A tu edad ya no merece la pena aprender un idioma.", gloss: "At your age it's not worth learning a language any more.", model: "Al contrario: de adulto sabes por qué lo aprendes, y eso ayuda muchísimo. Además, cada conversación nueva ya merece la pena." },
+        { says: "Nunca vas a sonar como un nativo.", gloss: "You'll never sound like a native.", model: "Puede que no, y no hace falta. Lo importante es que me entiendan y que yo entienda, y eso se consigue con práctica." },
+        { says: "Soy la directora de recursos humanos. ¿Por qué debería pagarle el curso la empresa?", gloss: "I'm the HR director. Why should the company pay for your course?", model: "Con todo respeto, porque nuestros clientes hablan español: le ahorraría intérpretes y le abriría mercados nuevos desde el primer trimestre." },
+      ],
+    },
+  ],
+  en: [
+    {
+      id: "cars",
+      stance: "Defiende prohibir los coches en el centro.",
+      rungs: [
+        { says: "Banning cars from the centre will kill off the shops.", gloss: "Prohibir los coches en el centro va a hundir las tiendas.", model: "The thing is, people spend more when they can stroll around. In cities that have done it, town-centre shops have gained customers, not lost them." },
+        { says: "Sure, and older people can't walk everywhere.", gloss: "Ya, y la gente mayor no puede ir andando a todas partes.", model: "You're right about that. However, we can solve it with small, frequent buses and permits for people who genuinely need them." },
+        { says: "I'm the mayor. Tell me why I should take the risk.", gloss: "Soy la alcaldesa. Dígame por qué debería arriesgarme.", model: "With respect, the risk is doing nothing. I'd suggest a six-month trial on two streets, and we measure the results." },
+      ],
+    },
+    {
+      id: "fourday",
+      stance: "Defiende la semana laboral de cuatro días.",
+      rungs: [
+        { says: "A four-day week is impossible for a small business.", gloss: "Una semana de cuatro días es imposible para una empresa pequeña.", model: "Not necessarily. If people take different days off, the office stays open five days, and everyone comes back with more energy." },
+        { says: "And what about customers who ring on a Friday?", gloss: "¿Y los clientes que llaman el viernes?", model: "There'll always be someone to help them, because the shifts are shared out. In fact, customers notice a rested team far more than a day off." },
+        { says: "I'm the managing director. Convince me in fifteen seconds.", gloss: "Soy el director general. Convénzame en quince segundos.", model: "If I may: higher productivity, fewer sick days, and nobody leaving for a competitor. I'd suggest a three-month trial with one team." },
+      ],
+    },
+    {
+      id: "adult",
+      stance: "Defiende aprender un idioma de adulto.",
+      rungs: [
+        { says: "At your age, it's not worth learning a language any more.", gloss: "A tu edad ya no merece la pena aprender un idioma.", model: "Quite the opposite. As an adult you know why you're learning, and that helps enormously. And every new conversation is worth it already." },
+        { says: "You'll never sound like a native.", gloss: "Nunca vas a sonar como un nativo.", model: "Maybe not, and I don't need to. What matters is that people understand me and I understand them, and that comes with practice." },
+        { says: "I'm the HR director. Why should the company pay for your course?", gloss: "Soy la directora de RR. HH. ¿Por qué debería pagarle el curso la empresa?", model: "With all due respect, our clients speak English. It would save us interpreters and open up new markets within the first quarter." },
+      ],
+    },
+  ],
+};
+
+/** One rung of the ladder, checked against its rule. */
+export function checkRung(course: Course, rung: 0 | 1 | 2, said: string): { crutch: string[]; formal: string | null; ok: boolean } {
+  const t = norm(said);
+  const crutch = rung >= 1 ? CRUTCH[course].filter((w) => t.includes(` ${norm(w).trim()} `)) : [];
+  const formal = rung === 2 ? (FORMAL[course].find((w) => t.includes(` ${norm(w).trim()} `)) ?? null) : null;
+  const words = t.trim().split(" ").filter(Boolean).length;
+  return { crutch, formal, ok: words >= 6 && !crutch.length && (rung < 2 || !!formal) };
+}
+
+/**
+ * The repair clinic (18 Dec): you've just put your foot in it. Fix it in the language you're learning: name the slip,
+ * say what you meant, move on, without grovelling and without switching languages.
+ */
+export type Repair = { id: string; situation: string; said: string; reaction: string; model: string };
+export const REPAIRS: Record<Course, Repair[]> = {
+  es: [
+    { id: "pelo", situation: "You joked about a colleague's new haircut, and she looks hurt.", said: "¡Vaya corte de pelo! ¿Te ha pillado una máquina?", reaction: "Pues a mí me gusta.", model: "Perdona, eso ha sonado fatal. Lo que quería decir es que te queda muy diferente, y la verdad es que te favorece." },
+    { id: "padre", situation: "You assumed the man with your friend was her father. He's her partner.", said: "¿Y tu padre también viene a la cena?", reaction: "Es mi pareja, no mi padre.", model: "¡Uy, perdona, me he liado! Qué vergüenza. Encantado de conocerte. ¿Venís los dos a la cena?" },
+    { id: "comida", situation: "You called a friend's cooking «interesting». She's offended.", said: "Está… interesante.", reaction: "¿Interesante? ¿No te gusta?", model: "No, no me he expresado bien. Lo que quería decir es que tiene un sabor distinto, muy original. De hecho, voy a repetir." },
+    { id: "blanco", situation: "You went blank in a meeting. There's a long silence.", said: "Eh…", reaction: "¿Sigues ahí?", model: "Sí, perdona, me he quedado en blanco un momento. Lo que quería decir es que el plan me parece bien, aunque necesitamos más tiempo." },
+    { id: "tarde", situation: "You told a colleague «you're always late», and it came out harsh.", said: "Tú siempre llegas tarde.", reaction: "¿Siempre? Eso no es justo.", model: "Tienes razón, no lo he dicho bien. No quería decir siempre; es que hoy me preocupaba no poder empezar a tiempo." },
+  ],
+  en: [
+    { id: "hair", situation: "Hiciste una broma sobre el corte de pelo de una compañera y se ha quedado dolida.", said: "Whoa, new haircut! Did you lose a fight with the clippers?", reaction: "Well, I like it.", model: "Sorry, that came out wrong. What I meant was it's really different, and actually, it suits you." },
+    { id: "father", situation: "Pensaste que el hombre que va con tu amiga era su padre. Es su pareja.", said: "Is your dad coming to dinner too?", reaction: "He's my partner, not my dad.", model: "Oh, I'm so sorry, I got mixed up! How embarrassing. Lovely to meet you. Are you both coming to dinner?" },
+    { id: "cooking", situation: "Le dijiste a una amiga que su comida era «interesting». Se ha ofendido.", said: "It's… interesting.", reaction: "Interesting? Don't you like it?", model: "No, I put that badly. What I meant was it's got a really unusual flavour, very original. In fact, I'm having seconds." },
+    { id: "blank", situation: "Te quedaste en blanco en una reunión. Hay un silencio largo.", said: "Erm…", reaction: "Are you still there?", model: "Yes, sorry, my mind went blank for a second. What I meant was the plan looks good, although we need more time." },
+    { id: "late", situation: "Le dijiste a un compañero «you're always late» y sonó duro.", said: "You're always late.", reaction: "Always? That's not fair.", model: "You're right, I didn't say that well. I didn't mean always; I was just worried we couldn't start on time today." },
+  ],
+};
+export const REPAIR_MOVES: Record<Course, string[]> = {
+  es: ["me he expresado mal", "no me he expresado bien", "lo que quería decir", "no quería decir", "me he liado", "no lo he dicho bien", "ha sonado fatal", "ha sonado mal", "retiro lo dicho", "quiero decir", "me he quedado en blanco"],
+  en: ["that came out wrong", "what I meant", "I didn't mean", "let me rephrase", "I put that badly", "I got mixed up", "my mistake", "scratch that", "I didn't say that well", "my mind went blank"],
+};
+const APOLOGY: Record<Course, string[]> = { es: ["perdona", "perdon", "lo siento", "disculpa"], en: ["sorry", "apologise", "apologize"] };
+
+/** The repair: a repair move, not too many apologies, and enough words to move the conversation on. */
+export function checkRepair(course: Course, said: string): { move: string | null; apologies: number; onward: boolean } {
+  const t = norm(said);
+  const move = REPAIR_MOVES[course].find((m) => t.includes(` ${norm(m).trim()} `)) ?? null;
+  let apologies = 0;
+  for (const a of APOLOGY[course]) for (let i = t.indexOf(` ${a} `); i >= 0; i = t.indexOf(` ${a} `, i + 1)) apologies++;
+  return { move, apologies, onward: t.trim().split(" ").filter(Boolean).length >= 12 };
 }

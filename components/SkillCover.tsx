@@ -195,7 +195,16 @@ function Scene({ kind, v }: { kind: SkillKey; v: Variant }) {
           <Face x={110} y={104} shirt="#a855f7" mood="talk" />
           <path d="M70 140 h80 l-8 36 h-64 z" fill="#5b3a29" {...S} />
           <circle cx="110" cy="156" r="6" fill={GOLD} {...S} strokeWidth={2} />
-          {v === "scales" ? (
+          {v === "ladder" ? (
+            // A ladder, rungs lighting up one by one as the pressure climbs.
+            <g transform="translate(232 28)">
+              <path d="M-26 0 v150 M26 0 v150" stroke={GOLD} strokeWidth="5" strokeLinecap="round" />
+              {[0, 1, 2].map((k) => (
+                <path key={k} className="sk-rung" style={{ animationDelay: `${k * 0.7}s` }} d={`M-26 ${120 - k * 45} h52`} stroke={GOLD} strokeWidth="6" strokeLinecap="round" />
+              ))}
+              <path className="sk-bolt" d="M44 6 l-12 20 h9 l-6 17 l16 -23 h-9 l6 -14 z" fill={GOLD} {...S} strokeWidth={2} />
+            </g>
+          ) : v === "scales" ? (
             <g transform="translate(232 60)" className="sk-tilt">
               <path d="M0 0 v86 M-24 86 h48" {...S} stroke={GOLD} strokeWidth={4} />
               <path d="M-46 8 h92" {...S} stroke={GOLD} strokeWidth={4} />
@@ -234,6 +243,25 @@ function Scene({ kind, v }: { kind: SkillKey; v: Variant }) {
         </g>
       );
     case "adapt":
+      if (v === "repair")
+        // A cracked speech bubble, patched with a plaster: the slip, fixed.
+        return (
+          <g>
+            <rect x="0" y="172" width="320" height="28" fill="#17203a" />
+            <Face x={82} y={116} shirt="#14b8a6" mood="talk" />
+            <rect x="136" y="40" width="160" height="80" rx="26" fill="#fff" {...S} />
+            <path d="M150 112 l-22 22 l34 -12 z" fill="#fff" {...S} />
+            <path d="M196 44 l10 20 l-12 14 l14 18 l-8 20" fill="none" stroke="#ef4444" strokeWidth="3" strokeLinejoin="round" />
+            <g className="sk-patch" transform="translate(206 80) rotate(-28)">
+              <rect x="-34" y="-12" width="68" height="24" rx="12" fill="#f5c9a0" {...S} strokeWidth={2.5} />
+              <rect x="-12" y="-12" width="24" height="24" fill="#e9b48a" />
+              <circle cx="-4" cy="-4" r="1.6" fill={INK} />
+              <circle cx="4" cy="4" r="1.6" fill={INK} />
+              <circle cx="4" cy="-4" r="1.6" fill={INK} />
+              <circle cx="-4" cy="4" r="1.6" fill={INK} />
+            </g>
+          </g>
+        );
       // Dinner, and the plan changes mid-scene.
       return (
         <g>

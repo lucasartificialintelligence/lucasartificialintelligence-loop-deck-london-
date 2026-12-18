@@ -44,7 +44,7 @@ describe("where a learner starts", () => {
     const snd = /^\/sounds\/(en|es)\/(\d)$/.exec(href);
     if (snd) return SOUNDS[snd[1] as "en" | "es"].some((g) => String(g.n) === snd[2]);
     // The 60-second hot seat (18 Dec): its own page, both courses.
-    if (/^\/(hotseat|briefing|pivot)(\?c=es)?$/.test(href)) return true;
+    if (/^\/(hotseat|briefing|pivot|ladder|repair)(\?c=es)?$/.test(href)) return true;
     return /^\/(alphabet\/(en|es)\/\d|practice$|test\/month$)/.test(href);
   };
   it("sends beginners to the sounds first, then the alphabet, and every step is a real page", () => {

@@ -15,6 +15,7 @@ import SceneCover from "@/components/SceneCover";
 import SkillCover from "@/components/SkillCover";
 import { variantOf } from "@/lib/skill-variant";
 import StageBanner from "@/components/StageBanner";
+import LineIcon from "@/components/LineIcon";
 import { stepLook } from "@/lib/step-look";
 
 /** A starting choice as a picture card (18 Dec), like the story covers. */
@@ -261,6 +262,7 @@ export default function Start() {
                   <div className="fbanner">
                     <StageBanner k={k} id={`sb${k}`} />
                     <h3>
+                      <LineIcon name={(["stopwatch", "wave", "mic", "ear"] as const)[k % 4]} />
                       {steps[start]!.stage ?? (es ? "Tu camino" : "Your path")}
                       <span className="fcount">
                         {group.filter(({ s }) => done.has(s.href)).length}/{group.length}

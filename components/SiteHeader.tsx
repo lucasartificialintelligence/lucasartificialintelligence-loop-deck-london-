@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import { spanishTrack } from "@/lib/track";
 import { DIRECTION_KEY } from "@/lib/spanish";
 import { inAppBrowser } from "@/lib/listen";
+import LineIcon from "./LineIcon";
 
 /**
  * The language switch at the top of every page (the owner, 17 Dec): English | Spanish, the language you're learning.
@@ -79,16 +80,18 @@ export default function SiteHeader() {
           <details className="navmore">
             <summary>More</summary>
             <span>
-              <a href="/start?learn=es">Your path</a>
-              <a href="/sounds/es">Sounds</a>
-              <a href="/alphabet/es">Alphabet</a>
-              <a href="/leer?c=es">📖 Read along</a>
-              <a href="/direcciones?c=es">🧭 Directions</a>
-              <a href="/frases?c=es">Clutch phrases</a>
+              <a href="/start?learn=es"><LineIcon name="path" />Your path</a>
+              <a href="/sounds/es"><LineIcon name="ear" />Sounds</a>
+              <a href="/alphabet/es"><LineIcon name="alphabet" />Alphabet</a>
+              <a href="/leer?c=es"><LineIcon name="book" />Read along</a>
+              <a href="/direcciones?c=es"><LineIcon name="compass" />Directions</a>
+              <a href="/frases?c=es"><LineIcon name="bookmark" />Clutch phrases</a>
               <span className="navgroup">Advanced labs</span>
-              <a href="/hotseat?c=es">⏱️ 60-second hot seat</a>
-              <a href="/briefing?c=es">📨 Pass it on</a>
-              <a href="/pivot?c=es">↪️ Concede and turn</a>
+              <a href="/hotseat?c=es"><LineIcon name="stopwatch" />60-second hot seat</a>
+              <a href="/briefing?c=es"><LineIcon name="relay" />Pass it on</a>
+              <a href="/pivot?c=es"><LineIcon name="uturn" />Concede and turn</a>
+              <a href="/ladder?c=es"><LineIcon name="ladder" />Devil's advocate ladder</a>
+              <a href="/repair?c=es"><LineIcon name="repair" />Repair clinic</a>
             </span>
           </details>
         </nav>
@@ -110,16 +113,18 @@ export default function SiteHeader() {
         <details className="navmore">
           <summary>Más</summary>
           <span>
-            <a href="/start?learn=en">Tu camino</a>
-            <a href="/practice">Práctica</a>
-            <a href="/leer">📖 Lee a la vez</a>
-            <a href="/direcciones">🧭 Indicaciones</a>
-            <a href="/frases">Frases clave</a>
-            {mate && <a href="/mate">London Mate</a>}
+            <a href="/start?learn=en"><LineIcon name="path" />Tu camino</a>
+            <a href="/practice"><LineIcon name="target" />Práctica</a>
+            <a href="/leer"><LineIcon name="book" />Lee a la vez</a>
+            <a href="/direcciones"><LineIcon name="compass" />Indicaciones</a>
+            <a href="/frases"><LineIcon name="bookmark" />Frases clave</a>
+            {mate && <a href="/mate"><LineIcon name="chat" />London Mate</a>}
             <span className="navgroup">Laboratorios avanzados</span>
-            <a href="/hotseat">⏱️ Reto de 60 segundos</a>
-            <a href="/briefing">📨 Cuéntaselo</a>
-            <a href="/pivot">↪️ Concede y gira</a>
+            <a href="/hotseat"><LineIcon name="stopwatch" />Reto de 60 segundos</a>
+            <a href="/briefing"><LineIcon name="relay" />Cuéntaselo</a>
+            <a href="/pivot"><LineIcon name="uturn" />Concede y gira</a>
+            <a href="/ladder"><LineIcon name="ladder" />Escalera del abogado del diablo</a>
+            <a href="/repair"><LineIcon name="repair" />Taller de arreglos</a>
           </span>
         </details>
       </nav>

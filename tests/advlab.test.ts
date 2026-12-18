@@ -75,3 +75,41 @@ describe("the C1–C2 path looks the part (18 Dec)", () => {
     expect(menu).toContain("Laboratorios avanzados");
   });
 });
+
+describe("devil's advocate ladder, repair clinic and line icons (18 Dec)", () => {
+  it("every model answer passes its own rung or repair check, on both courses", async () => {
+    const { LADDERS, REPAIRS, checkRung, checkRepair } = await import("../lib/advlab");
+    for (const c of ["es", "en"] as const) {
+      expect(LADDERS[c].length).toBe(3);
+      expect(REPAIRS[c].length).toBe(5);
+      for (const l of LADDERS[c]) l.rungs.forEach((r, i) => expect(checkRung(c, i as 0 | 1 | 2, r.model).ok, `${c} ${l.id} ${i}`).toBe(true));
+      for (const r of REPAIRS[c]) {
+        const x = checkRepair(c, r.model);
+        expect(!!x.move && x.apologies <= 2 && x.onward, `${c} ${r.id}`).toBe(true);
+      }
+    }
+  });
+  it("the rules tighten: crutch words caught on push 2, formality needed on push 3", async () => {
+    const { checkRung, checkRepair } = await import("../lib/advlab");
+    expect(checkRung("es", 0, "bueno pues yo creo que sí que merece la pena").ok).toBe(true);
+    expect(checkRung("es", 1, "bueno pues yo creo que sí que merece la pena").crutch).toEqual(["bueno"]);
+    expect(checkRung("es", 2, "creo que deberías probarlo durante tres meses").ok).toBe(false);
+    expect(checkRung("en", 2, "With respect, I'd suggest a three month trial").formal).toBe("with respect");
+    expect(checkRepair("en", "sorry sorry I'm so sorry").apologies).toBe(3);
+  });
+  it("both sit in Stage 3 (now «Hold the floor»), with their own covers, and in the menus with line icons", async () => {
+    const { readFileSync, existsSync } = await import("node:fs");
+    expect(existsSync("app/ladder/page.tsx") && existsSync("app/repair/page.tsx")).toBe(true);
+    const es = pathFor({ learn: "es", level: "advanced", goal: "conversation" });
+    const en = pathFor({ learn: "en", level: "advanced", goal: "conversation" });
+    expect(es.some((s) => s.stage === "Stage 3 · Hold the floor")).toBe(true);
+    expect(en.some((s) => s.stage === "Etapa 3 · Lleva la voz cantante")).toBe(true);
+    for (const steps of [es, en]) for (const h of ["/ladder", "/repair"]) expect(steps.some((s) => s.href.startsWith(h))).toBe(true);
+    const menu = readFileSync("components/SiteHeader.tsx", "utf8");
+    for (const h of ["/ladder?c=es", "/repair?c=es", '"/ladder"', '"/repair"']) expect(menu).toContain(h);
+    // Every menu entry carries a line icon, and no leftover emoji markers.
+    const entries = menu.match(/<a href="\/(start|sounds|alphabet|leer|direcciones|frases|hotseat|briefing|pivot|ladder|repair|practice|mate)[^>]*>[^<]*/g) ?? [];
+    expect(entries.length).toBeGreaterThan(15);
+    for (const e of menu.match(/<a href="\/(start|sounds|alphabet|leer|direcciones|frases|hotseat|briefing|pivot|ladder|repair|practice|mate)[^>]*>.{0,30}/g) ?? []) expect(e, e).toContain("<LineIcon");
+  });
+});

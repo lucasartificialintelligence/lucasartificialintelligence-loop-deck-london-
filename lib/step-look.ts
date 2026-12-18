@@ -23,6 +23,8 @@ export function stepLook(href: string): StepLook {
     hotseat: { setting: "party", icon: "⏱️" },
     briefing: { setting: "home", icon: "📨" },
     pivot: { setting: "pub", icon: "↪️" },
+    ladder: { setting: "home", icon: "🪜" },
+    repair: { setting: "cafe", icon: "🩹" },
     esa1: { setting: "home", icon: "🎭" },
     ena1: { setting: "home", icon: "🎭" },
     esa2: { setting: "cafe", icon: "🙅" },
