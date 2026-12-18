@@ -254,7 +254,7 @@ describe("foundation steps with pictures (18 Dec)", () => {
 describe("conversations as long moving banners (18 Dec)", () => {
   it("each Spanish conversation gets its own kind of place", async () => {
     const { ES_LESSONS } = await import("../content/spanish");
-    const { wideKindFor } = await import("../components/WideScene");
+    const { wideKindFor } = await import("../lib/wide-kind");
     const kinds = ES_LESSONS.map((l) => wideKindFor(l.title));
     expect(new Set(kinds).size, kinds.join(",")).toBe(ES_LESSONS.length);
     expect(readFileSync("app/spanish/page.tsx", "utf8")).toContain('className="convocard"');

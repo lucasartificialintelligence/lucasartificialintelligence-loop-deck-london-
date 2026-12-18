@@ -6,7 +6,8 @@
 const INK = "#3b2a1f";
 const S = { stroke: INK, strokeWidth: 3, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
 
-export type WideKind = "cafe" | "flat" | "street" | "party" | "shop" | "bridge";
+import { wideKindFor, type WideKind } from "@/lib/wide-kind";
+export { wideKindFor, type WideKind };
 
 const SKY: Record<WideKind, [string, string]> = {
   cafe: ["#fde7c8", "#f5c48f"],
@@ -17,18 +18,6 @@ const SKY: Record<WideKind, [string, string]> = {
   bridge: ["#e2e8f8", "#b6c4ee"],
 };
 const ICON: Record<WideKind, string> = { cafe: "☕", flat: "🔑", street: "🧭", party: "👋", shop: "🛍️", bridge: "👂" };
-
-/** Pick the banner from a conversation's title. */
-export function wideKindFor(title: string): WideKind {
-  const t = title.toLowerCase();
-  if (/caf[eé]|coffee|order/.test(t)) return "cafe";
-  if (/flat|piso|live|vives/.test(t)) return "flat";
-  if (/way|camino|direction|help/.test(t)) return "street";
-  if (/small talk|chat|mix|charla/.test(t)) return "party";
-  if (/shop|pharmacy|tienda|farmacia/.test(t)) return "shop";
-  if (/speech|fast|catch|r[aá]pido|bridge/.test(t)) return "bridge";
-  return "cafe";
-}
 
 function Person({ x, shirt, skin, hair, flip }: { x: number; shirt: string; skin: string; hair: string; flip?: boolean }) {
   return (
@@ -79,12 +68,14 @@ function Back({ kind }: { kind: WideKind }) {
           </g>
           <rect x="440" y="110" width="150" height="44" rx="12" fill="#0f766e" {...S} />
           <rect x="452" y="92" width="126" height="26" rx="10" fill="#14b8a6" {...S} />
-          <g className="ws-swing" transform="translate(520 0)">
+          <g transform="translate(520 0)">
+          <g className="ws-swing">
             <line x1="0" y1="0" x2="0" y2="28" stroke={INK} strokeWidth="2" />
             <rect x="-34" y="28" width="68" height="30" rx="5" fill="#fffaf0" {...S} />
             <text x="0" y="48" textAnchor="middle" fontSize="13" fontWeight="800" fill="#c2410c">
               SE ALQUILA
             </text>
+          </g>
           </g>
         </g>
       );
