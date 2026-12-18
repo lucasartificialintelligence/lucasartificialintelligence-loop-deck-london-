@@ -96,6 +96,16 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
   useEffect(() => void (gateRef.current = gate), [gate]);
 
   const lastSaid = useRef("");
+  // A blocked or missing microphone used to end the lesson silently (the error looked like Stop). Now it says so and
+  // the rest of the lesson is "say it, then grade yourself".
+  const micDead = useRef(false);
+  const [micNote, setMicNote] = useState("");
+  const hearEs = (o: Parameters<typeof listen>[0]) =>
+    listen(o).catch((e: unknown) => {
+      if (o.signal.aborted) throw e;
+      const name = (e as { name?: string })?.name;
+      return { text: "", alts: [] as string[], error: name === "NotAllowedError" || name === "SecurityError" ? "not-allowed" : "audio-capture" } as unknown as Awaited<ReturnType<typeof listen>>;
+    });
   const say = async (text: string, lang: "en" | "es", signal: AbortSignal, rate = speed) => {
     lastSaid.current = text;
     setPhase("listen");
@@ -126,7 +136,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     setCueLine("");
     if (p.tip && !wrap) await say(p.tip, "en", signal);
     await say(p.cue, "en", signal);
-    const recognise = canRecognise();
+    const recognise = canRecognise() && !micDead.current;
     let result: EsResult | null = null;
     let commands = 0;
     for (let attempt = 0; attempt < (wrap ? 1 : 2); attempt++) {
@@ -138,21 +148,24 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
         let heard = await (async () => {
           setPhase("speak");
           chime();
-          return listen({ ms: ((p.think ?? 4) + 6) * 1000, signal, lang: "es-ES", expect: p.answers[0]!.split(/\s+/).length });
+          return hearEs({ ms: ((p.think ?? 4) + 6) * 1000, signal, lang: "es-ES", expect: p.answers[0]!.split(/\s+/).length });
         })();
         // The app heard its own voice (laptop speakers): not your answer. Listen again, once, and say why.
         if (heard.text && isEcho(heard.text, lastSaid.current, p.answers[0]!, "es")) {
           setStatus("That was the app's own voice coming back through the speakers. Earphones help. Your turn again:");
           setPhase("speak");
           chime();
-          heard = await listen({ ms: ((p.think ?? 4) + 6) * 1000, signal, lang: "es-ES", expect: p.answers[0]!.split(/\s+/).length });
+          heard = await hearEs({ ms: ((p.think ?? 4) + 6) * 1000, signal, lang: "es-ES", expect: p.answers[0]!.split(/\s+/).length });
           setStatus("");
           if (isEcho(heard.text, lastSaid.current, p.answers[0]!, "es")) heard = { ...heard, text: "", alts: [] };
         }
         audioSession("playback");
         setPhase("");
-        if (heard.error === "not-allowed") {
-          setStatus("The microphone is blocked. Allow it in your browser settings, or grade yourself.");
+        if (heard.error === "not-allowed" || heard.error === "audio-capture" || heard.error === "service-not-allowed") {
+          micDead.current = true;
+          setMicNote(heard.error === "audio-capture" ? "No microphone found, or another app is using it. For now: say it out loud, then grade yourself." : "The microphone is blocked for this site. Allow it in your browser settings. For now: say it out loud, then grade yourself.");
+          // This line again, the say-it-then-tap way.
+          return turn(p, signal, wrap);
         }
         const r = gradeEs(p, [heard.text, ...heard.alts]);
         // "Again", "slower", "skip" (18 Dec, as on the English course): never scored, at most three per line.
@@ -219,6 +232,8 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     setDone(false);
     const wake = keepAwake(() => stop());
     setRows([]);
+    micDead.current = false;
+    setMicNote("");
     mRef.current = {};
     bestRef.current = {};
     setMastery({});
@@ -346,6 +361,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
         </section>
       )}
       {cueLine && <p className="alpha-cue">{cueLine}</p>}
+      {micNote && <p className="flag">🎙️ {micNote}</p>}
       {status && <p className="flag">{status}</p>}
       {ways.length > 0 && (
         <section className="card" lang="es">

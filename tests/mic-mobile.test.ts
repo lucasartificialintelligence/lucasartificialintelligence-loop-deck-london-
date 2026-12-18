@@ -110,5 +110,8 @@ describe("the app hearing itself (18 Dec, Mac screenshot: «This is where»)", (
     expect(p).toContain("waitForYou(c.signal)");
     expect(p).toContain("🎙️ Your turn: speak now");
     expect(p).toContain('isEcho(heard.text, lastSaid.current, p.answers[0]!, "es")');
+    // A blocked mic no longer ends the lesson silently: it says so and switches to grading yourself.
+    expect(p).toContain("micDead.current = true");
+    expect(p).toContain("return turn(p, signal, wrap)");
   });
 });
