@@ -14,7 +14,7 @@ import type { Caller } from "@/lib/callers";
 export type CallState = "" | "calling" | "speaking" | "listening" | "ok" | "help";
 const INK = "#2a1a12";
 
-export default function CallCharacter({ caller, state }: { caller: Caller; state: CallState }) {
+export default function CallCharacter({ caller, state, heard = "" }: { caller: Caller; state: CallState; heard?: string }) {
   const [open, setOpen] = useState(0);
   const [vis, setVis] = useState<Viseme>("rest");
   const [blink, setBlink] = useState(0);
@@ -27,6 +27,22 @@ export default function CallCharacter({ caller, state }: { caller: Caller; state
   const [tilt, setTilt] = useState(0);
   const stateRef = useRef<CallState>(state);
   stateRef.current = state;
+  // Nods are single, and only for something real (18 Dec, "it bounces"): new words heard, a loud real mic level, or
+  // the moment you get it right. Never a constant bob while you're meant to be talking.
+  const nodAt = useRef(-1e9);
+  const nod1 = () => {
+    const now = performance.now();
+    if (now - nodAt.current > 1600) nodAt.current = now;
+  };
+  const words = heard.trim() ? heard.trim().split(/\s+/).length : 0;
+  const lastWords = useRef(0);
+  useEffect(() => {
+    if (words > lastWords.current && words - lastWords.current >= 1) nod1();
+    lastWords.current = words;
+  }, [words]);
+  useEffect(() => {
+    if (state === "ok") nodAt.current = performance.now();
+  }, [state]);
 
   useEffect(() => {
     const offV = onVoice((lv, _who, shapes) => {
@@ -34,7 +50,11 @@ export default function CallCharacter({ caller, state }: { caller: Caller; state
       if (shapes) queue.current = [...shapes];
       if (lv === 0) queue.current = [];
     });
-    const offM = onMic((lv) => setMic((m) => (Math.abs(m - lv) > 0.01 ? lv : m)));
+    // The words-only listener sends a soft fake pulse (< 0.08) to show it's open; only a real voice level counts.
+    const offM = onMic((lv) => {
+      setMic((m) => (Math.abs(m - lv) > 0.01 ? lv : m));
+      if (lv > 0.12 && stateRef.current === "listening") nod1();
+    });
     let raf = 0;
     let cur = 0;
     let lastVis = 0;
@@ -79,11 +99,13 @@ export default function CallCharacter({ caller, state }: { caller: Caller; state
   }, []);
 
   const c = caller;
-  const speakingIn = state === "listening" && mic > 0.02;
-  const breathe = Math.sin(t * 1.6) * 1.6;
-  const nod = speakingIn ? Math.sin(t * 7) * 2.2 : state === "ok" ? Math.max(0, Math.sin(t * 9)) * 3 : 0;
+  const speakingIn = state === "listening" && (mic > 0.12 || words > 0);
+  // Listening: still and attentive (slower, smaller breath). Talking: a touch of sway.
+  const breathe = Math.sin(t * (state === "listening" ? 1.1 : 1.6)) * (state === "listening" ? 0.8 : 1.6);
+  const since = (t * 1000 - nodAt.current) / 450;
+  const nod = since >= 0 && since < 1 ? Math.sin(since * Math.PI) * 5 : 0;
   const talking = state === "speaking" ? Math.sin(t * 3.1) * 1.2 : 0;
-  const brow = state === "listening" ? (speakingIn ? -7 : -4) : state === "ok" ? -8 : state === "help" ? -2 : 0;
+  const brow = state === "listening" ? (speakingIn ? -6 : -4) : state === "ok" ? -8 : state === "help" ? -2 : 0;
   const worried = state === "help";
   const happy = state === "ok" && open < 0.1;
   const eyeOpen = Math.max(0.08, 1 - blink) * (state === "ok" ? 0.8 : speakingIn ? 1.1 : 1);

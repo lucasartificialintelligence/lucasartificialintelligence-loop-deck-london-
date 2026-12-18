@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { callerFor } from "../lib/callers";
+import { echoTopic, echoLine, REPAIR, ECHO_TOPICS, echoWords } from "../lib/call-react";
 
 describe("the call as a video call with a drawn caller (18 Dec)", () => {
   it("each scene always rings the same drawn person, named for the language of the call", () => {
@@ -16,8 +17,43 @@ describe("the call as a video call with a drawn caller (18 Dec)", () => {
     expect(c).toContain("onVoice(");
     for (const s of ["listening", "help", "ok", "calling"]) expect(c).toContain(`"${s}"`);
     const f = readFileSync("components/CallFinale.tsx", "utf8");
-    expect(f).toContain("<CallCharacter caller={caller} state={state} />");
+    expect(f).toContain("<CallCharacter caller={caller} state={state} heard={heardNow} />");
     expect(f).toContain('className="call-you call-pip"');
     expect(f).toContain("No camera on either side");
+  });
+});
+
+describe("a two-way call (18 Dec: 'it feels like a scripted bounce')", () => {
+  it("the caller reacts to what you said, on both courses, with statements not questions", () => {
+    expect(echoTopic("es", "Estaba en el metro, fatal")).toBe("transport");
+    expect(echoTopic("es", "fui al cine con mi hermana")).toBe("film");
+    expect(echoTopic("es", "Tuve que ir al médico")).toBe("doctor");
+    expect(echoTopic("en", "I was stuck on the Tube")).toBe("transport");
+    expect(echoTopic("en", "I'm absolutely knackered")).toBe("tired");
+    expect(echoTopic("en", "yeah fine thanks")).toBeNull();
+    // A word the caller just used doesn't count: no "Ah, work…" after "How was work?".
+    expect(echoTopic("en", "work was fine", "How was work?")).toBeNull();
+    for (const l of ["en", "es"] as const)
+      for (const k of ECHO_TOPICS) {
+        expect(echoWords(l, k).length).toBeGreaterThan(2);
+        for (const i of [0, 1]) expect(echoLine(l, k, i)).not.toMatch(/\?/);
+      }
+    expect(REPAIR.es).toContain("¿Me oyes?");
+    expect(REPAIR.en).toContain("cut out");
+  });
+  it("your turn shows what it heard, has Done and Type it, and a typed answer never counts as from memory", () => {
+    const f = readFileSync("components/CallFinale.tsx", "utf8");
+    expect(f).toContain("onWords: setHeardNow");
+    expect(f).toContain("onClick={finishTurn}");
+    expect(f).toContain("onClick={startTyping}");
+    expect(f).toContain('res = go === 0 && !typedUsed.current ? "memory" : "helped"');
+    expect(f).toContain("await say(REPAIR[play.lang], ts, 0.9)");
+    expect(readFileSync("lib/listen.ts", "utf8")).toContain("o.onWords?.(interim)");
+  });
+  it("the caller nods once for something real, never a constant bob while listening", () => {
+    const c = readFileSync("components/CallCharacter.tsx", "utf8");
+    expect(c).not.toContain("Math.sin(t * 7)");
+    expect(c).toContain("lv > 0.12");
+    expect(c).toContain("nod1()");
   });
 });

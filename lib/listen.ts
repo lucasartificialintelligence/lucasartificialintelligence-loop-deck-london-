@@ -174,7 +174,7 @@ onMediaMade(trackMedia);
 
 /** `expect`: how many words the answer should have, roughly. When the phone cuts the learner off well short of it (a
  * pause mid-sentence ends Android's recogniser), it listens once more for the rest. */
-type Opts = { ms: number; signal: AbortSignal; keepAudio?: boolean; done?: AbortSignal; hold?: boolean; lang?: string; expect?: number };
+type Opts = { ms: number; signal: AbortSignal; keepAudio?: boolean; done?: AbortSignal; hold?: boolean; lang?: string; expect?: number; onWords?: (said: string) => void };
 
 /** The recogniser alone, for the whole window: restarted if Android ends it early on silence (thinking time). */
 async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
@@ -259,6 +259,8 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
           if (said) {
             more = true;
             interim = [before, said].filter(Boolean).join(" ");
+            // The words so far, as you say them (18 Dec, the call: "show what it heard").
+            o.onWords?.(interim);
             if (first === null) first = (spokeAt ?? performance.now()) - started;
           }
           if (!finals.length) return;
@@ -371,6 +373,7 @@ export async function listen(o: Opts): Promise<Heard> {
     rec.onresult = (e) => {
       const results = Array.from(e.results as ArrayLike<ArrayLike<Alt>>);
       text = results.map((r) => r[0]!.transcript).join(" ");
+      if (text.trim()) o.onWords?.(text.trim());
       confidence = results.length ? (results[results.length - 1]![0]!.confidence ?? null) : null;
       // The k-th reading of the whole answer: each part's k-th alternative (or its best, when it has fewer).
       alts = [0, 1, 2, 3, 4].map((k) => results.map((r) => (r[Math.min(k, r.length - 1)] ?? r[0]!).transcript).join(" ")).filter((x, i, xs) => x.trim() && xs.indexOf(x) === i);
