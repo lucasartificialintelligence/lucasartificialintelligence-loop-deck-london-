@@ -230,3 +230,9 @@ describe("also at your level, with pictures (18 Dec)", () => {
     expect(c.match(/fstep pic later mini/g)?.length).toBe(2);
   });
 });
+
+describe("hints & tips cards with pictures (18 Dec)", () => {
+  it("every hack card has a moving scene cover", () => {
+    expect(readFileSync("components/TipList.tsx", "utf8")).toContain("<SceneCover setting={stepLook(i.href).setting}");
+  });
+});

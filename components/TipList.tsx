@@ -10,6 +10,8 @@
 import { useEffect, useState } from "react";
 import { readProgress } from "./FoundationPath";
 import { TIP_ICONS } from "@/lib/tip-icons";
+import SceneCover from "./SceneCover";
+import { stepLook } from "@/lib/step-look";
 
 export type TipItem = { id: string; n: number; href: string; title: string; summary: string; minutes: number; scene?: boolean };
 export type TipChapter = { title: string; tag: string; icon: string; color: string; items: TipItem[] };
@@ -59,7 +61,13 @@ export default function TipList({ chapters, order, ui }: { chapters: TipChapter[
               {c.items.map((i) => {
                 const state = isDone(i.id) ? "done" : i.id === nextId ? "next" : "later";
                 return (
-                  <a key={i.id} role="listitem" href={i.href} className={`tipcard2 ${state}`} aria-current={state === "next" ? "step" : undefined}>
+                  <a key={i.id} role="listitem" href={i.href} className={`tipcard2 pic ${state}`} aria-current={state === "next" ? "step" : undefined}>
+                    <span className="tipcard2-cover">
+                      <SceneCover setting={stepLook(i.href).setting} icon={TIP_ICONS[i.id] ?? c.icon} n={i.n} id={`t${i.id}`} />
+                      <span className="scene-play" aria-hidden="true">
+                        ▶
+                      </span>
+                    </span>
                     <div className="tipcard2-top">
                       <span className="tipicon" aria-hidden="true">
                         {TIP_ICONS[i.id] ?? c.icon}
