@@ -65,7 +65,7 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
         icon={look?.icon ?? (step ? "🧱" : "💬")}
         color={look?.color}
       />
-      {(i >= 0 || l.id === ES_SPEECH.id) && (
+      {!tip && (
         <div className="lessonbanner" aria-hidden="true">
           <WideScene kind={l.id === ES_SPEECH.id ? "bridge" : wideKindFor(l.title)} id={`lb${l.id}`} n={i + 1} />
         </div>
