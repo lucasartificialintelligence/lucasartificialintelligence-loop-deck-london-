@@ -346,6 +346,15 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
     setPaused(pausedRef.current);
   };
   const tap = (kind: Extra) => big && (extra.current = { kind, ch: big.ch });
+  // Tap a word before starting to hear it (18 Dec): proves the sound works before the mic session.
+  const previewCtl = useRef<AbortController | null>(null);
+  const preview = (l: Letter) => {
+    previewCtl.current?.abort();
+    if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+    const c = new AbortController();
+    previewCtl.current = c;
+    void model(l.name, c.signal).catch(() => {});
+  };
 
   const scores = Object.values(best);
   const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
@@ -354,8 +363,9 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
   const lockedN = g.letters.filter((l) => mastery[l.ch] && locked(mastery[l.ch]!)).length;
   return (
     <div lang={v.ui}>
-      {!running && !done && <MicCheck ui={v.ui} lang={v.rec} kind={set === "sounds" ? "sounds" : "letters"} />}
-      <div className="row" style={{ alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+      {/* The launch strip (18 Dec, Gemini: "Start and the first word above the fold; settings out of the way"). */}
+      <div className="alpha-launch">
+      <div className="alpha-launch-main">
         {running ? (
           <>
             <button className="btn" onClick={stop}>
@@ -366,14 +376,41 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
             </button>
           </>
         ) : (
-          <button className="btn" onClick={() => void start()}>
+          <button className="btn alpha-go" onClick={() => void start()}>
             ▶ {done ? t.again : t.start}
           </button>
         )}
+        {!running && !done && <MicCheck ui={v.ui} lang={v.rec} kind={set === "sounds" ? "sounds" : "letters"} compact />}
+      </div>
+      {!running && (
+        <div className="alpha-preview" translate="no">
+          <span className="alpha-preview-t">{v.ui === "es" ? "Toca para oír:" : "Tap to hear:"}</span>
+          {g.letters.map((l) => {
+            const m = mastery[l.ch];
+            return (
+              <button key={l.ch} className={`alpha-pill ${!m ? "" : locked(m) ? "first" : m.hits ? "second" : "later"}`} lang={v.speak} onClick={() => preview(l)} title={l.hint}>
+                {l.syl && l.stress !== undefined
+                  ? l.syl.map((x, i) => (
+                      <span key={i} className={i === l.stress ? "beat" : ""}>
+                        {i ? "·" : ""}
+                        {x}
+                      </span>
+                    ))
+                  : l.ch}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <details className="alpha-settings">
+        <summary>
+          ⚙️ {rate}× · {t.voice}
+        </summary>
+        <div className="alpha-settings-in">
         <label className="pillctl">
           {t.speed}
           <select value={rate} onChange={(e) => setRate(Number(e.target.value))}>
-            <option value={0.7}>0.7×</option>
+            <option value={0.6}>0.6×</option>
             <option value={0.7}>0.7×</option>
             <option value={0.85}>0.85×</option>
             <option value={1}>1×</option>
@@ -397,6 +434,8 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
           />{" "}
           {t.teach}
         </label>
+        </div>
+      </details>
       </div>
       {big && (
         <section key={flash} className={`card alpha-big${flash && last?.tier === "clean" ? " flash" : ""}`} aria-live="polite">
@@ -506,7 +545,7 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
           </table>
         </details>
       )}
-      <div className="alpha-row" translate="no">
+      {running && <div className="alpha-row" translate="no">
         {g.letters.map((l) => {
           const m = mastery[l.ch];
           return (
@@ -515,7 +554,7 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
             </span>
           );
         })}
-      </div>
+      </div>}
       {done && (
         <section className="card">
           <h3>{t.done}</h3>

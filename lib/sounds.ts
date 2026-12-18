@@ -209,4 +209,11 @@ export const SOUNDS: Record<AlphaLang, AlphaGroup[]> = { en: extras(EN), es: ext
 
 /** The mouth on each session's cover (18 Dec): a different one per session, the sound the session is about. */
 const COVER: Record<AlphaLang, MouthKind[]> = { es: ["open", "spread", "trill", "palatal", "lipsSoft", "glide"], en: ["spread", "schwa", "teeth", "s", "glide"] };
+/** The words on a session's cover; the stress session shows the strong syllable in capitals (ca·FÉ), so the picture teaches the topic. */
+export function coverWords(lang: AlphaLang, n: number): string[] {
+  const g = SOUNDS[lang].find((x) => x.n === n);
+  if (!g) return [];
+  const stressy = n === 2;
+  return g.letters.map((l) => (stressy && l.syl && l.stress !== undefined ? l.syl.map((x, i) => (i === l.stress ? x.toUpperCase() : x)).join("·") : l.ch));
+}
 export const coverMouth = (lang: AlphaLang, n: number): MouthKind => COVER[lang][n - 1] ?? "open";

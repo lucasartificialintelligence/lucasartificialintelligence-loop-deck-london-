@@ -58,3 +58,28 @@ describe("the sounds hub, Gemini's review (18 Dec)", () => {
     expect(readFileSync("app/sounds/[lang]/page.tsx", "utf8")).toContain("/pairs");
   });
 });
+
+describe("the session opening, Gemini's review (18 Dec)", () => {
+  it("every sounds and alphabet session opens with one line, a privacy badge and How it works folded away", () => {
+    for (const p of ["app/sounds/[lang]/[group]/page.tsx", "app/alphabet/[lang]/[group]/page.tsx"]) {
+      const s = readFileSync(p, "utf8");
+      expect(s).toContain("<SessionIntro");
+      expect(s).not.toContain("🇪🇸");
+    }
+    const intro = readFileSync("components/SessionIntro.tsx", "utf8");
+    expect(intro).toContain("<details");
+  });
+  it("the player leads with Start and a mic chip, lets you tap words before starting, and folds the settings", () => {
+    const s = readFileSync("components/AlphabetPlayer.tsx", "utf8");
+    expect(s).toContain("compact />");
+    expect(s).toContain('className="alpha-preview"');
+    expect(s).toContain('<details className="alpha-settings">');
+    expect(s.indexOf("alpha-go")).toBeLessThan(s.indexOf("alpha-settings"));
+  });
+  it("the stress session's cover shows the strong syllable", async () => {
+    const { coverWords } = await import("../lib/sounds");
+    expect(coverWords("es", 2)).toContain("ca·FÉ");
+    expect(coverWords("es", 2)).toContain("CA·sa");
+    expect(coverWords("es", 3)).toContain("perro");
+  });
+});

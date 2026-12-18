@@ -201,7 +201,7 @@ describe("sound and alphabet sessions (18 Dec)", () => {
     for (const f of ["app/sounds/[lang]/[group]/page.tsx", "app/alphabet/[lang]/[group]/page.tsx"]) expect(readFileSync(f, "utf8"), f).toContain("<SessionHero");
     expect(readFileSync("components/AlphabetPlayer.tsx", "utf8")).toContain('kind={set === "sounds" ? "sounds" : "letters"}');
     const m = readFileSync("components/MicCheck.tsx", "utf8");
-    expect(m).toContain("You hear a Spanish word, slowly.");
+    expect(readFileSync("lib/howto.ts", "utf8")).toContain("You hear a Spanish word, slowly."); // the steps moved to lib/howto.ts (18 Dec)
     expect(m).toContain("{steps.map(");
   });
 });

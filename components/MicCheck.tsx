@@ -9,25 +9,14 @@ import { useState } from "react";
 import { chime } from "@/lib/audio";
 import { canRecognise, inAppBrowser, listen, micReason } from "@/lib/listen";
 import { useEffect } from "react";
+import { HOW } from "@/lib/howto";
 
 const T = {
   en: {
     how: "How it works",
-    steps: [
-      "You hear a sentence in English. Say it out loud in Spanish when you hear the chime.",
-      "Then you hear the right answer, and your phone shows how close you were.",
-      "Earphones and a quiet spot help the phone hear you. Loop Deck keeps no recordings of your voice.",
-    ],
-    sounds: [
-      "You hear a Spanish word, slowly. Say it back out loud when you hear the chime.",
-      "Your phone shows how close you were, with a tip on where your mouth and tongue go.",
-      "Earphones and a quiet spot help the phone hear you. Loop Deck keeps no recordings of your voice.",
-    ],
-    letters: [
-      "You hear a letter's name the Spanish way. Say it back out loud when you hear the chime.",
-      "Your phone shows how close you were. Then you spell a few real words, letter by letter.",
-      "Earphones and a quiet spot help the phone hear you. Loop Deck keeps no recordings of your voice.",
-    ],
+    chip: "🎙️ Mic: check",
+    chipOk: "🎙️ Mic: ready",
+    chipBad: "🎙️ Mic: check it",
     test: "🎙️ Test my microphone",
     say: "Say “hola, buenos días” now…",
     ok: "✓ Working. We heard:",
@@ -38,21 +27,9 @@ const T = {
   },
   es: {
     how: "Cómo funciona",
-    steps: [
-      "Oyes una frase en español. Cuando suene el pitido, dila en inglés en voz alta.",
-      "Luego oyes la respuesta buena y el móvil te dice cómo te salió.",
-      "Con cascos y en un sitio tranquilo, el móvil te oye mejor. Loop Deck no guarda grabaciones de tu voz.",
-    ],
-    sounds: [
-      "Oyes una palabra en inglés, despacio. Cuando suene el pitido, repítela en voz alta.",
-      "El móvil te dice cómo te salió, con un consejo sobre dónde van la boca y la lengua.",
-      "Con cascos y en un sitio tranquilo, el móvil te oye mejor. Loop Deck no guarda grabaciones de tu voz.",
-    ],
-    letters: [
-      "Oyes el nombre de una letra a la inglesa. Cuando suene el pitido, repítelo en voz alta.",
-      "El móvil te dice cómo te salió. Luego deletreas unas palabras reales, letra a letra.",
-      "Con cascos y en un sitio tranquilo, el móvil te oye mejor. Loop Deck no guarda grabaciones de tu voz.",
-    ],
+    chip: "🎙️ Micro: probar",
+    chipOk: "🎙️ Micro: listo",
+    chipBad: "🎙️ Micro: revisar",
     test: "🎙️ Probar el micrófono",
     say: "Di «hello, good morning» ahora…",
     ok: "✓ Funciona. Oímos:",
@@ -63,9 +40,9 @@ const T = {
   },
 };
 
-export default function MicCheck({ ui, lang, kind = "lesson" }: { ui: "en" | "es"; lang: string; /** What the lesson asks you to do (18 Dec): the sounds and the alphabet are repeat-after-me, not translation. */ kind?: "lesson" | "sounds" | "letters" }) {
+export default function MicCheck({ ui, lang, kind = "lesson", compact }: { ui: "en" | "es"; lang: string; /** What the lesson asks you to do (18 Dec): the sounds and the alphabet are repeat-after-me, not translation. */ kind?: "lesson" | "sounds" | "letters"; /** A small status chip beside Start (18 Dec, Gemini: "only expand the troubleshooter if it fails"). */ compact?: boolean }) {
   const t = T[ui];
-  const steps = kind === "sounds" ? t.sounds : kind === "letters" ? t.letters : t.steps;
+  const steps = HOW[ui][kind];
   const [state, setState] = useState<"idle" | "listening" | { heard: string; reason: string | null }>("idle");
   // Read after load, so the server's page and the phone's agree.
   const [env, setEnv] = useState<{ rec: boolean; inApp: boolean }>({ rec: true, inApp: false });
@@ -80,6 +57,24 @@ export default function MicCheck({ ui, lang, kind = "lesson" }: { ui: "en" | "es
       setState({ heard: "", reason: (e as Error).name === "NotAllowedError" ? "not-allowed" : "audio-capture" });
     }
   };
+  if (compact) {
+    if (env.inApp || !env.rec) return <span className="micchip bad" role="status" title={env.inApp ? t.inApp : t.noRec}>{t.chipBad}</span>;
+    const ok = typeof state === "object" && !!state.heard;
+    const bad = typeof state === "object" && !state.heard;
+    return (
+      <span className="micwrap">
+        <button className={`micchip${ok ? " ok" : bad ? " bad" : ""}`} onClick={() => void test()} disabled={state === "listening"}>
+          {state === "listening" ? t.say : ok ? t.chipOk : bad ? t.chipBad : t.chip}
+        </button>
+        {ok && <span className="micchip-heard">«{(state as { heard: string }).heard}»</span>}
+        {bad && (
+          <p className="miccheck-bad micchip-help" role="status">
+            {t.none} {(state as { reason: string | null }).reason ? micReason((state as { reason: string }).reason, ui) : ""} {t.tips}
+          </p>
+        )}
+      </span>
+    );
+  }
   return (
     <section className="miccheck card">
       <strong className="miccheck-title">{t.how}</strong>

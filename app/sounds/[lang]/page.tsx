@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { ALPHA_VOICE, type AlphaLang } from "@/lib/alphabet";
-import { SOUNDS, coverMouth } from "@/lib/sounds";
+import { SOUNDS, coverMouth, coverWords } from "@/lib/sounds";
 import SoundCover from "@/components/SoundCover";
 
 export function generateStaticParams() {
@@ -32,7 +32,7 @@ export default async function Sounds({ params }: { params: Promise<{ lang: strin
           <li key={g.n}>
             <a className={`bookcard lv-${["beginner", "intermediate", "advanced"][(g.n - 1) % 3]}`} href={`/sounds/${lang}/${g.n}`}>
               <span className="bookcard-cover">
-                <SoundCover words={g.letters.map((l) => l.ch)} n={g.n} id={`${lang}${g.n}`} mouth={coverMouth(lang, g.n)} />
+                <SoundCover words={coverWords(lang, g.n)} n={g.n} id={`${lang}${g.n}`} mouth={coverMouth(lang, g.n)} />
                 <span className="bookcard-badge">
                   {ui === "es" ? "Sesión" : "Session"} {g.n}
                 </span>
