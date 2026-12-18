@@ -1041,3 +1041,11 @@ main:has(.hmap) { max-width: 1100px; }
 .book-gapline input.gap-shown { background: rgba(120, 113, 108, .15); border-bottom: 2px solid #78716c; color: #57534e; }
 @keyframes gapshake { 0%, 100% { transform: translateX(0); } 33% { transform: translateX(-3px); } 66% { transform: translateX(3px); } }
 @media print { .book-gapline input.gap { background: none; border-bottom: 1px solid #000; } }
+/* Read it aloud, one line per tap (18 Dec) */
+.book-words-line { cursor: default; }
+.book-words-line button.w { font: inherit; color: inherit; background: transparent; border: 0; padding: 0 1px; border-radius: 4px; cursor: pointer; }
+.book-words-line button.w:hover { background: rgba(139, 92, 246, .12); }
+.book-words-line button.w.mark-ok { background: rgba(76, 175, 80, .28); }
+.book-words-line button.w.mark-near { background: rgba(245, 158, 11, .35); }
+.book-words-line button.w.mark-missed { background: rgba(239, 68, 68, .3); text-decoration: underline wavy rgba(185, 28, 28, .7); }
+.book-mic { font-weight: 800; }

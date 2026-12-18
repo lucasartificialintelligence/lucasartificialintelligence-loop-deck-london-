@@ -100,3 +100,14 @@ describe("fill the gaps (18 Dec)", () => {
     expect(c).not.toMatch(/verb|preposition|subjunctive|tense|tiempo verbal|preposición/i);
   });
 });
+
+describe("read it aloud is manual (18 Dec)", () => {
+  it("reads one line per tap, has hear and read buttons per line, and plays a tapped word slowly", () => {
+    const c = readFileSync("components/ReadAlong.tsx", "utf8");
+    expect(c).toContain("const readAloud = async (from: number, only = true)");
+    expect(c).toContain("t.hearLine");
+    expect(c).toContain("t.readLine");
+    expect(c).toContain("hearWord(tk.w, true)");
+    expect(c).toContain("slow ? 0.75");
+  });
+});
