@@ -479,3 +479,12 @@ describe("the call feels like a call (18 Dec)", () => {
     expect(css).toContain(".call-bar");
   });
 });
+
+describe("save from the call (18 Dec)", () => {
+  it("a ☆ on the answer you were shown and on every line of the end screen, with its meaning", () => {
+    const c = readFileSync("components/CallFinale.tsx", "utf8");
+    expect(c.match(/onClick=\{\(\) => pin\(/g)?.length).toBe(2);
+    expect(c).toContain("toggleClutch({ lang: play.lang, say, means: means[say]");
+    expect(readFileSync("app/llamada/[id]/page.tsx", "utf8")).toContain("MEANS[s.lang][a]");
+  });
+});

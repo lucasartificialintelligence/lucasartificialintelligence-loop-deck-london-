@@ -12,15 +12,20 @@ import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
 import { OK, asksAgain, judge } from "@/lib/roleplay";
 import { CALL_LENS, FATAL_MIC, callSummary, loadCall, saveCall, starter, type CallLen } from "@/lib/call";
 import { noteTrouble } from "@/lib/trouble";
+import { isPinned, loadClutch, toggleClutch, type Clutch } from "@/lib/clutch";
 
 type Res = "memory" | "helped" | "missed";
 
 const T = {
-  en: { title: "📞 On a call", honest: "A practice call with a drawn character. No camera, and nothing is recorded.", start: "📞 Start the call", end: "End call", you: "You", finish: "Finish it out loud:", listening: "Listening…", yourTurn: "Your turn", ok: "✓ Nice", help: "Here's one way. Your go again:", noRec: "This browser can't hear you. Say it out loud, then tap.", said: "I said it", notYet: "Not yet", show: "Show me", scene: "🎬 Play the full scene", back: "Back to the hack", again: "↺ Call again", answer: "Answer", hint: "💡 Hint", calling: "Calling…", repeat: "🔁 Repeat", skip: "⏭️ Skip", hearIt: "🔊 Hear it", sayOnce: "🎙️ Say it once more", street: "⚡ Again at street speed", len: "How long", lines: "lines", lens: { 1: "📞 1 min", 3: "💬 Keep talking · 3 min", 5: "🚇 Commute call · 5 min" } as Record<CallLen, string>, cold: "From memory this time: no starter. Tap Hint if you need it.", still: "Still there? Tap to hear it again", switched: "The mic stopped working, so: say it out loud, then tap.", last: (m: number, n: number) => `Your best call: ${m} of ${n} from memory.` },
-  es: { title: "📞 En llamada", honest: "Una llamada de práctica con un personaje dibujado. Sin cámara, y no se graba nada.", start: "📞 Empezar la llamada", end: "Colgar", you: "Tú", finish: "Termínala en voz alta:", listening: "Te escucho…", yourTurn: "Te toca", ok: "✓ ¡Bien!", help: "Una forma de decirlo. Otra vez tú:", noRec: "Este navegador no puede oírte. Dilo en voz alta y toca.", said: "Lo he dicho", notYet: "Todavía no", show: "Enséñamela", scene: "🎬 Hacer la escena entera", back: "Volver al truco", again: "↺ Llamar otra vez", answer: "Respuesta", hint: "💡 Pista", calling: "Llamando…", repeat: "🔁 Repetir", skip: "⏭️ Saltar", hearIt: "🔊 Escúchala", sayOnce: "🎙️ Dila otra vez", street: "⚡ Otra vez, a velocidad de calle", len: "Duración", lines: "frases", lens: { 1: "📞 1 min", 3: "💬 Sigue hablando · 3 min", 5: "🚇 Llamada de trayecto · 5 min" } as Record<CallLen, string>, cold: "Esta vez de memoria: sin principio. Toca Pista si la necesitas.", still: "¿Sigues ahí? Toca para oírla otra vez", switched: "El micrófono ha dejado de funcionar: dilo en voz alta y toca.", last: (m: number, n: number) => `Tu mejor llamada: ${m} de ${n} de memoria.` },
+  en: { title: "📞 On a call", honest: "A practice call with a drawn character. No camera, and nothing is recorded.", start: "📞 Start the call", end: "End call", you: "You", finish: "Finish it out loud:", listening: "Listening…", yourTurn: "Your turn", ok: "✓ Nice", help: "Here's one way. Your go again:", noRec: "This browser can't hear you. Say it out loud, then tap.", said: "I said it", notYet: "Not yet", show: "Show me", scene: "🎬 Play the full scene", back: "Back to the hack", again: "↺ Call again", answer: "Answer", hint: "💡 Hint", pin: "Save to my clutch phrases", calling: "Calling…", repeat: "🔁 Repeat", skip: "⏭️ Skip", hearIt: "🔊 Hear it", sayOnce: "🎙️ Say it once more", street: "⚡ Again at street speed", len: "How long", lines: "lines", lens: { 1: "📞 1 min", 3: "💬 Keep talking · 3 min", 5: "🚇 Commute call · 5 min" } as Record<CallLen, string>, cold: "From memory this time: no starter. Tap Hint if you need it.", still: "Still there? Tap to hear it again", switched: "The mic stopped working, so: say it out loud, then tap.", last: (m: number, n: number) => `Your best call: ${m} of ${n} from memory.` },
+  es: { title: "📞 En llamada", honest: "Una llamada de práctica con un personaje dibujado. Sin cámara, y no se graba nada.", start: "📞 Empezar la llamada", end: "Colgar", you: "Tú", finish: "Termínala en voz alta:", listening: "Te escucho…", yourTurn: "Te toca", ok: "✓ ¡Bien!", help: "Una forma de decirlo. Otra vez tú:", noRec: "Este navegador no puede oírte. Dilo en voz alta y toca.", said: "Lo he dicho", notYet: "Todavía no", show: "Enséñamela", scene: "🎬 Hacer la escena entera", back: "Volver al truco", again: "↺ Llamar otra vez", answer: "Respuesta", hint: "💡 Pista", pin: "Guardar en mis frases clave", calling: "Llamando…", repeat: "🔁 Repetir", skip: "⏭️ Saltar", hearIt: "🔊 Escúchala", sayOnce: "🎙️ Dila otra vez", street: "⚡ Otra vez, a velocidad de calle", len: "Duración", lines: "frases", lens: { 1: "📞 1 min", 3: "💬 Sigue hablando · 3 min", 5: "🚇 Llamada de trayecto · 5 min" } as Record<CallLen, string>, cold: "Esta vez de memoria: sin principio. Toca Pista si la necesitas.", still: "¿Sigues ahí? Toca para oírla otra vez", switched: "El micrófono ha dejado de funcionar: dilo en voz alta y toca.", last: (m: number, n: number) => `Tu mejor llamada: ${m} de ${n} de memoria.` },
 };
 
-export default function CallFinale({ play, backHref, plans }: { play: RolePlay; backHref: string; plans: Record<CallLen, RoleTurn[]> }) {
+export default function CallFinale({ play, backHref, plans, means = {} }: { play: RolePlay; backHref: string; plans: Record<CallLen, RoleTurn[]>; means?: Record<string, string> }) {
+  // One tap to keep a line for real life (18 Dec): it joins your clutch phrases, practised on /frases.
+  const [pins, setPins] = useState<Clutch[]>([]);
+  useEffect(() => setPins(loadClutch()), []);
+  const pin = (say: string) => setPins(toggleClutch({ lang: play.lang, say, means: means[say] ?? "", from: play.title }));
   const hackId = play.hack ?? play.id;
   const ui = play.ui;
   const t = T[ui];
@@ -320,7 +325,10 @@ export default function CallFinale({ play, backHref, plans }: { play: RolePlay; 
           {note && <span className="call-full">{note}</span>}
           {full && (
             <span className="call-full" lang={play.lang}>
-              {t.help} <b>{full}</b>
+              {t.help} <b>{full}</b>{" "}
+              <button className={`rp-pin ${isPinned(pins, play.lang, full) ? "on" : ""}`} onClick={() => pin(full)} aria-pressed={isPinned(pins, play.lang, full)} aria-label={t.pin} title={t.pin}>
+                {isPinned(pins, play.lang, full) ? "★" : "☆"}
+              </button>
             </span>
           )}
           <span className={`call-meter ${state === "listening" ? "on" : ""}`} aria-hidden="true">
@@ -349,6 +357,9 @@ export default function CallFinale({ play, backHref, plans }: { play: RolePlay; 
             {turns.map((tu, i) => (
               <li key={i}>
                 {results[i] === "memory" || fixed.includes(i) ? "✅" : results[i] === "helped" ? "🟡" : "⭕"} <span lang={play.lang}>{tu.answers[0]}</span>
+                <button className={`rp-pin ${isPinned(pins, play.lang, tu.answers[0]!) ? "on" : ""}`} onClick={() => pin(tu.answers[0]!)} aria-pressed={isPinned(pins, play.lang, tu.answers[0]!)} aria-label={t.pin} title={t.pin}>
+                  {isPinned(pins, play.lang, tu.answers[0]!) ? "★" : "☆"}
+                </button>
                 {results[i] !== "memory" && !fixed.includes(i) && (
                   <span className="call-redo">
                     <button className="btn ghost small" onClick={() => hearIt(i)}>
