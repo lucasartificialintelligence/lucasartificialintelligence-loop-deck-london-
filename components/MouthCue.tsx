@@ -42,6 +42,8 @@ const SHAPE: Record<MouthKind, Shape> = {
   stop: { tongue: "tipUp", gap: 6, air: "flick" },
   breath: { tongue: "low", gap: 14, air: "out" },
   glide: { tongue: "low", gap: 12, glideTo: "high" },
+  tipRidge: { tongue: "tipUp", gap: 6, air: "out" },
+  lipsClosed: { tongue: "rest", gap: -2, air: "flick" },
 };
 
 export default function MouthCue({ kind, size = 160, x, y, bare }: { kind: MouthKind; size?: number; x?: number; y?: number; bare?: boolean }) {

@@ -40,7 +40,12 @@ describe("the sounds hub, Gemini's review (18 Dec)", () => {
     expect(PAIRS.es.length).toBeGreaterThanOrEqual(8);
     expect(PAIRS.en.length).toBe(PAIRS.es.length);
     for (const lang of ["es", "en"] as const) {
-      for (const p of PAIRS[lang]) expect(p.a.word).not.toBe(p.b.word);
+      for (const p of PAIRS[lang]) {
+        expect(p.a.word).not.toBe(p.b.word);
+        // A pair that differs by a sound shows two different mouths (stress-only pairs share one).
+        const stressOnly = p.a.word.normalize("NFD").replace(/[\u0301]/g, "") === p.b.word.normalize("NFD").replace(/[\u0301]/g, "");
+        if (!stressOnly && !/^mesa$/.test(p.a.word)) expect(p.a.mouth, p.a.word).not.toBe(p.b.mouth);
+      }
       const r = round(lang, 10, 42);
       expect(r).toHaveLength(10);
       expect(new Set(r.map((q) => q.pair)).size).toBe(10);

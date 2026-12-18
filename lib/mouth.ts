@@ -22,9 +22,11 @@ export type MouthKind =
   | "s"
   | "stop"
   | "breath"
-  | "glide";
+  | "glide"
+  | "tipRidge"
+  | "lipsClosed";
 
-export const MOUTH_KINDS: MouthKind[] = ["open", "spread", "round", "schwa", "tap", "trill", "throat", "silent", "palatal", "teeth", "teethVoiced", "lipTeeth", "lipsSoft", "softD", "back", "s", "stop", "breath", "glide"];
+export const MOUTH_KINDS: MouthKind[] = ["open", "spread", "round", "schwa", "tap", "trill", "throat", "silent", "palatal", "teeth", "teethVoiced", "lipTeeth", "lipsSoft", "softD", "back", "s", "stop", "breath", "glide", "tipRidge", "lipsClosed"];
 
 export const MOUTH_TEXT: Record<"en" | "es", Record<MouthKind, string>> = {
   en: {
@@ -47,6 +49,8 @@ export const MOUTH_TEXT: Record<"en" | "es", Record<MouthKind, string>> = {
     stop: "Tongue tip closes on the ridge, then lets go.",
     breath: "Mouth open: a puff of air, like fogging a mirror.",
     glide: "The tongue slides from one vowel to the next, in one beat.",
+    tipRidge: "Tongue tip rests on the ridge behind your top teeth.",
+    lipsClosed: "Lips close fully, then pop open: no hum.",
   },
   es: {
     open: "Mandíbula abajo, lengua baja y plana.",
@@ -68,5 +72,7 @@ export const MOUTH_TEXT: Record<"en" | "es", Record<MouthKind, string>> = {
     stop: "La punta de la lengua cierra arriba y suelta.",
     breath: "Boca abierta: un soplo de aire, como para empañar un espejo.",
     glide: "La lengua se desliza de una vocal a otra, en un solo golpe.",
+    tipRidge: "La punta de la lengua apoyada detrás de los dientes de arriba.",
+    lipsClosed: "Los labios se cierran del todo y se abren de golpe.",
   },
 };

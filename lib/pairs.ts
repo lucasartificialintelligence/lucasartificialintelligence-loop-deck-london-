@@ -21,21 +21,21 @@ const ES: Pair[] = [
   { a: S("hablo", "I speak", "🗣️", "round"), b: S("habló", "he spoke", "⏪", "round"), tip: "HA-blo is now; ha-BLÓ is the past." },
   { a: S("esta", "this", "👇", "s"), b: S("está", "it is", "📍", "s"), tip: "ES-ta points at something; es-TÁ says where or how." },
   { a: S("mesa", "table", "🪑", "spread"), b: S("misa", "mass (church)", "⛪", "spread"), tip: "A pure e against a pure i: don't let them slide." },
-  { a: S("peso", "weight", "⚖️", "lipsSoft"), b: S("beso", "kiss", "💋", "lipsSoft"), tip: "p has no hum; b hums, with the lips barely touching." },
-  { a: S("pollo", "chicken", "🍗", "palatal"), b: S("polo", "ice lolly", "🍭", "palatal"), tip: "ll sounds like the y in yes; l is a plain l." },
-  { a: S("cana", "grey hair", "👴", "palatal"), b: S("caña", "small beer", "🍺", "palatal"), tip: "ñ is «ny», as in canyon." },
+  { a: S("peso", "weight", "⚖️", "lipsClosed"), b: S("beso", "kiss", "💋", "lipsSoft"), tip: "p has no hum; b hums, with the lips barely touching." },
+  { a: S("pollo", "chicken", "🍗", "palatal"), b: S("polo", "ice lolly", "🍭", "tipRidge"), tip: "ll sounds like the y in yes; l is a plain l." },
+  { a: S("cana", "grey hair", "👴", "tipRidge"), b: S("caña", "small beer", "🍺", "palatal"), tip: "ñ is «ny», as in canyon." },
 ];
 
 /** English pairs, explained in Spanish (the traps Spanish speakers meet). */
 const EN: Pair[] = [
-  { a: S("ship", "barco", "🚢", "spread"), b: S("sheep", "oveja", "🐑", "spread"), tip: "Corta y relajada en ship; larga, sonriendo, en sheep." },
-  { a: S("full", "lleno", "🍽️", "round"), b: S("fool", "tonto", "🤪", "round"), tip: "Corta en full; larga y redonda en fool." },
+  { a: S("ship", "barco", "🚢", "schwa"), b: S("sheep", "oveja", "🐑", "spread"), tip: "Corta y relajada en ship; larga, sonriendo, en sheep." },
+  { a: S("full", "lleno", "🍽️", "schwa"), b: S("fool", "tonto", "🤪", "round"), tip: "Corta en full; larga y redonda en fool." },
   { a: S("think", "pensar", "🤔", "teeth"), b: S("sink", "fregadero", "🚰", "s"), tip: "th: la lengua entre los dientes. s: la lengua dentro." },
   { a: S("three", "tres", "3️⃣", "teeth"), b: S("tree", "árbol", "🌳", "stop"), tip: "th sopla entre los dientes; t cierra y suelta." },
   { a: S("very", "muy", "💯", "lipTeeth"), b: S("berry", "baya", "🫐", "lipsSoft"), tip: "v: los dientes sobre el labio. b: los dos labios." },
   { a: S("hat", "sombrero", "🎩", "breath"), b: S("at", "en", "📍", "silent"), tip: "La h inglesa es un soplo. Sin ella, hat suena at." },
   { a: S("cat", "gato", "🐱", "open"), b: S("cut", "cortar", "✂️", "schwa"), tip: "cat abre mucho; cut es corta y relajada." },
-  { a: S("live", "vivir", "🏠", "spread"), b: S("leave", "irse", "🚪", "spread"), tip: "Corta en live; larga en leave." },
+  { a: S("live", "vivir", "🏠", "schwa"), b: S("leave", "irse", "🚪", "spread"), tip: "Corta en live; larga en leave." },
   { a: S("she", "ella", "👩", "palatal"), b: S("see", "ver", "👀", "s"), tip: "sh: los labios hacia fuera, como para pedir silencio. s: un silbido." },
   { a: S("year", "año", "📅", "palatal"), b: S("ear", "oreja", "👂", "spread"), tip: "year empieza con una y suave, como «ye»." },
 ];
