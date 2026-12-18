@@ -70,3 +70,13 @@ describe("the call on a laptop (18 Dec, the owner's Mac: 'Marta ignores me')", (
     expect(f).toContain("t.ended(results.length, turns.length)");
   });
 });
+
+describe("an early hang-up isn't a perfect call", () => {
+  it("says only the count, and offers no street-speed rerun", async () => {
+    const { callSummary } = await import("../lib/call");
+    expect(callSummary(["memory"], "en", 3)).toBe("1 of 1 from memory.");
+    expect(callSummary(["memory"], "es", 3)).toBe("1 de 1 de memoria.");
+    expect(callSummary(["memory", "memory", "memory"], "en", 3)).toContain("perfect");
+    expect(readFileSync("components/CallFinale.tsx", "utf8")).toContain("results.length === turns.length && results.every");
+  });
+});

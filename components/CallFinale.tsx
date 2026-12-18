@@ -485,7 +485,7 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
 
       {phase === "done" && (
         <div className="call-done">
-          <strong>{callSummary(results, ui)}</strong>
+          <strong>{callSummary(results, ui, turns.length)}</strong>
           {results.length < turns.length && <p className="note">{t.ended(results.length, turns.length)}</p>}
           <ul>
             {/* Only the lines the call reached (18 Dec: unplayed lines showed as misses). */}
@@ -519,7 +519,7 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
               </li>
             ))}
           </ul>
-          {results.length > 0 && results.every((r) => r === "memory") && !fast && (
+          {results.length === turns.length && results.every((r) => r === "memory") && !fast && (
             <button className="btn" onClick={() => void run(true)}>
               {t.street}
             </button>

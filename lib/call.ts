@@ -21,9 +21,11 @@ export function starter(answer: string): string {
 }
 
 /** "2 of 3 from memory" and what to do next, in the learner's language. */
-export function callSummary(results: ("memory" | "helped" | "missed")[], ui: "en" | "es"): string {
+export function callSummary(results: ("memory" | "helped" | "missed")[], ui: "en" | "es", of = results.length): string {
   const m = results.filter((r) => r === "memory").length;
   const n = results.length;
+  // Hung up early (18 Dec): never "a perfect call" for a call that didn't finish.
+  if (n < of) return ui === "es" ? `${m} de ${n} de memoria.` : `${m} of ${n} from memory.`;
   if (ui === "es") return m === n ? `${m} de ${n} de memoria. ¡Llamada perfecta!` : `${m} de ${n} de memoria. Las otras, con ayuda: repítelas en la escena.`;
   return m === n ? `${m} of ${n} from memory. A perfect call!` : `${m} of ${n} from memory. The others needed help: try them again in the scene.`;
 }
