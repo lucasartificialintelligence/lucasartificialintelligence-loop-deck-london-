@@ -102,7 +102,7 @@ describe("directions, round 2 (18 Dec)", () => {
   });
   it("the map is tilted in 3D and flat again for reduced motion", () => {
     const css = readFileSync("app/globals.css", "utf8");
-    expect(css).toContain(".dg-map { transform: rotateX(22deg)");
+    expect(css).toContain(".dg-map { transform: rotateX(20deg)");
     expect(css).toContain("@media (prefers-reduced-motion: reduce) { .dg-map { transform: none; }");
   });
 });

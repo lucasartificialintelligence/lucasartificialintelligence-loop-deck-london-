@@ -295,8 +295,8 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
           <text y="7" textAnchor="middle" fontSize="20">
             {place.icon}
           </text>
-          <rect x="-42" y="22" width="84" height="18" rx="9" fill="#7c3aed" />
-          <text y="35" textAnchor="middle" fontSize="11" fontWeight="800" fill="#fff">
+          <rect x="-42" y={spot.y > 360 ? -42 : 22} width="84" height="18" rx="9" fill="#7c3aed" />
+          <text y={spot.y > 360 ? -29 : 35} textAnchor="middle" fontSize="11" fontWeight="800" fill="#fff">
             {place.label}
           </text>
         </g>
