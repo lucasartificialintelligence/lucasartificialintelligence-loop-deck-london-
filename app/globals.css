@@ -1532,4 +1532,4 @@ main:has(.advlab){max-width:1180px}
 .advlab-checks li{padding:8px 12px;border-radius:12px;background:#0e0c20;border:1px solid var(--line)}
 .advlab-checks li.ok{border-color:#4ade8066;color:var(--ink)}
 .advlab-checks li.no{border-color:#fbbf2466;color:var(--soft)}
-.fskill{display:inline-block;align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.03em;padding:2px 8px;border-radius:999px;background:#8d7bff22;color:#c4b5fd;margin-bottom:2px}
+.fskill{display:inline-block;align-self:flex-start;justify-self:start;width:fit-content;font-size:11px;font-weight:800;letter-spacing:.03em;padding:2px 8px;border-radius:999px;background:#8d7bff22;color:#c4b5fd;margin-bottom:2px}
