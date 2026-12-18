@@ -1123,7 +1123,7 @@ button.bookcard.choicecard { width: 100%; border: 0; padding: 0; font: inherit; 
 /* Animated scenes as moving picture cards (18 Dec, "make it more animated") */
 .sceneshelf .bookcard, .scenefinal { --c: #f472b6; }
 .scenefinal { flex-direction: column; margin: 18px 0 8px; }
-@media (min-width: 760px) { .scenefinal { flex-direction: row; } .scenefinal .bookcard-cover { width: 46%; flex: none; } .scenefinal .bookcard-body { align-content: center; padding: 22px 26px; } .scenefinal .bookcard-body strong { font-size: 26px; } }
+@media (min-width: 760px) { .scenefinal { flex-direction: row; } .scenefinal .bookcard-cover { width: 38%; flex: none; } .scenefinal .bookcard-body { align-content: center; padding: 22px 26px; } .scenefinal .bookcard-body strong { font-size: 26px; } }
 .scene-play { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .92); color: #db2777; font-size: 20px; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); opacity: 0; transform: scale(.7); transition: opacity .2s, transform .2s; }
 .bookcard:hover .scene-play, .bookcard:focus-visible .scene-play { opacity: 1; transform: scale(1); }
 .scene-cover .sc-bubble { transform-box: fill-box; transform-origin: 30% 100%; animation: scpop 3.2s ease-in-out infinite; }
