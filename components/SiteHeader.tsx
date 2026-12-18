@@ -38,6 +38,7 @@ function LangSwitch({ on }: { on: "en" | "es" }) {
 export default function SiteHeader() {
   const path = usePathname() || "/";
   const [learn, setLearn] = useState<string | null>(null);
+  const [c, setC] = useState<string | null>(null);
   // London Mate is off on the server (paid AI on hold): only link to it when it's switched on (18 Dec).
   const [mate, setMate] = useState(false);
   useEffect(() => {
@@ -46,12 +47,16 @@ export default function SiteHeader() {
       .then((j: { on?: boolean }) => setMate(!!j.on))
       .catch(() => {});
   }, []);
-  useEffect(() => setLearn(new URLSearchParams(location.search).get("learn")), [path]);
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    setLearn(q.get("learn"));
+    setC(q.get("c"));
+  }, [path]);
   // Opened from an ad or a link inside Instagram, WhatsApp, Facebook, TikTok… (18 Dec, mic complaints): their built-in
   // browsers can't hear you. Say so on every page, before anyone tries to speak.
   const [inApp, setInApp] = useState(false);
   useEffect(() => setInApp(inAppBrowser()), []);
-  const es = !spanishTrack(path, learn);
+  const es = !spanishTrack(path, learn, c);
   const warn = inApp && (
     <p className="inapp-warn" role="alert">
       {es
@@ -59,7 +64,7 @@ export default function SiteHeader() {
         : "🎙️ You're inside another app (Instagram, WhatsApp…), and the microphone doesn't work here. Tap ⋯ or ⋮ at the top and choose \"Open in browser\" (Chrome or Safari)."}
     </p>
   );
-  if (spanishTrack(path, learn))
+  if (spanishTrack(path, learn, c))
     return (
       <>
       {warn}
@@ -70,7 +75,7 @@ export default function SiteHeader() {
         <LangSwitch on="es" />
         <nav className="topnav">
           <a href="/spanish" className={path === "/spanish" || path.startsWith("/spanish/") ? "on" : ""}>Lessons</a>
-          <a href="/escenas?c=es" className={path.startsWith("/escenas") || path.startsWith("/roleplay") ? "on" : ""}>Scenes</a>
+          <a href="/escenas?c=es" className={path.startsWith("/escenas") || path.startsWith("/roleplay") || path.startsWith("/llamada") ? "on" : ""}>Scenes</a>
           <details className="navmore">
             <summary>More</summary>
             <span>
@@ -94,7 +99,7 @@ export default function SiteHeader() {
       <LangSwitch on="en" />
       <nav className="topnav">
         <a href="/" className={path === "/" || path.startsWith("/lesson/") ? "on" : ""}>Lecciones</a>
-        <a href="/escenas" className={path.startsWith("/escenas") || path.startsWith("/roleplay") ? "on" : ""}>Escenas</a>
+        <a href="/escenas" className={path.startsWith("/escenas") || path.startsWith("/roleplay") || path.startsWith("/llamada") ? "on" : ""}>Escenas</a>
         <a href="/capsule" className={path.startsWith("/capsule") ? "on" : ""}>Mi progreso</a>
         <details className="navmore">
           <summary>Más</summary>

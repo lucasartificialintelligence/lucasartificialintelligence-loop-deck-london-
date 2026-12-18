@@ -1,2 +1,12 @@
-/** Is this page part of the Spanish track (lessons, the Spanish sounds and alphabet, or /start for Spanish)? */
-export const spanishTrack = (path: string, learn: string | null) => path.startsWith("/spanish") || /^\/(sounds|alphabet)\/es(\/|$)/.test(path) || (path === "/start" && learn === "es");
+/**
+ * Is this page part of the Spanish track? Lessons, the Spanish sounds and alphabet, /start for Spanish, and (18 Dec,
+ * the owner's screenshot: a Spanish scene showed the English course's menu) the Spanish scenes, calls, maps and
+ * summaries, plus the shared pages opened with ?c=es.
+ */
+export const spanishTrack = (path: string, learn: string | null, c: string | null = null) =>
+  path.startsWith("/spanish") ||
+  /^\/(sounds|alphabet)\/es(\/|$)/.test(path) ||
+  (path === "/start" && learn === "es") ||
+  /^\/roleplay\/(scene-esh\d+|dinner-es|gauntlet-es)$/.test(path) ||
+  /^\/(llamada|mapa|resumen)\/esh\d+/.test(path) ||
+  c === "es";

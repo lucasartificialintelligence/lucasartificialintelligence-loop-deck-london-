@@ -140,3 +140,16 @@ describe("first visit, a way out, a cleaner top bar (18 Dec, the owner's screens
     expect(h.match(/className="navmore"/g)?.length).toBe(2);
   });
 });
+
+describe("the right menu for the course you're in (18 Dec)", () => {
+  it("Spanish scenes, calls, maps and ?c=es pages show the Spanish course's menu", async () => {
+    const { spanishTrack } = await import("../lib/track");
+    expect(spanishTrack("/roleplay/scene-esh53", null)).toBe(true);
+    expect(spanishTrack("/roleplay/dinner-es", null)).toBe(true);
+    expect(spanishTrack("/llamada/esh41", null)).toBe(true);
+    expect(spanishTrack("/escenas", null, "es")).toBe(true);
+    expect(spanishTrack("/roleplay/scene-enh44", null)).toBe(false);
+    expect(spanishTrack("/llamada/enh50", null)).toBe(false);
+    expect(spanishTrack("/", null)).toBe(false);
+  });
+});
