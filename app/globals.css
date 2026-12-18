@@ -1511,3 +1511,5 @@ main:has(.alpha-player.running) .sessionhero{display:none}
 .hs-opener{font-size:19px!important;font-weight:700}
 .hs-model details{margin:6px 0 10px;color:var(--soft)}.hs-model details summary{cursor:pointer;font-weight:700}
 @media (prefers-reduced-motion:reduce){.hs-vu.on i,.hs-mic.on::before,.hs-nudge,.hs-twist{animation:none}}
+.hs-heardline summary{cursor:pointer;list-style:none}.hs-heardline summary::-webkit-details-marker{display:none}
+.hs-heardline p{margin:8px 0 0;color:var(--ink)}

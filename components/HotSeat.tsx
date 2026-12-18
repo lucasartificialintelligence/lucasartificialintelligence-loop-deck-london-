@@ -542,9 +542,16 @@ export default function HotSeat({ course }: { course: Course }) {
             </div>
           )}
           {text && (
-            <div className="hs-heardline">
-              <b>{t.heard}:</b> <span lang={learn}>«{text}»</span>
-            </div>
+            <details className="hs-heardline">
+              <summary>
+                <b>{t.heard}:</b>{" "}
+                <span lang={learn}>
+                  «{text.split(/\s+/).slice(0, 30).join(" ")}
+                  {text.split(/\s+/).length > 30 ? "…" : ""}»
+                </span>
+              </summary>
+              {text.split(/\s+/).length > 30 && <p lang={learn}>«{text}»</p>}
+            </details>
           )}
           {!report.lowSample && (
             <>

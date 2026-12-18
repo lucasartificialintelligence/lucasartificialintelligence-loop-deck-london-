@@ -35,7 +35,7 @@ export const LINKS: Record<Course, string[]> = {
   en: ["the thing is", "having said that", "even so", "however", "mind you", "on the one hand", "long story short", "in the end", "to be honest", "that said"],
 };
 export const FILLERS: Record<Course, { natural: string[]; leak: string[] }> = {
-  es: { natural: ["bueno", "a ver", "es que", "pues", "o sea", "vamos", "digamos", "mira", "venga"], leak: ["um", "like", "you know", "i mean", "so yeah"] },
+  es: { natural: ["bueno", "a ver", "es que", "pues", "o sea", "digamos"], leak: ["um", "like", "you know", "i mean", "so yeah"] },
   en: { natural: ["well", "i mean", "you know", "kind of", "sort of", "actually", "basically"], leak: ["o sea", "bueno", "pues", "vale", "este"] },
 };
 

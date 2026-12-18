@@ -71,6 +71,8 @@ describe("the C1–C2 path (18 Dec)", () => {
       expect(p.twist, p.prompt).toBeTruthy();
       expect(opener(p.model).split(/\s+/).length).toBeGreaterThanOrEqual(8);
     }
+    // «venga» and «vamos» are also everyday verbs: not counted as fillers.
+    expect(score("necesito que venga alguien y vamos a ver", 30, "es").natural.map((f) => f.phrase)).toEqual(["a ver"]);
     const c = readFileSync("components/HotSeat.tsx", "utf8");
     // Safari caught 4 words in continuous mode: one utterance at a time, back to back.
     expect(c).toContain("rec.continuous = false;");
