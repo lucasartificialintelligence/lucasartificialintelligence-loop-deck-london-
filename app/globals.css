@@ -1081,3 +1081,16 @@ main:has(.hmap) { max-width: 1100px; }
 .fpath .fstep.mini strong { font-size: 14px; }
 .fbridge { margin: 4px 0 0; }
 .fpath .fmore > summary small { font-weight: 400; color: var(--soft); }
+/* Your path fills the computer screen (18 Dec, the owner: "it's like I'm reading on a mobile phone"):
+   wide page, each stage a grid of boxes side by side. Phones keep the single column. */
+@media (min-width: 900px) {
+  main:has(.fpath) { max-width: 1320px; padding-left: 32px; padding-right: 32px; }
+  main:has(.fpath) .fpath .fstage { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; padding-left: 0; align-items: stretch; margin-top: 26px; }
+  main:has(.fpath) .fpath .fstage::before { display: none; }
+  main:has(.fpath) .fpath .fstage > h3, main:has(.fpath) .fpath .fstage > .note { grid-column: 1 / -1; margin: 0; }
+  main:has(.fpath) .fpath .fstep { margin: 0; height: 100%; box-sizing: border-box; }
+  main:has(.fpath) .fpath .fmore[open] { grid-column: 1 / -1; }
+  main:has(.fpath) .fpath .fmore > summary { height: 100%; box-sizing: border-box; }
+  main:has(.fpath) .fpath .fgrid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  main:has(.fpath) .fbridge { max-width: none; }
+}
