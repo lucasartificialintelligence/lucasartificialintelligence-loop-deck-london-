@@ -51,6 +51,22 @@ async function micStream(): Promise<MediaStream> {
   mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
   return mic;
 }
+/**
+ * Ask for the microphone up front, on the Start tap (18 Dec, the owner: "when you first log in it says it can't hear
+ * you"). The first time, the browser's permission question used to pop up on the first answer and eat it. Opens the mic
+ * for a moment and closes it again: nothing is heard or kept. Safe to call twice; failures are silent (the answer
+ * screen explains them).
+ */
+export async function primeMic(): Promise<void> {
+  try {
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) return;
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+    for (const tr of s.getTracks()) tr.stop();
+  } catch {
+    /* the answer screen says why */
+  }
+}
+
 export function releaseMic(): void {
   mic?.getTracks().forEach((t) => t.stop());
   mic = null;

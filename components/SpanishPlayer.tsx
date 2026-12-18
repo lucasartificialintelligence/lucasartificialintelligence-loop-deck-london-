@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { EsLesson, EsPrompt, EsResult } from "@/lib/spanish";
 import { feedbackEs, gradeEs, type EsAttempt } from "@/lib/spanish";
-import { audioSession, canRecognise, isMobile, listen, releaseMic } from "@/lib/listen";
+import { audioSession, canRecognise, isMobile, listen, primeMic, releaseMic } from "@/lib/listen";
 import { isEcho } from "@/lib/echo";
 import { chime, ding, speak, wait } from "@/lib/audio";
 import { PHRASE, count, cue, fresh, locked, tierOf, voiceCommand, wrapPick, type Mastery, type Rep, type Tier } from "@/lib/drill";
@@ -233,6 +233,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     const wake = keepAwake(() => stop());
     setRows([]);
     micDead.current = false;
+    void primeMic();
     setMicNote("");
     mRef.current = {};
     bestRef.current = {};

@@ -922,3 +922,20 @@ main:has(.hmap) { max-width: 1100px; }
 .es-pill-wait { background: #fcd34d; color: #1f1a05; }
 .es-gate { gap: 10px; margin: 8px 0; }
 @media (prefers-reduced-motion: reduce) { .es-pill-speak { animation: none; } }
+
+/* A way out of a scene, always in view (18 Dec) */
+.rp-exit { margin-left: auto; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; font-weight: 700; color: var(--soft); text-decoration: none; white-space: nowrap; }
+.rp-exit:hover { color: var(--ink); border-color: var(--ink); }
+
+/* Cleaner top bar (18 Dec): three links, the rest under More */
+.topnav { display: flex; align-items: center; gap: 4px; }
+.topnav > a { padding: 6px 10px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--soft); text-decoration: none; }
+.topnav > a.on, .topnav > a:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.navmore { position: relative; }
+.navmore > summary { list-style: none; cursor: pointer; padding: 6px 10px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--soft); }
+.navmore > summary::-webkit-details-marker { display: none; }
+.navmore > summary::after { content: " ▾"; }
+.navmore[open] > summary { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.navmore > span { position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; display: grid; min-width: 170px; padding: 6px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.navmore > span a { padding: 8px 10px; border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 14px; }
+.navmore > span a:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }

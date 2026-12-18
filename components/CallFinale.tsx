@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import type { RolePlay, RoleTurn } from "@/content/roleplays-types";
 import CoachFace from "./CoachFace";
 import { chime, ding, hangUpClick, ring, speak, wait } from "@/lib/audio";
-import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
+import { audioSession, canRecognise, listen, primeMic, releaseMic } from "@/lib/listen";
 import { OK, asksAgain, judge } from "@/lib/roleplay";
 import { CALL_LENS, FATAL_MIC, callSummary, loadCall, saveCall, starter, type CallLen } from "@/lib/call";
 import { noteTrouble } from "@/lib/trouble";
@@ -116,6 +116,7 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
     const c = new AbortController();
     ctl.current = c;
     const s = c.signal;
+    void primeMic();
     setFast(street);
     setPhase("on");
     setResults([]);

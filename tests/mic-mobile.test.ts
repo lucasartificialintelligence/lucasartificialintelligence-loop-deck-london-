@@ -127,3 +127,16 @@ describe("the English course matches (18 Dec)", () => {
     expect(p).toContain('isEcho(said, lastSpoken.current, p.answers[0]?.text ?? "", "en")');
   });
 });
+
+describe("first visit, a way out, a cleaner top bar (18 Dec, the owner's screenshot)", () => {
+  it("asks for the mic on Start, re-listens when the first answer was lost to the permission question, and always shows Exit", async () => {
+    const { readFileSync } = await import("node:fs");
+    const r = readFileSync("components/RolePlay.tsx", "utf8");
+    expect(r).toContain("if (i === 0) void primeMic();");
+    expect(r).toContain("!warmed.current && !h?.text.trim()");
+    expect(r).toContain('className="rp-exit"');
+    for (const f of ["components/CallFinale.tsx", "components/SpanishPlayer.tsx"]) expect(readFileSync(f, "utf8"), f).toContain("void primeMic();");
+    const h = readFileSync("components/SiteHeader.tsx", "utf8");
+    expect(h.match(/className="navmore"/g)?.length).toBe(2);
+  });
+});

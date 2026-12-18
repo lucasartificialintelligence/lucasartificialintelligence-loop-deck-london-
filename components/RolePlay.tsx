@@ -7,7 +7,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { chime, ding, speak } from "@/lib/audio";
-import { canRecognise, listen, micReason } from "@/lib/listen";
+import { canRecognise, listen, micReason, primeMic } from "@/lib/listen";
 import { asksAgain, judge, OK, cueFor, boldKeys, toneOf, aimUsed, remixTurns, withCutIn } from "@/lib/roleplay";
 import { CUTIN, TWISTS } from "@/content/remix";
 import { review } from "@/lib/recall";
@@ -153,7 +153,9 @@ export default function RolePlay({ play: base }: { play: Play }) {
     return () => document.body.classList.remove("rp-playing");
   }, [playing]);
 
+  const warmed = useRef(false);
   const begin = async (i: number) => {
+    if (i === 0) void primeMic();
     setK(i);
     setTries(0);
     setLast(null);
@@ -201,7 +203,17 @@ export default function RolePlay({ play: base }: { play: Play }) {
     setCompMood("listen");
     if (turn.by !== "companion") setWaiterMood("listen");
     chime();
-    const h = await listen({ ms: 8000, signal: new AbortController().signal, lang: play.lang === "en" ? "en-GB" : "es-ES", expect: turn.answers[0]!.split(/\s+/).length }).catch(() => null);
+    const t0 = Date.now();
+    let h = await listen({ ms: 8000, signal: new AbortController().signal, lang: play.lang === "en" ? "en-GB" : "es-ES", expect: turn.answers[0]!.split(/\s+/).length }).catch(() => null);
+    // The very first answer of a visit, gone in a flash (the browser was still asking for the mic): the mic is ready
+    // now, so it listens again by itself instead of saying "I didn't hear you".
+    if (!warmed.current && !h?.text.trim() && Date.now() - t0 < 4000) {
+      warmed.current = true;
+      say(play.ui === "es" ? "🎙️ Micrófono listo: ¡dilo ahora!" : "🎙️ Mic ready: say it now!");
+      chime();
+      h = await listen({ ms: 8000, signal: new AbortController().signal, lang: play.lang === "en" ? "en-GB" : "es-ES", expect: turn.answers[0]!.split(/\s+/).length }).catch(() => null);
+    }
+    warmed.current = true;
     const heard = h?.text.trim() || "";
     if (heard && asksAgain(heard)) {
       // "Sorry?" / "más despacio": a repair, which is a skill (17 Dec). Praised, never scored down; they say it again slowly.
@@ -388,6 +400,9 @@ export default function RolePlay({ play: base }: { play: Play }) {
         <span className="rp-strip-turn">{done ? "🎉" : t.turnOf(k + 1, play.turns.length)}</span>
         {cue && <span className="rp-strip-goal">🎯 {cue.goal}</span>}
         {aim && <span className="rp-strip-aim">⭐ {t.aimNow}: {aim}</span>}
+        <a className="rp-exit" href={play.hack ? (play.lang === "en" ? `/lesson/${play.hack}` : `/spanish/${play.hack}`) : play.lang === "en" ? "/escenas" : "/escenas?c=es"} title={play.ui === "es" ? "Salir de la escena" : "Leave the scene"}>
+          ✕ {play.ui === "es" ? "Salir" : "Exit"}
+        </a>
       </div>
       <div className="rp-stagecol">{sceneEl}</div>
       <div className="rp-side">

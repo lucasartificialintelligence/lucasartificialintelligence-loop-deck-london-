@@ -68,11 +68,18 @@ export default function SiteHeader() {
           Loop Deck <span>Spanish</span>
         </a>
         <LangSwitch on="es" />
-        <nav>
-          <a href="/spanish">Lessons</a>
-          <a href="/escenas?c=es">🎬 Scenes</a>
-          <a href="/sounds/es">Sounds</a>
-          <a href="/alphabet/es">Alphabet</a>
+        <nav className="topnav">
+          <a href="/spanish" className={path === "/spanish" || path.startsWith("/spanish/") ? "on" : ""}>Lessons</a>
+          <a href="/escenas?c=es" className={path.startsWith("/escenas") || path.startsWith("/roleplay") ? "on" : ""}>Scenes</a>
+          <details className="navmore">
+            <summary>More</summary>
+            <span>
+              <a href="/start?learn=es">Your path</a>
+              <a href="/sounds/es">Sounds</a>
+              <a href="/alphabet/es">Alphabet</a>
+              <a href="/frases?c=es">Clutch phrases</a>
+            </span>
+          </details>
         </nav>
       </header>
       </>
@@ -85,11 +92,19 @@ export default function SiteHeader() {
         Loop Deck <span>London English</span>
       </a>
       <LangSwitch on="en" />
-      <nav>
-        <a href="/escenas">🎬 Escenas</a>
-        <a href="/practice">Práctica</a>
-        <a href="/capsule">Mi progreso</a>
-        {mate && <a href="/mate">London Mate</a>}
+      <nav className="topnav">
+        <a href="/" className={path === "/" || path.startsWith("/lesson/") ? "on" : ""}>Lecciones</a>
+        <a href="/escenas" className={path.startsWith("/escenas") || path.startsWith("/roleplay") ? "on" : ""}>Escenas</a>
+        <a href="/capsule" className={path.startsWith("/capsule") ? "on" : ""}>Mi progreso</a>
+        <details className="navmore">
+          <summary>Más</summary>
+          <span>
+            <a href="/start?learn=en">Tu camino</a>
+            <a href="/practice">Práctica</a>
+            <a href="/frases">Frases clave</a>
+            {mate && <a href="/mate">London Mate</a>}
+          </span>
+        </details>
       </nav>
     </header>
     </>
