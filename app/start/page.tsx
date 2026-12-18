@@ -61,6 +61,10 @@ const LEVEL_ES = [
   { href: "/spanish/esh51", label: "🙈 Se me ha caído" },
   { href: "/spanish/esh52", label: "📨 Te lo mando, se lo digo" },
   { href: "/spanish/esh53", label: "⏳ Llevo… -ando, a punto de" },
+  { href: "/spanish/esh54", label: "⚖️ Tienes razón en parte, pero…" },
+  { href: "/spanish/esh55", label: "❓ ¿Sabes si…? ¿Te importa si…?" },
+  { href: "/spanish/esh56", label: "🍽️ ¿Me lo pone sin…?" },
+  { href: "/spanish/esh57", label: "😮 ¡Qué va! ¡Menos mal!" },
 ];
 const LEVEL_EN = [
   { href: "/lesson/enh52", label: "⏮️ El pasado: I was …-ing when…" },
@@ -71,6 +75,10 @@ const LEVEL_EN = [
   { href: "/lesson/enh57", label: "🙈 I've dropped it" },
   { href: "/lesson/enh58", label: "📨 I'll send it to you" },
   { href: "/lesson/enh59", label: "⏳ I've been …-ing, I'm about to" },
+  { href: "/lesson/enh60", label: "⚖️ You've got a point, but…" },
+  { href: "/lesson/enh61", label: "❓ Do you know if…? Do you mind if…?" },
+  { href: "/lesson/enh62", label: "🍽️ Could I have it without…?" },
+  { href: "/lesson/enh63", label: "😮 Come off it! Thank goodness!" },
 ];
 
 /** Steps practised on this device: a hack or lesson with any answer kept, or a scene played to the end. */

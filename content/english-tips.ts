@@ -1552,12 +1552,135 @@ export const ENH59 = T(59, "Level up the 4 phrases: I've been …-ing for, I'm a
     g("s08", "Las cuatro siguientes. " + CLOSE),
   ]);
 
-/** In the blueprint's order (1–59). */
-export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37, ENH38, ENH39, ENH40, ENH41, ENH42, ENH43, ENH44, ENH45, ENH46, ENH47, ENH48, ENH49, ENH50, ENH51, ENH52, ENH53, ENH54, ENH55, ENH56, ENH57, ENH58, ENH59];
+export const ENH60 = T(60, "Level up opinions: you've got a point, but…, it depends how you look at it", "Sube de nivel las opiniones: you've got a point, but…, I don't agree at all, on the one hand…", "Ve más allá de «I agree / I don't»: da la razón en parte, discrepa con fuerza pero con educación y mira los dos lados.", 6,
+  { title: "Matices entre el sí y el no", lead: "El truco 20 te dio I agree y for me. Las discusiones de verdad están en medio.", rows: [
+    { say: "You've got a point, but…", means: "Tienes razón en parte, pero…", lit: "tienes un punto, pero…", then: "la forma educada de discrepar" },
+    { say: "I don't agree at all", means: "No estoy nada de acuerdo", lit: "no estoy de acuerdo en todo", then: "fuerte, pero no grosero" },
+    { say: "It depends how you look at it", means: "Depende de cómo lo mires", lit: "depende cómo tú miras a ello", then: "te da tiempo y suena sabio" },
+    { say: "On the one hand… on the other…", means: "Por un lado… por otro…", lit: "en la una mano… en la otra…", then: "los dos lados y luego tu opinión" },
+  ], rules: [
+    "Discrepa en dos pasos: lo que tiene de razón y luego but. You've got a point, but…",
+    "«I am agree» no existe: I agree, I don't agree.",
+    "The thing is… da el motivo real: the thing is, I haven't got time.",
+  ] },
+  [
+    g("s01", "El truco 20 te dio dar tu opinión. Las conversaciones de verdad están en medio: dar la razón en parte, discrepar, ver los dos lados."),
+    local("s02", "You've got a point, but it's really expensive. I don't agree at all. It depends how you look at it. On the one hand it's nice, on the other it's miles away."),
+    g("s03", "En parte, y nada."),
+    P("p01", "Tienes razón en parte, pero es muy caro.", ["You've got a point but it's really expensive", "You're partly right but it's very expensive"], ["glottal-t"], 5),
+    P("p02", "No estoy nada de acuerdo.", ["I don't agree at all", "I completely disagree"], ["glottal-t"], 3, slip("I am not agree at all.", "Sin am: I don't agree at all.")),
+    g("s04", "Los dos lados."),
+    P("p03", "Depende de cómo lo mires.", ["It depends how you look at it", "It depends on how you look at it"], ["weak-form"], 4),
+    P("p04", "Por un lado es bonito, por otro está lejísimos.", ["On the one hand it's nice on the other it's miles away", "On the one hand it's lovely but on the other it's really far"], ["th"], 6),
+    g("s05", "El motivo real."),
+    P("p05", "Lo que pasa es que no tengo tiempo.", ["The thing is I haven't got time", "The thing is I don't have time"], ["th"], 4),
+    g("s06", "Imprevisto: te llevan la contraria. Yeah, but everyone says it's the best."),
+    P("p06", "Puede, pero eso no quiere decir que sea verdad.", ["Maybe but that doesn't mean it's true", "Maybe but that doesn't make it true"], ["th"], 6),
+    g("s07", "Dos tonos: un amigo y una reunión."),
+    P("p07", "A un amigo: ¡qué va, no tienes ni idea!", ["No way you've got no idea", "Come off it you're totally wrong"], ["weak-form"], 4),
+    P("p08", "En una reunión: entiendo lo que dices, pero yo lo veo de otra manera.", ["I see your point but I see it differently", "I take your point but I see it a bit differently"], ["th"], 6),
+    g("s08", "Matices entre el sí y el no. " + CLOSE),
+  ]);
+
+export const ENH61 = T(61, "Level up questions: do you know if…?, do you mind if…?, isn't it?", "Sube de nivel las preguntas: do you know if…?, do you mind if…?, …, isn't it?, I was wondering if…", "Pregunta sin sonar a formulario: preguntas suaves, comprobar que tienes razón y pedir permiso.", 6,
+  { title: "Preguntas suaves", lead: "El truco 16 te dio do, does, did. Los ingleses envuelven casi todas las preguntas en algo más suave.", rows: [
+    { say: "Do you know if…? · where…?", means: "¿Sabes si…? · ¿dónde…?", lit: "¿sabes tú si…?", then: "do you know where the station is?" },
+    { say: "Do you mind if I…?", means: "¿Te importa si…?", lit: "¿te importa si yo…?", then: "do you mind if I open the window?" },
+    { say: "…, isn't it? · …, right?", means: "…, ¿verdad? · …, ¿no?", lit: "…, ¿no es ello? · …, ¿correcto?", then: "it's here, isn't it?" },
+    { say: "I was wondering if…", means: "Me gustaría saber si…", lit: "yo estaba preguntándome si…", then: "muy educado: oficinas, tiendas" },
+  ], rules: [
+    "Dentro de do you know…?, la frase va en orden normal: do you know where the station is? Nunca «where is the station».",
+    "Do you mind if…? se contesta al revés: not at all = sí, adelante.",
+    "I was wondering if… es la forma más educada de pedir algo en Londres.",
+  ] },
+  [
+    g("s01", "El truco 16 te dio cómo preguntar. Aquí está cómo lo suavizan los ingleses: do you know if, do you mind if, isn't it."),
+    local("s02", "Do you know if they're open tomorrow? Do you mind if I open the window? It's here, isn't it? I was wondering if there are any places left."),
+    g("s03", "¿Sabes…?"),
+    P("p01", "¿Sabes si abren mañana?", ["Do you know if they're open tomorrow", "Do you know if it's open tomorrow"], ["weak-form"], 4),
+    P("p02", "¿Sabes dónde está la estación?", ["Do you know where the station is"], ["weak-form"], 4, slip("Do you know where is the station?", "Orden normal: where the station is.")),
+    g("s04", "Pedir permiso."),
+    P("p03", "¿Te importa si abro la ventana?", ["Do you mind if I open the window"], ["weak-form"], 4),
+    P("p04", "¿Le importa si me siento aquí?", ["Do you mind if I sit here", "Is it OK if I sit here"], ["weak-form"], 4),
+    g("s05", "Comprobar que tienes razón."),
+    P("p05", "Es aquí, ¿verdad?", ["It's here isn't it", "This is the place isn't it"], ["glottal-t"], 3),
+    P("p06", "Vienes mañana, ¿no?", ["You're coming tomorrow aren't you", "You're coming tomorrow right"], ["weak-form"], 3),
+    g("s06", "Imprevisto: la recepcionista pregunta qué necesitas. What can I do for you?"),
+    P("p07", "Me gustaría saber si quedan plazas.", ["I was wondering if there are any places left", "I was wondering if you have any spaces left"], ["weak-form"], 5),
+    g("s07", "Dos tonos: un amigo y un desconocido."),
+    P("p08", "A un amigo: la has visto, ¿no?", ["You've seen it haven't you", "You've seen it right"], ["weak-form"], 3),
+    P("p09", "A un desconocido: perdone, ¿sabe si este autobús va al centro?", ["Excuse me do you know if this bus goes to the centre", "Sorry do you know if this bus goes into town"], ["weak-form"], 6),
+    g("s08", "Preguntas suaves. " + CLOSE),
+  ]);
+
+export const ENH62 = T(62, "Level up ordering: could I have it without…?, what would you recommend?", "Sube de nivel cómo pedir: could I have it without…?, what would you recommend?, does it have…?", "Pide como un habitual: cambia un plato, pregunta qué está bueno, qué lleva, y llama al camarero con educación.", 6,
+  { title: "Pide como un habitual", lead: "El truco 37 te dio can I get…? Ahora cambias el plato y haces preguntas.", rows: [
+    { say: "Could I have it without…?", means: "¿Me lo pone sin…?", lit: "¿podría tener ello sin…?", then: "could I have it without onion?" },
+    { say: "What would you recommend?", means: "¿Qué me recomienda?", lit: "¿qué recomendarías?", then: "la pregunta del habitual" },
+    { say: "Does it have…in it? · do you do it…?", means: "¿Lleva…? · ¿lo hay…?", lit: "¿tiene ello… dentro? · ¿lo hacéis…?", then: "does it have nuts in it?" },
+    { say: "Could we get the bill when you get a chance?", means: "¿Nos trae la cuenta, cuando pueda?", lit: "¿podríamos coger la cuenta cuando tengas una oportunidad?", then: "educado y muy de Londres" },
+  ], rules: [
+    "Cambiar un plato: could I have it without…? o with the sauce on the side.",
+    "Alergias: I'm allergic to… Dilo claro y antes de pedir.",
+    "When you get a chance (cuando pueda) hace amable cualquier petición.",
+  ] },
+  [
+    g("s01", "El truco 37 te dio pedir como un nativo. Ahora pide como un habitual: cambia el plato, pregunta y pide la cuenta con educación."),
+    local("s02", "What would you recommend? Could I have it without onion? Does it have nuts in it? Could we get the bill when you get a chance?"),
+    g("s03", "Preguntar primero."),
+    P("p01", "¿Qué me recomienda?", ["What would you recommend", "What do you recommend"], ["weak-form"], 3),
+    P("p02", "¿Lleva frutos secos?", ["Does it have nuts in it", "Are there any nuts in it"], ["th"], 3),
+    g("s04", "Cambiar el plato."),
+    P("p03", "¿Me lo pone sin cebolla?", ["Could I have it without onion", "Can I get it without onion"], ["weak-form"], 4),
+    P("p04", "Con la salsa aparte, por favor.", ["With the sauce on the side please"], ["th"], 4),
+    P("p05", "¿Lo tienen sin gluten?", ["Do you do it gluten free", "Have you got it gluten free"], ["weak-form"], 4),
+    g("s05", "Imprevisto: hay un problema. Sorry, the sauce already has onion in it."),
+    P("p06", "No pasa nada, entonces el pescado a la plancha.", ["No problem I'll have the grilled fish then", "That's fine I'll go for the grilled fish then"], ["weak-form"], 5),
+    g("s06", "Pedir la cuenta con educación."),
+    P("p07", "¿Nos trae la cuenta, cuando pueda?", ["Could we get the bill when you get a chance", "Could we have the bill when you've got a moment"], ["weak-form"], 5),
+    g("s07", "Dos tonos: tu bar de siempre y un restaurante elegante."),
+    P("p08", "En tu bar: ¡ponme lo de siempre!", ["The usual please", "Can I get the usual"], ["weak-form"], 3),
+    P("p09", "En un restaurante elegante: soy alérgico al marisco.", ["I'm allergic to shellfish", "I've got a shellfish allergy"], ["weak-form"], 4),
+    g("s08", "Pide como un habitual. " + CLOSE),
+  ]);
+
+export const ENH63 = T(63, "Level up street words: no way!, thank goodness!, come off it!, mind out!", "Sube de nivel las palabras de calle: no way!, thank goodness!, come off it!, mind out!, up to you", "Reacciona como un londinense en una o dos palabras: qué va, menos mal, anda ya, cuidado, tú mismo.", 5,
+  { title: "Reacciona en dos palabras", lead: "El truco 38 te dio las órdenes del día a día. Estas reacciones llenan cualquier charla en Londres.", rows: [
+    { say: "Not at all! · no way!", means: "¡Qué va!", lit: "¡no en todo! · ¡ningún camino!", then: "are you tired? not at all!" },
+    { say: "Thank goodness!", means: "¡Menos mal!", lit: "¡gracias bondad!", then: "thank goodness you came!" },
+    { say: "Come off it! · that's mad!", means: "¡Anda ya! · ¡qué fuerte!", lit: "¡bájate de ello! · ¡eso es loco!", then: "incredulidad · sorpresa" },
+    { say: "Mind out! · up to you", means: "¡Ojo! · tú mismo", lit: "¡mente fuera! · arriba a ti", then: "mind out, it's slippery!" },
+  ], rules: [
+    "Not at all es un no amable: do you mind? not at all.",
+    "Menos mal que… = thank goodness + lo que te alegra: thank goodness it didn't rain!",
+    "¡Cuidado! en la calle es mind out! o watch out!, nunca «eye!».",
+  ] },
+  [
+    g("s01", "El truco 38 te dio las órdenes de cada día. Estas son las reacciones de dos palabras que oirás en cualquier charla en Londres."),
+    local("s02", "Tired? Not at all! Thank goodness you came! Come off it! That's mad! Mind out, it's slippery! Up to you."),
+    g("s03", "Sí, no y uf."),
+    P("p01", "¿Cansado? ¡Qué va!", ["Not at all", "Not in the slightest"], ["glottal-t"], 2),
+    P("p02", "¡Menos mal que has venido!", ["Thank goodness you came", "Thank god you came"], ["th"], 4),
+    g("s04", "Incredulidad y sorpresa."),
+    P("p03", "¡Anda ya!", ["Come off it", "Get away", "You're joking"], ["weak-form"], 2),
+    P("p04", "¡Qué fuerte! (una noticia que te deja de piedra)", ["That's mad", "That's crazy", "No way"], ["th"], 2),
+    g("s05", "Avisos."),
+    P("p05", "¡Ojo, que resbala!", ["Mind out it's slippery", "Watch out it's slippery"], ["glottal-t"], 3, slip("Eye it's slippery!", "Cuidado = mind out o watch out.")),
+    P("p06", "Tú mismo (yo me lo pensaría).", ["Up to you", "It's your call", "Your call"], ["weak-form"], 2),
+    g("s06", "Imprevisto: tu amigo dice que han cancelado el concierto. They've cancelled the gig."),
+    P("p07", "¡Anda ya! ¿En serio?", ["Come off it seriously", "No way are you serious", "You're joking seriously"], ["weak-form"], 3),
+    g("s07", "Dos tonos: con amigos y con más cuidado."),
+    P("p08", "Con amigos: ¡menos mal que no llovió!", ["Thank goodness it didn't rain", "Thank god it didn't rain"], ["th"], 4),
+    P("p09", "Con más cuidado: qué pena, de verdad.", ["What a shame honestly", "That's such a shame"], ["th"], 3),
+    g("s08", "Reacciona en dos palabras. " + CLOSE),
+  ]);
+
+/** In the blueprint's order (1–63). */
+export const EN_TIPS: Lesson[] = [ENH1, ENH2, ENH3, ENH4, ENH5, ENH6, ENH7, ENH8, ENH9, ENH10, ENH11, ENH12, ENH13, ENH14, ENH15, ENH16, ENH17, ENH18, ENH19, ENH20, ENH21, ENH22, ENH23, ENH24, ENH25, ENH26, ENH27, ENH28, ENH29, ENH30, ENH31, ENH32, ENH33, ENH34, ENH35, ENH36, ENH37, ENH38, ENH39, ENH40, ENH41, ENH42, ENH43, ENH44, ENH45, ENH46, ENH47, ENH48, ENH49, ENH50, ENH51, ENH52, ENH53, ENH54, ENH55, ENH56, ENH57, ENH58, ENH59, ENH60, ENH61, ENH62, ENH63];
 
 /** The 30, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall of cards). */
 export const EN_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: number[] }[] = [
-  { title: "Sube de nivel: lo básico en B1–B2", tag: "Nivel", icon: "🚀", color: "#22d3ee", ids: [52, 53, 54, 55, 56, 57, 58, 59] },
+  { title: "Sube de nivel: lo básico en B1–B2", tag: "Nivel", icon: "🚀", color: "#22d3ee", ids: [52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63] },
   { title: "Lo básico que lo cambia todo", tag: "Palabras clave", icon: "🔑", color: "#f59e0b", ids: [4, 5, 7, 13, 14, 19, 21, 25, 33, 34, 36] },
   { title: "Acciones y tiempos", tag: "Tiempos", icon: "⏱️", color: "#14b8a6", ids: [1, 9, 11, 12, 26, 27, 29, 31, 32] },
   { title: "Preguntas y cómo se monta la frase", tag: "Atajos", icon: "🧩", color: "#8b7bff", ids: [6, 10, 15, 16, 17, 18, 22, 35, 38] },
@@ -1588,6 +1711,10 @@ const RECAPS: Record<string, import("@/lib/types").Recap> = {
   enh57: { formula: "I've dropped · I've forgotten · it's broken · I've left it at home", natural: "Inglés rápido: I've dropped suena «aivdropt».", ojo: "Se me ha caído = I've dropped it, nunca «it fell to me»." },
   enh58: { formula: "I'll send it to you · tell him · give it to me · give it back", natural: "Inglés rápido: send it to you suena «sendittəyə».", ojo: "Tell va sin to: tell him, nunca «tell to him»." },
   enh59: { formula: "I've been …-ing for · I'm about to · I'd just… · I was going to… but", natural: "Inglés rápido: I was going to suena «aiwəz gonna».", ojo: "Llevo dos años = I've been … for two years, nunca «I am here since two years»." },
+  enh60: { formula: "You've got a point, but… · I don't agree at all · it depends how you look at it", natural: "Inglés rápido: you've got a point suena «yuvgotta point».", ojo: "«I am agree» no existe: I agree, I don't agree." },
+  enh61: { formula: "Do you know if…? · do you mind if…? · …, isn't it? · I was wondering if…", natural: "Inglés rápido: do you mind if suena «djə mind if».", ojo: "Orden normal dentro: do you know where the station is? Nunca «where is the station»." },
+  enh62: { formula: "What would you recommend? · could I have it without…? · does it have… in it?", natural: "Inglés rápido: what would you suena «wodja».", ojo: "Alergias: dilo antes de pedir: I'm allergic to…" },
+  enh63: { formula: "Not at all! · thank goodness! · come off it! · that's mad! · mind out! · up to you", natural: "Inglés rápido: come off it suena «kəmoffit».", ojo: "¡Cuidado! = mind out o watch out, nunca «eye»." },
   enh20: { formula: "I (don't) agree + for me / I think / in my opinion.", natural: "Suaviza: it depends, kind of, I'd say…", ojo: "I agree, nunca «I am agree»." },
 };
 for (const l of EN_TIPS) if (RECAPS[l.id]) l.recap = RECAPS[l.id];

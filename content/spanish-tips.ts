@@ -2810,11 +2810,190 @@ export const TIP_LV_FOUR: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN, TIP_GET, TIP_FILLERS, TIP_FIX, TIP_TRACK, TIP_PLANS, TIP_FAVOURS, TIP_RESCUE, TIP_ROOM, TIP_ADMIN, TIP_PHONE, TIP_FLOW, TIP_CASE, TIP_HOOK, TIP_LV_PAST, TIP_LV_HABER, TIP_LV_PARA, TIP_LV_CMD, TIP_LV_QUE, TIP_LV_SE, TIP_LV_LOLE, TIP_LV_FOUR];
+/** Level up of esh19 (giving an opinion): agree in part, disagree strongly, see it both ways. */
+export const TIP_LV_OPINION: EsLesson = {
+  id: "esh54",
+  module: 0,
+  title: "Level up opinions: tienes razón en parte, pero…, depende de cómo lo mires, para nada",
+  goal: "Go past 'I agree / I don't': agree in part, push back hard but politely, and see both sides.",
+  trains: "tienes razón en parte, pero; no estoy nada de acuerdo; depende de cómo lo mires; por un lado… por otro; lo que pasa es que",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "level-up", "opinions", "b1-b2"],
+  card: {
+    title: "Shades of yes and no",
+    lead: "Hack 19 gave you estoy de acuerdo and para mí. Real arguments live in between.",
+    rows: [
+      { say: "Tienes razón en parte, pero…", means: "You're partly right, but…", lit: "you-have reason in part, but…", then: "the polite way to disagree" },
+      { say: "No estoy nada de acuerdo", means: "I don't agree at all", lit: "not I-am nothing of agreement", then: "strong, but not rude" },
+      { say: "Depende de cómo lo mires", means: "It depends how you look at it", lit: "it-depends on how it you-look", then: "buys time and sounds wise" },
+      { say: "Por un lado… por otro…", means: "On the one hand… on the other…", lit: "for one side… for other…", then: "both sides, then your view" },
+    ],
+    rules: [
+      "Disagree in two steps: what's right in their view, then pero and yours. Tienes razón en parte, pero…",
+      "Strong no: no estoy nada de acuerdo. Nada makes it stronger, not rude.",
+      "Lo que pasa es que… gives the real reason behind your view.",
+    ],
+  },
+  segments: [
+    g("s01", "Hack 19 gave you agree, disagree and para mí. Real conversations are in between: partly agreeing, pushing back, seeing both sides."),
+    es("s02", "Tienes razón en parte, pero es muy caro. No estoy nada de acuerdo. Depende de cómo lo mires. Por un lado es bonito, por otro está lejos."),
+    g("s03", "Partly, and not at all."),
+    { id: "p01", kind: "prompt", cue: "You're partly right, but it's very expensive.", answers: ["Tienes razón en parte, pero es muy caro"], think: 5 },
+    { id: "p02", kind: "prompt", cue: "I don't agree at all.", answers: ["No estoy nada de acuerdo", "No estoy de acuerdo para nada"], think: 3, watch: [{ said: "no soy de acuerdo", tag: "de-acuerdo", fix: "Estar: no estoy nada de acuerdo." }] },
+    g("s04", "Both sides."),
+    { id: "p03", kind: "prompt", cue: "It depends how you look at it.", answers: ["Depende de cómo lo mires"], think: 4 },
+    { id: "p04", kind: "prompt", cue: "On the one hand it's pretty, on the other it's far away.", answers: ["Por un lado es bonito, por otro está lejos", "Por un lado es bonito, pero por otro está lejos"], think: 6 },
+    g("s05", "The real reason."),
+    { id: "p05", kind: "prompt", cue: "The thing is, I don't have time.", answers: ["Lo que pasa es que no tengo tiempo"], think: 4 },
+    g("s06", "Curveball: they push back. Ya, pero todo el mundo dice que es lo mejor."),
+    { id: "p06", kind: "prompt", cue: "Maybe, but that doesn't mean it's true.", tip: "That doesn't mean: eso no quiere decir que.", answers: ["Puede ser, pero eso no quiere decir que sea verdad", "Puede, pero eso no significa que sea verdad"], think: 6 },
+    g("s07", "Two tones: a friend, then a meeting."),
+    { id: "p07", kind: "prompt", cue: "To a friend: no way, you're totally wrong!", answers: ["¡Qué va, no tienes razón para nada!", "¡Qué va, estás totalmente equivocado!"], think: 4 },
+    { id: "p08", kind: "prompt", cue: "In a meeting: I see your point, but I see it differently.", tip: "I see it differently: yo lo veo de otra manera.", answers: ["Entiendo tu punto, pero yo lo veo de otra manera", "Entiendo lo que dices, pero yo lo veo de otra manera"], think: 6 },
+    g("s08", "Shades of yes and no. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** Level up of esh16 (asking questions): the soft, indirect questions people actually use. */
+export const TIP_LV_ASK: EsLesson = {
+  id: "esh55",
+  module: 0,
+  title: "Level up questions: ¿sabes si…?, ¿te importa si…?, ¿verdad?, me gustaría saber…",
+  goal: "Ask without sounding like a form: soft questions, checking you're right, and asking permission.",
+  trains: "¿sabes si…?, ¿sabes dónde…?, ¿te importa si…?, …, ¿verdad?, …, ¿no?, me gustaría saber si…",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "level-up", "questions", "b1-b2"],
+  card: {
+    title: "Soft questions",
+    lead: "Hack 16 gave you ¿ and the question words. Natives wrap most questions in something softer.",
+    rows: [
+      { say: "¿Sabes si…? · ¿sabes dónde…?", means: "Do you know if…? · do you know where…?", lit: "you-know if…? · you-know where…?", then: "¿sabes si abren mañana?" },
+      { say: "¿Te importa si…?", means: "Do you mind if…?", lit: "to-you matters if…?", then: "¿te importa si abro la ventana?" },
+      { say: "…, ¿verdad? · …, ¿no?", means: "…, isn't it? · …, right?", lit: "…, truth? · …, no?", then: "es aquí, ¿verdad?" },
+      { say: "Me gustaría saber si…", means: "I'd like to know if…", lit: "to-me it-would-please to-know if…", then: "very polite: offices, shops" },
+    ],
+    rules: [
+      "Inside ¿sabes…?, the question word keeps its accent: ¿sabes dónde está?",
+      "To check you're right, add ¿verdad? or ¿no? at the end: vienes mañana, ¿no?",
+      "¿Te importa si…? is asking permission: ¿te importa si me siento aquí?",
+    ],
+  },
+  segments: [
+    g("s01", "Hack 16 gave you questions. Here's how natives soften them: do you know if, do you mind if, isn't it."),
+    es("s02", "¿Sabes si abren mañana? ¿Te importa si abro la ventana? Es aquí, ¿verdad? Me gustaría saber si hay plazas."),
+    g("s03", "Do you know…?"),
+    { id: "p01", kind: "prompt", cue: "Do you know if they're open tomorrow?", answers: ["¿Sabes si abren mañana?", "¿Sabes si está abierto mañana?"], think: 4 },
+    { id: "p02", kind: "prompt", cue: "Do you know where the station is?", answers: ["¿Sabes dónde está la estación?"], think: 4 },
+    g("s04", "Asking permission."),
+    { id: "p03", kind: "prompt", cue: "Do you mind if I open the window?", answers: ["¿Te importa si abro la ventana?"], think: 4 },
+    { id: "p04", kind: "prompt", cue: "Do you mind if I sit here?", answers: ["¿Te importa si me siento aquí?", "¿Le importa si me siento aquí?"], think: 4 },
+    g("s05", "Checking you're right."),
+    { id: "p05", kind: "prompt", cue: "It's here, isn't it?", answers: ["Es aquí, ¿verdad?", "Es aquí, ¿no?"], think: 3 },
+    { id: "p06", kind: "prompt", cue: "You're coming tomorrow, right?", answers: ["Vienes mañana, ¿no?", "Vienes mañana, ¿verdad?"], think: 3 },
+    g("s06", "Curveball: the receptionist asks what you need. ¿Qué necesitaba?"),
+    { id: "p07", kind: "prompt", cue: "I'd like to know if there are any places left.", tip: "Places: plazas.", answers: ["Me gustaría saber si quedan plazas", "Me gustaría saber si hay plazas"], think: 5 },
+    g("s07", "Two tones: a friend, then a stranger."),
+    { id: "p08", kind: "prompt", cue: "To a friend: you've seen it, haven't you?", answers: ["La has visto, ¿no?", "Lo has visto, ¿verdad?"], think: 3 },
+    { id: "p09", kind: "prompt", cue: "To a stranger: excuse me, do you know if this bus goes to the centre?", answers: ["Perdone, ¿sabe si este autobús va al centro?", "Perdona, ¿sabes si este autobús va al centro?"], think: 6 },
+    g("s08", "Soft questions. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** Level up of esh31 (ordering without yo quiero): special requests. */
+export const TIP_LV_ORDER: EsLesson = {
+  id: "esh56",
+  module: 0,
+  title: "Level up ordering: ¿me lo pone sin…?, ¿qué me recomienda?, ¿nos trae…?",
+  goal: "Order like a regular: change a dish, ask what's good, check what's in it, and get the waiter's attention politely.",
+  trains: "¿me lo pone sin…?, ¿qué me recomienda?, ¿lleva…?, ¿lo hay sin…?, ¿nos trae…?, cuando pueda",
+  minutes: 6,
+  tags: ["intermediate", "hints-and-tips", "level-up", "ordering", "b1-b2"],
+  card: {
+    title: "Order like a regular",
+    lead: "Hack 31 gave you ¿me pones…? and para mí. Now change the dish and ask questions.",
+    rows: [
+      { say: "¿Me lo pone sin…?", means: "Could I have it without…?", lit: "to-me it you-put without…?", then: "¿me lo pone sin cebolla?" },
+      { say: "¿Qué me recomienda?", means: "What do you recommend?", lit: "what to-me you-recommend?", then: "the regular's question" },
+      { say: "¿Lleva…? · ¿lo hay sin…?", means: "Has it got…? · do you have it without…?", lit: "it-carries…? · it there-is without…?", then: "¿lleva frutos secos?" },
+      { say: "¿Nos trae…, cuando pueda?", means: "Could you bring us…, when you get a chance?", lit: "to-us you-bring…, when you-can?", then: "¿nos trae la cuenta, cuando pueda?" },
+    ],
+    rules: [
+      "Changing a dish: ¿me lo pone sin…? (it = the dish) or con… aparte (on the side).",
+      "Allergies: ¿lleva…? is 'has it got…?'. Say it clearly: soy alérgico a…",
+      "Cuando pueda (when you get a chance) makes any request polite.",
+    ],
+  },
+  segments: [
+    g("s01", "Hack 31 gave you ordering without yo quiero. Now order like a regular: change the dish, ask questions, and get the bill politely."),
+    es("s02", "¿Qué me recomienda? ¿Me lo pone sin cebolla? ¿Lleva frutos secos? ¿Nos trae la cuenta, cuando pueda?"),
+    g("s03", "Asking first."),
+    { id: "p01", kind: "prompt", cue: "What do you recommend?", answers: ["¿Qué me recomienda?", "¿Qué me recomiendas?"], think: 3 },
+    { id: "p02", kind: "prompt", cue: "Has it got nuts in it?", tip: "Nuts: frutos secos.", answers: ["¿Lleva frutos secos?"], think: 3 },
+    g("s04", "Changing the dish."),
+    { id: "p03", kind: "prompt", cue: "Could I have it without onion?", answers: ["¿Me lo pone sin cebolla?", "¿Me lo pones sin cebolla?"], think: 4 },
+    { id: "p04", kind: "prompt", cue: "With the sauce on the side, please.", answers: ["Con la salsa aparte, por favor"], think: 4 },
+    { id: "p05", kind: "prompt", cue: "Do you have it without gluten?", answers: ["¿Lo hay sin gluten?", "¿Lo tienen sin gluten?"], think: 4 },
+    g("s05", "Curveball: there's a problem. Lo siento, la salsa ya lleva cebolla."),
+    { id: "p06", kind: "prompt", cue: "No problem, then I'll have the grilled fish.", tip: "Grilled: a la plancha.", answers: ["No pasa nada, entonces el pescado a la plancha", "Vale, pues el pescado a la plancha"], think: 5 },
+    g("s06", "Getting the bill, politely."),
+    { id: "p07", kind: "prompt", cue: "Could you bring us the bill, when you get a chance?", answers: ["¿Nos trae la cuenta, cuando pueda?", "¿Nos traes la cuenta cuando puedas?"], think: 5 },
+    g("s07", "Two tones: a bar you know, then a smart restaurant."),
+    { id: "p08", kind: "prompt", cue: "In your local bar: give me the usual!", tip: "The usual: lo de siempre.", answers: ["¡Ponme lo de siempre!", "Lo de siempre, por favor"], think: 3 },
+    { id: "p09", kind: "prompt", cue: "In a smart restaurant: I'm allergic to seafood.", answers: ["Soy alérgico al marisco", "Soy alérgica al marisco"], think: 4 },
+    g("s08", "Order like a regular. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+/** Level up of esh32 (10 everyday commands): the street reactions that make you sound local. */
+export const TIP_LV_REACT: EsLesson = {
+  id: "esh57",
+  module: 0,
+  title: "Level up the street words: ¡qué va!, ¡menos mal!, ¡anda ya!, ¡ojo!, tú mismo",
+  goal: "React like a local in a word or two: no way, thank goodness, come off it, careful, your call.",
+  trains: "¡qué va!, ¡menos mal!, ¡anda ya!, ¡ojo!, tú mismo, ¡qué fuerte!, ¡vaya!",
+  minutes: 5,
+  tags: ["intermediate", "hints-and-tips", "level-up", "reactions", "b1-b2"],
+  card: {
+    title: "React in two words",
+    lead: "Hack 32 gave you venga, fíjate, olvídalo. These are the reactions that fill every Spanish conversation.",
+    rows: [
+      { say: "¡Qué va!", means: "No way! / Not at all!", lit: "what goes!", then: "¿estás cansado? ¡qué va!" },
+      { say: "¡Menos mal!", means: "Thank goodness!", lit: "less bad!", then: "¡menos mal que has venido!" },
+      { say: "¡Anda ya! · ¡qué fuerte!", means: "Come off it! · That's crazy!", lit: "walk already! · how strong!", then: "disbelief · shock" },
+      { say: "¡Ojo! · tú mismo", means: "Careful! · your call", lit: "eye! · you yourself", then: "¡ojo, que resbala!" },
+    ],
+    rules: [
+      "¡Qué va! is a friendly no: ¿te molesta? ¡qué va!",
+      "¡Menos mal que…! + what you're glad about: ¡menos mal que no llovió!",
+      "Tú mismo is 'your call', with a hint of 'I'd think twice'.",
+    ],
+  },
+  segments: [
+    g("s01", "Hack 32 gave you everyday commands. Here are the two-word reactions you'll hear in every Spanish conversation."),
+    es("s02", "¿Estás cansado? ¡Qué va! ¡Menos mal que has venido! ¡Anda ya! ¡Qué fuerte! ¡Ojo, que resbala! Tú mismo."),
+    g("s03", "Yes, no, and phew."),
+    { id: "p01", kind: "prompt", cue: "Are you tired? No, not at all!", answers: ["¡Qué va!", "Qué va, para nada"], think: 2 },
+    { id: "p02", kind: "prompt", cue: "Thank goodness you came!", answers: ["¡Menos mal que has venido!", "Menos mal que viniste"], think: 4 },
+    g("s04", "Disbelief and shock."),
+    { id: "p03", kind: "prompt", cue: "Come off it!", answers: ["¡Anda ya!", "¡Venga ya!"], think: 2 },
+    { id: "p04", kind: "prompt", cue: "That's crazy! (shocking news)", answers: ["¡Qué fuerte!", "¡Qué fuerte me parece!"], think: 2 },
+    g("s05", "Warnings."),
+    { id: "p05", kind: "prompt", cue: "Careful, it's slippery!", tip: "Slippery: resbala.", answers: ["¡Ojo, que resbala!", "Cuidado, que resbala"], think: 3 },
+    { id: "p06", kind: "prompt", cue: "Your call. (I'd think twice)", answers: ["Tú mismo", "Tú misma", "Tú sabrás"], think: 2 },
+    g("s06", "Curveball: your friend says the concert's cancelled. Oye, han cancelado el concierto."),
+    { id: "p07", kind: "prompt", cue: "No way! Seriously?", answers: ["¡Anda ya! ¿En serio?", "¡Qué dices! ¿En serio?", "¡No me digas! ¿En serio?"], think: 3 },
+    g("s07", "Two tones: with friends, then more careful."),
+    { id: "p08", kind: "prompt", cue: "With friends: thank goodness it didn't rain!", answers: ["¡Menos mal que no llovió!", "Menos mal que no ha llovido"], think: 4 },
+    { id: "p09", kind: "prompt", cue: "More careful: what a shame, really.", answers: ["¡Qué pena, de verdad!", "Qué lástima, de verdad"], think: 3 },
+    g("s08", "React in two words. And if you want to keep levelling up your Spanish fast, jump into the next tip!"),
+  ],
+};
+
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN, TIP_GET, TIP_FILLERS, TIP_FIX, TIP_TRACK, TIP_PLANS, TIP_FAVOURS, TIP_RESCUE, TIP_ROOM, TIP_ADMIN, TIP_PHONE, TIP_FLOW, TIP_CASE, TIP_HOOK, TIP_LV_PAST, TIP_LV_HABER, TIP_LV_PARA, TIP_LV_CMD, TIP_LV_QUE, TIP_LV_SE, TIP_LV_LOLE, TIP_LV_FOUR, TIP_LV_OPINION, TIP_LV_ASK, TIP_LV_ORDER, TIP_LV_REACT];
 
 /** The hints & tips, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall). */
 export const ES_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: string[] }[] = [
-  { title: "Level up: the basics at B1–B2", tag: "Level up", icon: "🚀", color: "#22d3ee", ids: ["esh46", "esh47", "esh48", "esh49", "esh50", "esh51", "esh52", "esh53"] },
+  { title: "Level up: the basics at B1–B2", tag: "Level up", icon: "🚀", color: "#22d3ee", ids: ["esh46", "esh47", "esh48", "esh49", "esh50", "esh51", "esh52", "esh53", "esh54", "esh55", "esh56", "esh57"] },
   { title: "Doing words and time", tag: "Verbs", icon: "⏱️", color: "#14b8a6", ids: ["esh1", "esh7", "esh9", "esh11", "esh14", "esh15", "esh22", "esh23", "esh24", "esh25", "esh27", "esh29", "esh32"] },
   { title: "The small words that matter", tag: "Key words", icon: "🔑", color: "#f59e0b", ids: ["esh2", "esh4", "esh6", "esh10", "esh12", "esh13", "esh17", "esh18", "esh20", "esh30"] },
   { title: "Word pairs not to confuse", tag: "Word pairs", icon: "🧩", color: "#8b7bff", ids: ["esh5", "esh21", "esh28"] },
@@ -2844,6 +3023,10 @@ const RECAPS: Record<string, import("@/lib/types").Recap> = {
   esh51: { formula: "Se me ha olvidado · se me ha caído · se me ha roto · se te ha caído", natural: "Fast speech: se me ha runs into «semea».", ojo: "Two or more things: se me han caído las llaves." },
   esh52: { formula: "Te lo mando · se lo digo · dámelo · ¿me lo puedes…?", natural: "Fast speech: te lo mando runs into «telomando».", ojo: "Le and lo never meet: se lo digo, never le lo digo." },
   esh53: { formula: "Llevo + time + -ando · estoy a punto de · acababa de · iba a…, pero al final", natural: "Fast speech: estoy a punto de runs into «stoyapuntode».", ojo: "How long: llevo dos años viviendo aquí." },
+  esh54: { formula: "Tienes razón en parte, pero… · no estoy nada de acuerdo · depende de cómo lo mires", natural: "Fast speech: depende de cómo lo mires runs into «depende-de-cómo-lo-mires», one breath.", ojo: "Estar, not ser: no estoy de acuerdo." },
+  esh55: { formula: "¿Sabes si…? · ¿te importa si…? · …, ¿verdad? · me gustaría saber si…", natural: "Fast speech: ¿te importa si…? runs into «teimportasi».", ojo: "Inside ¿sabes…?, dónde and qué keep their accents: ¿sabes dónde está?" },
+  esh56: { formula: "¿Qué me recomienda? · ¿me lo pone sin…? · ¿lleva…? · ¿nos trae…, cuando pueda?", natural: "Fast speech: ¿me lo pone? runs into «melopone».", ojo: "Allergies: say it before you order: soy alérgico a…" },
+  esh57: { formula: "¡Qué va! · ¡menos mal! · ¡anda ya! · ¡qué fuerte! · ¡ojo! · tú mismo", natural: "Fast speech: ¡menos mal que…! runs into «menosmalke».", ojo: "¡Qué va! is a friendly no, not 'what goes'." },
   esh19: { formula: "(No) estoy de acuerdo + para mí / pienso que / en mi opinión.", natural: "Soften it: depende, or por un lado… por otro lado.", ojo: "Estoy de acuerdo, never soy de acuerdo." },
 };
 for (const l of ES_TIPS) if (RECAPS[l.id]) l.recap = RECAPS[l.id];
