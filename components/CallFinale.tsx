@@ -5,27 +5,33 @@
  * a chime, a ✓ and the next line; a miss gets the answer said slowly and one more go. No camera, nothing recorded.
  */
 import { useEffect, useRef, useState } from "react";
-import type { RolePlay } from "@/content/roleplays-types";
+import type { RolePlay, RoleTurn } from "@/content/roleplays-types";
 import CoachFace from "./CoachFace";
 import { chime, ding, hangUpClick, ring, speak, wait } from "@/lib/audio";
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
 import { OK, asksAgain, judge } from "@/lib/roleplay";
-import { FATAL_MIC, callSummary, callTurns, loadCall, saveCall, starter } from "@/lib/call";
+import { CALL_LENS, FATAL_MIC, callSummary, loadCall, saveCall, starter, type CallLen } from "@/lib/call";
 import { noteTrouble } from "@/lib/trouble";
 
 type Res = "memory" | "helped" | "missed";
 
 const T = {
-  en: { title: "📞 On a call", honest: "A practice call with a drawn character. No camera, and nothing is recorded.", start: "📞 Start the call", end: "End call", you: "You", finish: "Finish it out loud:", listening: "Listening…", yourTurn: "Your turn", ok: "✓ Nice", help: "Here's one way. Your go again:", noRec: "This browser can't hear you. Say it out loud, then tap.", said: "I said it", notYet: "Not yet", show: "Show me", scene: "🎬 Play the full scene", back: "Back to the hack", again: "↺ Call again", answer: "Answer", hint: "💡 Hint", cold: "From memory this time: no starter. Tap Hint if you need it.", still: "Still there? Tap to hear it again", switched: "The mic stopped working, so: say it out loud, then tap.", last: (m: number, n: number) => `Your best call: ${m} of ${n} from memory.` },
-  es: { title: "📞 En llamada", honest: "Una llamada de práctica con un personaje dibujado. Sin cámara, y no se graba nada.", start: "📞 Empezar la llamada", end: "Colgar", you: "Tú", finish: "Termínala en voz alta:", listening: "Te escucho…", yourTurn: "Te toca", ok: "✓ ¡Bien!", help: "Una forma de decirlo. Otra vez tú:", noRec: "Este navegador no puede oírte. Dilo en voz alta y toca.", said: "Lo he dicho", notYet: "Todavía no", show: "Enséñamela", scene: "🎬 Hacer la escena entera", back: "Volver al truco", again: "↺ Llamar otra vez", answer: "Respuesta", hint: "💡 Pista", cold: "Esta vez de memoria: sin principio. Toca Pista si la necesitas.", still: "¿Sigues ahí? Toca para oírla otra vez", switched: "El micrófono ha dejado de funcionar: dilo en voz alta y toca.", last: (m: number, n: number) => `Tu mejor llamada: ${m} de ${n} de memoria.` },
+  en: { title: "📞 On a call", honest: "A practice call with a drawn character. No camera, and nothing is recorded.", start: "📞 Start the call", end: "End call", you: "You", finish: "Finish it out loud:", listening: "Listening…", yourTurn: "Your turn", ok: "✓ Nice", help: "Here's one way. Your go again:", noRec: "This browser can't hear you. Say it out loud, then tap.", said: "I said it", notYet: "Not yet", show: "Show me", scene: "🎬 Play the full scene", back: "Back to the hack", again: "↺ Call again", answer: "Answer", hint: "💡 Hint", len: "How long", lines: "lines", lens: { 1: "📞 1 min", 3: "💬 Keep talking · 3 min", 5: "🚇 Commute call · 5 min" } as Record<CallLen, string>, cold: "From memory this time: no starter. Tap Hint if you need it.", still: "Still there? Tap to hear it again", switched: "The mic stopped working, so: say it out loud, then tap.", last: (m: number, n: number) => `Your best call: ${m} of ${n} from memory.` },
+  es: { title: "📞 En llamada", honest: "Una llamada de práctica con un personaje dibujado. Sin cámara, y no se graba nada.", start: "📞 Empezar la llamada", end: "Colgar", you: "Tú", finish: "Termínala en voz alta:", listening: "Te escucho…", yourTurn: "Te toca", ok: "✓ ¡Bien!", help: "Una forma de decirlo. Otra vez tú:", noRec: "Este navegador no puede oírte. Dilo en voz alta y toca.", said: "Lo he dicho", notYet: "Todavía no", show: "Enséñamela", scene: "🎬 Hacer la escena entera", back: "Volver al truco", again: "↺ Llamar otra vez", answer: "Respuesta", hint: "💡 Pista", len: "Duración", lines: "frases", lens: { 1: "📞 1 min", 3: "💬 Sigue hablando · 3 min", 5: "🚇 Llamada de trayecto · 5 min" } as Record<CallLen, string>, cold: "Esta vez de memoria: sin principio. Toca Pista si la necesitas.", still: "¿Sigues ahí? Toca para oírla otra vez", switched: "El micrófono ha dejado de funcionar: dilo en voz alta y toca.", last: (m: number, n: number) => `Tu mejor llamada: ${m} de ${n} de memoria.` },
 };
 
-export default function CallFinale({ play, backHref }: { play: RolePlay; backHref: string }) {
+export default function CallFinale({ play, backHref, plans }: { play: RolePlay; backHref: string; plans: Record<CallLen, RoleTurn[]> }) {
   const hackId = play.hack ?? play.id;
   const ui = play.ui;
   const t = T[ui];
   const lang = play.lang === "en" ? "en-GB" : "es-ES";
-  const turns = callTurns(play);
+  // How long a call (18 Dec): ?len=3 or ?len=5 for the longer ones; the 1-minute call is the default.
+  const [len, setLen] = useState<CallLen>(1);
+  useEffect(() => {
+    const n = Number(new URLSearchParams(location.search).get("len"));
+    if (n === 3 || n === 5) setLen(n);
+  }, []);
+  const turns = plans[len];
   const [phase, setPhase] = useState<"ready" | "on" | "done">("ready");
   const [k, setK] = useState(0);
   const [line, setLine] = useState("");
@@ -79,7 +85,7 @@ export default function CallFinale({ play, backHref }: { play: RolePlay; backHre
     setResults([]);
     setNote("");
     const out: Res[] = [];
-    const cold = !!loadCall(hackId);
+    const cold = len === 1 && !!loadCall(hackId);
     try {
       ring();
       await wait(1300, s);
@@ -87,7 +93,8 @@ export default function CallFinale({ play, backHref }: { play: RolePlay; backHre
         const tu = turns[i]!;
         setK(i);
         setFull("");
-        setShowPill(!cold);
+        // The starter fades: every line on a first 1-minute call; on longer calls only the first; none on a return visit.
+        setShowPill(!cold && (len === 1 || i === 0));
         setPill(starter(tu.answers[0]!));
         setLine(tu.say);
         setState("speaking");
@@ -156,7 +163,7 @@ export default function CallFinale({ play, backHref }: { play: RolePlay; backHre
       }
       hangUpClick();
       const rec0 = { memory: out.filter((r) => r === "memory").length, of: out.length, at: new Date().toISOString() };
-      saveCall(hackId, rec0);
+      if (len === 1) saveCall(hackId, rec0);
       setBest(loadCall(hackId));
       setPhase("done");
     } catch {
@@ -243,7 +250,7 @@ export default function CallFinale({ play, backHref }: { play: RolePlay; backHre
           <strong>{callSummary(results, ui)}</strong>
           <ul>
             {turns.map((tu, i) => (
-              <li key={tu.say}>
+              <li key={i}>
                 {results[i] === "memory" ? "✅" : results[i] === "helped" ? "🟡" : "⭕"} <span lang={play.lang}>{tu.answers[0]}</span>
               </li>
             ))}
@@ -251,6 +258,15 @@ export default function CallFinale({ play, backHref }: { play: RolePlay; backHre
         </div>
       )}
 
+      {phase !== "on" && (
+        <div className="row call-lens" role="radiogroup" aria-label={t.len}>
+          {CALL_LENS.map((n) => (
+            <button key={n} role="radio" aria-checked={len === n} className={`rp-chip small ${len === n ? "on" : ""}`} onClick={() => (setLen(n), setPhase("ready"), setResults([]))}>
+              {t.lens[n]} · {plans[n].length} {t.lines}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="row call-actions">
         {phase === "on" ? (
           <button className="btn danger" onClick={hangUp}>

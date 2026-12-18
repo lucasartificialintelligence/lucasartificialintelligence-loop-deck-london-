@@ -439,7 +439,7 @@ describe("the 1-minute call (18 Dec)", () => {
 describe("the 1-minute call, polished (18 Dec)", () => {
   it("rings, guards against echo, forgives silence, falls back when the mic dies, goes cold on a return visit, and remembers the best call", () => {
     const c = readFileSync("components/CallFinale.tsx", "utf8");
-    for (const x of ["ring()", "hangUpClick()", "await wait(300, s)", "FATAL_MIC.includes(error)", "!heard.length", "setShowPill(!cold)", "noteTrouble(", "saveCall(hackId"]) expect(c, x).toContain(x);
+    for (const x of ["ring()", "hangUpClick()", "await wait(300, s)", "FATAL_MIC.includes(error)", "!heard.length", "setShowPill(!cold && (len === 1 || i === 0))", "noteTrouble(", "saveCall(hackId"]) expect(c, x).toContain(x);
   });
   it("keeps the best call, not the latest", async () => {
     const store: Record<string, string> = {};
@@ -448,5 +448,22 @@ describe("the 1-minute call, polished (18 Dec)", () => {
     saveCall("esh38", { memory: 3, of: 3, at: "x" });
     saveCall("esh38", { memory: 1, of: 3, at: "y" });
     expect(loadCall("esh38")?.memory).toBe(3);
+  });
+});
+
+describe("calls of 1, 3 and 5 minutes (18 Dec)", () => {
+  it("1 minute is three lines, 3 minutes the whole scene plus a phone interruption, 5 minutes chains two more scenes, capped", async () => {
+    const { callPlan, relatedScenes } = await import("../lib/call");
+    for (const s of EXTENSIONS.filter((r) => r.hack)) {
+      const one = callPlan(s, 1), three = callPlan(s, 3), five = callPlan(s, 5, relatedScenes(s, EXTENSIONS));
+      expect(one.length, s.id).toBeLessThanOrEqual(3);
+      expect(three.length, s.id).toBe(s.turns.length + (s.turns.length >= 3 ? 1 : 0));
+      expect(three.some((t) => t.cutin), s.id).toBe(s.turns.length >= 3);
+      expect(five.length, s.id).toBeGreaterThan(three.length);
+      expect(five.length, s.id).toBeLessThanOrEqual(13);
+      for (const r of relatedScenes(s, EXTENSIONS)) expect(r.lang, s.id).toBe(s.lang);
+    }
+    const c = readFileSync("components/CallFinale.tsx", "utf8");
+    expect(c).toContain("len === 1 || i === 0");
   });
 });

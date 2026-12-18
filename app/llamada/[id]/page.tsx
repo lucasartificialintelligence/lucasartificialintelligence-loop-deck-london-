@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EXTENSIONS, sceneFor } from "@/content/roleplays";
 import CallFinale from "@/components/CallFinale";
+import { callPlan, relatedScenes } from "@/lib/call";
 
 export function generateStaticParams() {
   return EXTENSIONS.filter((r) => r.hack).map((r) => ({ id: r.hack! }));
@@ -25,9 +26,9 @@ export default async function CallPage({ params }: { params: Promise<{ id: strin
       <p className="note">
         <a href={back}>← {es ? "Volver al truco" : "Back to the hack"}</a>
       </p>
-      <h1>{es ? "📞 Llamada de 1 minuto" : "📞 The 1-minute call"}</h1>
-      <p className="note">{es ? `Tres frases de «${s.title.replace(/^En escena: /, "")}», de memoria. Solo te damos el principio.` : `Three lines from "${s.title.replace(/^In scene: /, "")}", from memory. You only get the first word or two.`}</p>
-      <CallFinale play={s} backHref={back} />
+      <h1>{es ? "📞 La llamada" : "📞 The call"}</h1>
+      <p className="note">{es ? `«${s.title.replace(/^En escena: /, "")}» como llamada. 1 minuto: tres frases. 3 minutos: la escena entera. 5 minutos: y dos más.` : `"${s.title.replace(/^In scene: /, "")}" as a call. 1 minute: three lines. 3 minutes: the whole scene. 5 minutes: two more on top.`}</p>
+      <CallFinale play={s} backHref={back} plans={{ 1: callPlan(s, 1), 3: callPlan(s, 3), 5: callPlan(s, 5, relatedScenes(s, EXTENSIONS)) }} />
     </div>
   );
 }
