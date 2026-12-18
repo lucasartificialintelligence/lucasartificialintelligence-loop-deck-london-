@@ -83,3 +83,29 @@ describe("the session opening, Gemini's review (18 Dec)", () => {
     expect(coverWords("es", 3)).toContain("perro");
   });
 });
+
+describe("the live session, Gemini's review (18 Dec)", () => {
+  const s = readFileSync("components/AlphabetPlayer.tsx", "utf8");
+  const css = readFileSync("app/globals.css", "utf8");
+  it("focuses on the word, with a ring for whose turn it is", () => {
+    expect(css).toContain("main:has(.alpha-player.running) .sessionhero{display:none}");
+    for (const r of ["play", "turn", "again", "ok"]) expect(css).toContain(`.alpha-big.ring-${r}`);
+    expect(s).toContain("ring-${ring}");
+  });
+  it("asks where the beat is, accents hidden, on a word's second pass", () => {
+    expect(s).toContain("askBeat");
+    expect(s).toMatch(/normalize\("NFD"\)\.replace\(\/\[\\u0301\]\/g/);
+    expect(s).toContain("beatAsked.current.has(l.ch)");
+  });
+  it("never traps you: skip after a miss, finish speaking early, and only retried words come back at the end", () => {
+    expect(s).toContain("Skip for now →");
+    expect(s).toContain("done: d.signal");
+    expect(s).toContain("missedRef.current.has(l.ch)");
+  });
+  it("shows the word's beats while running, not a raw percentage; controls in the thumb zone on phones", () => {
+    const live = s.slice(s.indexOf("{last && last.tier !== \"clean\" && ("), s.indexOf("{ask && ("));
+    expect(live).not.toContain("<Meter");
+    expect(live).toContain("alpha-fb");
+    expect(css).toMatch(/\.alpha-player\.running \.alpha-launch\{position:fixed;[^}]*bottom:10px/);
+  });
+});

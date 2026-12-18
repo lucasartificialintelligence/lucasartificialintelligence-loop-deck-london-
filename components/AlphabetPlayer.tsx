@@ -72,6 +72,15 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
   const [listening, setListening] = useState(false);
   const [flash, setFlash] = useState(0);
   const [ask, setAsk] = useState<((ok: boolean) => void) | null>(null);
+  // The live stage (18 Dec, Gemini): is the voice playing (teal), and the "where's the beat?" question before you speak.
+  const [talking, setTalking] = useState(false);
+  const [beat, setBeat] = useState<{ syl: string[]; answer: number; picked: number | null } | null>(null);
+  const beatRes = useRef<((i: number) => void) | null>(null);
+  const beatAsked = useRef(new Set<string>());
+  // Skip for now, and "done speaking" (ends the listening window early).
+  const skipRef = useRef<string | null>(null);
+  const doneCtl = useRef<AbortController | null>(null);
+  const missedRef = useRef(new Set<string>());
   const [example, setExample] = useState<string | null>(null);
   const [syl, setSyl] = useState<number | null>(null);
 
@@ -96,13 +105,23 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
   // The guide only speaks when asked (a tap, or "Talk me through"), slowly, with a pause after.
   const guide = async (text: string, s: AbortSignal) => {
     setSay(text);
-    await speak(text, { lang: v.ui, voice: "guide", flavour: "spain", rate: 0.75, signal: s });
+    setTalking(true);
+    try {
+      await speak(text, { lang: v.ui, voice: "guide", flavour: "spain", rate: 0.75, signal: s });
+    } finally {
+      setTalking(false);
+    }
     await wait(700, s);
   };
   // A breath before and after every model read, so you're never talked over.
   const model = async (text: string, s: AbortSignal, r = rateRef.current) => {
     await wait(300, s);
-    await speak(text, { lang: v.speak, voice: "a", flavour: "spain", rate: r, signal: s });
+    setTalking(true);
+    try {
+      await speak(text, { lang: v.speak, voice: "a", flavour: "spain", rate: r, signal: s });
+    } finally {
+      setTalking(false);
+    }
     await wait(600, s);
   };
   const gate = async (s: AbortSignal) => {
@@ -174,13 +193,33 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
     setSay(t.listening);
     try {
       // Android's recogniser takes a moment to start after its own beep: a longer window there.
-      const h = await listen({ ms: speechOnly() ? 6500 : 4000, signal: s, lang: v.rec });
+      const d = new AbortController();
+      doneCtl.current = d;
+      const h = await listen({ ms: speechOnly() ? 6500 : 4500, signal: s, done: d.signal, lang: v.rec });
+      if (skipRef.current === l.ch) return { score: 0, heard: "", skipped: true as const };
       return { ...letterScore(l, [h.text, ...h.alts], h.confidence), error: h.error };
     } finally {
+      doneCtl.current = null;
       setListening(false);
       setSay("");
       audioSession("playback");
     }
+  };
+  /** Ear before mouth (18 Dec): on a word's second pass, accents hidden, tap the syllable that carries the beat. */
+  const askBeat = async (l: Letter, s: AbortSignal) => {
+    const strip = (x: string) => x.normalize("NFD").replace(/[\u0301]/g, "").normalize("NFC");
+    setBeat({ syl: l.syl!.map(strip), answer: l.stress!, picked: null });
+    await model(l.name, s);
+    const i = await new Promise<number>((res) => {
+      beatRes.current = res;
+      s.addEventListener("abort", () => res(-1), { once: true });
+    });
+    beatRes.current = null;
+    if (s.aborted) throw new Error("stopped");
+    setBeat((b) => (b ? { ...b, picked: i } : b));
+    if (i === l.stress) ding();
+    await wait(1100, s);
+    setBeat(null);
   };
 
   /** One rep on the front card; returns the new queue. */
@@ -202,12 +241,26 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
         if (l.sound && card.misses === 0) await model(l.sound, s);
         await model(l.name, s, card.misses ? slow() : rateRef.current);
       }
+    } else if (l.syl && l.syl.length > 1 && l.stress !== undefined && !beatAsked.current.has(l.ch)) {
+      beatAsked.current.add(l.ch);
+      await askBeat(l, s);
     } else await wait(500, s);
     seen.add(l.ch);
     await extras(l, s);
     await gate(s);
+    if (skipRef.current === l.ch) {
+      skipRef.current = null;
+      setLast(null);
+      return queue.slice(1);
+    }
     const r = await tryLetter(l, s);
+    if ("skipped" in r) {
+      skipRef.current = null;
+      setLast(null);
+      return queue.slice(1);
+    }
     const tier: Tier = r.heard === "" ? "miss" : tierOf(r.score, LETTER);
+    if (tier !== "clean") missedRef.current.add(l.ch);
     setBest((b) => ({ ...b, [l.ch]: Math.max(b[l.ch] ?? 0, r.score) }));
     setLog((x) => ({ ...x, [l.ch]: [...(x[l.ch] || []), { score: r.score, heard: r.heard }] }));
     if (r.heard) noteTrouble({ key: `${set}:${lang}:${l.ch}`, kind: set === "sounds" ? "sound" : "letter", lang, label: l.ch, href: `/${set}/${lang}/${g.n}` }, r.score);
@@ -225,7 +278,7 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
     const c = r.heard === "" && canRecognise() ? `${t.nothing}${"error" in r && r.error ? ` ${micReason(r.error, v.ui)}` : ""}` : "note" in r && r.note ? cue(r.note) : cue(l.hint);
     setLast({ ...r, tier, cue: c });
     if (next.step !== "retry") await model(l.name, s, slow());
-    else await wait(900, s);
+    else await wait(1500, s);
     return next.queue;
   };
 
@@ -242,6 +295,9 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
     setWords({});
     setMastery({});
     setLast(null);
+    beatAsked.current = new Set();
+    missedRef.current = new Set();
+    skipRef.current = null;
     try {
       await guide(teachRef.current ? t.intro(g.n) : t.intro2, s);
       setSay("");
@@ -288,7 +344,8 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
         }
       }
       // The wrap: two from memory, the ones that took most work, so you leave on a win.
-      const two = [...g.letters].sort((a, b) => (tries[b.ch] ?? 0) - (tries[a.ch] ?? 0)).slice(0, 2);
+      // Only the words that needed another go (18 Dec): a clean session goes straight to the finish.
+      const two = g.letters.filter((l) => missedRef.current.has(l.ch)).sort((a, b) => (tries[b.ch] ?? 0) - (tries[a.ch] ?? 0)).slice(0, 2);
       if (two.length) {
         setLast(null);
         await guide(t.wrap, s);
@@ -299,6 +356,11 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
           setRep("recall");
           await wait(400, s);
           const r = await tryLetter(l, s);
+          if ("skipped" in r) {
+            skipRef.current = null;
+            setLast(null);
+            continue;
+          }
           const tier: Tier = r.heard === "" ? "miss" : tierOf(r.score, LETTER);
           setBest((b) => ({ ...b, [l.ch]: Math.max(b[l.ch] ?? 0, r.score) }));
           setLog((x) => ({ ...x, [l.ch]: [...(x[l.ch] || []), { score: r.score, heard: r.heard }] }));
@@ -333,6 +395,8 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
       setBig(null);
       setRep(null);
       setAsk(null);
+      setBeat(null);
+      setTalking(false);
       pausedRef.current = false;
       setPaused(false);
     }
@@ -346,6 +410,12 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
     setPaused(pausedRef.current);
   };
   const tap = (kind: Extra) => big && (extra.current = { kind, ch: big.ch });
+  const skip = () => {
+    if (!big) return;
+    skipRef.current = big.ch;
+    doneCtl.current?.abort();
+  };
+  const doneSpeaking = () => doneCtl.current?.abort();
   // Tap a word before starting to hear it (18 Dec): proves the sound works before the mic session.
   const previewCtl = useRef<AbortController | null>(null);
   const preview = (l: Letter) => {
@@ -361,8 +431,12 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
   const nextGroup = groups.find((x) => x.n === g.n + 1);
   const cur = big ? groups.flatMap((x) => x.letters).find((x) => x.ch === big.ch) : undefined;
   const lockedN = g.letters.filter((l) => mastery[l.ch] && locked(mastery[l.ch]!)).length;
+  // The ring round the word (18 Dec): teal while the voice plays, purple when it's your turn, amber to try again, green when clear.
+  const ring = listening ? "turn" : talking ? "play" : beat ? "turn" : last && last.tier !== "clean" ? "again" : last?.tier === "clean" ? "ok" : "play";
+  const ringLabel = { play: v.ui === "es" ? "👂 Escucha" : "👂 Listen", turn: beat ? (v.ui === "es" ? "👆 ¿Dónde va la fuerza?" : "👆 Where's the beat?") : v.ui === "es" ? "🎙️ Te toca" : "🎙️ Your turn", again: v.ui === "es" ? "↻ Otra vez" : "↻ Try again", ok: "✓" }[ring];
+  const at = cur ? g.letters.findIndex((x) => x.ch === cur.ch) : -1;
   return (
-    <div lang={v.ui}>
+    <div lang={v.ui} className={`alpha-player${running ? " running" : ""}`}>
       {/* The launch strip (18 Dec, Gemini: "Start and the first word above the fold; settings out of the way"). */}
       <div className="alpha-launch">
       <div className="alpha-launch-main">
@@ -374,6 +448,21 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
             <button className="btn ghost" onClick={togglePause} aria-pressed={paused}>
               {paused ? `▶ ${t.resume}` : `⏸ ${t.pause}`}
             </button>
+            {cur && (
+              <button className="btn ghost" disabled={listening} onClick={() => tap("again")}>
+                {t.againB}
+              </button>
+            )}
+            {listening && (
+              <button className="btn" onClick={doneSpeaking}>
+                {v.ui === "es" ? "✓ Ya lo he dicho" : "✓ Done speaking"}
+              </button>
+            )}
+            {cur && last && last.tier !== "clean" && (
+              <button className="btn ghost alpha-skip" onClick={skip}>
+                {v.ui === "es" ? "Saltar por ahora →" : "Skip for now →"}
+              </button>
+            )}
           </>
         ) : (
           <button className="btn alpha-go" onClick={() => void start()}>
@@ -402,7 +491,7 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
           })}
         </div>
       )}
-      <details className="alpha-settings">
+      {!running && <details className="alpha-settings">
         <summary>
           ⚙️ {rate}× · {t.voice}
         </summary>
@@ -435,15 +524,35 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
           {t.teach}
         </label>
         </div>
-      </details>
+      </details>}
       </div>
       {big && (
-        <section key={flash} className={`card alpha-big${flash && last?.tier === "clean" ? " flash" : ""}`} aria-live="polite">
-          {rep && <div className={`alpha-rep ${rep}`}>{rep === "recall" ? t.recall : t.guided}</div>}
+        <section key={flash} className={`card alpha-big ring-${ring}${flash && last?.tier === "clean" ? " flash" : ""}`} aria-live="polite">
+          <div className="alpha-stagebar">
+            {at >= 0 && <span>{v.ui === "es" ? `Palabra ${at + 1} de ${g.letters.length}` : `${set === "sounds" ? "Word" : "Letter"} ${at + 1} of ${g.letters.length}`}</span>}
+            <span className={`alpha-state ${ring}`}>{ringLabel}</span>
+            {rep && <span className={`alpha-rep ${rep}`}>{rep === "recall" ? t.recall : t.guided}</span>}
+          </div>
+          {beat ? (
+            <div className="alpha-beat" lang={v.speak} translate="no">
+              {beat.syl.map((x, i) => (
+                <button
+                  key={i}
+                  className={beat.picked === null ? "" : i === beat.answer ? "right" : i === beat.picked ? "wrong" : ""}
+                  disabled={beat.picked !== null}
+                  onClick={() => beatRes.current?.(i)}
+                >
+                  {x}
+                </button>
+              ))}
+              {beat.picked !== null && <p className="alpha-beat-note">{beat.picked === beat.answer ? (v.ui === "es" ? "¡Eso es! Ahora dila tú." : "That's it! Now say it.") : v.ui === "es" ? `La fuerza va en «${beat.syl[beat.answer]}». Ahora dila tú.` : `The beat is on «${beat.syl[beat.answer]}». Now say it.`}</p>}
+            </div>
+          ) : (
           <div className={`alpha-ch${big.ch.length > 3 ? " word" : ""}`} lang={v.speak} translate="no">
             {big.ch}
             {cur && <Pips m={mastery[cur.ch]} />}
           </div>
+          )}
           {cur?.syl?.length ? (
             <div className="alpha-syl" lang={v.speak} translate="no">
               {cur.syl.map((x, i) => (
@@ -471,9 +580,6 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
       )}
       {running && cur && (
         <div className="extras">
-          <button className="btn ghost" disabled={listening} onClick={() => tap("again")}>
-            {t.againB}
-          </button>
           <button className="btn ghost" disabled={listening} onClick={() => tap("tip")}>
             {t.tipB}
           </button>
@@ -498,7 +604,16 @@ export default function AlphabetPlayer({ lang, group, set = "alphabet" }: { lang
       {last && last.tier !== "clean" && (
         <section className="card">
           <div className="alpha-verdict">{last.heard === "" ? t.notyet : last.tier === "near" ? t.nearlyL : t.notyet}</div>
-          <Meter score={last.score} label={t.meter} />
+          {/* No raw percentage mid-session (18 Dec): the word's beats, the strong one marked, to say again. The score is in Session details. */}
+          {cur && (
+            <div className="alpha-fb" lang={v.speak} translate="no">
+              {(cur.syl ?? [cur.ch]).map((x, i) => (
+                <span key={i} className={cur.stress === i ? "beat" : ""}>
+                  {x} ↻
+                </span>
+              ))}
+            </div>
+          )}
           {last.heard && (
             <p>
               {t.heardP} «{last.heard}»
