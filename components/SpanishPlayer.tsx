@@ -116,6 +116,8 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     setPhase(voiceUp.current ? "listen" : "prep");
     setLine(lang === "en" ? { en: text } : { es: text });
     await speak(text, { lang, voice: lang === "en" ? "guide" : "a", flavour: "spain", rate, signal, onStart: () => ((voiceUp.current = true), setPhase("listen")) });
+    // A device whose voice never starts (no voices, or an error) still moves on: never stuck on "getting ready".
+    voiceUp.current = true;
     await wait(250, signal);
   };
 

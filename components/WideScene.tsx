@@ -152,11 +152,11 @@ function Back({ kind }: { kind: WideKind }) {
   }
 }
 
-export default function WideScene({ kind, id, n = 0 }: { kind: WideKind; id: string; n?: number }) {
+export default function WideScene({ kind, id, n = 0, bottom }: { kind: WideKind; id: string; n?: number; /** Keep the ground and the people in view when the strip is cropped (lesson banners). */ bottom?: boolean }) {
   const [a, b] = SKY[kind];
   const shirts = ["#3b82f6", "#ef4444", "#10b981", "#8b5cf6", "#f59e0b", "#ec4899"];
   return (
-    <svg viewBox="0 0 640 180" className="wide-scene" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+    <svg viewBox="0 0 640 180" className="wide-scene" aria-hidden="true" preserveAspectRatio={bottom ? "xMidYMax slice" : "xMidYMid slice"}>
       <defs>
         <linearGradient id={`ws-${id}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={a} />

@@ -67,7 +67,7 @@ export default async function SpanishLesson({ params }: { params: Promise<{ id: 
       />
       {!tip && (
         <div className="lessonbanner" aria-hidden="true">
-          <WideScene kind={l.id === ES_SPEECH.id ? "bridge" : wideKindFor(l.title)} id={`lb${l.id}`} n={i + 1} />
+          <WideScene kind={l.id === ES_SPEECH.id ? "bridge" : wideKindFor(l.title)} id={`lb${l.id}`} n={i + 1} bottom />
         </div>
       )}
       {sceneFor(l.id) && <SceneBanner scene={sceneFor(l.id)!} ui="en" />}
