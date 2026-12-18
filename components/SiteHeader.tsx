@@ -95,6 +95,9 @@ export default function SiteHeader() {
               <a href="/interrupt?c=es"><LineIcon name="hand" />Hold your turn</a>
               <a href="/tone?c=es"><LineIcon name="dial" />Tone dial</a>
               <a href="/blind?c=es"><LineIcon name="nowords" />Say it without the word</a>
+              <a href="/radar?c=es"><LineIcon name="eye" />Subtext radar</a>
+              <a href="/audit?c=es"><LineIcon name="audit" />Claim audit</a>
+              <a href="/dialects?c=es"><LineIcon name="globe" />Dialect room</a>
             </span>
           </details>
         </nav>
@@ -131,6 +134,9 @@ export default function SiteHeader() {
             <a href="/interrupt"><LineIcon name="hand" />No sueltes la palabra</a>
             <a href="/tone"><LineIcon name="dial" />El dial del tono</a>
             <a href="/blind"><LineIcon name="nowords" />Dilo sin la palabra</a>
+            <a href="/radar"><LineIcon name="eye" />El radar del subtexto</a>
+            <a href="/audit"><LineIcon name="audit" />Auditoría de versiones</a>
+            <a href="/dialects"><LineIcon name="globe" />La sala de acentos</a>
           </span>
         </details>
       </nav>

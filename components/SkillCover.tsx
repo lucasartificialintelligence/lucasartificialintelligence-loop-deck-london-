@@ -150,6 +150,29 @@ function Scene({ kind, v }: { kind: SkillKey; v: Variant }) {
             </g>
           </g>
         );
+      if (v === "audit")
+        // Two messages side by side; ticks, a cross and a gap.
+        return (
+          <g>
+            <rect x="0" y="172" width="320" height="28" fill="#0f2233" />
+            {[
+              { x: 40, c: "#0ea5e9", marks: ["✓", "?", "✓"] },
+              { x: 176, c: "#a855f7", marks: ["✓", "✗", "…"] },
+            ].map((d, k) => (
+              <g key={k} transform={`translate(${d.x} 30)`}>
+                <rect width="104" height="132" rx="12" fill="#fff" stroke={d.c} strokeWidth="4" />
+                {[0, 1, 2].map((r) => (
+                  <g key={r}>
+                    <path d={`M14 ${30 + r * 36} h52`} stroke="#94a3b8" strokeWidth="6" strokeLinecap="round" />
+                    <text className="sk-mark" style={{ animationDelay: `${r * 0.5 + k * 0.25}s` }} x="84" y={38 + r * 36} textAnchor="middle" fontSize="22" fontWeight="900" fill={d.marks[r] === "✗" ? "#ef4444" : d.marks[r] === "✓" ? "#16a34a" : "#f59e0b"}>
+                      {d.marks[r]}
+                    </text>
+                  </g>
+                ))}
+              </g>
+            ))}
+          </g>
+        );
       // A voice note flies from one person to another.
       return (
         <g>
@@ -275,6 +298,25 @@ function Scene({ kind, v }: { kind: SkillKey; v: Variant }) {
         </g>
       );
     case "subtext":
+      if (v === "radar")
+        // A radar sweeping, catching the hidden meaning.
+        return (
+          <g>
+            <rect x="0" y="172" width="320" height="28" fill="#17203a" />
+            <Face x={70} y={118} shirt="#14b8a6" mood="smile" />
+            <g transform="translate(220 100)">
+              {[66, 46, 26].map((r) => (
+                <circle key={r} r={r} fill="none" stroke="#2dd4bf" strokeWidth="2" opacity=".55" />
+              ))}
+              <g className="sk-radar">
+                <path d="M0 0 L0 -66 A66 66 0 0 1 47 -47 Z" fill="#2dd4bf" opacity=".35" />
+                <path d="M0 0 L0 -66" stroke="#2dd4bf" strokeWidth="3" />
+              </g>
+              <circle className="sk-blip" cx="30" cy="-30" r="7" fill="#fda4af" {...S} strokeWidth={2} />
+              <circle r="4" fill="#2dd4bf" />
+            </g>
+          </g>
+        );
       // What they say, and the bubble hiding behind it.
       return (
         <g>
@@ -298,6 +340,26 @@ function Scene({ kind, v }: { kind: SkillKey; v: Variant }) {
         </g>
       );
     case "adapt":
+      if (v === "dialect")
+        // Three people, three bubbles, three colours: the same thing in three places.
+        return (
+          <g>
+            <rect x="0" y="172" width="320" height="28" fill="#1d1838" />
+            {[
+              { x: 60, c: "#ef4444", st: "#f59e0b" },
+              { x: 160, c: "#16a34a", st: "#ef4444" },
+              { x: 260, c: "#60a5fa", st: "#f8fafc" },
+            ].map((p, k) => (
+              <g key={k}>
+                <Face x={p.x} y={124} shirt={p.c} mood={k === 1 ? "talk" : "smile"} s={0.85} />
+                <g className="sk-bob" style={{ animationDelay: `${k * 0.5}s` }}>
+                  <rect x={p.x - 34} y={26} width="68" height="38" rx="16" fill="#fff" stroke={p.c} strokeWidth="4" />
+                  <rect x={p.x - 20} y={40} width="40" height="10" rx="5" fill={p.st} stroke={INK} strokeWidth="1.5" />
+                </g>
+              </g>
+            ))}
+          </g>
+        );
       if (v === "repair")
         // A cracked speech bubble, patched with a plaster: the slip, fixed.
         return (

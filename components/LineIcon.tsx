@@ -22,7 +22,10 @@ export type IconName =
   | "chat"
   | "hand"
   | "dial"
-  | "nowords";
+  | "nowords"
+  | "eye"
+  | "audit"
+  | "globe";
 
 const P: Record<IconName, ReactNode> = {
   path: (
@@ -127,6 +130,25 @@ const P: Record<IconName, ReactNode> = {
     <>
       <rect x="3" y="7" width="18" height="10" rx="3" />
       <path d="M7 12h10M4 20L20 4" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  audit: (
+    <>
+      <rect x="3" y="4" width="8" height="14" rx="1.5" />
+      <rect x="13" y="6" width="8" height="14" rx="1.5" />
+      <path d="M5.5 9h3M5.5 12h3M15.5 11h3M15.5 14h3" />
+    </>
+  ),
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
     </>
   ),
   chat: (

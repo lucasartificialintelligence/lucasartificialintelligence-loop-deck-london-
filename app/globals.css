@@ -1640,3 +1640,35 @@ main:has(.advlab){max-width:1180px}
 @keyframes sk-needle2{from{transform:rotate(-60deg)}to{transform:rotate(60deg)}}
 .skill-cover .sk-glow{animation:sk-wave 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.fpath.pro .skill-cover,.fx-cut,.fx-dial-track i,.advlab-story li{animation:none!important;opacity:1}}
+/* Ear labs (18 Dec): subtext radar, claim audit, dialect room. */
+.ear-card{margin-top:10px}
+.ear-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative}
+.ear-line .advlab-quote{flex:1;margin:6px 0}
+.ear-pill{position:absolute;right:56px;top:-14px;background:#ef4444;color:#fff;font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.35);animation:ear-pill .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes ear-pill{from{opacity:0;transform:translateY(14px) scale(.8)}}
+.ear-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:8px 0 14px}
+.ear-options button,.ear-buckets button{font:inherit;font-weight:700;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:#0e0c20;color:var(--ink);cursor:pointer;text-align:left}
+.ear-options button:hover:not(:disabled),.ear-buckets button:hover:not(:disabled){border-color:var(--acc)}
+.ear-options button.right{border-color:var(--ok);background:#4ade8018}
+.ear-options button.wrong{border-color:var(--bad);background:#f8717118}
+.ear-options button.dim{opacity:.6}
+.ear-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.ear-msg{background:#0e0c20;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.ear-msg small{font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);font-size:11px}
+.ear-msg p{margin:6px 0;font-size:16px}
+.ear-sort{list-style:none;padding:0;margin:8px 0 14px;display:grid;gap:10px}
+.ear-sort li{padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:#ffffff06}
+.ear-sort li.ok{border-color:#4ade8077}.ear-sort li.no{border-color:#fbbf2477}
+.ear-sort li p{margin:0 0 8px;font-weight:700}
+.ear-sort li small{display:block;margin-top:6px;color:var(--soft)}
+.ear-buckets{display:flex;flex-wrap:wrap;gap:8px}
+.ear-buckets button{padding:7px 12px;font-size:14px;border-radius:999px}
+.ear-buckets button.on{border-color:var(--acc);background:#8d7bff22}
+.ear-said{margin:0;font-size:17px;font-weight:700}
+.skill-cover .sk-radar{animation:sk-spin 3s linear infinite}
+.skill-cover .sk-blip{animation:sk-wave 3s ease-in-out infinite}
+.skill-cover .sk-mark{animation:sk-wave 3s ease-in-out infinite}
+.skill-cover .sk-bob{animation:sk-bob 2.4s ease-in-out infinite}
+@keyframes sk-bob{50%{transform:translateY(-6px)}}
+@media (max-width:640px){.ear-two{grid-template-columns:1fr}.ear-pill{position:static;margin-top:4px}}
+@media (prefers-reduced-motion:reduce){.ear-pill{animation:none}}

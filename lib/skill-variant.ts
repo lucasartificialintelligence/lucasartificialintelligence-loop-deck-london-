@@ -1,5 +1,5 @@
 /** Steps that share a skill get their own twist on its picture (18 Dec: three identical covers in a row looked flat). */
-export type Variant = "clock" | "speed" | "curve" | "three" | "no" | "wish" | "scales" | "turn" | "ladder" | "repair" | "interrupt" | "dial" | "blind" | "base";
+export type Variant = "clock" | "speed" | "curve" | "three" | "no" | "wish" | "scales" | "turn" | "ladder" | "repair" | "interrupt" | "dial" | "blind" | "radar" | "audit" | "dialect" | "base";
 export function variantOf(href: string): Variant {
   const h = href.split("?")[0]!;
   if (/hotseat/.test(h)) return "clock";
@@ -13,6 +13,9 @@ export function variantOf(href: string): Variant {
   if (/interrupt/.test(h)) return "interrupt";
   if (/tone/.test(h)) return "dial";
   if (/blind/.test(h)) return "blind";
+  if (/radar/.test(h)) return "radar";
+  if (/audit/.test(h)) return "audit";
+  if (/dialects/.test(h)) return "dialect";
   if (/repair/.test(h)) return "repair";
   if (/esa1|ena1/.test(h)) return "three";
   return "base";
