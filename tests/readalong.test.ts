@@ -236,3 +236,17 @@ describe("hints & tips cards with pictures (18 Dec)", () => {
     expect(readFileSync("components/TipList.tsx", "utf8")).toContain("<SceneCover setting={stepLook(i.href).setting}");
   });
 });
+
+describe("foundation steps with pictures (18 Dec)", () => {
+  it("every foundation step on both courses gets a cover with something to show", async () => {
+    const { FOUNDATION } = await import("../lib/foundation");
+    const { foundationLook } = await import("../lib/foundation-look");
+    for (const lang of ["en", "es"] as const)
+      for (const s of FOUNDATION[lang]) {
+        const l = foundationLook(s, lang);
+        if (l.kind === "sound") expect(l.words.length, `${lang} ${s.n}`).toBeGreaterThan(0);
+        if (l.kind === "letters") expect(l.letters.length).toBeGreaterThan(0);
+      }
+    expect(readFileSync("components/FoundationPath.tsx", "utf8")).toContain("fstep pic ${state}");
+  });
+});

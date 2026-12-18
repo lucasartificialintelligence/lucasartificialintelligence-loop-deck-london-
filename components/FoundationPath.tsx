@@ -7,6 +7,10 @@
 import { useEffect, useState } from "react";
 import { FOUNDATION, STAGES, stepsDone, type Stage } from "@/lib/foundation";
 import type { AlphaLang } from "@/lib/alphabet";
+import { foundationLook } from "@/lib/foundation-look";
+import SoundCover from "./SoundCover";
+import AlphabetCover from "./AlphabetCover";
+import SceneCover from "./SceneCover";
 
 const T = {
   es: { next: "Next up", start: "Start", resume: "Continue", done: "Done", step: "Step", all: "Foundation complete. On to the conversations." },
@@ -57,7 +61,22 @@ export default function FoundationPath({ lang, after }: { lang: AlphaLang; after
             .map((s) => {
               const state = done.has(s.n) ? "done" : next?.n === s.n ? "next" : "later";
               return (
-                <a key={s.n} href={s.href} className={`fstep ${state}`} aria-current={state === "next" ? "step" : undefined}>
+                <a key={s.n} href={s.href} className={`fstep pic ${state}`} aria-current={state === "next" ? "step" : undefined}>
+                  <span className="fstep-cover">
+                    {(() => {
+                      const look = foundationLook(s, lang);
+                      return look.kind === "sound" ? (
+                        <SoundCover words={look.words} n={s.n} id={`f${lang}${s.n}`} />
+                      ) : look.kind === "letters" ? (
+                        <AlphabetCover letters={look.letters} n={s.n} id={`f${lang}${s.n}`} />
+                      ) : (
+                        <SceneCover setting="cafe" n={s.n} icon="☕" id={`f${lang}${s.n}`} />
+                      );
+                    })()}
+                    <span className="scene-play" aria-hidden="true">
+                      ▶
+                    </span>
+                  </span>
                   <span className="fnum">{state === "done" ? "✓" : s.n}</span>
                   <span className="fbody">
                     {state === "next" && <span className="fbadge">{t.next}</span>}
