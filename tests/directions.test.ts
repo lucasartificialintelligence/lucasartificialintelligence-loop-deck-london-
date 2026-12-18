@@ -50,7 +50,7 @@ describe("directions (18 Dec)", () => {
   });
   it("driving by hand stops at the edge of town", () => {
     expect(move({ x: 0, y: 0, h: 0 }, "S")).toBeNull();
-    expect(move(START, "S")?.to).toEqual({ x: 2, y: 2, h: 0 });
+    expect((move(START, "S") as { to: unknown }).to).toEqual({ x: 2, y: 2, h: 0 });
   });
   it("is on both courses' menus and homes, and moves only for people who want motion", () => {
     expect(readFileSync("components/SiteHeader.tsx", "utf8")).toContain('href="/direcciones?c=es"');
@@ -104,5 +104,26 @@ describe("directions, round 2 (18 Dec)", () => {
     const css = readFileSync("app/globals.css", "utf8");
     expect(css).toContain(".dg-map { transform: rotateX(20deg)");
     expect(css).toContain("@media (prefers-reduced-motion: reduce) { .dg-map { transform: none; }");
+  });
+});
+
+describe("directions round 3 (18 Dec)", () => {
+  it("routes from Intermediate up go round the roadworks, and driving into them stops the car", async () => {
+    const { blocked, WORKS, move: mv } = await import("../lib/directions");
+    for (const lang of LANGS)
+      for (const lv of ["intermediate", "advanced"] as const)
+        for (let i = 0; i < PER_LEVEL; i++) {
+          const ex = exercise(lv, i, lang);
+          expect(ex.works).toBe(true);
+          for (let k = 1; k < ex.path.length; k++) expect(blocked(ex.path[k - 1]!.x, ex.path[k - 1]!.y, ex.path[k]!.x, ex.path[k]!.y), `${lang} ${lv} ${i}`).toBe(false);
+        }
+    const [bx, by] = WORKS.b.split(",").map(Number) as [number, number];
+    expect(mv({ x: bx, y: by, h: 0 }, "S", true)).toBe("works");
+    expect(drive([{ k: "turn", n: 1, d: "R" }, { k: "turn", n: 1, d: "L" }], "es", true).why).toBe("works");
+  });
+  it("points at the first phrase that went wrong", async () => {
+    const { firstDiff } = await import("../lib/directions");
+    expect(firstDiff([{ k: "turn", n: 1, d: "R" }, { k: "turn", n: 1, d: "L" }], [{ k: "turn", n: 1, d: "R" }, { k: "turn", n: 2, d: "L" }])).toBe(1);
+    expect(firstDiff([{ k: "turn", n: 1, d: "R" }], [{ k: "turn", n: 1, d: "R" }])).toBe(-1);
   });
 });

@@ -22,6 +22,14 @@ export const START = { x: 2, y: 3, h: 0 };
 /** Junctions with traffic lights, and the one roundabout. */
 export const LIGHTS = new Set(["2,2", "1,1", "3,1", "0,2", "4,2", "3,3", "1,3"]);
 export const ROUNDABOUT = "2,1";
+/** Roadworks (18 Dec, the review: "roadworks… avoid_roadworks"): this block of calle Alcalá / Bridge Street is closed
+ * from Intermediate up. Routes go round it; driving into it stops the car. */
+export const WORKS = { a: "3,1", b: "3,2" };
+export const blocked = (x1: number, y1: number, x2: number, y2: number) => {
+  const a = `${x1},${y1}`;
+  const b = `${x2},${y2}`;
+  return (a === WORKS.a && b === WORKS.b) || (a === WORKS.b && b === WORKS.a);
+};
 
 /** Landmarks on corners (18 Dec, the review: "landmark kit + street labels"): "when you get to the church, turn right". */
 export type Landmark = { at: string; icon: string; es: string; en: string };
@@ -53,7 +61,7 @@ export type Run = { ok: boolean; path: Pos[]; last?: Edge; side?: Dir; why?: str
  * direction ("it's on your right") drives one more block: the place is on that block. Spain drives on the right, so a
  * roundabout's 1st exit is the right; the UK drives on the left, so its 1st exit is the left.
  */
-export function drive(cmds: Cmd[], lang: Lang): Run {
+export function drive(cmds: Cmd[], lang: Lang, works = false): Run {
   let p: Pos = { ...START };
   const path: Pos[] = [{ ...p }];
   let last: Edge | undefined;
@@ -61,6 +69,7 @@ export function drive(cmds: Cmd[], lang: Lang): Run {
     const nx = p.x + DX[p.h]!;
     const ny = p.y + DY[p.h]!;
     if (!inGrid(nx, ny)) return "off";
+    if (works && blocked(p.x, p.y, nx, ny)) return "works";
     last = { x: p.x, y: p.y, h: p.h };
     p = { x: nx, y: ny, h: p.h };
     path.push({ ...p });
@@ -75,7 +84,7 @@ export function drive(cmds: Cmd[], lang: Lang): Run {
     const atRound = () => key(p.x, p.y) === ROUNDABOUT;
     if (c.k === "turn") {
       for (let i = 0; i < c.n; i++) {
-        if (step()) return fail("off");
+        { const w = step(); if (w) return fail(w); }
         if (key(p.x, p.y) === ROUNDABOUT && i < c.n - 1) return fail("roundabout");
       }
       if (atRound()) return fail("roundabout");
@@ -84,14 +93,17 @@ export function drive(cmds: Cmd[], lang: Lang): Run {
     } else if (c.k === "lights") {
       let seen = 0;
       while (seen < c.n) {
-        if (step()) return fail("off");
+        { const w = step(); if (w) return fail(w); }
         if (LIGHTS.has(key(p.x, p.y))) seen++;
       }
       if (atRound()) return fail("roundabout");
       p.h = turnH(p.h, c.d);
       path[path.length - 1] = { ...p };
     } else if (c.k === "end") {
-      while (inGrid(p.x + DX[p.h]!, p.y + DY[p.h]!)) step();
+      while (inGrid(p.x + DX[p.h]!, p.y + DY[p.h]!)) {
+        const w = step();
+        if (w) return fail(w);
+      }
       if (atRound()) return fail("roundabout");
       p.h = turnH(p.h, c.d);
       path[path.length - 1] = { ...p };
@@ -118,12 +130,15 @@ export function drive(cmds: Cmd[], lang: Lang): Run {
       p.h = turnH(p.h, order[Math.min(2, Math.max(0, c.exit - 1))]!);
       path[path.length - 1] = { ...p };
     } else {
-      if (step()) return fail("off");
+      { const w = step(); if (w) return fail(w); }
       side = c.side;
       arrived = true;
     }
   }
-  if (!arrived && step()) return fail("off");
+  if (!arrived) {
+    const w = step();
+    if (w) return fail(w);
+  }
   return { ok: true, path, last, side };
 }
 
@@ -147,7 +162,7 @@ export const PLACES: Place[] = [
   { icon: "🏥", es: "el hospital", en: "the hospital" },
 ];
 
-export type Exercise = { id: string; cmds: Cmd[]; place: Place; target: Edge; side: Dir; path: Pos[] };
+export type Exercise = { id: string; cmds: Cmd[]; place: Place; target: Edge; side: Dir; path: Pos[]; works: boolean };
 
 export const PER_LEVEL = 8;
 
@@ -174,7 +189,8 @@ export function exercise(level: DLevel, i: number, lang: Lang): Exercise {
     }
     const side: Dir = r() < 0.5 ? "L" : "R";
     cmds.push({ k: "arrive", side });
-    const run = drive(cmds, lang);
+    const works = level !== "beginner";
+    const run = drive(cmds, lang, works);
     if (!run.ok || !run.last) continue;
     // Every direction has to matter: a "turn" that leaves you where you started, or a route that ends at the start, is no good.
     if (run.path.length < 3) continue;
@@ -185,7 +201,7 @@ export function exercise(level: DLevel, i: number, lang: Lang): Exercise {
     if (new Set(corners).size !== corners.length) continue;
     // Nobody drives through the roundabout unless the directions say so.
     if (!usedRound && run.path.some((p) => key(p.x, p.y) === ROUNDABOUT)) continue;
-    return { id: `${level}-${i}`, cmds, place: PLACES[(i + (level === "beginner" ? 0 : level === "intermediate" ? 3 : 6)) % PLACES.length]!, target: t, side, path: run.path };
+    return { id: `${level}-${i}`, cmds, place: PLACES[(i + (level === "beginner" ? 0 : level === "intermediate" ? 3 : 6)) % PLACES.length]!, target: t, side, path: run.path, works };
   }
   throw new Error(`no route for ${level} ${i}`);
 }
@@ -354,11 +370,12 @@ export function chip(c: Cmd, lang: Lang): string {
 }
 
 /** One move while driving by hand: straight on, or turn and drive a block. Null if the road ends there. */
-export function move(p: Pos, m: "S" | Dir): { to: Pos; edge: Edge } | null {
+export function move(p: Pos, m: "S" | Dir, works = false): { to: Pos; edge: Edge } | "works" | null {
   const h = turnH(p.h, m);
   const nx = p.x + DX[h]!;
   const ny = p.y + DY[h]!;
   if (!inGrid(nx, ny)) return null;
+  if (works && blocked(p.x, p.y, nx, ny)) return "works";
   return { to: { x: nx, y: ny, h }, edge: { x: p.x, y: p.y, h } };
 }
 export const sameEdge = (a: Edge, b: Edge) => a.x === b.x && a.y === b.y && a.h === b.h;
@@ -381,7 +398,7 @@ export function mistake(ex: Exercise, lang: Lang, seed = 0): { at: number; wrong
   for (const at of order) {
     const vs = variants(ex.cmds[at]!).filter((v) => {
       const cmds = ex.cmds.map((c, i) => (i === at ? v : c));
-      return !reached(drive(cmds, lang), ex);
+      return !reached(drive(cmds, lang, ex.works), ex);
     });
     if (vs.length >= 1) {
       const wrong = vs[Math.floor(r() * vs.length)]!;
@@ -395,4 +412,11 @@ export function mistake(ex: Exercise, lang: Lang, seed = 0): { at: number; wrong
 /** Say a whole list of directions (for the spot-the-mistake lines). */
 export function describeCmds(cmds: Cmd[], ex: Exercise, lang: Lang): string[] {
   return describe({ ...ex, cmds }, lang);
+}
+
+/** Where a learner's directions first part from the right ones (for "Ah, I said primera, not segunda"). */
+export function firstDiff(said: Cmd[], right: Cmd[]): number {
+  const n = Math.max(said.length, right.length);
+  for (let i = 0; i < n; i++) if (JSON.stringify(said[i]) !== JSON.stringify(right[i])) return i;
+  return -1;
 }

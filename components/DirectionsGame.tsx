@@ -7,7 +7,7 @@
  * Our own drawings; no recordings kept; the route logic lives in lib/directions.ts.
  */
 import { useEffect, useRef, useState } from "react";
-import { COLS, LANDMARKS, LIGHTS, PER_LEVEL, ROUNDABOUT, ROWS, START, STREETS, chip, describe, describeCmds, drive, exercise, mistake, move, parse, reached, sameEdge, type Cmd, type DLevel, type Edge, type Lang, type Pos } from "@/lib/directions";
+import { COLS, LANDMARKS, LIGHTS, PER_LEVEL, ROUNDABOUT, ROWS, START, STREETS, chip, describe, describeCmds, drive, exercise, firstDiff, mistake, move, WORKS, parse, reached, sameEdge, type Cmd, type DLevel, type Edge, type Lang, type Pos } from "@/lib/directions";
 import { ding, speak, warmVoice } from "@/lib/audio";
 import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
 
@@ -52,13 +52,20 @@ const T = {
     done: (n: number) => `${n} of ${PER_LEVEL} done`,
     noMic: "This browser can't hear you, but you can type the directions.",
     spot: "🕵️ Spot the mistake",
-    spotTip: "The purple line is the right way. One of these directions sends the driver somewhere else: tap it.",
+    spotTip: "The green line is the right way. One of these directions sends the driver somewhere else: tap it.",
     spotFix: "Now pick what it should say:",
     spotYes: "✅ Well spotted! That's the line that goes wrong.",
-    spotNo: "Not that one: that line matches the purple route. Look again.",
+    spotNo: "Not that one: that line matches the green route. Look again.",
     fixYes: "✅ Fixed: now the directions match the route.",
     fixNo: "That still goes the wrong way. Try the other one.",
     ghost: "👻 Show the right route",
+    works: "🚧 Roadworks: this road is closed. Find another way round.",
+    wentWrong: (said: string, need: string) => `Here's where it went wrong: you said «${said}», but the route needs «${need}».`,
+    missing: (need: string) => `Here's where it went wrong: you stopped too soon. Next, the route needs «${need}».`,
+    extra: "Here's where it went wrong: the route ends before that last direction.",
+    replay: "↺ Replay the drive",
+    flat: "▦ Flat map",
+    tilt: "🏙️ 3D map",
     of: "of",
   },
   es: {
@@ -95,13 +102,20 @@ const T = {
     done: (n: number) => `${n} de ${PER_LEVEL} hechos`,
     noMic: "Este navegador no te oye, pero puedes escribir las indicaciones.",
     spot: "🕵️ Encuentra el error",
-    spotTip: "La línea morada es el camino bueno. Una de estas indicaciones lleva al conductor a otro sitio: tócala.",
+    spotTip: "La línea verde es el camino bueno. Una de estas indicaciones lleva al conductor a otro sitio: tócala.",
     spotFix: "Ahora elige lo que debería decir:",
     spotYes: "✅ ¡Bien visto! Esa es la indicación que falla.",
-    spotNo: "Esa no: esa coincide con el camino morado. Mira otra vez.",
+    spotNo: "Esa no: esa coincide con el camino verde. Mira otra vez.",
     fixYes: "✅ Arreglado: ahora las indicaciones coinciden con el camino.",
     fixNo: "Así sigue yendo mal. Prueba la otra.",
     ghost: "👻 Ver el camino bueno",
+    works: "🚧 Obras: esta calle está cortada. Busca otro camino.",
+    wentWrong: (said: string, need: string) => `Aquí se torció: dijiste «${said}», pero el camino necesita «${need}».`,
+    missing: (need: string) => `Aquí se torció: te paraste antes. Después, el camino necesita «${need}».`,
+    extra: "Aquí se torció: el camino acaba antes de esa última indicación.",
+    replay: "↺ Repetir el trayecto",
+    flat: "▦ Mapa plano",
+    tilt: "🏙️ Mapa en 3D",
     of: "de",
   },
 };
@@ -167,7 +181,7 @@ function placeSpot(e: Edge, side: "L" | "R") {
   return { x: mx + DX[rh]! * 36, y: my + DY[rh]! * 36 };
 }
 
-function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, course }: { car: Pos; angle: number; trail: Pos[]; target: { e: Edge; side: "L" | "R" }; show: boolean; place: { icon: string; label: string }; lost?: Pos | null; ghost?: Pos[] | null; exits?: { x: number; y: number; n: number }[]; course: Lang }) {
+function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, course, works, blink }: { works?: boolean; blink?: "L" | "R" | null; car: Pos; angle: number; trail: Pos[]; target: { e: Edge; side: "L" | "R" }; show: boolean; place: { icon: string; label: string }; lost?: Pos | null; ghost?: Pos[] | null; exits?: { x: number; y: number; n: number }[]; course: Lang }) {
   const spot = placeSpot(target.e, target.side);
   const blockColours = ["#fde68a", "#fbcfe8", "#bfdbfe", "#bbf7d0", "#fed7aa", "#ddd6fe"];
   return (
@@ -183,7 +197,7 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
           const park = (bx * 3 + by * 5) % 7 === 0;
           return (
             <g key={`${bx}-${by}`}>
-              {!park && <rect x={x0} y={y0 + 7} width={Math.max(0, x1 - x0)} height={Math.max(0, y1 - y0)} rx="8" fill="#000" opacity=".22" />}
+              {!park && <rect className="dg-shade" x={x0} y={y0 + 7} width={Math.max(0, x1 - x0)} height={Math.max(0, y1 - y0)} rx="8" fill="#000" opacity=".22" />}
               <rect x={x0} y={y0} width={Math.max(0, x1 - x0)} height={Math.max(0, y1 - y0)} rx="8" fill={park ? "#86c96a" : blockColours[(bx + by * 2) % blockColours.length]} opacity=".95" />
               {!park && <rect x={x0} y={y0} width={Math.max(0, x1 - x0)} height="6" rx="3" fill="#fff" opacity=".35" />}
               {park ? (
@@ -284,9 +298,27 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
         <path d="M0 -26 l16 5 l-16 5 z" fill="#ef4444" />
       </g>
       {/* where you've been */}
-      {trail.length > 1 && <polyline points={trail.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ")} fill="none" stroke="#a78bfa" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="2 10" opacity=".9" />}
+      {trail.length > 1 && <polyline points={trail.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ")} fill="none" stroke="#f59e0b" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4 9" opacity=".95" />}
+      {/* roadworks: a closed block */}
+      {works &&
+        (() => {
+          const [ax, ay] = WORKS.a.split(",").map(Number) as [number, number];
+          const [bx, by] = WORKS.b.split(",").map(Number) as [number, number];
+          const mx = (X(ax) + X(bx)) / 2;
+          const my = (Y(ay) + Y(by)) / 2;
+          return (
+            <g transform={`translate(${mx} ${my})`} className="dg-works">
+              <rect x="-17" y="-8" width="34" height="16" rx="3" fill="#fff" stroke={INK} strokeWidth="2" />
+              {[-12, -4, 4, 12].map((x) => (
+                <path key={x} d={`M${x - 3} -8 l6 0 l-6 16 l-6 0 z`} fill="#f97316" />
+              ))}
+              <circle className="dg-lamp" cx="-14" cy="-12" r="3.5" fill="#fbbf24" />
+              <circle className="dg-lamp dg-late" cx="14" cy="-12" r="3.5" fill="#fbbf24" />
+            </g>
+          );
+        })()}
       {/* the right way, drawn in after a miss or for spotting the mistake */}
-      {ghost && ghost.length > 1 && <polyline className="dg-ghost" pathLength={1} points={ghost.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ")} fill="none" stroke="#7c3aed" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" opacity=".75" />}
+      {ghost && ghost.length > 1 && <polyline className="dg-ghost" pathLength={1} points={ghost.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ")} fill="none" stroke="#14b8a6" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" opacity=".85" />}
       {/* the place */}
       {show && (
         <g transform={`translate(${spot.x} ${spot.y})`} className="dg-place">
@@ -313,6 +345,7 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
         <rect x="-7" y="4" width="14" height="6" rx="2" fill="#dbeafe" opacity=".8" />
         <circle cx="-5" cy="-16" r="2" fill="#fde047" />
         <circle cx="5" cy="-16" r="2" fill="#fde047" />
+        {blink && <path className="dg-blink" d={blink === "L" ? "M-14 -4 l-9 6 l9 6 z" : "M14 -4 l9 6 l-9 6 z"} fill="#f59e0b" stroke={INK} strokeWidth="1.5" />}
       </g>
     </svg>
   );
@@ -342,6 +375,11 @@ export default function DirectionsGame({ course }: { course: Lang }) {
   const [ghost, setGhost] = useState<Pos[] | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const [fixed, setFixed] = useState(false);
+  const [blink, setBlink] = useState<"L" | "R" | null>(null);
+  const [flat, setFlat] = useState(false);
+  const [wrongAt, setWrongAt] = useState(-1);
+  const [why, setWhy] = useState("");
+  const lastRun = useRef<Pos[] | null>(null);
   const [doneIds, setDoneIds] = useState<string[]>([]);
   const [rec, setRec] = useState(true);
   const ctl = useRef<AbortController | null>(null);
@@ -394,6 +432,9 @@ export default function DirectionsGame({ course }: { course: Lang }) {
     setGhost(null);
     setPicked(null);
     setFixed(false);
+    setBlink(null);
+    setWrongAt(-1);
+    setWhy("");
     setBusy(false);
   };
   useEffect(() => {
@@ -445,7 +486,14 @@ export default function DirectionsGame({ course }: { course: Lang }) {
       await new Promise((r) => setTimeout(r, 520));
       // Turn first, then drive the block, so the car never slides sideways.
       const prev = seen[seen.length - 1]!;
-      if (prev.h !== DIRH(prev, p)) place({ ...prev, h: DIRH(prev, p) });
+      const nh = DIRH(prev, p);
+      if (prev.h !== nh) {
+        // Indicate first, like a real driver, then turn.
+        setBlink((nh - prev.h + 4) % 4 === 1 ? "R" : "L");
+        await new Promise((r) => setTimeout(r, 320));
+        setBlink(null);
+        place({ ...prev, h: nh });
+      }
       await new Promise((r) => setTimeout(r, 120));
       place(p);
       seen.push(p);
@@ -457,7 +505,11 @@ export default function DirectionsGame({ course }: { course: Lang }) {
   // Follow: one tap, one block.
   const go = (m: "S" | "L" | "R") => {
     if (won || busy) return;
-    const r = move(car, m);
+    const r = move(car, m, ex.works);
+    if (r === "works") {
+      setNote(t.works);
+      return;
+    }
     if (!r) {
       setNote(t.roadEnds);
       return;
@@ -504,7 +556,8 @@ export default function DirectionsGame({ course }: { course: Lang }) {
       setNote(t.nothing);
       return;
     }
-    const run = drive(cmds, course);
+    const run = drive(cmds, course, ex.works);
+    lastRun.current = run.path;
     const c = new AbortController();
     ctl.current = c;
     await animate(run.path, c.signal);
@@ -521,7 +574,13 @@ export default function DirectionsGame({ course }: { course: Lang }) {
       const a = ex.target;
       const b = { x: a.x + [0, 1, 0, -1][a.h]!, y: a.y + [-1, 0, 1, 0][a.h]! };
       const near = !!end && ((end.x === a.x && end.y === a.y) || (end.x === b.x && end.y === b.y));
-      setNote(near ? t.close : t.missed);
+      setNote(run.why === "works" ? t.works : near ? t.close : t.missed);
+      // Point at the phrase that sent the driver the wrong way.
+      const k = firstDiff(cmds, ex.cmds);
+      setWrongAt(k);
+      if (k >= 0 && k < cmds.length && k < ex.cmds.length) setWhy(t.wentWrong(chip(cmds[k]!, course), chip(ex.cmds[k]!, course)));
+      else if (k >= cmds.length && k < ex.cmds.length) setWhy(t.missing(chip(ex.cmds[k]!, course)));
+      else if (k >= 0) setWhy(t.extra);
     }
   };
   const sayIt = async () => {
@@ -567,8 +626,11 @@ export default function DirectionsGame({ course }: { course: Lang }) {
       </div>
 
       <div className="dg-layout">
-        <div className="dg-mapwrap">
-          <TownMap car={car} angle={angle} trail={trail} target={{ e: ex.target, side: ex.side }} show={mode !== "follow" || won || shown} place={{ icon: ex.place.icon, label: placeName }} lost={lost} ghost={mode === "spot" ? ex.path : ghost} exits={level === "advanced" ? exits : undefined} course={course} />
+        <div className={`dg-mapwrap${flat ? " flat" : ""}`}>
+          <button className="dg-flat" onClick={() => setFlat((v) => !v)}>
+            {flat ? t.tilt : t.flat}
+          </button>
+          <TownMap works={ex.works} blink={blink} car={car} angle={angle} trail={trail} target={{ e: ex.target, side: ex.side }} show={mode !== "follow" || won || shown} place={{ icon: ex.place.icon, label: placeName }} lost={lost} ghost={mode === "spot" ? ex.path : ghost} exits={level === "advanced" ? exits : undefined} course={course} />
           <span className="dg-count">
             {i + 1} {t.of} {PER_LEVEL} · {t.done(doneHere)}
           </span>
@@ -692,18 +754,37 @@ export default function DirectionsGame({ course }: { course: Lang }) {
                   <small>{t.heard}</small> <em lang={course}>«{heard}»</em>
                   <div className="dg-chiprow">
                     {chips.map((c, k) => (
-                      <span key={k} className="dg-chip" lang={course}>
+                      <span key={k} className={`dg-chip${k === wrongAt ? " bad" : ""}`} lang={course}>
                         {k + 1}. {c}
                       </span>
                     ))}
                   </div>
                 </div>
               )}
-              {lost && (
-                <button className="btn ghost" onClick={() => setGhost(ex.path)}>
-                  {t.ghost}
-                </button>
-              )}
+              {why && <p className="dg-why">{why}</p>}
+              <div className="row">
+                {lost && (
+                  <button className="btn ghost" onClick={() => setGhost(ex.path)}>
+                    {t.ghost}
+                  </button>
+                )}
+                {lastRun.current && heard && !busy && (
+                  <button
+                    className="btn ghost"
+                    onClick={() => {
+                      const keep = lastRun.current!;
+                      const g = ghost;
+                      reset();
+                      setGhost(g);
+                      const c = new AbortController();
+                      ctl.current = c;
+                      void animate(keep, c.signal);
+                    }}
+                  >
+                    {t.replay}
+                  </button>
+                )}
+              </div>
               <details className="dg-model">
                 <summary>{t.model}</summary>
                 <ol className="dg-words" lang={course}>
