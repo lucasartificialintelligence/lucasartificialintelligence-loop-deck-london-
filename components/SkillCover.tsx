@@ -64,6 +64,24 @@ function Stars() {
 function Scene({ kind, v }: { kind: SkillKey; v: Variant }) {
   switch (kind) {
     case "load":
+      if (v === "interrupt")
+        // Two people: one mid-sentence, the other cutting across with a jagged bubble.
+        return (
+          <g>
+            <rect x="0" y="172" width="320" height="28" fill="#241838" />
+            <Face x={78} y={118} shirt="#a855f7" mood="talk" />
+            <Face x={246} y={118} shirt="#ef4444" mood="brow" />
+            <rect x="28" y="28" width="120" height="44" rx="18" fill="#fff" {...S} />
+            <path d="M60 68 l-6 16 l18 -12 z" fill="#fff" {...S} />
+            <circle cx="64" cy="50" r="4" fill={INK} />
+            <circle cx="84" cy="50" r="4" fill={INK} />
+            <circle cx="104" cy="50" r="4" fill={INK} />
+            <g className="sk-cut">
+              <path d="M120 40 l20 -14 l10 14 l22 -16 l6 18 l26 -8 l-6 20 l24 4 l-20 14 l14 16 l-26 -2 l-4 20 l-18 -14 l-16 14 l-6 -18 l-22 6 l8 -18 z" fill="#fda4af" {...S} strokeWidth={2.5} />
+              <path d="M150 52 l26 22 M176 52 l-26 22" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+            </g>
+          </g>
+        );
       // On stage: a spotlight sweeping, a microphone, a stopwatch running.
       return (
         <g>
@@ -114,6 +132,24 @@ function Scene({ kind, v }: { kind: SkillKey; v: Variant }) {
         </g>
       );
     case "mediate":
+      if (v === "blind")
+        // A word card crossed out, and arrows round it to a light bulb: say it another way.
+        return (
+          <g>
+            <rect x="0" y="172" width="320" height="28" fill="#0f2233" />
+            <Face x={70} y={118} shirt="#14b8a6" mood="talk" />
+            <g transform="translate(160 44)">
+              <rect x="-6" y="0" width="92" height="40" rx="10" fill="#fff" {...S} />
+              <path d="M6 20 h68" stroke="#94a3b8" strokeWidth="6" strokeLinecap="round" />
+              <path d="M-14 46 L94 -6" stroke="#ef4444" strokeWidth="6" strokeLinecap="round" />
+            </g>
+            <path className="sk-turn" d="M170 104 C 200 150, 250 150, 270 112" fill="none" stroke="#7dd3fc" strokeWidth="5" strokeLinecap="round" />
+            <g transform="translate(276 92)" className="sk-glow">
+              <circle r="16" fill={GOLD} {...S} strokeWidth={2.5} />
+              <rect x="-7" y="14" width="14" height="10" rx="2" fill="#cbd5e1" {...S} strokeWidth={2} />
+            </g>
+          </g>
+        );
       // A voice note flies from one person to another.
       return (
         <g>
@@ -130,6 +166,25 @@ function Scene({ kind, v }: { kind: SkillKey; v: Variant }) {
         </g>
       );
     case "register":
+      if (v === "dial")
+        // A dial from firm (blue) to warm (amber), the needle swinging between them.
+        return (
+          <g>
+            <rect x="0" y="172" width="320" height="28" fill="#1d1838" />
+            <Face x={80} y={116} shirt="#0ea5e9" mood="smile" />
+            <g transform="translate(222 128)">
+              <path d="M-74 0 A74 74 0 0 1 0 -74" fill="none" stroke="#60a5fa" strokeWidth="16" />
+              <path d="M0 -74 A74 74 0 0 1 74 0" fill="none" stroke="#f59e0b" strokeWidth="16" />
+              <path d="M-74 0 A74 74 0 0 1 74 0" fill="none" {...S} strokeWidth={2} />
+              <g className="sk-dial">
+                <path d="M0 0 L0 -60" {...S} strokeWidth={5} />
+              </g>
+              <circle r="9" fill="#fff" {...S} />
+              <text x="-62" y="26" textAnchor="middle" fontSize="20">🧱</text>
+              <text x="62" y="26" textAnchor="middle" fontSize="20">🔆</text>
+            </g>
+          </g>
+        );
       if (v === "no")
         // A warm no: a smile, a raised hand, a softer bubble.
         return (

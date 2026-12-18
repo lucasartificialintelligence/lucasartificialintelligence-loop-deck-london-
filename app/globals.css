@@ -1615,3 +1615,28 @@ main:has(.advlab){max-width:1180px}
 .navmore > span a:hover .lineicon{color:#f5c451}
 .fbanner h3 .lineicon{color:#f5c451;margin-right:8px}
 .navmore > span{min-width:230px}
+/* Friction labs, storyboards, and the slow Ken Burns pan on C1–C2 covers (18 Dec). */
+.fx-cut{margin:8px 0;padding:10px 14px;border-radius:16px;background:#fda4af;color:#1f1530;font-weight:800;font-size:18px;animation:fx-cut .35s cubic-bezier(.2,1.6,.4,1);box-shadow:0 0 0 3px #ef444455}
+.fx-cut small{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
+@keyframes fx-cut{from{transform:translateX(30px) rotate(3deg);opacity:0}}
+.fx-dial{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:16px}
+.fx-dial-track{position:relative;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,#60a5fa,#f59e0b)}
+.fx-dial-track i{position:absolute;top:-5px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;border:3px solid #1f1530;animation:fx-dial-warm 1.6s ease-in-out infinite alternate}
+.fx-dial.firmer .fx-dial-track i{animation-name:fx-dial-firm}
+@keyframes fx-dial-warm{from{left:50%}to{left:85%}}
+@keyframes fx-dial-firm{from{left:50%}to{left:15%}}
+.fx-banned{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fx-banned s{padding:3px 12px;border-radius:999px;background:#f8717122;border:1px solid var(--bad);color:#fecaca;font-weight:800}
+.advlab-story{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;list-style:none;padding:0;margin:10px 0}
+.advlab-story li{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border-radius:14px;background:#ffffff10;border:1px solid #7dd3fc55;opacity:0;animation:advlab-frame .5s ease-out forwards}
+.advlab-story li span{font-size:34px}
+.advlab-story li small{color:var(--soft);font-weight:700;text-align:center}
+@keyframes advlab-frame{from{opacity:0;transform:translateY(12px) scale(.95)}to{opacity:1;transform:none}}
+.fpath.pro .skill-cover{animation:kenburns 16s ease-in-out infinite alternate;transform-origin:50% 60%}
+@keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.08) translate(-2%,-1.5%)}}
+.skill-cover .sk-cut{transform-box:fill-box;transform-origin:center;animation:sk-cutin 2.2s ease-in-out infinite}
+@keyframes sk-cutin{0%,30%{transform:scale(0);opacity:0}45%,85%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
+.skill-cover .sk-dial{animation:sk-needle2 3s ease-in-out infinite alternate}
+@keyframes sk-needle2{from{transform:rotate(-60deg)}to{transform:rotate(60deg)}}
+.skill-cover .sk-glow{animation:sk-wave 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.fpath.pro .skill-cover,.fx-cut,.fx-dial-track i,.advlab-story li{animation:none!important;opacity:1}}

@@ -12,7 +12,7 @@
 export type Course = "es" | "en";
 
 export type Point = { label: string; keys: string[] };
-export type Briefing = { id: string; title: string; note: string; listener: string; tone: string; seconds: number; points: Point[]; model: string };
+export type Briefing = { id: string; title: string; note: string; listener: string; tone: string; seconds: number; points: Point[]; model: string; /** A 3-frame storyboard shown while the note plays (18 Dec), in the learner's own language. */ frames: [string, string][] };
 export type Pivot = { id: string; who: string; says: string; gloss: string; thesis: string; model: string };
 
 export const BRIEFINGS: Record<Course, Briefing[]> = {
@@ -21,6 +21,7 @@ export const BRIEFINGS: Record<Course, Briefing[]> = {
     {
       id: "casero",
       title: "The landlord's voice note",
+      frames: [["💧", "A leak"], ["🔧", "The plumber's stuck"], ["💶", "Who pays?"]],
       note: "Mira, perdona que te mande otro audio, pero el fontanero me ha dicho que hasta el jueves no puede pasarse porque le falta una pieza. Si queréis que venga otro antes, tenéis que adelantar vosotros el dinero, y ya veríamos cómo lo ajustamos en el alquiler del mes que viene.",
       listener: "Your flatmate, who wasn't there. She hates drama and just wants the facts and the date.",
       tone: "Calm, just the facts",
@@ -37,6 +38,7 @@ export const BRIEFINGS: Record<Course, Briefing[]> = {
     {
       id: "cliente",
       title: "A colleague, on the run",
+      frames: [["📅", "The date moves"], ["📊", "Figures needed"], ["🚪", "A room to book"]],
       note: "Hola, te escribo rápido porque estoy entrando en una reunión. Al final el cliente ha movido la presentación al martes a las diez, no al jueves. Necesitan las cifras actualizadas el lunes por la tarde como muy tarde, y han pedido que vaya también alguien de diseño. Ah, y que no se te olvide reservar la sala grande.",
       listener: "Your manager, in a hurry. Use usted: polite and short.",
       tone: "Formal and brief",
@@ -52,6 +54,7 @@ export const BRIEFINGS: Record<Course, Briefing[]> = {
     {
       id: "sabado",
       title: "Saturday's plan changed",
+      frames: [["🍽️", "Restaurant's off"], ["🏠", "Plan B at home"], ["🕘", "What time?"]],
       note: "¡Hola! Oye, cambio de planes para el sábado. Lo del restaurante se ha caído porque cierran por obras, así que había pensado hacer algo en mi casa. Cada uno trae algo de comer y yo pongo la bebida. Empezamos sobre las nueve, pero si alguien viene antes, que me avise, que tengo que ir a recoger a mi hermana a la estación.",
       listener: "A friend who missed the message. Casual, like a quick chat.",
       tone: "Relaxed and friendly",
@@ -68,6 +71,7 @@ export const BRIEFINGS: Record<Course, Briefing[]> = {
     {
       id: "cita",
       title: "A message from the clinic",
+      frames: [["📆", "Appointment moved"], ["🩺", "Two new slots"], ["🍽️", "Don't eat first"]],
       note: "Buenos días, le llamamos del centro de salud. Su cita del miércoles se tiene que cambiar porque la doctora no estará. Le podemos ofrecer el jueves a las once o el viernes a primera hora. Recuerde venir en ayunas, porque le haremos un análisis de sangre. Si no nos confirma antes del martes, perderá la cita.",
       listener: "Your partner, who'll drive you there. Warm but clear.",
       tone: "Warm and clear",
@@ -86,6 +90,7 @@ export const BRIEFINGS: Record<Course, Briefing[]> = {
     {
       id: "landlord",
       title: "El audio del casero",
+      frames: [["💧", "Una gotera"], ["🔧", "El fontanero no puede"], ["💶", "¿Quién paga?"]],
       note: "Hi, sorry to send another voice note. The plumber says he can't come round until Thursday because he's waiting for a part. If you want someone sooner, you'll have to pay them yourselves, and we'll see about taking it off next month's rent.",
       listener: "Tu compañera de piso, que no estaba. Odia los dramas: quiere los datos y la fecha.",
       tone: "Tranquilo, solo los datos",
@@ -101,6 +106,7 @@ export const BRIEFINGS: Record<Course, Briefing[]> = {
     {
       id: "client",
       title: "Un compañero, con prisa",
+      frames: [["📅", "Cambia la fecha"], ["📊", "Faltan cifras"], ["🚪", "Hay que reservar sala"]],
       note: "Hi, quick one, I'm just going into a meeting. The client's moved the presentation to Tuesday at ten, not Thursday. They need the updated figures by Monday afternoon at the latest, and they've asked for someone from design to come too. Oh, and don't forget to book the big meeting room.",
       listener: "Tu jefa, con prisa. Profesional y breve.",
       tone: "Profesional y breve",
@@ -116,6 +122,7 @@ export const BRIEFINGS: Record<Course, Briefing[]> = {
     {
       id: "saturday",
       title: "Cambio de plan para el sábado",
+      frames: [["🍽️", "Se cae el restaurante"], ["🏠", "Plan B en casa"], ["🕘", "¿A qué hora?"]],
       note: "Hey! Change of plan for Saturday. The restaurant's off because it's closed for refurbishment, so I thought we'd do something at mine instead. Everyone brings some food and I'll sort the drinks. Kick-off's around nine, but if you're coming earlier, let me know, because I've got to pick my sister up from the station.",
       listener: "Un amigo que no vio el mensaje. Informal, como una charla rápida.",
       tone: "Relajado y simpático",
@@ -132,6 +139,7 @@ export const BRIEFINGS: Record<Course, Briefing[]> = {
     {
       id: "surgery",
       title: "Un mensaje del centro de salud",
+      frames: [["📆", "Cambian la cita"], ["🩺", "Dos huecos nuevos"], ["🍽️", "Ir sin comer"]],
       note: "Good morning, this is the surgery calling. Your appointment on Wednesday has to be moved because the doctor's away. We can offer you Thursday at eleven or first thing on Friday. Please don't eat beforehand, as we'll be doing a blood test. If we don't hear back by Tuesday, the appointment will be cancelled.",
       listener: "Tu pareja, que te va a llevar en coche. Cariñoso pero claro.",
       tone: "Cariñoso y claro",

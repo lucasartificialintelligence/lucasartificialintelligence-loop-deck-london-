@@ -257,6 +257,17 @@ export default function AdvLab({ kind, course }: { kind: "briefing" | "pivot"; c
             </>
           )}
 
+          {/* A 3-frame storyboard while the note plays (18 Dec): the situation building, frame by frame. */}
+          {phase === "playing" && b && (
+            <ol className="advlab-story" aria-hidden="true">
+              {b.frames.map(([ic, cap], k) => (
+                <li key={k} style={{ animationDelay: `${k * 1.6}s` }}>
+                  <span>{ic}</span>
+                  <small>{cap}</small>
+                </li>
+              ))}
+            </ol>
+          )}
           {phase === "playing" && (
             <p className="advlab-playing">
               <span className="hs-vu on" aria-hidden="true">

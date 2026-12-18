@@ -19,7 +19,10 @@ export type IconName =
   | "wave"
   | "mic"
   | "target"
-  | "chat";
+  | "chat"
+  | "hand"
+  | "dial"
+  | "nowords";
 
 const P: Record<IconName, ReactNode> = {
   path: (
@@ -106,6 +109,24 @@ const P: Record<IconName, ReactNode> = {
       <circle cx="12" cy="12" r="9" />
       <circle cx="12" cy="12" r="5" />
       <circle cx="12" cy="12" r="1.5" />
+    </>
+  ),
+  hand: (
+    <>
+      <path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7h-.5A5.5 5.5 0 0 1 5 16.5V12a1.5 1.5 0 0 1 3 0" />
+    </>
+  ),
+  dial: (
+    <>
+      <path d="M4 16a8 8 0 0 1 16 0" />
+      <path d="M12 16l4-5" />
+      <circle cx="12" cy="16" r="1.5" />
+    </>
+  ),
+  nowords: (
+    <>
+      <rect x="3" y="7" width="18" height="10" rx="3" />
+      <path d="M7 12h10M4 20L20 4" />
     </>
   ),
   chat: (

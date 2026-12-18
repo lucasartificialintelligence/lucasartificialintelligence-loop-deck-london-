@@ -92,6 +92,9 @@ export default function SiteHeader() {
               <a href="/pivot?c=es"><LineIcon name="uturn" />Concede and turn</a>
               <a href="/ladder?c=es"><LineIcon name="ladder" />Devil's advocate ladder</a>
               <a href="/repair?c=es"><LineIcon name="repair" />Repair clinic</a>
+              <a href="/interrupt?c=es"><LineIcon name="hand" />Hold your turn</a>
+              <a href="/tone?c=es"><LineIcon name="dial" />Tone dial</a>
+              <a href="/blind?c=es"><LineIcon name="nowords" />Say it without the word</a>
             </span>
           </details>
         </nav>
@@ -125,6 +128,9 @@ export default function SiteHeader() {
             <a href="/pivot"><LineIcon name="uturn" />Concede y gira</a>
             <a href="/ladder"><LineIcon name="ladder" />Escalera del abogado del diablo</a>
             <a href="/repair"><LineIcon name="repair" />Taller de arreglos</a>
+            <a href="/interrupt"><LineIcon name="hand" />No sueltes la palabra</a>
+            <a href="/tone"><LineIcon name="dial" />El dial del tono</a>
+            <a href="/blind"><LineIcon name="nowords" />Dilo sin la palabra</a>
           </span>
         </details>
       </nav>

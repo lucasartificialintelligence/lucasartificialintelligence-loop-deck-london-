@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { existsSync, readFileSync } from "node:fs";
+import { BLINDS, INTERRUPTS, TONES, checkBlind, checkInterrupt, checkTone } from "../lib/friction";
+import { BRIEFINGS } from "../lib/advlab";
+import { pathFor, skillKey } from "../lib/profile";
+import { variantOf } from "../lib/skill-variant";
+
+describe("friction labs: hold your turn, tone dial, say it without the word (18 Dec)", () => {
+  it("both courses, four items each; every model passes and every prompt fails as it should", () => {
+    for (const c of ["es", "en"] as const) {
+      expect(INTERRUPTS[c].length).toBe(4);
+      expect(TONES[c].length).toBe(4);
+      expect(BLINDS[c].length).toBe(4);
+      for (const x of INTERRUPTS[c]) {
+        const r = checkInterrupt(c, x.model, 8);
+        expect(r.after && r.enough, `${c} ${x.id}`).toBe(true);
+      }
+      for (const x of TONES[c]) {
+        expect(checkTone(c, x, x.model).ok, `${c} ${x.id} model`).toBe(true);
+        expect(checkTone(c, x, x.message).ok, `${c} ${x.id} message`).toBe(false);
+      }
+      for (const x of BLINDS[c]) {
+        const r = checkBlind(x, x.model);
+        expect(r.used, `${c} ${x.id}`).toEqual([]);
+        expect(r.idea && r.enough, `${c} ${x.id}`).toBe(true);
+        expect(checkBlind(x, x.line).used.length, `${c} ${x.id} line`).toBeGreaterThan(0);
+      }
+    }
+  });
+  it("catches the things it's meant to catch", () => {
+    // The floor phrase has to come after the cut-in, not before.
+    const early = "déjame terminar " + "bla ".repeat(30);
+    expect(checkInterrupt("es", early, 10).after).toBe(false);
+    expect(checkBlind(BLINDS.en[3]!, "you have to make a booking at that place a month early").used).toEqual(["book"]);
+    expect(checkBlind(BLINDS.es[0]!, "los alquileres son carísimos").used).toEqual(["alquiler"]);
+    const firm = TONES.es.find((t) => t.dir === "firmer")!;
+    expect(checkTone("es", firm, "necesito que venga, si no te importa, quizás, cuando puedas").ok).toBe(false);
+  });
+  it("on the advanced path of both courses, with their own skill pictures, pages, menu entries and storyboards", () => {
+    for (const k of ["interrupt", "tone", "blind"]) expect(existsSync(`app/${k}/page.tsx`)).toBe(true);
+    for (const learn of ["es", "en"] as const) {
+      const steps = pathFor({ learn, level: "advanced", goal: "conversation" });
+      for (const k of ["/interrupt", "/tone", "/blind"]) {
+        const s = steps.find((x) => x.href.startsWith(k));
+        expect(s, `${learn} ${k}`).toBeTruthy();
+        expect(skillKey(s!.href)).toBeTruthy();
+        expect(variantOf(s!.href)).not.toBe("base");
+      }
+    }
+    const menu = readFileSync("components/SiteHeader.tsx", "utf8");
+    for (const h of ["/interrupt?c=es", "/tone?c=es", "/blind?c=es", '"/interrupt"', '"/tone"', '"/blind"']) expect(menu).toContain(h);
+    for (const c of ["es", "en"] as const) for (const b of BRIEFINGS[c]) expect(b.frames.length).toBe(3);
+    expect(readFileSync("app/globals.css", "utf8")).toContain(".fpath.pro .skill-cover{animation:kenburns");
+  });
+});
