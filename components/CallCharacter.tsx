@@ -90,7 +90,7 @@ export default function CallCharacter({ caller, state }: { caller: Caller; state
   const jaw = vis === "open" ? 0.5 + open * 0.5 : vis === "wide" ? 0.3 : vis === "round" ? 0.45 : vis === "rest" ? open * 0.4 : 0.2;
 
   return (
-    <svg viewBox="0 0 480 400" className={`callchar is-${state || "idle"}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg viewBox="-80 0 640 400" className={`callchar is-${state || "idle"}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
         <radialGradient id="cc-lamp" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#ffd9a0" stopOpacity="0.95" />
@@ -109,9 +109,9 @@ export default function CallCharacter({ caller, state }: { caller: Caller; state
         </linearGradient>
       </defs>
       {/* The room, out of focus: a warm wall, a window, a lamp, shelves, a plant, drifting bokeh. */}
-      <rect width="480" height="400" fill="#3d2a1f" />
+      <rect x="-80" width="640" height="400" fill="#3d2a1f" />
       <g filter="url(#cc-blur)">
-        <rect x="-20" y="-20" width="520" height="440" fill="url(#cc-wall)" />
+        <rect x="-100" y="-20" width="680" height="440" fill="url(#cc-wall)" />
         <rect x="330" y="40" width="120" height="150" rx="6" fill="#7aa6c9" opacity=".45" />
         <path d="M330 115 h120 M390 40 v150" stroke="#2a1c16" strokeWidth="6" opacity=".5" />
         <rect x="20" y="150" width="120" height="10" fill="#3b2619" />
