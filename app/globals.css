@@ -1733,7 +1733,10 @@ main:has(.call-video){max-width:1100px}
 .cc-bokeh{animation:ccbokeh 7s ease-in-out infinite alternate}
 @keyframes ccbokeh{to{transform:translate(10px,-14px);opacity:.12}}
 @media (max-width:700px){
-  .call-view{aspect-ratio:4/5;border-radius:22px}
+  /* On a call, the page title and intro fold away so the picture, your tile and the call bar fit one screen. */
+  div:has(> .call.call-on) > :not(.call){display:none}
+  .call-view{aspect-ratio:1/1;max-height:46vh;border-radius:22px}
+  .call-on .call-view{max-height:42vh}
   .call-video .call-you.call-pip{position:static;width:auto;margin:10px 0 0;background:var(--card)}
   .call-video .call-badge{margin-left:50px}
 }

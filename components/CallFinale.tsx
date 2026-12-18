@@ -121,6 +121,8 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
     void primeMic();
     setFast(street);
     setPhase("on");
+    // Phones: bring the whole call (picture, your tile, the call bar) into view once the page header folds away.
+    requestAnimationFrame(() => document.querySelector(".call")?.scrollIntoView({ block: "start", behavior: "smooth" }));
     setResults([]);
     setFixed([]);
     setNote("");
@@ -282,7 +284,7 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
   };
 
   return (
-    <section className="call" translate="no" lang={ui}>
+    <section className={`call call-${phase}`} translate="no" lang={ui}>
       <div className={`call-stage call-video is-${state || "idle"}`}>
         <div className="call-view">
         {/* The other person (18 Dec): a drawn caller in a room, not a placeholder face. No camera on either side. */}
