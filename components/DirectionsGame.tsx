@@ -752,6 +752,8 @@ export default function DirectionsGame({ course }: { course: Lang }) {
         .finally(() => releaseMic());
     }
     await animate(wrongRun.path, c.signal, { ms: 900, onStep: (k) => (stepAt.current = k) });
+    // The wrong turn is often near the end: the car waits where it ended up, and ✋ still counts, so there's time to react.
+    if (!stopped && !c.signal.aborted) await new Promise((r) => setTimeout(r, 3000));
     if (!stopped && !c.signal.aborted) {
       c.abort();
       setLivePhase("missed");

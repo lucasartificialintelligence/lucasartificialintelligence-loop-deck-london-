@@ -176,3 +176,10 @@ describe("talking to the driver (19 Dec)", () => {
     for (const s of ["const undoStep", "const undoFollow", "const voiceMove", "const watchLive", "t.clarifySide", "setRepairs((n) => n + 1)", "onWords: (w) => void (isStop(w, course)", "t.whichSide"]) expect(g, s).toContain(s);
   });
 });
+
+describe("live mistake: time to react (19 Dec)", () => {
+  it("the car waits three seconds where it ended up before 'nobody stopped them'", () => {
+    const g = readFileSync("components/DirectionsGame.tsx", "utf8");
+    expect(g).toContain("if (!stopped && !c.signal.aborted) await new Promise((r) => setTimeout(r, 3000));");
+  });
+});
