@@ -298,11 +298,15 @@ export default function Classroom({ l }: { l: Lesson }) {
       {/* what she's saying, below the picture */}
       {line && (
         <p className="cls-line" aria-live="polite">
-          {parts(line, l.lang).map((p, k) => (
-            <span key={k} lang={p.lang} className={p.lang === l.lang ? "tl" : ""}>
-              {p.t}{" "}
-            </span>
-          ))}
+          {line.split(/(«[^»]+»)/).map((p, k) =>
+            p.startsWith("«") ? (
+              <span key={k} lang={l.lang} className="tl">
+                {p.slice(1, -1)}
+              </span>
+            ) : (
+              <span key={k}>{p}</span>
+            ),
+          )}
         </p>
       )}
 
