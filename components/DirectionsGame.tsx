@@ -229,36 +229,21 @@ function placeSpot(e: Edge, side: "L" | "R") {
   return { x: mx + DX[rh]! * 36, y: my + DY[rh]! * 36 };
 }
 
-function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, course, works, blink }: { works?: boolean; blink?: "L" | "R" | null; car: Pos; angle: number; trail: Pos[]; target: { e: Edge; side: "L" | "R" }; show: boolean; place: { icon: string; label: string }; lost?: Pos | null; ghost?: Pos[] | null; exits?: { x: number; y: number; n: number }[]; course: Lang }) {
+function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, course, works, blink, level }: { level: DLevel; works?: boolean; blink?: "L" | "R" | null; car: Pos; angle: number; trail: Pos[]; target: { e: Edge; side: "L" | "R" }; show: boolean; place: { icon: string; label: string }; lost?: Pos | null; ghost?: Pos[] | null; exits?: { x: number; y: number; n: number }[]; course: Lang }) {
   const spot = placeSpot(target.e, target.side);
-  const blockColours = ["#fde68a", "#fbcfe8", "#bfdbfe", "#bbf7d0", "#fed7aa", "#ddd6fe"];
   return (
     <svg viewBox="0 0 600 430" className="dg-map" role="img" aria-label="Town map">
       <rect width="600" height="430" fill="#cde8c0" />
-      {/* blocks of buildings and a park */}
+      {/* blocks: buildings with a roof, a front wall and windows (they stand up in 3D), parks with trees; Advanced adds the seafront */}
       {Array.from({ length: COLS + 1 }, (_, bx) =>
         Array.from({ length: ROWS + 1 }, (_, by) => {
           const x0 = bx === 0 ? 0 : X(bx - 1) + 18;
           const x1 = bx === COLS ? 600 : X(bx) - 18;
           const y0 = by === 0 ? 0 : Y(by - 1) + 18;
           const y1 = by === ROWS ? 430 : Y(by) - 18;
+          if (level === "advanced" && by === ROWS) return <Sea key={`${bx}-${by}`} x0={x0} x1={x1} y0={y0} />;
           const park = (bx * 3 + by * 5) % 7 === 0;
-          return (
-            <g key={`${bx}-${by}`}>
-              {!park && <rect className="dg-shade" x={x0} y={y0 + 7} width={Math.max(0, x1 - x0)} height={Math.max(0, y1 - y0)} rx="8" fill="#000" opacity=".22" />}
-              <rect x={x0} y={y0} width={Math.max(0, x1 - x0)} height={Math.max(0, y1 - y0)} rx="8" fill={park ? "#86c96a" : blockColours[(bx + by * 2) % blockColours.length]} opacity=".95" />
-              {!park && <rect x={x0} y={y0} width={Math.max(0, x1 - x0)} height="6" rx="3" fill="#fff" opacity=".35" />}
-              {park ? (
-                <g className="dg-sway">
-                  <circle cx={(x0 + x1) / 2} cy={(y0 + y1) / 2} r="12" fill="#4d9a3a" />
-                </g>
-              ) : (
-                x1 - x0 > 50 &&
-                y1 - y0 > 40 &&
-                [0, 1].map((k) => <rect key={k} x={x0 + 12 + k * 26} y={y0 + 12} width="14" height="12" rx="2" fill="#fffaf0" opacity=".8" />)
-              )}
-            </g>
-          );
+          return <Block key={`${bx}-${by}`} x0={x0} x1={x1} y0={y0} y1={y1} park={park} seed={bx * 7 + by * 13} level={level} />;
         }),
       )}
       {/* roads */}
@@ -281,6 +266,12 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
           <g>
             <circle cx={X(rx)} cy={Y(ry)} r="30" fill="#64748b" />
             <circle cx={X(rx)} cy={Y(ry)} r="14" fill="#4d9a3a" stroke="#f8fafc" strokeWidth="2" />
+            {level !== "beginner" && (
+              <g>
+                <circle cx={X(rx)} cy={Y(ry)} r="8" fill="#7dd3fc" stroke="#e0f2fe" strokeWidth="1.5" />
+                <circle cx={X(rx)} cy={Y(ry)} r="3" fill="#f0f9ff" className="dg-fountain" />
+              </g>
+            )}
           </g>
         );
       })()}
@@ -304,6 +295,14 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
             <text y="6" textAnchor="middle" fontSize="16">
               {l.icon}
             </text>
+            {level !== "beginner" && (
+              <g transform="translate(0 25)">
+                <rect x={-((course === "es" ? l.es : l.en).length * 2.9 + 8)} y="-8" width={(course === "es" ? l.es : l.en).length * 5.8 + 16} height="14" rx="7" fill="#fffaf0" stroke={INK} strokeWidth="1" />
+                <text y="2.5" textAnchor="middle" fontSize="8.5" fontWeight="800" fill={INK}>
+                  {course === "es" ? l.es : l.en}
+                </text>
+              </g>
+            )}
           </g>
         );
       })}
@@ -318,6 +317,18 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
           </g>
         </g>
       ))}
+      {/* zebra crossings where the lights are (Intermediate up) */}
+      {level !== "beginner" &&
+        [...LIGHTS].map((k) => {
+          const [lx, ly] = k.split(",").map(Number) as [number, number];
+          return (
+            <g key={`z${k}`} opacity=".9">
+              {[0, 1, 2, 3, 4].map((n) => (
+                <rect key={n} x={X(lx) + 17} y={Y(ly) - 12 + n * 5.5} width="9" height="3" fill="#f8fafc" />
+              ))}
+            </g>
+          );
+        })}
       {/* traffic lights, changing colour */}
       {[...LIGHTS].map((k, i) => {
         const [lx, ly] = k.split(",").map(Number) as [number, number];
@@ -506,6 +517,8 @@ export default function DirectionsGame({ course }: { course: Lang }) {
     setTyped("");
     setShowWords(false);
   }, [level, mode, i, giveStyle, spotStyle]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The calm, flat map for Beginner; the 3D town from Intermediate (19 Dec, the owner's mock-ups). The switch stays.
+  useEffect(() => setFlat(level === "beginner"), [level]);
 
   const markDone = () => {
     const k = doneKey(mode, ex.id);
@@ -871,7 +884,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
           <button className="dg-flat" onClick={() => setFlat((v) => !v)}>
             {flat ? t.tilt : t.flat}
           </button>
-          <TownMap works={ex.works} blink={blink} car={car} angle={angle} trail={trail} target={{ e: ex.target, side: ex.side }} show={mode !== "follow" || won || shown} place={{ icon: ex.place.icon, label: placeName }} lost={lost} ghost={mode === "spot" && spotStyle === "read" ? ex.path : ghost} exits={level === "advanced" ? exits : undefined} course={course} />
+          <TownMap level={level} works={ex.works} blink={blink} car={car} angle={angle} trail={trail} target={{ e: ex.target, side: ex.side }} show={mode !== "follow" || won || shown} place={{ icon: ex.place.icon, label: placeName }} lost={lost} ghost={mode === "spot" && spotStyle === "read" ? ex.path : ghost} exits={level === "advanced" ? exits : undefined} course={course} />
           <span className="dg-count">
             {i + 1} {t.of} {PER_LEVEL} · {t.done(doneHere)}
           </span>
@@ -1177,4 +1190,91 @@ function DIRH(a: Pos, b: Pos): number {
   if (b.y > a.y) return 2;
   if (b.y < a.y) return 0;
   return b.h;
+}
+
+const ROOFS = ["#f4a261", "#e76f51", "#94a3b8", "#a3b18a", "#e9c46a", "#b392ac", "#90be6d", "#f28482"];
+const WALLS = ["#f8edeb", "#fde2e4", "#e2ece9", "#fff1e6", "#dfe7fd", "#fae1dd", "#f0efeb", "#e8e8e4"];
+
+/** One block: one or two buildings (a roof on top, a front wall with windows below, so they stand up when the map
+ *  tilts), or a park with trees. Taller and busier from Intermediate; a little rooftop detail on some. */
+function Block({ x0, x1, y0, y1, park, seed, level }: { x0: number; x1: number; y0: number; y1: number; park: boolean; seed: number; level: DLevel }) {
+  const w = Math.max(0, x1 - x0);
+  const h = Math.max(0, y1 - y0);
+  if (park)
+    return (
+      <g>
+        <rect x={x0} y={y0} width={w} height={h} rx="8" fill="#86c96a" />
+        {w > 40 && h > 30 && <path d={`M${x0 + 8} ${y0 + h / 2} Q${x0 + w / 2} ${y0 + h / 2 - 10} ${x1 - 8} ${y0 + h / 2}`} stroke="#e9dcc2" strokeWidth="4" fill="none" strokeLinecap="round" />}
+        {[
+          [0.25, 0.3],
+          [0.7, 0.28],
+          [0.45, 0.72],
+          [0.8, 0.75],
+        ]
+          .slice(0, level === "beginner" ? 1 : level === "intermediate" ? 3 : 4)
+          .map(([fx, fy], k) => (
+            <g key={k} className="dg-sway" style={{ animationDelay: `${-k * 0.9}s` }}>
+              <ellipse cx={x0 + w * fx! + 2} cy={y0 + h * fy! + 6} rx="9" ry="4" fill="#000" opacity=".15" />
+              <circle cx={x0 + w * fx!} cy={y0 + h * fy!} r="9" fill="#3f8f3a" />
+              <circle cx={x0 + w * fx! - 3} cy={y0 + h * fy! - 3} r="4" fill="#6fbf5a" />
+            </g>
+          ))}
+      </g>
+    );
+  // The pavement, then the buildings on it.
+  const two = w > 70;
+  const parts = two ? [[x0 + 4, x0 + w / 2 - 2], [x0 + w / 2 + 2, x1 - 4]] : [[x0 + 4, x1 - 4]];
+  const tall = level === "beginner" ? 0 : level === "intermediate" ? 6 : 12;
+  return (
+    <g>
+      <rect x={x0} y={y0} width={w} height={h} rx="8" fill="#d6d3cd" />
+      {h > 24 &&
+        parts.map(([a, b], k) => {
+          const s = seed + k * 5;
+          const front = Math.min(h * 0.45, 10 + (s % 3) * 4 + tall);
+          const roofH = Math.max(6, h - 8 - front);
+          const top = y0 + 4;
+          const roof = ROOFS[s % ROOFS.length]!;
+          const wall = WALLS[(s * 3) % WALLS.length]!;
+          const bw = b! - a!;
+          const cols = Math.max(1, Math.floor((bw - 6) / 10));
+          const rows = Math.max(1, Math.floor((front - 4) / 8));
+          return (
+            <g key={k}>
+              <rect className="dg-shade" x={a} y={top + 4} width={bw} height={roofH + front} rx="4" fill="#000" opacity=".18" />
+              {/* the front wall, with windows and sometimes a door */}
+              <rect x={a} y={top + roofH} width={bw} height={front} rx="3" fill={wall} stroke="#00000022" />
+              {Array.from({ length: rows }, (_, r) =>
+                Array.from({ length: cols }, (_, c) => (
+                  <rect key={`${r}-${c}`} x={a! + 5 + c * ((bw - 8) / cols)} y={top + roofH + 3 + r * 8} width="5" height="4.5" rx="1" fill={(r + c + s) % 5 === 0 ? "#fde68a" : "#9cc3e6"} />
+                )),
+              )}
+              {s % 2 === 0 && <rect x={a! + bw / 2 - 3} y={top + roofH + front - 7} width="6" height="7" rx="1" fill="#7c5a3a" />}
+              {/* the roof */}
+              <rect x={a} y={top} width={bw} height={roofH} rx="4" fill={roof} />
+              {s % 3 === 0 ? (
+                <line x1={a! + 4} y1={top + roofH / 2} x2={b! - 4} y2={top + roofH / 2} stroke="#00000033" strokeWidth="2" />
+              ) : (
+                <rect x={a! + 3} y={top + 3} width={bw - 6} height={roofH - 6} rx="3" fill="none" stroke="#ffffff55" strokeWidth="1.5" />
+              )}
+              {level !== "beginner" && s % 4 === 1 && <rect x={a! + bw * 0.6} y={top + 4} width="8" height="6" rx="1" fill="#cbd5e1" stroke="#64748b" strokeWidth=".8" />}
+            </g>
+          );
+        })}
+    </g>
+  );
+}
+
+/** Advanced: the bottom of town is the seafront (avenida del Mar / Park Lane runs along it). */
+function Sea({ x0, x1, y0 }: { x0: number; x1: number; y0: number }) {
+  const w = Math.max(0, x1 - x0);
+  return (
+    <g>
+      <rect x={x0} y={y0} width={w} height={10} fill="#f4e3b5" />
+      <rect x={x0} y={y0 + 10} width={w} height={430 - y0} fill="#5fb3d9" />
+      {[0, 1].map((k) => (
+        <path key={k} className="dg-wave" style={{ animationDelay: `${-k * 1.5}s` }} d={`M${x0} ${y0 + 18 + k * 9} q10 -4 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0`} stroke="#e0f2fe" strokeWidth="1.5" fill="none" opacity=".8" />
+      ))}
+    </g>
+  );
 }
