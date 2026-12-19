@@ -9,6 +9,7 @@ import type { RolePlay, RoleTurn } from "@/content/roleplays-types";
 import CallCharacter from "./CallCharacter";
 import { callerFor } from "@/lib/callers";
 import { ACK, echoLine, echoTopic, ownWords, REPAIR } from "@/lib/call-react";
+import { reactionFor } from "@/lib/branch";
 import { isEcho } from "@/lib/echo";
 import { chime, ding, hangUpClick, ring, speak, wait } from "@/lib/audio";
 import { audioSession, canRecognise, listen, primeMic, releaseMic } from "@/lib/listen";
@@ -16,6 +17,7 @@ import { OK, asksAgain, judge } from "@/lib/roleplay";
 import { CALL_LENS, FATAL_MIC, callSummary, loadCall, saveCall, starter, type CallLen } from "@/lib/call";
 import { noteTrouble } from "@/lib/trouble";
 import { isPinned, loadClutch, toggleClutch, type Clutch } from "@/lib/clutch";
+import MicTest from "./MicTest";
 
 type Res = "memory" | "helped" | "missed";
 
@@ -179,6 +181,8 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
     setSecs(0);
     const out: Res[] = [];
     const echoed = new Set<string>();
+    // Keyed by the scene line it replaces: the plan reaches the page as a copy, so objects don't match.
+    const thenFor = new Map<string, string>();
     const cold = len === 1 && !!loadCall(hackId);
     const rate = street ? 1.1 : 0.9;
     let clock: ReturnType<typeof setInterval> | null = null;
@@ -192,6 +196,8 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
       clock = setInterval(() => setSecs(Math.floor((Date.now() - t0) / 1000)), 500);
       for (let i = 0; i < turns.length; i++) {
         const tu = turns[i]!;
+        // Branching (19 Dec): an earlier answer may have changed this line.
+        const tuSay = thenFor.get(tu.say) ?? tu.say;
         const tc = new AbortController();
         const stopTurn = () => tc.abort();
         s.addEventListener("abort", stopTurn, { once: true });
@@ -207,9 +213,9 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
           // The starter fades: every line on a first 1-minute call; on longer calls only the first; none on a return visit.
           setShowPill(!cold && (len === 1 || i === 0));
           setPill(starter(tu.answers[0]!));
-          setLine(tu.say);
+          setLine(tuSay);
           setState("speaking");
-          await say(tu.say, ts, rate);
+          await say(tuSay, ts, rate);
           if (!recRef.current) {
             setState("");
             const ok = await tapSelf(ts);
@@ -223,7 +229,7 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
               if (ts.aborted) throw new DOMException("stopped", "AbortError");
               // The caller's own voice coming back through a laptop's speakers is never your answer (lib/echo, as in
               // the lessons): the mic simply listens again, at most twice, with no penalty.
-              const spoken = `${REPAIR[play.lang]} ${tu.say}`;
+              const spoken = `${REPAIR[play.lang]} ${tuSay}`;
               const heard = typedUsed.current ? raw : raw.filter((h) => !isEcho(h, spoken, tu.answers[0]!, play.lang));
               if (raw.length && !heard.length && echoes++ < 2) {
                 go--;
@@ -258,17 +264,33 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
                   await tapStill(ts);
                 }
                 setState("speaking");
-                await say(tu.say, ts, 0.85);
+                await say(tuSay, ts, 0.85);
                 continue;
               }
-              const best = Math.max(0, ...heard.map((h) => judge(tu, h).score));
+              const top = heard.map((h) => judge(tu, h)).reduce((a, b) => (b.score > a.score ? b : a), { score: 0, best: tu.answers[0]! });
+              const best = top.score;
               if (best >= OK) {
                 res = go === 0 && !typedUsed.current ? "memory" : "helped";
                 setState("ok");
                 ding();
                 await wait(700, ts);
-                // A few words about what you actually said (the Tube, work, your sister…) before the next line.
-                const topic = echoTopic(play.lang, heard[0]!, tu.say);
+                // Branching (19 Dec): the reaction written for the answer you gave, and maybe a different next line.
+                const br = reactionFor(tu, top.best);
+                if (br) {
+                  if (br.then) {
+                    const at = play.turns.findIndex((x) => x.say === tu.say);
+                    const nx = at >= 0 ? play.turns[at + 1] : undefined;
+                    if (nx) thenFor.set(nx.say, br.then);
+                  }
+                  if (br.r) {
+                    setLine(br.r);
+                    setState("speaking");
+                    await say(br.r, ts, rate);
+                  }
+                  break;
+                }
+                // Otherwise a few words about what you actually said (the Tube, work, your sister…) before the next line.
+                const topic = echoTopic(play.lang, heard[0]!, tuSay);
                 if (topic && echoed.size < 3 && !echoed.has(topic)) {
                   echoed.add(topic);
                   setLine(echoLine(play.lang, topic, i));
@@ -282,14 +304,14 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
                 asks++;
                 go--;
                 setState("speaking");
-                await say(tu.say, ts, 0.7);
+                await say(tuSay, ts, 0.7);
                 continue;
               }
               // Your own words: the caller acknowledges them first, never straight to the model line.
               const own = !!heard[0] && ownWords(heard[0]);
               if (own) {
                 const ack = ACK[play.lang][(i + go) % ACK[play.lang].length]!;
-                const topic = echoTopic(play.lang, heard[0]!, tu.say);
+                const topic = echoTopic(play.lang, heard[0]!, tuSay);
                 const react = topic && !echoed.has(topic) ? (echoed.add(topic), echoLine(play.lang, topic, i)) : ack;
                 setLine(react);
                 setState("speaking");
@@ -584,6 +606,7 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
         )}
       </div>
       {!rec && phase === "ready" && <p className="note">{t.noRec}</p>}
+      {phase === "ready" && <MicTest first ui={ui} learn={play.lang} />}
     </section>
   );
 }

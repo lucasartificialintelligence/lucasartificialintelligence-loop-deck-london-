@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { HOT_PROMPTS, LINKS, PACE_BAND, opener, score, takeaway, type Course, type HotReport } from "@/lib/hotseat";
 import { canRecognise, releaseMic } from "@/lib/listen";
 import { chime, ding, speak } from "@/lib/audio";
+import MicTest from "./MicTest";
 
 type Alt = { transcript: string };
 type SR = {
@@ -442,6 +443,7 @@ export default function HotSeat({ course }: { course: Course }) {
           <span className="hs-tag">{t.tag}</span>
           <h2>{p.prompt}</h2>
           {phase === "ready" && <p className="hs-help">{t.intro}</p>}
+          {phase === "ready" && <MicTest first ui={course === "es" ? "en" : "es"} learn={learn} />}
 
           {phase === "talk" && (
             <div className="hs-livebar">

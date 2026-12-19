@@ -18,6 +18,7 @@ import StageBanner from "@/components/StageBanner";
 import LineIcon from "@/components/LineIcon";
 import { stepLook } from "@/lib/step-look";
 import { ago, labKey, lastLab, readLabs } from "@/lib/lab-progress";
+import MicTest from "@/components/MicTest";
 
 /** A starting choice as a picture card (18 Dec), like the story covers. */
 function PicChoice({ kind, title, line, badge, onClick, lang }: { kind: ChoiceKind; title: string; line?: string; badge?: string; onClick: () => void; lang?: string }) {
@@ -237,6 +238,8 @@ export default function Start() {
       <p className="note">
         {es ? `${LEVELS[level].es} (${LEVELS[level].cefr}) · ${GOALS[goal].es}. Paso a paso: empieza por el primero.` : `${LEVELS[level].en} (${LEVELS[level].cefr}) · ${GOALS[goal].en}. Step by step: start with the first.`}
       </p>
+      {/* The 10-second mic test, once per device (19 Dec): before the first step that listens. */}
+      <MicTest first ui={es ? "es" : "en"} learn={learn} />
       {/* Pick up where you left off (18 Dec, polish pass): the last lab you did here, and the next step, above the fold. */}
       {(() => {
         const last = lastLab(learn);

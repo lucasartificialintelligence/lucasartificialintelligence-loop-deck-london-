@@ -57,6 +57,13 @@ export default function Tutor() {
       <h1>Para profesores</h1>
       {/* A class bought as a cohort (19 Dec): the pupils' seat codes. Shows nothing without a tutor key on this device. */}
       <CohortSeats ui="es" />
+      {/* Teacher mode (19 Dec): set calls as class work and read pupils' result codes. No names, no server. */}
+      <p className="card">
+        <a className="btn" href="/tutor/work">
+          🏫 Poner llamadas como tarea de clase
+        </a>{" "}
+        <span className="note">Tus alumnos usan solo su número de lista y te mandan un código con sus resultados.</span>
+      </p>
       <p className="note">Abre las copias de tus alumnos (Mi progreso → Descargar copia). Se leen en este navegador: no se sube ni se guarda nada, y los alumnos van numerados, sin nombres.</p>
       <section className="card noprint">
         <label className="row">

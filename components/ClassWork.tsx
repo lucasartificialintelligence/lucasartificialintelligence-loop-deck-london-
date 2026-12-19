@@ -1,0 +1,139 @@
+"use client";
+/**
+ * Teacher mode, the pupil's side (19 Dec): the calls your teacher set, your number in the class (never your name), how
+ * each call went on this device, and a short code to send your teacher. Nothing is sent anywhere by the app.
+ */
+import { useEffect, useState } from "react";
+import { loadCall } from "@/lib/call";
+import { decodeWork, itemFrom, MAX_NUMBER, resultCode, workId, type Work } from "@/lib/class-work";
+import type { CallItem } from "@/lib/class-calls";
+
+const T = {
+  en: {
+    title: "🏫 Class work",
+    bad: "This class link doesn't work. Ask your teacher to send it again.",
+    num: "Your number in the class",
+    numNote: "Your number only, never your name.",
+    calls: "Your calls",
+    go: "📞 Do the call",
+    again: "↺ Do it again",
+    notYet: "Not done yet",
+    code: "Your code for your teacher",
+    codeNote: "Send it to your teacher the way your class usually does (your teacher will say how). It only says your number and how the calls went.",
+    copy: "Copy code",
+    copied: "Copied",
+    share: "Share",
+    needNum: "Type your number to get your code.",
+  },
+  es: {
+    title: "🏫 Tarea de clase",
+    bad: "Este enlace de clase no funciona. Pide a tu profesor que te lo mande otra vez.",
+    num: "Tu número de lista",
+    numNote: "Solo tu número, nunca tu nombre.",
+    calls: "Tus llamadas",
+    go: "📞 Hacer la llamada",
+    again: "↺ Hacerla otra vez",
+    notYet: "Sin hacer",
+    code: "Tu código para el profesor",
+    codeNote: "Mándaselo a tu profesor como se haga en tu clase (te dirá cómo). Solo dice tu número y cómo te fueron las llamadas.",
+    copy: "Copiar código",
+    copied: "Copiado",
+    share: "Compartir",
+    needNum: "Escribe tu número para ver tu código.",
+  },
+};
+
+export default function ClassWork({ calls }: { calls: CallItem[] }) {
+  const [w, setW] = useState<Work | null | undefined>(undefined);
+  const [num, setNum] = useState("");
+  const [tick, setTick] = useState(0);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const code = new URLSearchParams(location.search).get("w") ?? "";
+    const work = decodeWork(code);
+    setW(work);
+    if (work)
+      try {
+        setNum(localStorage.getItem(`loopdeck.classwork.${workId(work)}.num`) ?? "");
+      } catch {
+        /* private mode */
+      }
+    // Back from a call: show how it went.
+    const on = () => document.visibilityState === "visible" && setTick((n) => n + 1);
+    document.addEventListener("visibilitychange", on);
+    window.addEventListener("focus", on);
+    return () => (document.removeEventListener("visibilitychange", on), window.removeEventListener("focus", on));
+  }, []);
+
+  if (w === undefined) return null;
+  const ui = w?.c === "es" ? "en" : "es";
+  const t = T[ui];
+  if (!w) return <p className="flag">{T.es.bad} / {T.en.bad}</p>;
+
+  void tick;
+  const items = w.s.map((h) => itemFrom(loadCall(h), w));
+  const n = Number(num);
+  const okNum = Number.isInteger(n) && n >= 1 && n <= MAX_NUMBER;
+  const code = okNum ? resultCode(w, n, items) : "";
+  const titleOf = (hack: string) => calls.find((c) => c.hack === hack)?.title ?? hack;
+  const saveNum = (v: string) => {
+    const clean = v.replace(/\D/g, "").slice(0, 2);
+    setNum(clean);
+    try {
+      localStorage.setItem(`loopdeck.classwork.${workId(w)}.num`, clean);
+    } catch {
+      /* private mode */
+    }
+  };
+
+  return (
+    <div className="classwork pupil" lang={ui}>
+      <h1>
+        {t.title}
+        {w.l ? ` · ${w.l}` : ""}
+      </h1>
+      <label className="cw-num">
+        {t.num}
+        <input inputMode="numeric" value={num} onChange={(e) => saveNum(e.target.value)} placeholder="7" aria-describedby="cw-numnote" />
+        <small id="cw-numnote">{t.numNote}</small>
+      </label>
+      <h2>{t.calls}</h2>
+      <ol className="cw-calls">
+        {w.s.map((h, i) => {
+          const x = items[i];
+          return (
+            <li key={h}>
+              <span className="cw-t">{titleOf(h)}</span>
+              <span className="cw-r">{x ? `${x.m === x.o ? "✅" : "🟡"} ${x.m}/${x.o}` : t.notYet}</span>
+              <a className={`btn small ${x ? "ghost" : ""}`} href={`/llamada/${h}`}>
+                {x ? t.again : t.go}
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+      <section className="card cw-code">
+        <h3>{t.code}</h3>
+        {okNum ? (
+          <>
+            <code>{code}</code>
+            <div className="row">
+              <button className="btn small" onClick={() => void navigator.clipboard?.writeText(code).then(() => (setCopied(true), setTimeout(() => setCopied(false), 1500)))}>
+                {copied ? t.copied : t.copy}
+              </button>
+              {typeof navigator !== "undefined" && "share" in navigator && (
+                <button className="btn ghost small" onClick={() => void navigator.share({ text: code }).catch(() => null)}>
+                  {t.share}
+                </button>
+              )}
+            </div>
+            <p className="note">{t.codeNote}</p>
+          </>
+        ) : (
+          <p className="note">{t.needNum}</p>
+        )}
+      </section>
+    </div>
+  );
+}

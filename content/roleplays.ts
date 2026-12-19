@@ -8,6 +8,7 @@
 import type { RolePlay, RoleTurn } from "./roleplays-types";
 import { EN_SCENES } from "./scenes-en";
 import { ES_SCENES } from "./scenes-es";
+import { BRANCHES } from "./branches";
 export type { RolePlay, RoleTurn, Setting } from "./roleplays-types";
 
 export const ROLEPLAYS: RolePlay[] = [
@@ -190,6 +191,8 @@ const FIRST_SCENES: RolePlay[] = [
 
 /** Every hack's scene (17 Dec: one per hack), the first eight at the dinner table, the rest in their own places. */
 export const EXTENSIONS: RolePlay[] = [...FIRST_SCENES, ...EN_SCENES, ...ES_SCENES];
+// Branching scenes (19 Dec): each turn gets its reactions, one per answer, from content/branches.ts.
+for (const r of EXTENSIONS) BRANCHES[r.id]?.forEach((reacts, i) => r.turns[i] && (r.turns[i] = { ...r.turns[i]!, reacts }));
 
 /** The scene extension for a hack, if it has one. */
 export const sceneFor = (hack: string) => EXTENSIONS.find((r) => r.hack === hack);

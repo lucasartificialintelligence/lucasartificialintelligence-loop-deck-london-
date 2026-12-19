@@ -115,6 +115,15 @@ export const isMobile = (): boolean => {
  */
 /** Safari on a Mac: its dictation-based recogniser misheard badly with our meter on the mic ("Delete character"). */
 const macSafari = (): boolean => typeof navigator !== "undefined" && /Safari\//.test(navigator.userAgent || "") && !/Chrome\/|Chromium|Edg\/|Firefox\//.test(navigator.userAgent || "");
+/** The mic test (19 Dec) switches this device to words-only listening when the other way heard nothing, or back. */
+export function setWordsOnly(on: boolean): void {
+  const st = store();
+  if (!st) return;
+  if (on) st.setItem(WORDS_ONLY, "1");
+  else (st.removeItem(WORDS_ONLY), st.removeItem(MISSES));
+}
+/** Phones and Mac Safari always listen words-only; elsewhere it's a choice the test (or two misses in a row) made. */
+export const wordsOnlyByDefault = (): boolean => typeof navigator !== "undefined" && (isMobile() || macSafari());
 export const speechOnly = (): boolean => typeof navigator !== "undefined" && canRecognise() && (isMobile() || macSafari() || store()?.getItem(WORDS_ONLY) === "1");
 
 /** Opened inside another app (WhatsApp, Instagram, Facebook, TikTok…): their built-in browsers can't recognise speech. */

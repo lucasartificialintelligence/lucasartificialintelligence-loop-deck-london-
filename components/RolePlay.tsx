@@ -6,6 +6,7 @@
  * voice and speech recognition. Nothing is sent or kept except a phrase the learner chooses to save for review.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { reactionFor } from "@/lib/branch";
 import { chime, ding, speak } from "@/lib/audio";
 import { canRecognise, listen, micReason, primeMic } from "@/lib/listen";
 import { asksAgain, judge, OK, cueFor, boldKeys, toneOf, aimUsed, remixTurns, withCutIn } from "@/lib/roleplay";
@@ -135,6 +136,8 @@ export default function RolePlay({ play: base }: { play: Play }) {
   };
   const waiterVoice = play.lang === "en" ? ("local" as const) : ("a" as const);
   const ctl = useRef<AbortController | null>(null);
+  // Branching (19 Dec): lines your earlier answers changed, keyed by the scene line they replace.
+  const thenFor = useRef(new Map<string, string>());
   useEffect(() => setRec(canRecognise()), []);
 
   const voice = (text: string, rate = 0.9, who: "waiter" | "companion" = "waiter") => {
@@ -174,11 +177,12 @@ export default function RolePlay({ play: base }: { play: Play }) {
       return;
     }
     const tu = play.turns[i]!;
-    setLines((l) => [...l, { who: "them", text: tu.say, note: tu.curve ? t.curve : tu.cutin ? t.cutin : undefined, means: tu.means, by: tu.by }]);
-    say(tu.say, tu.by === "companion" ? "companion" : "waiter");
+    const line = thenFor.current.get(tu.say) ?? tu.say;
+    setLines((l) => [...l, { who: "them", text: line, note: tu.curve ? t.curve : tu.cutin ? t.cutin : undefined, means: line === tu.say ? tu.means : undefined, by: tu.by }]);
+    say(line, tu.by === "companion" ? "companion" : "waiter");
     // A curveball: your companion's brows go up.
     if (tu.curve) setCompMood("surprised");
-    await voice(tu.say, 0.9, tu.by === "companion" ? "companion" : "waiter");
+    await voice(line, 0.9, tu.by === "companion" ? "companion" : "waiter");
     // The companion's gentle aside (at the curveballs and over the food), then it's your turn. Nothing moves on alone.
     if (tu.aside) {
       say(tu.aside);
@@ -191,8 +195,9 @@ export default function RolePlay({ play: base }: { play: Play }) {
     const who = turn.by === "companion" ? "companion" : "waiter";
     if (who === "companion") setCompMood("lean");
     else setWaiterMood("lean");
-    say(turn.say, who);
-    await voice(turn.say, rate, who);
+    const line = thenFor.current.get(turn.say) ?? turn.say;
+    say(line, who);
+    await voice(line, rate, who);
     if (who === "companion") setCompMood("idle");
     else setWaiterMood("idle");
   };
@@ -242,7 +247,15 @@ export default function RolePlay({ play: base }: { play: Play }) {
       ding();
       setWaiterMood("nod");
       setCompMood("happy");
-      say(play.lang === "es" ? "¡Muy bien!" : "Nice one!");
+      // Branching (19 Dec): the reaction written for the answer you gave, said by whoever asked; maybe a new next line.
+      const br = reactionFor(turn, j.best);
+      if (br?.then && play.turns[k + 1]) thenFor.current.set(play.turns[k + 1]!.say, br.then);
+      if (br?.r) {
+        const who = turn.by === "companion" ? "companion" : "waiter";
+        setLines((l) => [...l, { who: "them", text: br.r, by: turn.by }]);
+        say(br.r, who);
+        void voice(br.r, 0.9, who);
+      } else say(play.lang === "es" ? "¡Muy bien!" : "Nice one!");
     } else {
       // Whoever asked tilts their head; your companion leans in to encourage you.
       if (turn.by === "companion") setCompMood("puzzled");
@@ -598,6 +611,7 @@ export default function RolePlay({ play: base }: { play: Play }) {
             className="earcheck-bar"
             onClick={() => {
               setLines([]);
+              thenFor.current.clear();
               if (canRemix && remix && !calm) {
                 // A remixed dinner draws new twists each time: back to the warm-up with a fresh seed.
                 setResults([]);

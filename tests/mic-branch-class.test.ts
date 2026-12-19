@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { EXTENSIONS } from "../content/roleplays";
+import { BRANCHES } from "../content/branches";
+import { reactionFor } from "../lib/branch";
+import { decodeWork, encodeWork, itemFrom, parseResult, resultCode, tidyLabel, workId, type Work } from "../lib/class-work";
+
+describe("the 10-second mic test (19 Dec)", () => {
+  it("tries this device's way of listening, switches to words-only when that hears nothing, and remembers what worked", () => {
+    const m = readFileSync("lib/mic-test.ts", "utf8");
+    expect(m).toContain("setWordsOnly(true)");
+    expect(m).toContain('onStage("retry")');
+    expect(m).toContain('MICTEST_KEY = "loopdeck.mictest"');
+    expect(m).toContain("if (!wordsOnlyByDefault()) setWordsOnly(false)");
+    // Nothing heard is kept: only whether it worked, the way that worked and the phone's reason.
+    expect(m).toContain('saveMicTest(t: MicTest)');
+    expect(readFileSync("components/MicTest.tsx", "utf8")).toContain("saveMicTest({ at: r.at, ok: r.ok, path: r.path, reason: r.reason })");
+    expect(readFileSync("lib/listen.ts", "utf8")).toContain("export function setWordsOnly(on: boolean)");
+  });
+  it("appears before the call, the hot seat and the path, and on the sound check, in both courses", () => {
+    expect(readFileSync("components/CallFinale.tsx", "utf8")).toContain('<MicTest first ui={ui} learn={play.lang} />');
+    expect(readFileSync("components/HotSeat.tsx", "utf8")).toContain("<MicTest first");
+    expect(readFileSync("app/start/page.tsx", "utf8")).toContain("<MicTest first");
+    expect(readFileSync("app/sound-check/page.tsx", "utf8")).toContain('<MicTest ui="es" learn="en" />');
+  });
+});
+
+describe("branching scenes (19 Dec)", () => {
+  const byId = new Map(EXTENSIONS.map((r) => [r.id, r]));
+  it("every branch belongs to a real scene, with one reaction per answer of each turn", () => {
+    expect(Object.keys(BRANCHES).length).toBeGreaterThanOrEqual(26);
+    for (const [id, turns] of Object.entries(BRANCHES)) {
+      const r = byId.get(id);
+      expect(r, id).toBeTruthy();
+      expect(turns.length, id).toBeLessThanOrEqual(r!.turns.length);
+      turns.forEach((reacts, i) => expect(reacts.length, `${id} turn ${i}`).toBe(r!.turns[i]!.answers.length));
+    }
+    for (const id of ["scene-esh46", "scene-enh52", "scene-esh1", "scene-enh26"]) expect(BRANCHES[id], id).toBeTruthy();
+  });
+  it("reactions are short statements, never questions; a changed next line only where there is a next line", () => {
+    for (const [id, turns] of Object.entries(BRANCHES))
+      turns.forEach((reacts, i) =>
+        reacts.forEach((b) => {
+          const r = typeof b === "string" ? b : b.r;
+          expect(r, `${id} ${i}: ${r}`).not.toMatch(/\?/);
+          expect(r.split(/\s+/).length, r).toBeLessThanOrEqual(10);
+          if (typeof b !== "string" && b.then) expect(byId.get(id)!.turns[i + 1], id).toBeTruthy();
+        }),
+      );
+  });
+  it("the answer you give picks the reaction, and the taxi changes the next line", () => {
+    const what = byId.get("scene-esh46")!;
+    expect(reactionFor(what.turns[0]!, "Estaba en el metro cuando se paró")?.r).toBe("¡Qué horror, el metro!");
+    expect(reactionFor(what.turns[0]!, "Primero perdí el tren y luego llovió")?.r).toContain("Tren y lluvia");
+    expect(reactionFor(what.turns[1]!, "Al final cogí un taxi")?.then).toContain("¿Llegaste?");
+    expect(reactionFor(what.turns[0]!, "algo que no está en la lista")).toBeNull();
+    expect(reactionFor(byId.get("scene-esh8")!.turns[0]!, "Las llaves")).toBeNull(); // "" = the next line already reacts
+    const call = readFileSync("components/CallFinale.tsx", "utf8");
+    expect(call).toContain("reactionFor(tu, top.best)");
+    expect(call).toContain("thenFor.get(tu.say) ?? tu.say");
+    expect(readFileSync("components/RolePlay.tsx", "utf8")).toContain("reactionFor(turn, j.best)");
+  });
+});
+
+describe("teacher mode (19 Dec): class work with numbers, no names, no server", () => {
+  const w: Work = { v: 1, c: "es", s: ["esh46", "esh1"], l: "9B", t: 20_000 };
+  it("the link carries the work and nothing else, and refuses anything odd", () => {
+    const code = encodeWork(w);
+    expect(decodeWork(code)).toEqual(w);
+    expect(decodeWork("not-a-code")).toBeNull();
+    expect(decodeWork(encodeWork({ ...w, s: [] }))).toBeNull();
+    expect(tidyLabel("9B <script>")).toBe("9B script");
+    expect(tidyLabel("a".repeat(40)).length).toBe(20);
+    expect(workId(w)).toMatch(/^[0-9A-Z]{4}$/);
+  });
+  it("a pupil's code round-trips, catches typos, and holds only a number and results", () => {
+    const at = new Date(20_001 * 86_400_000).toISOString();
+    const items = [itemFrom({ memory: 3, of: 3, at }, w), itemFrom(null, w)];
+    const code = resultCode(w, 7, items);
+    expect(code).toMatch(/^LD\.[0-9A-Z]{4}\.7\.33-X\.[0-9A-Z]{2}$/);
+    expect(parseResult(code)).toEqual({ id: workId(w), num: 7, items: [{ m: 3, o: 3 }, null] });
+    expect(parseResult(` ${code.toLowerCase()} `)).not.toBeNull();
+    expect(parseResult(code.replace(".7.", ".8."))).toBeNull();
+    expect(parseResult(resultCode(w, 0, items))).toBeNull();
+  });
+  it("a call done before the work was set doesn't count", () => {
+    expect(itemFrom({ memory: 3, of: 3, at: new Date(19_999 * 86_400_000).toISOString() }, w)).toBeNull();
+  });
+  it("pupils type a number, never a name; nothing is sent by the app", () => {
+    const p = readFileSync("components/ClassWork.tsx", "utf8");
+    expect(p).toContain("never your name");
+    expect(p).not.toMatch(/fetch\(/);
+    expect(readFileSync("components/ClassWorkBuilder.tsx", "utf8")).not.toMatch(/fetch\(/);
+  });
+});
