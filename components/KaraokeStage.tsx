@@ -284,7 +284,7 @@ function Stage({ s, playing, pose, talking, beat }: { s: Song; playing: boolean;
   const scene = SCENE[s.id] ?? "beach";
   const [top, bottom] = SKY[scene];
   return (
-    <svg viewBox="0 0 800 420" className={`ks-svg ${playing ? "on" : ""}`} style={{ ["--beat" as string]: `${beat}s` }} role="img" aria-label={s.title}>
+    <svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" className={`ks-svg ${playing ? "on" : ""}`} style={{ ["--beat" as string]: `${beat}s` }} role="img" aria-label={s.title}>
       <defs>
         <linearGradient id={`ks-sky-${scene}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={top} />
@@ -294,7 +294,7 @@ function Stage({ s, playing, pose, talking, beat }: { s: Song; playing: boolean;
       <rect width="800" height="420" fill={`url(#ks-sky-${scene})`} />
       <Back scene={scene} />
       <g className="ks-bob">
-        <Mic x={500} />
+        <Mic x={522} />
         <Person look={SINGER[scene]} a={{ x: 570, facing: -1, pose, talking, walking: false }} />
       </g>
       {playing && [0, 1, 2].map((k) => <Note key={k} x={430 + k * 40} y={170 - k * 20} d={k * 0.8} />)}

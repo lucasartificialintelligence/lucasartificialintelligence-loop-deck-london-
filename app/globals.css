@@ -2291,7 +2291,7 @@ main:has(.kar-page) { max-width: 1100px; }
 .cls-thumb i { display: block; font-style: normal; color: #b45309; }
 /* Karaoke stage (19 Dec): the drawn scene moves on the beat (--beat) while the band plays; paused otherwise */
 .ks-frame { border-radius: 20px; overflow: hidden; background: #0f172a; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); margin: 10px 0 14px; }
-.ks-svg { display: block; width: 100%; height: auto; max-height: 52vh; }
+.ks-svg { display: block; width: 100%; height: auto; aspect-ratio: 800 / 420; max-height: 54vh; overflow: hidden; }
 .ks-svg * { animation-play-state: paused; }
 .ks-svg.on * { animation-play-state: running; }
 .ks-bob { animation: ks-bob var(--beat) ease-in-out infinite; }
@@ -2345,5 +2345,5 @@ main:has(.kar-page) { max-width: 1100px; }
 .ks-track span { display: block; height: 100%; background: #fbbf24; transform: scaleX(0); transform-origin: 0 50%; }
 .ks-clock { font-size: .8rem; opacity: .7; min-width: 6.5em; text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) { .ks-meter { display: none; } .ks-strip { grid-template-columns: 1fr; } }
-@media (min-width: 1100px) { main:has(.ks-frame) { max-width: 1180px; } }
+@media (min-width: 1100px) { main:has(.ks-frame) { max-width: 1080px; } }
 @media (prefers-reduced-motion: reduce) { .ks-svg.on * { animation-play-state: paused; } }
