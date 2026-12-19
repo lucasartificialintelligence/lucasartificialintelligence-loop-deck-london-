@@ -625,7 +625,7 @@ function Report({ res, onNext, onPart }: { res: Result; onNext: () => void; onPa
               Practise the tricky sounds: <a href="/karaoke/es_kar_erre">🎤 Erre con ritmo</a> · <a href="/classroom/es_sonidos">🧑‍🏫 the sounds class</a>
             </p>
           )}
-          {w === "range" && (
+          {w === "range" && miss.includes("past") && (
             <p>
               A class that helps: <a href="/classroom/es_fui_iba">🧑‍🏫 Fui or iba?</a>
             </p>
