@@ -159,7 +159,7 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
             </li>
           ))}
         </ul>
-        <button className="btn big" disabled={!picked.length} onClick={make}>
+        <button className="btn wide" disabled={!picked.length} onClick={make}>
           {t.make}
         </button>
         {link && (

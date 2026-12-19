@@ -36,7 +36,7 @@ export default function PackGate({ children }: { children?: ReactNode }) {
     <div className="packgate" lang={ui}>
       <h1>🔒 {pack.label[ui]}</h1>
       <p>{ui === "es" ? "Esta parte está en un pack de pago. Lo demás de Loop Deck sigue gratis." : "This part is in a paid pack. The rest of Loop Deck stays free."}</p>
-      <a className="btn big" href="/unlock">
+      <a className="btn wide" href="/unlock">
         {ui === "es" ? "Ver el pack" : "See the pack"}
       </a>
     </div>
