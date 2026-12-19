@@ -3,6 +3,7 @@ import { checkSpar, mateMessages, mateSystem, MAX_TURNS } from "@/lib/mate";
 import { jsonOf } from "@/lib/draft";
 import { isKeyFormat } from "@/lib/licence";
 import { debit, paymentsOn, refund } from "@/lib/licence-server";
+import { PAID_OFF, paidOn } from "@/lib/paid";
 
 export const maxDuration = 60;
 
@@ -22,6 +23,7 @@ function tooMany(ip: string): boolean {
  * Off unless ANTHROPIC_API_KEY is set and MATE_ON is "1".
  */
 export async function POST(req: Request) {
+  if (!paidOn()) return NextResponse.json({ error: PAID_OFF }, { status: 503 });
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key || process.env.MATE_ON !== "1") return NextResponse.json({ error: "London Mate isn't switched on yet." }, { status: 503 });
   if (tooMany(req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "?")) return NextResponse.json({ error: "Too many in a short time. Try again in a while." }, { status: 429 });
@@ -58,5 +60,5 @@ export async function POST(req: Request) {
 
 /** Whether it's switched on, for the page. */
 export async function GET() {
-  return NextResponse.json({ on: !!process.env.ANTHROPIC_API_KEY && process.env.MATE_ON === "1", metered: paymentsOn() });
+  return NextResponse.json({ on: paidOn() && !!process.env.ANTHROPIC_API_KEY && process.env.MATE_ON === "1", metered: paymentsOn() });
 }

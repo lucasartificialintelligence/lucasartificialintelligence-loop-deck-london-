@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { pinCheck } from "@/lib/supabase";
 import { TAG_ES } from "@/lib/tags-es";
 import type { Tag } from "@/lib/types";
+import { PAID_OFF, paidOn } from "@/lib/paid";
 
 /**
  * More mistakes for Diego on one prompt, drafted with Claude (ANTHROPIC_API_KEY): real Spanish-speaker slips, each with
@@ -9,6 +10,7 @@ import type { Tag } from "@/lib/types";
  */
 export async function POST(req: Request) {
   if (!pinCheck(req)) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
+  if (!paidOn()) return NextResponse.json({ error: PAID_OFF }, { status: 503 });
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return NextResponse.json({ error: "Add ANTHROPIC_API_KEY in Vercel to draft variants." }, { status: 503 });
   const body = (await req.json().catch(() => null)) as { answer?: string; es?: string; tags?: string[]; have?: string[] } | null;

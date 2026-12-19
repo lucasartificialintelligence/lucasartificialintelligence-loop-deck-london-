@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { admin, STEMS_BUCKET, within } from "@/lib/supabase";
+import { paidOn } from "@/lib/paid";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +16,9 @@ export async function GET() {
   const env = {
     supabase: !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.SUPABASE_SERVICE_ROLE_KEY,
     studioPin: !!process.env.STUDIO_PIN,
-    aiDrafts: !!process.env.ANTHROPIC_API_KEY,
-    londonMate: !!process.env.ANTHROPIC_API_KEY && process.env.MATE_ON === "1",
+    paidServices: paidOn(),
+    aiDrafts: paidOn() && !!process.env.ANTHROPIC_API_KEY,
+    londonMate: paidOn() && !!process.env.ANTHROPIC_API_KEY && process.env.MATE_ON === "1",
   };
   const ok = !env.supabase || (database && bucket);
   return NextResponse.json({ ok, database, bucket, env, at: new Date().toISOString() }, { status: ok ? 200 : 503 });

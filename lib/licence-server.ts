@@ -5,9 +5,10 @@
  */
 import { admin, ipOf } from "./supabase";
 import { grantFor, hashKey, newKey, publicView, tidyKey, type Licence } from "./licence";
+import { paidOn } from "./paid";
 
 export function paymentsOn(): boolean {
-  return process.env.PAYMENTS_ON === "1" && !!process.env.STRIPE_SECRET_KEY && !!process.env.STRIPE_WEBHOOK_SECRET && !!admin();
+  return paidOn() && process.env.PAYMENTS_ON === "1" && !!process.env.STRIPE_SECRET_KEY && !!process.env.STRIPE_WEBHOOK_SECRET && !!admin();
 }
 
 /** A per-instance brake on guessing keys or session ids: `max` tries per address per window. */

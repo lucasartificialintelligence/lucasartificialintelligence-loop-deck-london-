@@ -3,6 +3,7 @@ import { pinCheck } from "@/lib/supabase";
 import { ALL_OUTLINES } from "@/content/curriculum";
 import { DRAFT_SYSTEM, draftUser, jsonOf } from "@/lib/draft";
 import { checkLesson } from "@/lib/validate";
+import { PAID_OFF, paidOn } from "@/lib/paid";
 
 export const maxDuration = 300;
 
@@ -12,6 +13,7 @@ export const maxDuration = 300;
  */
 export async function POST(req: Request) {
   if (!pinCheck(req)) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
+  if (!paidOn()) return NextResponse.json({ error: PAID_OFF }, { status: 503 });
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return NextResponse.json({ error: "Add ANTHROPIC_API_KEY in Vercel to draft lessons." }, { status: 503 });
   const body = (await req.json().catch(() => null)) as { module?: number } | null;

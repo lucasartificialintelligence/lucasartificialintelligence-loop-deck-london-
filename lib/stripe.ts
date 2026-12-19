@@ -4,6 +4,7 @@
  * the code.
  */
 import { priceEnv, skus } from "./licence";
+import { paidOn } from "./paid";
 import { PAID_PACKS } from "./paid-packs";
 
 function form(o: Record<string, string>): string {
@@ -14,7 +15,7 @@ function form(o: Record<string, string>): string {
 
 async function stripe<T>(path: string, body?: Record<string, string>): Promise<T | null> {
   const key = process.env.STRIPE_SECRET_KEY;
-  if (!key) return null;
+  if (!key || !paidOn()) return null;
   const r = await fetch(`https://api.stripe.com/v1/${path}`, {
     method: body ? "POST" : "GET",
     headers: { authorization: `Bearer ${key}`, ...(body ? { "content-type": "application/x-www-form-urlencoded" } : {}) },
