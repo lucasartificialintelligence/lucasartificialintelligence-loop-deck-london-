@@ -10,6 +10,8 @@ import CallFinale from "./CallFinale";
 import { loadCall } from "@/lib/call";
 import type { Trip } from "@/content/border";
 
+const READ_SECS = 60;
+
 const T = {
   en: {
     h: "🛂 Passport control",
@@ -24,6 +26,10 @@ const T = {
     back: "← Choose another trip",
     stamped: "Stamped",
     help: "If you don't catch it: «¿Puede repetir, por favor?» · «Más despacio, por favor.»",
+    readFirst: "📢 First, read your card aloud in Spanish, all five lines.",
+    readTime: (s: string) => `The officer is ready in ${s}`,
+    ready: "I'm ready",
+    sheet: "🖨️ Pair sheet (print)",
   },
   es: {
     h: "🛂 Control de pasaportes",
@@ -38,6 +44,10 @@ const T = {
     back: "← Elegir otro viaje",
     stamped: "Sellado",
     help: "Si no lo pillas: «Sorry, could you say that again?» · «Could you slow down, please?»",
+    readFirst: "📢 Primero, lee tu tarjeta en voz alta en inglés, las cinco líneas.",
+    readTime: (s: string) => `El agente estará listo en ${s}`,
+    ready: "Ya estoy listo",
+    sheet: "🖨️ Hoja para parejas (imprimir)",
   },
 };
 
@@ -47,6 +57,14 @@ export default function Border({ c, trips }: { c: "es" | "en"; title: string; tr
   const [pick, setPick] = useState<Trip | null>(null);
   const [hurry, setHurry] = useState(false);
   const [done, setDone] = useState<Record<string, boolean>>({});
+  // Read the card aloud first (19 Dec): a minute to say your own details before the officer speaks. Skippable.
+  const [prep, setPrep] = useState(0);
+  useEffect(() => {
+    if (prep <= 0) return;
+    const id = setTimeout(() => setPrep((x) => x - 1), 1000);
+    return () => clearTimeout(id);
+  }, [prep]);
+  const choose = (x: Trip) => (setPick(x), setPrep(READ_SECS));
   const read = () => setDone(Object.fromEntries(trips.map((x) => [x.id, !!loadCall(x.play.id)])));
   useEffect(read, [trips]);
 
@@ -80,13 +98,30 @@ export default function Border({ c, trips }: { c: "es" | "en"; title: string; tr
             </p>
           </div>
         </div>
+        {prep > 0 ? (
+          <div className="border-read" role="status">
+            <p>
+              <b>{t.readFirst}</b>
+            </p>
+            <p className="border-clock" aria-live="off">
+              {t.readTime(`0:${String(prep).padStart(2, "0")}`)}
+            </p>
+            <button className="btn" onClick={() => setPrep(0)}>
+              {t.ready}
+            </button>
+          </div>
+        ) : (
         <CallFinale
           key={`${pick.id}-${hurry}`}
           play={pick.play}
           backHref="/aeropuerto"
           plans={{ 1: pick.play.turns, 3: pick.play.turns, 5: pick.play.turns }}
-          embedded={{ back: t.back, onBack: () => (setPick(null), read()), frame: t.frame, rate: hurry ? 1.15 : 0.9 }}
+          embedded={{ back: t.back, onBack: () => (setPick(null), setPrep(0), read()), frame: t.frame, rate: hurry ? 1.15 : 0.9 }}
         />
+        )}
+        <p className="note noprint">
+          <a href={`/tutor/sheet?s=${pick.play.id}`}>{t.sheet}</a>
+        </p>
         <p className="note">{t.honest}</p>
       </div>
     );
@@ -97,7 +132,7 @@ export default function Border({ c, trips }: { c: "es" | "en"; title: string; tr
       <p className="note">{t.intro}</p>
       <div className="trips">
         {trips.map((x) => (
-          <button key={x.id} className={`trip ${done[x.id] ? "done" : ""}`} onClick={() => setPick(x)}>
+          <button key={x.id} className={`trip ${done[x.id] ? "done" : ""}`} onClick={() => choose(x)}>
             <span className="trip-flag">{x.flag}</span>
             <b>{x.city}</b>
             <small lang={c}>{x.card.purpose}</small>

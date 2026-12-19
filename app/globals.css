@@ -1910,3 +1910,40 @@ main:has(.border-page){max-width:1100px}
 .travel-card small{display:inline-block;min-width:8.5em;font-weight:600;color:#92400e}
 .border-side{display:grid;gap:8px;align-content:start}
 @media (max-width:700px){.border-top{grid-template-columns:1fr}}
+
+/* Passport control: read your card aloud first (19 Dec) */
+.border-read { margin: 1rem 0; padding: 1.2rem 1.4rem; border-radius: 16px; background: rgba(255, 214, 102, 0.08); border: 1px dashed rgba(255, 214, 102, 0.5); text-align: center; }
+.border-clock { font-size: 1.6rem; font-variant-numeric: tabular-nums; margin: 0.4rem 0 0.8rem; }
+/* Ask-a-question warm-up (19 Dec) */
+.ask-warm { margin-top: 0.8rem; }
+.ask-warm summary { cursor: pointer; font-weight: 600; }
+.ask-task { font-size: 1.1rem; }
+.ask-ok { color: #7ee2a8; font-weight: 600; }
+/* Pair sheet (19 Dec): one A4 page, two columns, folds down the middle */
+.pair-sheet { max-width: 1000px; margin: 0 auto; }
+.ps-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.ps-col { padding: 0.6rem 1.2rem; }
+.ps-col + .ps-col { border-left: 2px dashed rgba(255, 255, 255, 0.35); }
+.ps-col ol li { margin-bottom: 0.55rem; }
+.ps-card { padding: 0.6rem 0.8rem; border-radius: 10px; background: #fff3c4; color: #3a2a00; margin: 0.6rem 0; }
+.ps-card p { margin: 0.15rem 0; }
+.ps-card small { display: inline-block; min-width: 8.5em; opacity: 0.7; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .pair-sheet { color: #000; font-size: 11pt; }
+  .pair-sheet h1 { font-size: 16pt; margin: 0 0 6pt; }
+  .pair-sheet h2 { font-size: 12pt; }
+  .ps-col + .ps-col { border-left: 1px dashed #000; }
+  .pair-sheet .note { color: #333; }
+}
+/* Prep countdown (19 Dec) */
+.prep { text-align: center; padding: 1rem; background: var(--bg, #14112a); }
+.prep .row { justify-content: center; }
+.prep-clock { font-size: clamp(5rem, 18vw, 14rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; margin: 1.5rem 0 0.5rem; }
+.prep.last .prep-clock { color: #ffd166; }
+.prep.over .prep-clock { color: #ff7b7b; font-size: clamp(3rem, 9vw, 7rem); }
+.prep-warn { font-size: 1.4rem; color: #ffd166; }
+.prep-note { font-size: clamp(1.2rem, 2.6vw, 2rem); white-space: pre-wrap; max-width: 40em; margin: 1.2rem auto; padding: 1rem 1.4rem; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
+.prep-edit { max-width: 40em; margin: 1rem auto 0; text-align: left; }
+.prep:fullscreen .prep-edit, .prep:fullscreen h1 { display: none; }
+.cw-sheet { font-size: 0.85rem; margin: 0 0.6rem; white-space: nowrap; }

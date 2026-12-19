@@ -13,17 +13,19 @@ import { reactionFor } from "@/lib/branch";
 import { isEcho } from "@/lib/echo";
 import { chime, ding, hangUpClick, ring, speak, wait } from "@/lib/audio";
 import { audioSession, canRecognise, listen, primeMic, releaseMic } from "@/lib/listen";
-import { OK, asksAgain, judge } from "@/lib/roleplay";
+import { OK, asksAgain, judge, oneWord } from "@/lib/roleplay";
 import { CALL_LENS, FATAL_MIC, callSummary, loadCall, saveCall, starter, type CallLen } from "@/lib/call";
 import { noteTrouble } from "@/lib/trouble";
 import { isPinned, loadClutch, toggleClutch, type Clutch } from "@/lib/clutch";
 import MicTest from "./MicTest";
+import AskWarmup from "./AskWarmup";
 
 type Res = "memory" | "helped" | "missed";
+const REPEATS = 2;
 
 const T = {
-  en: { title: "📞 On a call", honest: "A practice call with a drawn character. No camera, and nothing is recorded.", start: "📞 Start the call", end: "End call", you: "You", finish: "Finish it out loud:", listening: "Listening…", yourTurn: "Your turn", ok: "✓ Nice", help: "Here's one way. Your go again:", noRec: "This browser can't hear you. Say it out loud, then tap.", said: "I said it", notYet: "Not yet", show: "Show me", scene: "🎬 Play the full scene", back: "Back to the hack", again: "↺ Call again", answer: "Answer", hint: "💡 Hint", pin: "Save to my clutch phrases", calling: "Calling…", repeat: "🔁 Repeat", skip: "⏭️ Skip", hearIt: "🔊 Hear it", sayOnce: "🎙️ Say it once more", street: "⚡ Again at street speed", len: "How long", lines: "lines", lens: { 1: "📞 1 min", 3: "💬 Keep talking · 3 min", 5: "🚇 Commute call · 5 min" } as Record<CallLen, string>, cold: "From memory this time: no starter. Tap Hint if you need it.", still: "Still there? Tap to hear it again", switched: "The mic stopped working, so: say it out loud, then tap.", last: (m: number, n: number) => `Your best call: ${m} of ${n} from memory.`, asked: (n: number) => `You asked for a repeat ${n === 1 ? "once" : `${n} times`}: that's a real-life skill, well done.`, heard: "Heard:", ownWay: "In your own words:", sceneWay: "The scene's way:", iHeard: "It heard:", heardNothing: "It heard nothing.", echo: "That was my own voice coming back. Earphones help. Say it again:", ended: (n: number, of: number) => `Call ended after ${n} of ${of} lines.`, nothingYet: "Say it now, I'm listening…", done: "✓ Done", type: "⌨️ Type it", send: "Send", cancel: "Cancel", typeHere: "Type your answer", typedNote: "Typed answers count as \"with help\", not from memory." },
-  es: { title: "📞 En llamada", honest: "Una llamada de práctica con un personaje dibujado. Sin cámara, y no se graba nada.", start: "📞 Empezar la llamada", end: "Colgar", you: "Tú", finish: "Termínala en voz alta:", listening: "Te escucho…", yourTurn: "Te toca", ok: "✓ ¡Bien!", help: "Una forma de decirlo. Otra vez tú:", noRec: "Este navegador no puede oírte. Dilo en voz alta y toca.", said: "Lo he dicho", notYet: "Todavía no", show: "Enséñamela", scene: "🎬 Hacer la escena entera", back: "Volver al truco", again: "↺ Llamar otra vez", answer: "Respuesta", hint: "💡 Pista", pin: "Guardar en mis frases clave", calling: "Llamando…", repeat: "🔁 Repetir", skip: "⏭️ Saltar", hearIt: "🔊 Escúchala", sayOnce: "🎙️ Dila otra vez", street: "⚡ Otra vez, a velocidad de calle", len: "Duración", lines: "frases", lens: { 1: "📞 1 min", 3: "💬 Sigue hablando · 3 min", 5: "🚇 Llamada de trayecto · 5 min" } as Record<CallLen, string>, cold: "Esta vez de memoria: sin principio. Toca Pista si la necesitas.", still: "¿Sigues ahí? Toca para oírla otra vez", switched: "El micrófono ha dejado de funcionar: dilo en voz alta y toca.", last: (m: number, n: number) => `Tu mejor llamada: ${m} de ${n} de memoria.`, asked: (n: number) => `Pediste que te lo repitieran ${n === 1 ? "una vez" : `${n} veces`}: eso también es saber defenderse.`, heard: "Te oigo:", ownWay: "Con tus palabras:", sceneWay: "La de la escena:", iHeard: "Oyó:", heardNothing: "No oyó nada.", echo: "Eso era mi propia voz rebotando. Con auriculares va mejor. Dilo otra vez:", ended: (n: number, of: number) => `Llamada terminada tras ${n} de ${of} frases.`, nothingYet: "Dilo ahora, te escucho…", done: "✓ Ya está", type: "⌨️ Escribirla", send: "Enviar", cancel: "Cancelar", typeHere: "Escribe tu respuesta", typedNote: "Las respuestas escritas cuentan como «con ayuda», no de memoria." },
+  en: { title: "📞 On a call", honest: "A practice call with a drawn character. No camera, and nothing is recorded.", start: "📞 Start the call", end: "End call", you: "You", finish: "Finish it out loud:", listening: "Listening…", yourTurn: "Your turn", ok: "✓ Nice", help: "Here's one way. Your go again:", noRec: "This browser can't hear you. Say it out loud, then tap.", said: "I said it", notYet: "Not yet", show: "Show me", scene: "🎬 Play the full scene", back: "Back to the hack", again: "↺ Call again", answer: "Answer", hint: "💡 Hint", pin: "Save to my clutch phrases", calling: "Calling…", repeat: "🔁 Repeat", skip: "⏭️ Skip", hearIt: "🔊 Hear it", sayOnce: "🎙️ Say it once more", street: "⚡ Again at street speed", len: "How long", lines: "lines", lens: { 1: "📞 1 min", 3: "💬 Keep talking · 3 min", 5: "🚇 Commute call · 5 min" } as Record<CallLen, string>, cold: "From memory this time: no starter. Tap Hint if you need it.", still: "Still there? Tap to hear it again", switched: "The mic stopped working, so: say it out loud, then tap.", last: (m: number, n: number) => `Your best call: ${m} of ${n} from memory.`, asked: (n: number) => `You asked for a repeat ${n === 1 ? "once" : `${n} times`}: that's a real-life skill, well done.`, heard: "Heard:", ownWay: "In your own words:", sceneWay: "The scene's way:", iHeard: "It heard:", heardNothing: "It heard nothing.", echo: "That was my own voice coming back. Earphones help. Say it again:", ended: (n: number, of: number) => `Call ended after ${n} of ${of} lines.`, nothingYet: "Say it now, I'm listening…", done: "✓ Done", type: "⌨️ Type it", send: "Send", cancel: "Cancel", typeHere: "Type your answer", typedNote: "Typed answers count as \"with help\", not from memory.", repeatLeft: (n: number) => `🔁 Repeat (${n} left)`, fuller: "Good start. Now say it as a full sentence." },
+  es: { title: "📞 En llamada", honest: "Una llamada de práctica con un personaje dibujado. Sin cámara, y no se graba nada.", start: "📞 Empezar la llamada", end: "Colgar", you: "Tú", finish: "Termínala en voz alta:", listening: "Te escucho…", yourTurn: "Te toca", ok: "✓ ¡Bien!", help: "Una forma de decirlo. Otra vez tú:", noRec: "Este navegador no puede oírte. Dilo en voz alta y toca.", said: "Lo he dicho", notYet: "Todavía no", show: "Enséñamela", scene: "🎬 Hacer la escena entera", back: "Volver al truco", again: "↺ Llamar otra vez", answer: "Respuesta", hint: "💡 Pista", pin: "Guardar en mis frases clave", calling: "Llamando…", repeat: "🔁 Repetir", skip: "⏭️ Saltar", hearIt: "🔊 Escúchala", sayOnce: "🎙️ Dila otra vez", street: "⚡ Otra vez, a velocidad de calle", len: "Duración", lines: "frases", lens: { 1: "📞 1 min", 3: "💬 Sigue hablando · 3 min", 5: "🚇 Llamada de trayecto · 5 min" } as Record<CallLen, string>, cold: "Esta vez de memoria: sin principio. Toca Pista si la necesitas.", still: "¿Sigues ahí? Toca para oírla otra vez", switched: "El micrófono ha dejado de funcionar: dilo en voz alta y toca.", last: (m: number, n: number) => `Tu mejor llamada: ${m} de ${n} de memoria.`, asked: (n: number) => `Pediste que te lo repitieran ${n === 1 ? "una vez" : `${n} veces`}: eso también es saber defenderse.`, heard: "Te oigo:", ownWay: "Con tus palabras:", sceneWay: "La de la escena:", iHeard: "Oyó:", heardNothing: "No oyó nada.", echo: "Eso era mi propia voz rebotando. Con auriculares va mejor. Dilo otra vez:", ended: (n: number, of: number) => `Llamada terminada tras ${n} de ${of} frases.`, nothingYet: "Dilo ahora, te escucho…", done: "✓ Ya está", type: "⌨️ Escribirla", send: "Enviar", cancel: "Cancelar", typeHere: "Escribe tu respuesta", typedNote: "Las respuestas escritas cuentan como «con ayuda», no de memoria.", repeatLeft: (n: number) => `🔁 Repetir (quedan ${n})`, fuller: "Buen comienzo. Ahora dilo con una frase completa." },
 };
 
 export default function CallFinale({ play, backHref, plans, means = {}, embedded }: { play: RolePlay; backHref: string; plans: Record<CallLen, RoleTurn[]>; means?: Record<string, string>; /** Inside the street (19 Dec): no length picker, and a way back instead of the scene links. */ embedded?: { back: string; onBack: () => void; /** what the frame says instead of "On a call" */ frame?: string; /** speaking speed (passport control: an officer in a hurry) */ rate?: number } }) {
@@ -71,6 +73,15 @@ export default function CallFinale({ play, backHref, plans, means = {}, embedded
   const [ownBy, setOwnBy] = useState<string[]>([]);
   // Asking for a repeat is a skill, not a slip (19 Dec): counted, and praised on the end screen.
   const [asked, setAsked] = useState(0);
+  // Two repeats per line (19 Dec): the button and asking aloud share them, so you learn to ask, not to freeze.
+  const [reps, setReps] = useState(REPEATS);
+  const repsRef = useRef(REPEATS);
+  const takeRepeat = () => {
+    if (repsRef.current <= 0) return false;
+    repsRef.current--;
+    setReps(repsRef.current);
+    return true;
+  };
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState("");
   const doneRef = useRef<AbortController | null>(null);
@@ -150,6 +161,7 @@ export default function CallFinale({ play, backHref, plans, means = {}, embedded
   const turnCtl = useRef<AbortController | null>(null);
   const action = useRef<"repeat" | "skip" | null>(null);
   const control = (a: "repeat" | "skip") => {
+    if (a === "repeat" && !takeRepeat()) return;
     action.current = a;
     turnCtl.current?.abort();
     if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
@@ -199,8 +211,15 @@ export default function CallFinale({ play, backHref, plans, means = {}, embedded
       await wait(1300, s);
       const t0 = Date.now();
       clock = setInterval(() => setSecs(Math.floor((Date.now() - t0) / 1000)), 500);
+      let lineAt = -1;
       for (let i = 0; i < turns.length; i++) {
         const tu = turns[i]!;
+        // A new line gets two fresh repeats; the Repeat button replays the same line and keeps the count.
+        if (i !== lineAt) {
+          lineAt = i;
+          repsRef.current = REPEATS;
+          setReps(REPEATS);
+        }
         // Branching (19 Dec): an earlier answer may have changed this line.
         const tuSay = thenFor.get(tu.say) ?? tu.say;
         const tc = new AbortController();
@@ -227,7 +246,7 @@ export default function CallFinale({ play, backHref, plans, means = {}, embedded
             res = ok ? "memory" : "helped";
             if (!ok) (setFull(tu.answers[0]!), setState("help"), await say(tu.answers[0]!, ts, 0.75));
           } else {
-            for (let go = 0, asks = 0, quiet = 0, echoes = 0; go < 2; go++) {
+            for (let go = 0, nudged = false, quiet = 0, echoes = 0; go < 2; go++) {
               // Echo guard: a beat after the voice ends, so the speaker's tail isn't taken as your answer.
               await wait(450, ts);
               const { texts: raw, error } = await hear(ts, tu.answers[0]!.split(/\s+/).length);
@@ -272,6 +291,13 @@ export default function CallFinale({ play, backHref, plans, means = {}, embedded
                 await say(tuSay, ts, 0.85);
                 continue;
               }
+              // One word where a sentence is wanted (19 Dec): a nudge and the same go again, never a mark against you.
+              if (!nudged && oneWord(heard[0]!, tu.answers[0]!)) {
+                nudged = true;
+                go--;
+                setNote(t.fuller);
+                continue;
+              }
               const top = heard.map((h) => judge(tu, h)).reduce((a, b) => (b.score > a.score ? b : a), { score: 0, best: tu.answers[0]! });
               const best = top.score;
               if (best >= OK) {
@@ -306,8 +332,7 @@ export default function CallFinale({ play, backHref, plans, means = {}, embedded
                 break;
               }
               // "Sorry?" / "más despacio": the line again, slower, and it doesn't use up your go.
-              if (heard[0] && asksAgain(heard[0]) && asks < 2) {
-                asks++;
+              if (heard[0] && asksAgain(heard[0]) && takeRepeat()) {
                 setAsked((n) => n + 1);
                 go--;
                 setState("speaking");
@@ -594,8 +619,8 @@ export default function CallFinale({ play, backHref, plans, means = {}, embedded
       <div className="row call-actions">
         {phase === "on" ? (
           <span className="call-bar">
-            <button className="btn ghost" onClick={() => control("repeat")} disabled={state === "calling"}>
-              {t.repeat}
+            <button className="btn ghost" onClick={() => control("repeat")} disabled={state === "calling" || reps <= 0}>
+              {t.repeatLeft(reps)}
             </button>
             <button className="btn ghost" onClick={() => control("skip")} disabled={state === "calling"}>
               {t.skip}
@@ -627,6 +652,7 @@ export default function CallFinale({ play, backHref, plans, means = {}, embedded
       </div>
       {!rec && phase === "ready" && <p className="note">{t.noRec}</p>}
       {phase === "ready" && <MicTest first ui={ui} learn={play.lang} />}
+      {phase === "ready" && <AskWarmup ui={ui} learn={play.lang} />}
     </section>
   );
 }

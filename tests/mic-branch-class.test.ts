@@ -327,3 +327,50 @@ describe("asking for a repeat, in Spanish too (19 Dec)", () => {
     expect(asksAgain("vengo a visitar a unos amigos")).toBe(false);
   });
 });
+
+describe("repeats, full sentences, asking, pair sheet, prep (19 Dec)", () => {
+  it("one word where a sentence is wanted gets a nudge; short models and 'sorry?' don't", async () => {
+    const { oneWord } = await import("../lib/roleplay");
+    expect(oneWord("Vacaciones", "Vengo de vacaciones")).toBe(true);
+    expect(oneWord("holiday", "I'm here on holiday")).toBe(true);
+    expect(oneWord("Vengo de vacaciones", "Vengo de vacaciones")).toBe(false);
+    expect(oneWord("Sí", "Sí, gracias")).toBe(false);
+    expect(oneWord("Sorry?", "I'm here on holiday")).toBe(false);
+  });
+  it("the call has two repeats per line, shared by the button and asking aloud; nudge words are jargon-free", () => {
+    const c = readFileSync("components/CallFinale.tsx", "utf8");
+    expect(c).toContain("const REPEATS = 2;");
+    expect(c).toContain('if (a === "repeat" && !takeRepeat()) return;');
+    expect(c).toContain("asksAgain(heard[0]) && takeRepeat()");
+    expect(c).toContain("Repeat (${n} left)");
+    expect(c).toContain("Repetir (quedan ${n})");
+    expect(c).not.toMatch(/fuller: "[^"]*\b(verb|verbo|grammar|gramática)\b/i);
+  });
+  it("hears a question: openers and a typed ?, in both languages", async () => {
+    const { isQuestion, ASK } = await import("../lib/ask");
+    for (const q of ["dónde están los baños", "a qué hora sale el tren", "cuánto cuesta", "puedo pagar con tarjeta", "por qué no", "¿Vamos?"]) expect(isQuestion(q, "es"), q).toBe(true);
+    for (const q of ["los baños están allí", "me llamo Ana", "cuesta cinco euros"]) expect(isQuestion(q, "es"), q).toBe(false);
+    for (const q of ["where are the toilets", "what time does it leave", "can I pay by card", "how much is it"]) expect(isQuestion(q, "en"), q).toBe(true);
+    for (const q of ["the toilets are there", "I'm here on holiday", "five pounds"]) expect(isQuestion(q, "en"), q).toBe(false);
+    for (const c of ["es", "en"] as const) for (const p of ASK[c].prompts) expect(isQuestion(p.one, c), p.one).toBe(true);
+  });
+  it("the pair sheet finds every class scene, the street and the passport desk, and hides the example answers", async () => {
+    const { sheetFor, taskOf } = await import("../lib/pair-sheet");
+    const { classCalls } = await import("../lib/class-calls");
+    for (const c of classCalls()) expect(sheetFor(c.hack), c.hack).not.toBeNull();
+    expect(sheetFor("border-es-bogota")?.card).toBeTruthy();
+    expect(sheetFor("street-en-cafe")).not.toBeNull();
+    expect(sheetFor("nope")).toBeNull();
+    expect(taskOf("Say where: «A hotel in Camden.»")).toBe("Say where");
+    expect(taskOf("Give your opinion with «Creo que…»: «Creo que es muy bueno.»")).toBe("Give your opinion with «Creo que…»");
+  });
+  it("passport control: read the card aloud first (skippable), and a pair sheet link; prep timer in the teacher's words", () => {
+    const b = readFileSync("components/Border.tsx", "utf8");
+    expect(b).toContain("const READ_SECS = 60;");
+    expect(b).toContain("/tutor/sheet?s=");
+    const p = readFileSync("components/PrepTimer.tsx", "utf8");
+    expect(p).not.toMatch(/AQA|Edexcel|OCR|WJEC|Eduqas/);
+    expect(p).toContain("loopdeck.prepnote");
+    expect(readFileSync("components/ClassWorkBuilder.tsx", "utf8")).toContain("/tutor/sheet?s=");
+  });
+});

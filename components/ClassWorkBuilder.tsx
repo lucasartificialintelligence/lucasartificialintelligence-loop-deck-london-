@@ -56,6 +56,9 @@ const T = {
     fromTemplate: "Loaded from a shared template: check it, then make your class link.",
     slides: "🖥️ Slides for the board",
     plan: "📋 Start from your scheme of work",
+    prep: "⏱️ Prep countdown for the board",
+    pairSheet: "🖨️ Pair sheet",
+    sheetWhy: "One A4 page: pupil card on the left, partner script on the right, for pairs with devices away.",
     own: (n: number) => `✍️ Your own dictation lines (optional, up to ${n}, one per line, in the language they're learning). Your words: for example sentences from your scheme of work.`,
     ownTitle: "Your own lines",
     street: "The street (3 characters to talk to)",
@@ -127,6 +130,9 @@ const T = {
     fromTemplate: "Cargada desde una plantilla compartida: revísala y crea el enlace de tu clase.",
     slides: "🖥️ Diapositivas para la pizarra",
     plan: "📋 Empezar desde tu programación",
+    prep: "⏱️ Cuenta atrás de preparación para la pizarra",
+    pairSheet: "🖨️ Hoja para parejas",
+    sheetWhy: "Una hoja A4: la tarjeta del alumno a la izquierda y el guion de la pareja a la derecha, para practicar sin dispositivos.",
     own: (n: number) => `✍️ Tus propias frases de dictado (opcional, hasta ${n}, una por línea, en el idioma que aprenden). Tus palabras: por ejemplo, frases de tu programación.`,
     ownTitle: "Tus frases",
     street: "La calle (3 personajes con los que hablar)",
@@ -280,6 +286,9 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
       <p>
         <a className="btn ghost small" href={`/tutor/plan${course === "es" ? "?c=es" : ""}`}>
           {t.plan}
+        </a>{" "}
+        <a className="btn ghost small" href={`/tutor/prep${course === "es" ? "?c=es" : ""}`}>
+          {t.prep}
         </a>
       </p>
       {fromTpl && <p className="flag">{t.fromTemplate}</p>}
@@ -318,6 +327,9 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
           {mine.map((c) => (
             <li key={c.hack}>
               <span className="cw-ttl">{c.title}</span>
+              <a className="cw-sheet" href={`/tutor/sheet?s=${c.hack}`} target="_blank" rel="noopener" title={t.sheetWhy}>
+                {t.pairSheet}
+              </a>
               {[c.hack, `d-${c.hack}`].map((id) => (
                 <label key={id} className="cw-pick">
                   <input type="checkbox" checked={picked.includes(id)} disabled={!picked.includes(id) && picked.length >= MAX_CALLS} onChange={() => toggle(id)} /> {isDictation(id) ? t.dict : t.call}

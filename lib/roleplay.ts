@@ -6,6 +6,9 @@ const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u
 
 /** "Sorry?", "slower", "again", "más despacio", "¿cómo?": the learner asking to hear it again. */
 export const asksAgain = (heard: string) => /\b(sorry|pardon|slower|again|repeat|what)\b|m[aá]s despacio|otra vez|c[oó]mo\b|perd[oó]n|repet|repit/i.test(heard) && heard.trim().split(/\s+/).length <= 6;
+/** One word, when the scene's answer is a sentence of three words or more (and it isn't "sorry?"): the call asks for a
+ *  full sentence once, with no mark against you (19 Dec). */
+export const oneWord = (heard: string, model: string) => heard.trim().split(/\s+/).filter(Boolean).length === 1 && model.trim().split(/\s+/).length >= 3 && !asksAgain(heard);
 
 /** The tone you used, if what was heard matches one of a curveball's three ways (best match, at least OK). */
 export function toneOf(turn: RoleTurn, heard: string): NonNullable<RoleTurn["tones"]>[number] | null {
