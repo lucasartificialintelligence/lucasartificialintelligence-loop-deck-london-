@@ -8,5 +8,5 @@ export const spanishTrack = (path: string, learn: string | null, c: string | nul
   /^\/(sounds|alphabet)\/es(\/|$)/.test(path) ||
   (path === "/start" && learn === "es") ||
   /^\/roleplay\/(scene-esh\d+|dinner-es|gauntlet-es)$/.test(path) ||
-  /^\/(llamada|mapa|resumen)\/esh\d+/.test(path) ||
+  /^\/(llamada|mapa|resumen|dictado)\/esh\d+/.test(path) ||
   c === "es";

@@ -161,7 +161,7 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
     const w = { v: 1 as const, c: course, s: picked, l: tidyLabel(label), t: today(), ...(cover ? { m: mins } : {}) };
     setMadeCover(cover ? { label: w.l, m: mins } : null);
     const code = encodeWork(w);
-    const url = `${location.origin}/clase?w=${code}`;
+    const url = `${location.origin}/clase?${course === "es" ? "c=es&" : ""}w=${code}`;
     setLink(url);
     const next = [{ id: workId(w), code, w }, ...loadSet().filter((x) => x.code !== code)].slice(0, 30);
     try {
@@ -411,7 +411,7 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
             {shown.map((x) => (
               <li key={x.code} className={x.archived ? "arch" : ""}>
                 <b>{x.w.l || "—"}</b> · {x.id} · {x.w.s.map(titleOf).join(", ")}{" "}
-                <button className="btn ghost small" title={t.link} onClick={() => (setLink(`${location.origin}/clase?w=${x.code}`), setCopied(false))}>
+                <button className="btn ghost small" title={t.link} onClick={() => (setLink(`${location.origin}/clase?${x.w.c === "es" ? "c=es&" : ""}w=${x.code}`), setCopied(false))}>
                   🔗
                 </button>
                 <button className="btn ghost small" onClick={() => saveSets(sets.map((y) => (y.code === x.code ? { ...y, archived: !y.archived } : y)))}>
