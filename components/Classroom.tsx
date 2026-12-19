@@ -362,7 +362,7 @@ export default function Classroom({ l }: { l: Lesson }) {
   // She points at the board while a line is lit up, thinks while you ask, waves before the lesson starts.
   const pose: Pose = phase === "ready" ? "wave" : phase === "asking" || state === "listening" ? "think" : state === "speaking" && hl.length ? "point-right" : phase === "answered" ? "nod" : "idle";
   const rowText = (id: string) => l.board.flatMap((c) => c.rows).find((r) => r.id === id)?.t;
-  const target = hl.length ? rowText(hl[hl.length - 1]!) : undefined;
+  const target = hl.length ? rowText(hl[0]!) : undefined;
   const stepName = (k: number) => {
     const bt = l.beats[k]!;
     const id = bt.hl?.[0] ?? bt.show[bt.show.length - 1];
