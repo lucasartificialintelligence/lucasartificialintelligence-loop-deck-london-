@@ -122,7 +122,7 @@ const T = {
     heard: "He entendido:",
     nothing: "No he entendido ninguna indicación. Prueba: «Take the second right…»",
     madeIt: (p: string) => `✅ El conductor ha llegado a «${p}». ¡Indicaciones perfectas!`,
-    errand: (m: string, p: string) => `🧭 Recado: pasa por ${m} de camino a ${p}.`,
+    errand: (m: string, p: string) => `🧭 Recado: pasa por ${m} de camino ${/^el /.test(p) ? p.replace(/^el /, "al ") : `a ${p}`}.`,
     viaMissed: (m: string) => `Has llegado, pero sin pasar por ${m}. Busca un camino que pase por ahí.`,
     followTipAdv: "Escucha y conduce con la voz, un movimiento cada vez. Las flechas están por si las necesitas.",
     missed: "❌ El conductor ha acabado en otro sitio. Mira adónde le han llevado tus palabras y vuelve a intentarlo.",
@@ -309,7 +309,8 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
         const hot = m === via;
         const tw = nm.length * 5.8 + 16;
         return (
-          <g key={l.at} transform={`translate(${X(lx) - 30} ${Y(ly) + 30})${U}${iso ? " translate(0 -14)" : ""}`} className={`dg-mark${hot ? " dg-hot" : ""}`}>
+          <g key={l.at} transform={`translate(${X(lx) - 30} ${Y(ly) + 30})${U}${iso ? " translate(0 -14)" : ""}`} className="dg-mark">
+            <g className={hot ? "dg-hot" : undefined}>
             <circle r="15" fill={iso ? "#0f172a" : "#fffaf0"} stroke={hot ? "#fbbf24" : iso ? "#e2e8f0" : INK} strokeWidth={hot ? 3 : 2} />
             <text y="6" textAnchor="middle" fontSize="16">
               {l.icon}
@@ -322,6 +323,7 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
                 </text>
               </g>
             )}
+            </g>
           </g>
         );
       })}
