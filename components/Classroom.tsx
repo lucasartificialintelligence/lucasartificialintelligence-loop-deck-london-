@@ -175,6 +175,7 @@ export default function Classroom({ l }: { l: Lesson }) {
   useEffect(() => {
     setRec(canRecognise());
     // Your own take, to compare with the teacher: only if "keep my last answer" is on, never in school mode.
+    if (/[?&]check=1\b/.test(location.search)) setTimeout(() => toChecks(), 0);
     setMayKeep(loadSettings().keepTake && typeof MediaRecorder !== "undefined" && !/[?&]school=1\b/.test(location.search));
     try {
       setDoneAt((JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, string>)[l.id] ?? null);

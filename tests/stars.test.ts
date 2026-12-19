@@ -47,4 +47,27 @@ describe("Stars (19 Dec)", () => {
     expect(src).not.toMatch(/fetch\(|sendBeacon|\/api\//);
     expect(readFileSync("components/StarToast.tsx", "utf8")).not.toMatch(/content\//);
   });
+
+  it("never shows a raw code as a name, and every kind has a 'do it again' action", async () => {
+    const { starInfo } = await import("../lib/star-titles");
+    for (const kind of ["lesson", "podcast", "film", "class", "song"] as const) {
+      const i = starInfo({ key: "x", kind, c: "es", id: "zz_unknown_999", at: "" });
+      expect(i.title).not.toMatch(/zz_unknown/);
+      expect(i.action.length).toBeGreaterThan(2);
+    }
+    expect(starInfo({ key: "x", kind: "class", c: "es", id: "es_tu_usted", at: "" }).href).toBe("/classroom/es_tu_usted?check=1");
+  });
+  it("revisit: due five days after finishing, not again for five days after coming back", async () => {
+    const { isDue } = await import("../lib/stars");
+    const now = Date.UTC(2026, 11, 20);
+    const s = { key: "k", kind: "film" as const, c: "es" as const, id: "f", at: new Date(now - 6 * 86_400_000).toISOString() };
+    expect(isDue(s, {}, now)).toBe(true);
+    expect(isDue(s, { k: new Date(now - 86_400_000).toISOString() }, now)).toBe(false);
+    expect(isDue({ ...s, at: new Date(now - 2 * 86_400_000).toISOString() }, {}, now)).toBe(false);
+  });
+  it("Directions stars get real dates from when routes were finished", () => {
+    const at = (d: number) => new Date(Date.UTC(2026, 11, d)).toISOString();
+    const s = starsFrom({ dirs: ["es:a:1", "es:a:2", "es:a:3"], dirsAt: { "es:a:1": at(1), "es:a:2": at(2), "es:a:3": at(3) } });
+    expect(s[0]!.at).toBe(at(3));
+  });
 });

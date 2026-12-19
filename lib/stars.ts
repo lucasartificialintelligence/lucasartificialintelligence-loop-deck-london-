@@ -41,6 +41,7 @@ export function starsFrom(r: {
   karaoke?: Record<string, string>;
   labs?: Record<string, { at: string }>;
   dirs?: string[];
+  dirsAt?: Record<string, string>;
 }): Star[] {
   const out: Star[] = [];
   // Lessons: answered in three different places (the same rule as the path's ticks).
@@ -63,8 +64,10 @@ export function starsFrom(r: {
   for (const [id, v] of Object.entries(r.labs ?? {})) if (v?.at) out.push({ key: `lab:${id}`, kind: "lab", c: courseOf(id), id, at: v.at });
   // Directions: a star for every three routes (each one is short). They kept no dates, so they sort first.
   for (const c of ["es", "en"] as const) {
-    const n = (r.dirs ?? []).filter((k) => k.startsWith(`${c}:`)).length;
-    for (let k = 1; k <= Math.floor(n / ROUTES_PER_STAR); k++) out.push({ key: `route:${c}:${k}`, kind: "route", c, id: String(k * ROUTES_PER_STAR), at: "" });
+    const mine = (r.dirs ?? []).filter((k) => k.startsWith(`${c}:`));
+    // Dated routes (finished since 19 Dec) in order; older ones have no date and count first.
+    const dated = mine.map((k) => r.dirsAt?.[k] ?? "").sort();
+    for (let k = 1; k <= Math.floor(mine.length / ROUTES_PER_STAR); k++) out.push({ key: `route:${c}:${k}`, kind: "route", c, id: String(k * ROUTES_PER_STAR), at: dated[k * ROUTES_PER_STAR - 1] ?? "" });
   }
   return out.sort((a, b) => a.at.localeCompare(b.at));
 }
@@ -80,6 +83,7 @@ export function myStars(): Star[] {
     karaoke: read(KARAOKE_KEY, {}),
     labs: read("loopdeck.labs", {}),
     dirs: read("loopdeck.dirs", []),
+    dirsAt: read("loopdeck.dirs.at", {}),
   });
 }
 
@@ -93,6 +97,24 @@ export function markSong(id: string): void {
     /* private mode */
   }
 }
+
+/** "Time to revisit" (19 Dec): five days after you last finished or came back to something. Tapping its link counts as coming back. */
+export const REVISIT_KEY = "loopdeck.stars.revisit";
+export const REVISIT_DAYS = 5;
+export function revisits(): Record<string, string> {
+  return read<Record<string, string>>(REVISIT_KEY, {});
+}
+export function markRevisit(key: string): void {
+  try {
+    localStorage.setItem(REVISIT_KEY, JSON.stringify({ ...revisits(), [key]: new Date().toISOString() }));
+  } catch {
+    /* private mode */
+  }
+}
+export const isDue = (s: Star, back: Record<string, string>, now = Date.now()) => {
+  const last = [s.at, back[s.key] ?? ""].sort().pop()!;
+  return !!last && now - new Date(last).getTime() >= REVISIT_DAYS * 86_400_000;
+};
 
 export type Reward = { at: number; es: string; en: string; icon: string };
 /** The rewards: one every ten stars. Names in the learner's own language (Spanish course: English names; English course: Spanish). */

@@ -685,6 +685,9 @@ export default function DirectionsGame({ course }: { course: Lang }) {
     const next = [...new Set([...loadDone(), k])];
     try {
       localStorage.setItem(DONE_KEY, JSON.stringify(next));
+      // When (19 Dec): the stars page dates each "three routes" star. Only the first time each route is done.
+      const when = JSON.parse(localStorage.getItem(`${DONE_KEY}.at`) ?? "{}") as Record<string, string>;
+      if (!when[k]) localStorage.setItem(`${DONE_KEY}.at`, JSON.stringify({ ...when, [k]: new Date().toISOString() }));
     } catch {
       /* private mode */
     }

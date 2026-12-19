@@ -2456,3 +2456,26 @@ main:has(.stars-page) { max-width: 1140px; }
 .cls-col-who { margin: -4px 0 8px; font-size: .78rem; opacity: .75; }
 .cls-scene .cls-col-who { color: #7c5a3a; font-size: clamp(.66rem, .95vw, .82rem); opacity: 1; }
 .cls-scene .cls-col h3 { white-space: nowrap; }
+/* Stars library, Gemini pass (19 Dec): progress to the next reward, totals, revisit, actions on every row */
+.stars-next { display: flex; flex-direction: column; gap: 4px; max-width: 520px; margin: 4px 0 10px; }
+.stars-bar { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.stars-bar span { display: block; height: 100%; background: linear-gradient(90deg, #f59e0b, #fbbf24); border-radius: 999px; }
+.stars-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.stars-strip b { margin-left: 4px; color: #fbbf24; }
+.stars-actions { gap: 8px; }
+.stars-due { margin: 18px 0 6px; }
+.due-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.due-card { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 14px; text-decoration: none; color: inherit; background: rgba(52, 211, 153, .08); border: 1px solid rgba(52, 211, 153, .4); }
+.due-card span { font-size: 1.4rem; }
+.due-card small { color: #34d399; font-weight: 700; }
+.lib-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.lib-range { display: flex; gap: 6px; }
+.lib-range .btn { font-size: .85rem; padding: .35em .9em; }
+.lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) { .lib-grid { grid-template-columns: 1fr; } }
+.lib-group li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title meta" "act act"; gap: 2px 10px; align-items: baseline; }
+.lib-title { grid-area: title; overflow-wrap: anywhere; }
+.lib-meta { grid-area: meta; display: flex; gap: 6px; align-items: baseline; white-space: nowrap; }
+.lib-act { grid-area: act; font-size: .8rem; color: #a5b4fc !important; justify-self: start; }
+.lib-due { font-style: normal; font-size: .72rem; font-weight: 800; color: #04251a; background: #34d399; border-radius: 999px; padding: 1px 8px; }
+.shelf-row { align-items: stretch; }
