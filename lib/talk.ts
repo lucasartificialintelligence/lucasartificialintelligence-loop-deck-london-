@@ -20,3 +20,10 @@ export function checkTalk(text: string, lang: "en" | "es", target: number): Talk
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
   return { words, enough: words >= target, why: has(text, WHY[lang]), when: has(text, WHEN[lang]), join: has(text, JOIN[lang]) };
 }
+
+/** A clear "please repeat" (19 Dec), heard live: the examiner stops listening and says the question again. Stricter
+ *  than the calls' check, so an answer that happens to start with "otra vez" or "what" isn't cut short. */
+export const repeatAsk = (heard: string) => {
+  const t = plain(heard).replace(/[^a-z'\s]/g, " ").replace(/\s+/g, " ").trim();
+  return t.split(" ").length <= 8 && /\b(puede repetir|podria repetir|repita|repitalo|mas despacio|say that again|could you repeat|can you repeat|repeat that|repeat the question|pardon|slow down|more slowly|sorry what)\b/.test(t);
+};

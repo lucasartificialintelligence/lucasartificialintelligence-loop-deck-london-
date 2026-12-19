@@ -10,8 +10,7 @@ import CallCharacter, { type CallState } from "./CallCharacter";
 import { callerFor } from "@/lib/callers";
 import { speak, chime } from "@/lib/audio";
 import { canRecognise, listen, releaseMic } from "@/lib/listen";
-import { asksAgain } from "@/lib/roleplay";
-import { checkTalk, type TalkCheck } from "@/lib/talk";
+import { checkTalk, repeatAsk, type TalkCheck } from "@/lib/talk";
 import { TALK } from "@/content/citizenship";
 
 const T = {
@@ -65,12 +64,12 @@ export default function ExamTalk({ c }: { c: "en" | "es" }) {
     const d = new AbortController();
     done.current = d;
     try {
-      const h = await listen({ ms: 45000, signal: ac.signal, lang, expect: set.words, done: d.signal, onWords: setHeard });
+      const h = await listen({ ms: 45000, signal: ac.signal, lang, expect: set.words, done: d.signal, onWords: (w) => (setHeard(w), repeatAsk(w) && d.abort()) });
       if (ac.signal.aborted) return;
       const text = (h.text || "").trim();
       setHeard(text);
       // "Sorry, could you repeat that?" is asking, not answering: the question again, slower, while repeats last.
-      if (text && asksAgain(text) && repsRef.current > 0) {
+      if (text && repeatAsk(text) && repsRef.current > 0) {
         repsRef.current--;
         setReps(repsRef.current);
         setAsked((x) => x + 1);

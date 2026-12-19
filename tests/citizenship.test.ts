@@ -55,3 +55,12 @@ describe("citizenship practice (19 Dec)", () => {
     expect(readFileSync("content/citizenship.ts", "utf8")).toContain("none is copied from an official");
   });
 });
+
+describe("asking the examiner to repeat (19 Dec)", () => {
+  it("hears a clear request, not an answer that starts with the same words", async () => {
+    const { repeatAsk } = await import("../lib/talk");
+    for (const x of ["Perdón, ¿puede repetir?", "¿Puede repetir, por favor?", "más despacio por favor", "Sorry, could you say that again?", "Could you repeat the question?", "pardon"]) expect(repeatAsk(x), x).toBe(true);
+    for (const x of ["Fui otra vez a Granada", "What I like is the park", "soy de Manchester y trabajo en una oficina"]) expect(repeatAsk(x), x).toBe(false);
+    expect(readFileSync("components/ExamTalk.tsx", "utf8")).toContain("repeatAsk(w) && d.abort()");
+  });
+});
