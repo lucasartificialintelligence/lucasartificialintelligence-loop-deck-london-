@@ -358,7 +358,7 @@ export default function CallFinale({ play, backHref, plans, means = {}, embedded
       if (embedded && play.bye && !s.aborted) {
         setLine(play.bye);
         setState("speaking");
-        await say(play.bye, s, 0.9);
+        await say(play.bye, s, rate);
         setState("");
       }
       hangUpClick();

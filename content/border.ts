@@ -64,21 +64,21 @@ export const BORDER: Record<"es" | "en", { title: string; trips: Trip[] }> = {
     trips: [
       esTrip(
         "bogota", "Bogotá", "Colombia", "🇨🇴", "tiquete",
-        { purpose: "Turismo", nights: "6 noches", stay: "Hotel en La Candelaria", back: "Regreso el 20 de marzo", bag: "Ropa y una cámara" },
+        { purpose: "Turismo", nights: "6 noches", stay: "Hotel en La Candelaria", back: "20 de marzo", bag: "Ropa y una cámara" },
         { purpose: ["Vengo de turismo", "Estoy de vacaciones", "Turismo"], nights: ["Seis noches", "Me quedo seis noches", "Seis noches, hasta el veinte"], stay: ["En un hotel en La Candelaria", "En un hotel, en La Candelaria", "En La Candelaria, en un hotel"], back: ["Sí, regreso el veinte de marzo", "Sí, aquí lo tiene", "Sí, el veinte de marzo"], bag: ["No, solo ropa y una cámara", "Nada que declarar", "No, solo cosas personales"] },
         { purpose: ["turismo", "vacaciones"], nights: ["seis", "noches"], stay: ["hotel", "candelaria"], bag: ["no", "nada", "ropa", "cámara", "personales"] },
         "Muy bien. ¡Bienvenido a Colombia!",
       ),
       esTrip(
         "medellin", "Medellín", "Colombia", "🇨🇴", "tiquete",
-        { purpose: "Visitar a unos amigos", nights: "2 semanas", stay: "Casa de unos amigos en Laureles", back: "Regreso el 3 de abril", bag: "Un portátil y regalos" },
+        { purpose: "Visitar a unos amigos", nights: "2 semanas", stay: "Casa de unos amigos en Laureles", back: "3 de abril", bag: "Un portátil y regalos" },
         { purpose: ["Vengo a visitar a unos amigos", "A visitar a unos amigos", "Vengo a ver a unos amigos"], nights: ["Dos semanas", "Me quedo dos semanas", "Unas dos semanas"], stay: ["En casa de unos amigos en Laureles", "En casa de unos amigos", "Con unos amigos, en Laureles"], back: ["Sí, regreso el tres de abril", "Sí, aquí lo tiene", "Sí, el tres de abril"], bag: ["Solo un portátil y unos regalos", "Nada que declarar, solo regalos", "No, solo cosas personales"] },
         { purpose: ["visitar", "amigos", "ver"], nights: ["dos", "semanas"], stay: ["casa", "amigos", "laureles"], bag: ["no", "nada", "portátil", "regalos", "personales"] },
         "Listo. ¡Bienvenido a Colombia, que disfrute!",
       ),
       esTrip(
         "cdmx", "Mexico City", "México", "🇲🇽", "boleto",
-        { purpose: "Trabajo: una conferencia", nights: "4 noches", stay: "Hotel en la Roma", back: "Regreso el viernes", bag: "Un portátil y papeles de trabajo" },
+        { purpose: "Trabajo: una conferencia", nights: "4 noches", stay: "Hotel en la Roma", back: "El viernes", bag: "Un portátil y papeles de trabajo" },
         { purpose: ["Vengo por trabajo, a una conferencia", "Por trabajo", "Vengo a una conferencia"], nights: ["Cuatro noches", "Me quedo cuatro noches", "Cuatro noches, hasta el viernes"], stay: ["En un hotel en la Roma", "En un hotel, en la colonia Roma", "En la Roma, en un hotel"], back: ["Sí, regreso el viernes", "Sí, aquí lo tiene", "Sí, el viernes"], bag: ["Solo mi portátil y papeles de trabajo", "Nada que declarar", "No, solo cosas de trabajo"] },
         { purpose: ["trabajo", "conferencia"], nights: ["cuatro", "noches"], stay: ["hotel", "roma"], bag: ["no", "nada", "portátil", "papeles", "trabajo"] },
         "Muy bien. ¡Bienvenido a México!",
@@ -90,19 +90,19 @@ export const BORDER: Record<"es" | "en", { title: string; trips: Trip[] }> = {
     trips: [
       enTrip(
         "heathrow", "London Heathrow", "🇬🇧",
-        { purpose: "Holiday", nights: "5 nights", stay: "A hotel in Camden", back: "Flying back on Sunday", bag: "Clothes and a camera" },
+        { purpose: "Holiday", nights: "5 nights", stay: "A hotel in Camden", back: "Sunday", bag: "Clothes and a camera" },
         { purpose: ["I'm here on holiday", "Holiday", "Just a holiday"], nights: ["Five nights", "I'm staying for five nights", "Five nights, until Sunday"], stay: ["At a hotel in Camden", "A hotel in Camden", "In Camden, at a hotel"], back: ["Yes, I fly back on Sunday", "Yes, here it is", "Yes, on Sunday"], bag: ["No, just clothes and a camera", "Nothing to declare", "No, only personal things"] },
         { purpose: ["holiday"], nights: ["five", "nights"], stay: ["hotel", "camden"], bag: ["no", "nothing", "clothes", "camera", "personal"] },
       ),
       enTrip(
         "manchester", "Manchester", "🇬🇧",
-        { purpose: "Studying: an English course", nights: "3 weeks", stay: "A student flat near the university", back: "Going home on the 28th", bag: "Books and a laptop" },
+        { purpose: "Studying: an English course", nights: "3 weeks", stay: "A student flat near the university", back: "The 28th", bag: "Books and a laptop" },
         { purpose: ["I'm here to study, on an English course", "To study English", "I'm doing an English course"], nights: ["Three weeks", "I'm staying for three weeks", "About three weeks"], stay: ["In a student flat near the university", "A student flat", "Near the university, in a student flat"], back: ["Yes, I go home on the twenty-eighth", "Yes, here it is", "Yes, on the twenty-eighth"], bag: ["Just books and a laptop", "Nothing to declare", "No, only personal things"] },
         { purpose: ["study", "studying", "course", "english"], nights: ["three", "weeks"], stay: ["student", "flat", "university"], bag: ["no", "nothing", "books", "laptop", "personal"] },
       ),
       enTrip(
         "edinburgh", "Edinburgh", "🇬🇧",
-        { purpose: "Visiting family", nights: "10 days", stay: "My sister's house in Leith", back: "Flying back on the 15th", bag: "Presents for my family" },
+        { purpose: "Visiting family", nights: "10 days", stay: "My sister's house in Leith", back: "The 15th", bag: "Presents for my family" },
         { purpose: ["I'm visiting my family", "To see my family", "Visiting family"], nights: ["Ten days", "I'm staying for ten days", "About ten days"], stay: ["At my sister's house in Leith", "With my sister, in Leith", "At my sister's"], back: ["Yes, I fly back on the fifteenth", "Yes, here it is", "Yes, on the fifteenth"], bag: ["Just some presents for my family", "Nothing to declare", "No, only presents"] },
         { purpose: ["family", "visiting", "see"], nights: ["ten", "days"], stay: ["sister", "leith"], bag: ["no", "nothing", "presents", "personal"] },
       ),

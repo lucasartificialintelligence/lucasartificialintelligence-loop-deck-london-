@@ -5,7 +5,7 @@ import type { RoleTurn } from "@/content/roleplays";
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 /** "Sorry?", "slower", "again", "más despacio", "¿cómo?": the learner asking to hear it again. */
-export const asksAgain = (heard: string) => /\b(sorry|pardon|slower|again|repeat|what)\b|m[aá]s despacio|otra vez|c[oó]mo\b|perd[oó]n/i.test(heard) && heard.trim().split(/\s+/).length <= 6;
+export const asksAgain = (heard: string) => /\b(sorry|pardon|slower|again|repeat|what)\b|m[aá]s despacio|otra vez|c[oó]mo\b|perd[oó]n|repet|repit/i.test(heard) && heard.trim().split(/\s+/).length <= 6;
 
 /** The tone you used, if what was heard matches one of a curveball's three ways (best match, at least OK). */
 export function toneOf(turn: RoleTurn, heard: string): NonNullable<RoleTurn["tones"]>[number] | null {

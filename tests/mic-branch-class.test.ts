@@ -319,3 +319,11 @@ describe("passport control (19 Dec)", () => {
     expect(b).not.toMatch(/fetch\(|MediaRecorder|getUserMedia/);
   });
 });
+
+describe("asking for a repeat, in Spanish too (19 Dec)", () => {
+  it("«¿Puede repetir, por favor?» and «repita» count as asking, not as an answer", async () => {
+    const { asksAgain } = await import("../lib/roleplay");
+    for (const x of ["puede repetir por favor", "¿Me lo repite?", "repita, por favor", "más despacio, por favor", "sorry, could you say that again"]) expect(asksAgain(x), x).toBe(true);
+    expect(asksAgain("vengo a visitar a unos amigos")).toBe(false);
+  });
+});
