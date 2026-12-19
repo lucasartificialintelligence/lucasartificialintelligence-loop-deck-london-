@@ -384,7 +384,9 @@ export const sameEdge = (a: Edge, b: Edge) => a.x === b.x && a.y === b.y && a.h 
  * Spot the mistake (18 Dec, the review: "detour/error-spotting… genuinely harder tasks"): the same directions with one
  * line changed so the route no longer arrives. Returns which line is wrong, the wrong version, and a second wrong option.
  */
-export function mistake(ex: Exercise, lang: Lang, seed = 0): { at: number; wrong: Cmd; other: Cmd } | null {
+/** `moving`: for the live version (19 Dec), only a mistake the driver can be seen making: one that changes the route. */
+export function mistake(ex: Exercise, lang: Lang, seed = 0, moving = false): { at: number; wrong: Cmd; other: Cmd } | null {
+  const rightPath = moving ? drive(ex.cmds, lang, ex.works).path : [];
   const r = rng(seed + 77);
   const flip = (d: Dir): Dir => (d === "L" ? "R" : "L");
   const variants = (c: Cmd): Cmd[] => {
@@ -398,7 +400,8 @@ export function mistake(ex: Exercise, lang: Lang, seed = 0): { at: number; wrong
   for (const at of order) {
     const vs = variants(ex.cmds[at]!).filter((v) => {
       const cmds = ex.cmds.map((c, i) => (i === at ? v : c));
-      return !reached(drive(cmds, lang, ex.works), ex);
+      const run = drive(cmds, lang, ex.works);
+      return !reached(run, ex) && (!moving || divergeAt(rightPath, run.path) > 0);
     });
     if (vs.length >= 1) {
       const wrong = vs[Math.floor(r() * vs.length)]!;
@@ -418,5 +421,42 @@ export function describeCmds(cmds: Cmd[], ex: Exercise, lang: Lang): string[] {
 export function firstDiff(said: Cmd[], right: Cmd[]): number {
   const n = Math.max(said.length, right.length);
   for (let i = 0; i < n; i++) if (JSON.stringify(said[i]) !== JSON.stringify(right[i])) return i;
+  return -1;
+}
+
+/*
+ * Talking to the driver one direction at a time (19 Dec, the owner's Gemini spec): plain word checks, no AI.
+ */
+const plainWords = (s: string) => ` ${s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim()} `;
+/** One block by voice in Follow: "recto", "derecha", "izquierda" (or the English). Both sides heard = ask again. */
+export function oneMove(text: string, lang: Lang): "S" | "L" | "R" | null {
+  const t = plainWords(text);
+  const r = lang === "es" ? / derecha /.test(t) : / right /.test(t);
+  const l = lang === "es" ? / izquierda /.test(t) : / left /.test(t);
+  const s = lang === "es" ? / (recto|derecho|adelante|sigue|todo recto) /.test(t) : / (straight|ahead|on|forward|keep going) /.test(t);
+  if (r && l) return null;
+  if (r) return "R";
+  if (l) return "L";
+  if (s) return "S";
+  return null;
+}
+/** "Back" / undo, and "again" / repeat. */
+export const isUndo = (text: string, lang: Lang) => (lang === "es" ? / (atras|deshacer|deshaz|vuelve|marcha atras) / : / (undo|go back|back up|reverse) /).test(plainWords(text));
+export const isRepeat = (text: string, lang: Lang) => (lang === "es" ? / (otra vez|repite|repitelo|como|perdon) / : / (again|repeat|sorry|pardon) /).test(plainWords(text));
+/** Stopping the driver: "¡No!", "para", "te has equivocado" (or the English). */
+export const isStop = (text: string, lang: Lang) =>
+  (lang === "es" ? / (no|para|frena|alto|detente|equivocado|equivocaste|mal) / : / (no|stop|wait|wrong|hang on) /).test(plainWords(text));
+/** Both sides in one direction ("a la derecha… no, a la izquierda"): the driver asks which. */
+export function bothSides(text: string, lang: Lang): boolean {
+  const t = plainWords(text);
+  return lang === "es" ? / derecha /.test(t) && / izquierda /.test(t) : / right /.test(t) && / left /.test(t);
+}
+/** Where two routes part: the first point where the wrong one leaves the right one. */
+export function divergeAt(right: Pos[], wrong: Pos[]): number {
+  for (let k = 0; k < wrong.length; k++) {
+    const a = right[k];
+    const b = wrong[k]!;
+    if (!a || a.x !== b.x || a.y !== b.y) return k;
+  }
   return -1;
 }

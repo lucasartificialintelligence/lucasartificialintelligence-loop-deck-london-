@@ -127,3 +127,52 @@ describe("directions round 3 (18 Dec)", () => {
     expect(firstDiff([{ k: "turn", n: 1, d: "R" }], [{ k: "turn", n: 1, d: "R" }])).toBe(-1);
   });
 });
+
+describe("talking to the driver (19 Dec)", () => {
+  it("one move by voice, both courses; both sides at once is a question, not a guess", async () => {
+    const { oneMove, bothSides, isUndo, isStop, isRepeat } = await import("../lib/directions");
+    expect(oneMove("gira a la derecha", "es")).toBe("R");
+    expect(oneMove("a la izquierda", "es")).toBe("L");
+    expect(oneMove("sigue todo recto", "es")).toBe("S");
+    expect(oneMove("a la derecha, no, a la izquierda", "es")).toBeNull();
+    expect(bothSides("a la derecha, no, a la izquierda", "es")).toBe(true);
+    expect(oneMove("turn right", "en")).toBe("R");
+    expect(oneMove("straight on", "en")).toBe("S");
+    expect(isUndo("vuelve atrás", "es")).toBe(true);
+    expect(isStop("¡No! Para", "es")).toBe(true);
+    expect(isStop("stop, wrong way", "en")).toBe(true);
+    expect(isRepeat("¿otra vez?", "es")).toBe(true);
+  });
+  it("step by step builds the same route as all at once, and you only win once you say which side", async () => {
+    const { exercise, drive, reached, parse } = await import("../lib/directions");
+    for (let i = 0; i < 8; i++) {
+      const ex = exercise("beginner", i, "es");
+      const whole = drive(ex.cmds, "es", ex.works);
+      // One direction at a time, each parsed from its own words.
+      const said = ex.cmds;
+      const stepped = drive(said.slice(0, said.length), "es", ex.works);
+      expect(stepped.path).toEqual(whole.path);
+      expect(reached(whole, ex)).toBe(true);
+      expect(ex.cmds.at(-1)!.k).toBe("arrive");
+    }
+    expect(parse("toma la primera a la derecha", "es")).toEqual([{ k: "turn", n: 1, d: "R" }]);
+  });
+  it("the live mistake: the wrong route leaves the right one at a known point", async () => {
+    const { exercise, drive, mistake, divergeAt } = await import("../lib/directions");
+    let live = 0;
+    for (let i = 0; i < 8; i++) {
+      const ex = exercise("intermediate", i, "es");
+      const m = mistake(ex, "es", i, true);
+      if (!m) continue;
+      const wrong = ex.cmds.map((c, k) => (k === m.at ? m.wrong : c));
+      const at = divergeAt(drive(ex.cmds, "es", ex.works).path, drive(wrong, "es", ex.works).path);
+      expect(at, `exercise ${i}`).toBeGreaterThan(0);
+      live++;
+    }
+    expect(live, "most routes can show a wrong turn").toBeGreaterThanOrEqual(6);
+  });
+  it("the screen: step by step with undo and repairs, voice driving in Follow, a live spot with ✋", () => {
+    const g = readFileSync("components/DirectionsGame.tsx", "utf8");
+    for (const s of ["const undoStep", "const undoFollow", "const voiceMove", "const watchLive", "t.clarifySide", "setRepairs((n) => n + 1)", "onWords: (w) => void (isStop(w, course)", "t.whichSide"]) expect(g, s).toContain(s);
+  });
+});

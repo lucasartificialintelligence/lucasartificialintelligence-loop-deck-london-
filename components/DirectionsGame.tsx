@@ -7,7 +7,7 @@
  * Our own drawings; no recordings kept; the route logic lives in lib/directions.ts.
  */
 import { useEffect, useRef, useState } from "react";
-import { COLS, LANDMARKS, LIGHTS, PER_LEVEL, ROUNDABOUT, ROWS, START, STREETS, chip, describe, describeCmds, drive, exercise, firstDiff, mistake, move, WORKS, parse, reached, sameEdge, type Cmd, type DLevel, type Edge, type Lang, type Pos } from "@/lib/directions";
+import { COLS, LANDMARKS, LIGHTS, PER_LEVEL, ROUNDABOUT, ROWS, START, STREETS, bothSides, chip, describe, describeCmds, divergeAt, drive, exercise, firstDiff, isRepeat, isStop, isUndo, mistake, move, oneMove, WORKS, parse, reached, sameEdge, type Cmd, type DLevel, type Edge, type Lang, type Pos } from "@/lib/directions";
 import { ding, speak, warmVoice } from "@/lib/audio";
 import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
 
@@ -58,6 +58,30 @@ const T = {
     spotNo: "Not that one: that line matches the green route. Look again.",
     fixYes: "✅ Fixed: now the directions match the route.",
     fixNo: "That still goes the wrong way. Try the other one.",
+    allAtOnce: "All at once",
+    stepByStep: "Step by step",
+    stepTip: "Give one direction at a time. The driver drives it, then waits for the next. Finish with which side it's on.",
+    nextDir: "🎤 Next direction",
+    sayMove: "🎤 Drive by voice",
+    undo: "↶ Undo last move",
+    ok: "Vale.",
+    okStraight: "Vale, sigo recto. ¿Y luego?",
+    clarify: "¿Perdón? ¿A la derecha, a la izquierda o todo recto?",
+    clarifySide: "¿Perdón, a la derecha o a la izquierda?",
+    whichSide: "Ya estamos. ¿Y está a la derecha o a la izquierda?",
+    cant: "No puedo: por ahí no se puede.",
+    asked: (n: number) => `The driver asked ${n === 1 ? "once" : `${n} times`}: answering clearly is part of it.`,
+    sayNoun: "Say «recto», «a la derecha» or «a la izquierda».",
+    read: "Read it",
+    live: "Watch the driver",
+    liveTip: "You'll hear the right directions, then the driver drives them, but takes one wrong turn. Stop them the moment it happens: tap ✋ or say «¡No!».",
+    watch: "▶ Watch the driver",
+    stopBtn: "✋ ¡No!",
+    notYet: "Not yet: so far the driver is right. Keep watching.",
+    caughtFast: "✅ Straight away! That's exactly where it went wrong.",
+    caught: "✅ Caught it. The wrong turn was just back there.",
+    missedIt: "The driver went the wrong way at the turn marked in green, and nobody stopped them. Try again.",
+    fixLive: "What should the driver have done?",
     ghost: "👻 Show the right route",
     works: "🚧 Roadworks: this road is closed. Find another way round.",
     wentWrong: (said: string, need: string) => `Here's where it went wrong: you said «${said}», but the route needs «${need}».`,
@@ -108,6 +132,30 @@ const T = {
     spotNo: "Esa no: esa coincide con el camino verde. Mira otra vez.",
     fixYes: "✅ Arreglado: ahora las indicaciones coinciden con el camino.",
     fixNo: "Así sigue yendo mal. Prueba la otra.",
+    allAtOnce: "Todo de una vez",
+    stepByStep: "Paso a paso",
+    stepTip: "Da una indicación cada vez. El conductor la sigue y espera la siguiente. Termina diciendo a qué lado está.",
+    nextDir: "🎤 Siguiente indicación",
+    sayMove: "🎤 Conducir con la voz",
+    undo: "↶ Deshacer el último paso",
+    ok: "OK.",
+    okStraight: "OK, straight on. Then what?",
+    clarify: "Sorry? Left, right or straight on?",
+    clarifySide: "Sorry, left or right?",
+    whichSide: "We're here. Is it on the left or the right?",
+    cant: "I can't go that way.",
+    asked: (n: number) => `El conductor ha preguntado ${n === 1 ? "una vez" : `${n} veces`}: contestar claro también es practicar.`,
+    sayNoun: "Di «straight on», «right» o «left».",
+    read: "Leerlo",
+    live: "Mirar al conductor",
+    liveTip: "Oirás las indicaciones buenas y el conductor las seguirá, pero se equivocará en un giro. Páralo en cuanto pase: toca ✋ o di «No!».",
+    watch: "▶ Mirar al conductor",
+    stopBtn: "✋ No!",
+    notYet: "Todavía no: de momento va bien. Sigue mirando.",
+    caughtFast: "✅ ¡Al momento! Ahí es justo donde se equivocó.",
+    caught: "✅ Pillado. El giro equivocado fue justo ahí atrás.",
+    missedIt: "El conductor se equivocó en el giro marcado en verde y nadie lo paró. Prueba otra vez.",
+    fixLive: "¿Qué tendría que haber hecho el conductor?",
     ghost: "👻 Ver el camino bueno",
     works: "🚧 Obras: esta calle está cortada. Busca otro camino.",
     wentWrong: (said: string, need: string) => `Aquí se torció: dijiste «${said}», pero el camino necesita «${need}».`,
@@ -382,6 +430,15 @@ export default function DirectionsGame({ course }: { course: Lang }) {
   const lastRun = useRef<Pos[] | null>(null);
   const [doneIds, setDoneIds] = useState<string[]>([]);
   const [rec, setRec] = useState(true);
+  // Step by step (19 Dec): each spoken direction is added, driven, and can be undone.
+  const [giveStyle, setGiveStyle] = useState<"all" | "step">("all");
+  const [steps, setSteps] = useState<Cmd[][]>([]);
+  const [repairs, setRepairs] = useState(0);
+  // Spot the mistake, live: the driver makes one wrong turn and you stop them.
+  const [spotStyle, setSpotStyle] = useState<"read" | "live">("read");
+  const [livePhase, setLivePhase] = useState<"" | "driving" | "stopped" | "missed" | "fixed">("");
+  const stepAt = useRef(0);
+  const stopRef = useRef<(() => void) | null>(null);
   const ctl = useRef<AbortController | null>(null);
   const angleRef = useRef(0);
   const hRef = useRef(0);
@@ -399,7 +456,8 @@ export default function DirectionsGame({ course }: { course: Lang }) {
       return { x: X(rx) + DX[h]! * 44, y: Y(ry) + DY[h]! * 44, n: i + 1 };
     });
   })();
-  const spot = mode === "spot" ? mistake(ex, course, i) : null;
+  // The live version needs a mistake the driver can be seen making (a different turn, not just the other side).
+  const spot = mode === "spot" ? (spotStyle === "live" ? mistake(ex, course, i, true) ?? mistake(ex, course, i) : mistake(ex, course, i)) : null;
   const spotLines = spot ? describeCmds(ex.cmds.map((c, k) => (k === spot.at ? spot.wrong : c)), ex, course) : [];
   const fixOptions: Cmd[] = spot ? [ex.cmds[spot.at]!, spot.other].sort(() => (i % 2 ? 1 : -1)) : [];
   const doneKey = (m: string, id: string) => `${course}:${m}:${id}`;
@@ -436,6 +494,10 @@ export default function DirectionsGame({ course }: { course: Lang }) {
     setWrongAt(-1);
     setWhy("");
     setBusy(false);
+    setSteps([]);
+    setRepairs(0);
+    setLivePhase("");
+    stopRef.current = null;
   };
   useEffect(() => {
     reset();
@@ -443,7 +505,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
     setChips([]);
     setTyped("");
     setShowWords(false);
-  }, [level, mode, i]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [level, mode, i, giveStyle, spotStyle]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const markDone = () => {
     const k = doneKey(mode, ex.id);
@@ -478,12 +540,14 @@ export default function DirectionsGame({ course }: { course: Lang }) {
     }
   };
 
-  const animate = async (path: Pos[], signal: AbortSignal) => {
+  const animate = async (path: Pos[], signal: AbortSignal, o: { ms?: number; onStep?: (k: number) => void; from?: Pos[] } = {}) => {
     setBusy(true);
-    const seen: Pos[] = [path[0]!];
-    for (const p of path.slice(1)) {
-      if (signal.aborted) return;
-      await new Promise((r) => setTimeout(r, 520));
+    const seen: Pos[] = o.from ? [...o.from] : [path[0]!];
+    for (const [k, p] of path.slice(1).entries()) {
+      if (signal.aborted) return setBusy(false);
+      await new Promise((r) => setTimeout(r, o.ms ?? 520));
+      if (signal.aborted) return setBusy(false);
+      o.onStep?.(k + 1);
       // Turn first, then drive the block, so the car never slides sideways.
       const prev = seen[seen.length - 1]!;
       const nh = DIRH(prev, p);
@@ -537,6 +601,181 @@ export default function DirectionsGame({ course }: { course: Lang }) {
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   });
+
+  // The driver's own voice (the second voice), short and in the language being learned.
+  const driverSay = (text: string) => {
+    const c = new AbortController();
+    return speak(text, { lang: course, voice: "b", flavour: course === "es" ? "spain" : "neutral", rate: 0.95, signal: c.signal }).catch(() => {});
+  };
+  const listenOnce = async (ms: number, expect: number) => {
+    void primeMic();
+    const c = new AbortController();
+    ctl.current = c;
+    setListening(true);
+    try {
+      const h = await listen({ ms, signal: c.signal, lang: course === "es" ? "es-ES" : "en-GB", expect });
+      if (h.error && ["not-allowed", "service-not-allowed", "audio-capture", "network"].includes(h.error)) {
+        setNote(micReason(h.error, ui));
+        return "";
+      }
+      return h.text || "";
+    } catch {
+      return "";
+    } finally {
+      releaseMic();
+      setListening(false);
+    }
+  };
+
+  // Follow: undo one block, or drive by voice («recto», «a la derecha»).
+  const undoFollow = () => {
+    if (busy || trail.length < 2) return;
+    const back = trail.slice(0, -1);
+    setTrail(back);
+    place(back[back.length - 1]!);
+    setWon(false);
+    setNote("");
+  };
+  const voiceMove = async () => {
+    if (listening || busy || won) return;
+    const text = await listenOnce(5000, 3);
+    if (!text) return;
+    setHeard(text);
+    if (isUndo(text, course)) return undoFollow();
+    const m = oneMove(text, course);
+    if (m) return go(m);
+    setRepairs((n) => n + 1);
+    setNote(t.sayNoun);
+    void driverSay(bothSides(text, course) ? t.clarifySide : t.clarify);
+  };
+
+  // Give, step by step: each direction is added to the route, the car drives just that part and waits.
+  const runOf = (groups: Cmd[][]) => drive(groups.flat(), course, ex.works);
+  const undoStep = () => {
+    if (busy || !steps.length) return;
+    const left = steps.slice(0, -1);
+    const run = runOf(left);
+    setSteps(left);
+    setChips(left.flat().map((c) => chip(c, course)));
+    setTrail(run.path);
+    place(run.path[run.path.length - 1]!);
+    setWon(false);
+    setNote("");
+  };
+  const stepWords = async (text: string) => {
+    if (busy || won) return;
+    setHeard(text);
+    setNote("");
+    if (isUndo(text, course)) return undoStep();
+    const cmds = parse(text, course);
+    if (!cmds.length) {
+      if (oneMove(text, course) === "S") return void driverSay(t.okStraight);
+      if (isRepeat(text, course) && steps.length) return void driverSay(chip(steps[steps.length - 1]![0]!, course));
+      setRepairs((n) => n + 1);
+      setNote(bothSides(text, course) ? t.clarifySide : t.clarify);
+      return void driverSay(bothSides(text, course) ? t.clarifySide : t.clarify);
+    }
+    if (bothSides(text, course) && cmds.length === 1) {
+      setRepairs((n) => n + 1);
+      setNote(t.clarifySide);
+      return void driverSay(t.clarifySide);
+    }
+    const before = runOf(steps);
+    const next = [...steps, cmds];
+    const run = runOf(next);
+    if (!run.ok && run.path.length <= before.path.length) {
+      setNote(run.why === "works" ? t.works : t.cant);
+      return void driverSay(t.cant);
+    }
+    setSteps(next);
+    setChips(next.flat().map((c) => chip(c, course)));
+    await driverSay(t.ok);
+    const c = new AbortController();
+    ctl.current = c;
+    await animate(run.path.slice(before.path.length - 1), c.signal, { from: before.path });
+    if (c.signal.aborted) return;
+    if (!run.ok) {
+      setNote(run.why === "works" ? t.works : t.cant);
+      return;
+    }
+    if (reached(run, ex)) {
+      if (next.flat().some((x) => x.k === "arrive")) {
+        setWon(true);
+        setNote(t.madeIt(placeName));
+        ding();
+        markDone();
+      } else {
+        setNote(t.whichSide);
+        void driverSay(t.whichSide);
+      }
+    }
+  };
+  const sayStep = async () => {
+    if (listening || busy || won) return;
+    const text = await listenOnce(8000, 6);
+    if (text) await stepWords(text);
+    else setNote(t.nothing);
+  };
+
+  // Spot the mistake, live: hear the right directions, watch the driver take one wrong turn, stop them.
+  const wrongCmds = spot ? ex.cmds.map((c, k) => (k === spot.at ? spot.wrong : c)) : [];
+  const watchLive = async () => {
+    if (!spot || busy) return;
+    reset();
+    setShowWords(true);
+    const right = drive(ex.cmds, course, ex.works).path;
+    const wrongRun = drive(wrongCmds, course, ex.works);
+    const at = divergeAt(right, wrongRun.path);
+    await sayLines(words);
+    const c = new AbortController();
+    ctl.current = c;
+    setLivePhase("driving");
+    stepAt.current = 0;
+    let stopped = false;
+    stopRef.current = () => {
+      if (stopped) return;
+      if (at < 0 || stepAt.current < at) {
+        setNote(t.notYet);
+        return;
+      }
+      stopped = true;
+      c.abort();
+      setLivePhase("stopped");
+      setNote(stepAt.current - at <= 1 ? t.caughtFast : t.caught);
+      ding();
+    };
+    // Listen for «¡No!» / «para» while the car drives (the directions have finished, so it doesn't hear itself).
+    if (rec) {
+      void primeMic();
+      void listen({ ms: wrongRun.path.length * 900 + 1500, signal: c.signal, lang: course === "es" ? "es-ES" : "en-GB", expect: 8, onWords: (w) => void (isStop(w, course) && stopRef.current?.()) })
+        .catch(() => {})
+        .finally(() => releaseMic());
+    }
+    await animate(wrongRun.path, c.signal, { ms: 900, onStep: (k) => (stepAt.current = k) });
+    if (!stopped && !c.signal.aborted) {
+      c.abort();
+      setLivePhase("missed");
+      setGhost(ex.path);
+      setNote(t.missedIt);
+    }
+  };
+  const fixLive = async (cmd: Cmd) => {
+    if (!spot) return;
+    if (JSON.stringify(cmd) !== JSON.stringify(ex.cmds[spot.at])) {
+      setNote(t.fixNo);
+      return;
+    }
+    reset();
+    setLivePhase("fixed");
+    const c = new AbortController();
+    ctl.current = c;
+    await animate(ex.path, c.signal);
+    if (c.signal.aborted) return;
+    setWon(true);
+    setNote(t.fixYes);
+    ding();
+    markDone();
+  };
 
   const showWay = () => {
     reset();
@@ -630,7 +869,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
           <button className="dg-flat" onClick={() => setFlat((v) => !v)}>
             {flat ? t.tilt : t.flat}
           </button>
-          <TownMap works={ex.works} blink={blink} car={car} angle={angle} trail={trail} target={{ e: ex.target, side: ex.side }} show={mode !== "follow" || won || shown} place={{ icon: ex.place.icon, label: placeName }} lost={lost} ghost={mode === "spot" ? ex.path : ghost} exits={level === "advanced" ? exits : undefined} course={course} />
+          <TownMap works={ex.works} blink={blink} car={car} angle={angle} trail={trail} target={{ e: ex.target, side: ex.side }} show={mode !== "follow" || won || shown} place={{ icon: ex.place.icon, label: placeName }} lost={lost} ghost={mode === "spot" && spotStyle === "read" ? ex.path : ghost} exits={level === "advanced" ? exits : undefined} course={course} />
           <span className="dg-count">
             {i + 1} {t.of} {PER_LEVEL} · {t.done(doneHere)}
           </span>
@@ -639,6 +878,42 @@ export default function DirectionsGame({ course }: { course: Lang }) {
         <div className="dg-side">
           {mode === "spot" ? (
             <>
+              <div className="dg-chips dg-style" role="radiogroup">
+                {(["read", "live"] as const).map((g) => (
+                  <button key={g} role="radio" aria-checked={spotStyle === g} className={spotStyle === g ? "on" : ""} onClick={() => setSpotStyle(g)}>
+                    {g === "read" ? t.read : t.live}
+                  </button>
+                ))}
+              </div>
+              {spotStyle === "live" ? (
+                <>
+                  <p className="note">{t.liveTip}</p>
+                  {livePhase === "driving" ? (
+                    <button className="btn dg-stop" onClick={() => stopRef.current?.()}>
+                      {t.stopBtn}
+                    </button>
+                  ) : (
+                    livePhase !== "fixed" && (
+                      <button className="btn" onClick={() => void watchLive()} disabled={busy}>
+                        {t.watch}
+                      </button>
+                    )
+                  )}
+                  {(livePhase === "stopped" || livePhase === "missed") && spot && (
+                    <>
+                      <p className="note">{t.fixLive}</p>
+                      <div className="dg-chiprow">
+                        {fixOptions.map((c) => (
+                          <button key={JSON.stringify(c)} className="dg-chip dg-fix" lang={course} onClick={() => void fixLive(c)}>
+                            {chip(c, course)}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </>
+              ) : (
+              <>
               <p className="dg-task">{t.task(ex.place.icon, placeName).replace(/^Tell the driver how to get to|^Explícale al conductor cómo llegar a/, "🗺️")}</p>
               <p className="note">{t.spotTip}</p>
               <div className="row">
@@ -682,6 +957,8 @@ export default function DirectionsGame({ course }: { course: Lang }) {
                 </>
               )}
               {fixed && <p className="dg-note win">{t.fixYes}</p>}
+              </>
+              )}
             </>
           ) : mode === "follow" ? (
             <>
@@ -719,6 +996,21 @@ export default function DirectionsGame({ course }: { course: Lang }) {
                 </button>
               </div>
               <div className="row">
+                {rec && (
+                  <button className="btn" onClick={() => void voiceMove()} disabled={won || busy || listening}>
+                    {listening ? t.listening : t.sayMove}
+                  </button>
+                )}
+                <button className="btn ghost" onClick={undoFollow} disabled={busy || trail.length < 2}>
+                  {t.undo}
+                </button>
+              </div>
+              {heard && (
+                <p className="dg-heard">
+                  <small>{t.heard}</small> <em lang={course}>«{heard}»</em>
+                </p>
+              )}
+              <div className="row">
                 <button className="btn ghost" onClick={reset}>
                   {t.restart}
                 </button>
@@ -730,6 +1022,53 @@ export default function DirectionsGame({ course }: { course: Lang }) {
           ) : (
             <>
               <p className="dg-task">{t.task(ex.place.icon, placeName)}</p>
+              <div className="dg-chips dg-style" role="radiogroup">
+                {(["all", "step"] as const).map((g) => (
+                  <button key={g} role="radio" aria-checked={giveStyle === g} className={giveStyle === g ? "on" : ""} onClick={() => setGiveStyle(g)}>
+                    {g === "all" ? t.allAtOnce : t.stepByStep}
+                  </button>
+                ))}
+              </div>
+              {giveStyle === "step" ? (
+                <>
+                  <p className="note">{t.stepTip}</p>
+                  <div className="row">
+                    <button className="btn" onClick={() => void sayStep()} disabled={!rec || busy || won || listening}>
+                      {listening ? t.listening : t.nextDir}
+                    </button>
+                    <button className="btn ghost" onClick={undoStep} disabled={busy || !steps.length}>
+                      {t.undo}
+                    </button>
+                  </div>
+                  {!rec && <p className="note">{t.noMic}</p>}
+                  <form
+                    className="dg-type"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (typed.trim()) void stepWords(typed).then(() => setTyped(""));
+                    }}
+                  >
+                    <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t.type} lang={course} aria-label={t.type} />
+                    <button className="btn ghost" disabled={busy || won}>
+                      {t.drive}
+                    </button>
+                  </form>
+                  {heard && (
+                    <div className="dg-heard">
+                      <small>{t.heard}</small> <em lang={course}>«{heard}»</em>
+                      <div className="dg-chiprow">
+                        {chips.map((c, k) => (
+                          <span key={k} className="dg-chip" lang={course}>
+                            {k + 1}. {c}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {repairs > 0 && <p className="note">👂 {t.asked(repairs)}</p>}
+                </>
+              ) : (
+              <>
               <p className="note">{t.giveTip}</p>
               <div className="row">
                 <button className="btn" onClick={() => void sayIt()} disabled={!rec || busy}>
@@ -785,6 +1124,8 @@ export default function DirectionsGame({ course }: { course: Lang }) {
                   </button>
                 )}
               </div>
+              </>
+              )}
               <details className="dg-model">
                 <summary>{t.model}</summary>
                 <ol className="dg-words" lang={course}>

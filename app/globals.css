@@ -2124,3 +2124,8 @@ main:has(.border-page){max-width:1100px}
 .ws-chip.playing { border-color: #a78bfa; background: rgba(167, 139, 250, 0.25); }
 .ws-eg-line { margin: 0.6rem 0; }
 .ws-eg-line small { opacity: 0.75; }
+/* Directions: talking to the driver (19 Dec) */
+.dg-style { margin: 0.4rem 0; }
+.dgame .dg-stop { font-size: 1.4rem; padding: 0.8rem 1.6rem; background: #ef4444; border-color: #ef4444; color: #fff; animation: dg-stop-pulse 1s ease-in-out infinite; }
+@keyframes dg-stop-pulse { 50% { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .dgame .dg-stop { animation: none; } }
