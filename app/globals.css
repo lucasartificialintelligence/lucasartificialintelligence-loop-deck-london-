@@ -1838,3 +1838,6 @@ main:has(.call-video){max-width:1100px}
 .cw-clock{font-size:32px;font-weight:800;margin:4px 0}
 @media print{body *{visibility:hidden}.cw-sheet,.cw-sheet *{visibility:visible}.cw-sheet{position:absolute;inset:0;border:0;color:#000;background:#fff}.noprint{display:none}}
 .call-asked{color:#86efac;font-weight:600}
+.cw-note{font-weight:700;padding:8px 12px;border-radius:12px;background:#a78bfa22;border:1px solid #a78bfa55;width:fit-content}
+.cw-level{gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.dict-tips{margin:0;padding-left:4px;list-style:none;display:grid;gap:4px}

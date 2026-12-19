@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { speak } from "@/lib/audio";
-import { markDictation, saveDict, type Marked } from "@/lib/dictation";
+import { markDictation, saveDict, tipFor, type Marked } from "@/lib/dictation";
 
 const T = {
   en: {
@@ -45,6 +45,10 @@ export default function Dictation({ id, lang, ui, lines }: { id: string; lang: "
   const [i, setI] = useState(-1);
   const [typed, setTyped] = useState("");
   const [res, setRes] = useState<{ marks: Marked[]; extra: string[]; right: boolean; slips: number } | null>(null);
+  // Class work level (19 Dec): stretch = one hearing, no replays; support = three replays.
+  const [lvl, setLvl] = useState<string | null>(null);
+  useEffect(() => setLvl(new URLSearchParams(location.search).get("level")), []);
+  const replays = lvl === "stretch" ? 0 : lvl === "support" ? 3 : 2;
   const [left, setLeft] = useState(2);
   const [score, setScore] = useState<boolean[]>([]);
   const ctl = useRef<AbortController | null>(null);
@@ -57,7 +61,7 @@ export default function Dictation({ id, lang, ui, lines }: { id: string; lang: "
     ctl.current = c;
     const say = (rate: number) => speak(lines[k]!, { lang, voice: "b", flavour: "spain", rate, signal: c.signal }).catch(() => {});
     await say(0.9);
-    if (both && !c.signal.aborted) {
+    if (both && lvl !== "stretch" && !c.signal.aborted) {
       await new Promise((r) => setTimeout(r, 700));
       await say(0.7);
     }
@@ -67,7 +71,7 @@ export default function Dictation({ id, lang, ui, lines }: { id: string; lang: "
     setI(k);
     setTyped("");
     setRes(null);
-    setLeft(2);
+    setLeft(replays);
     if (k < lines.length) void play(k, true);
   };
   const check = () => {
@@ -142,6 +146,17 @@ export default function Dictation({ id, lang, ui, lines }: { id: string; lang: "
               </span>
             ))}
           </p>
+          {(() => {
+            // One plain tip per slipped word (no grammar terms), up to three.
+            const tips = [...new Set(res.marks.filter((m) => m.mark === "accent" || m.mark === "wrong").map((m) => tipFor(m.word, m.typed, lang, ui)).filter((x): x is string => !!x))].slice(0, 3);
+            return tips.length ? (
+              <ul className="dict-tips">
+                {tips.map((x) => (
+                  <li key={x}>💡 {x}</li>
+                ))}
+              </ul>
+            ) : null;
+          })()}
           {res.extra.length > 0 && (
             <p className="note">
               {t.extra} <s>{res.extra.join(" ")}</s>

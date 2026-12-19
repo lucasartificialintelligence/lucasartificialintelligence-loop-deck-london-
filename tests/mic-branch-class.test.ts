@@ -149,3 +149,34 @@ describe("dictation, cover lessons, Classroom, asking to repeat (19 Dec)", () =>
     for (const f of ["components/Dictation.tsx", "components/ClassWork.tsx", "lib/dictation.ts"]) expect(readFileSync(f, "utf8"), f).not.toMatch(/MediaRecorder|getUserMedia/);
   });
 });
+
+describe("schools round 2 (19 Dec): short links, levels, notes, templates, dictation tips", () => {
+  it("links are short, carry the level and the teacher's own note, and old long links still open", () => {
+    const w = { v: 1 as const, c: "es" as const, s: ["esh46", "d-esh46", "esh1"], l: "9B", t: 20806, m: 25, x: "stretch" as const, n: "Higher, Theme 2" };
+    const code = encodeWork(w);
+    expect(code).toBe("2~es~g1y~25~t~1a.d1a.1~9B~Higher, Theme 2");
+    expect(decodeWork(code)).toEqual(w);
+    expect(decodeWork(encodeWork({ ...w, x: "support" }))?.x).toBe("support");
+    expect(decodeWork("eyJ2IjoxLCJjIjoiZXMiLCJzIjpbImVzaDQ2IiwiZXNoMSJdLCJsIjoiOUIiLCJ0IjoyMDgwNn0")?.s).toEqual(["esh46", "esh1"]);
+    expect(decodeWork("2~es~g1y~~~1a~9B")?.s).toEqual(["esh46"]);
+    expect(decodeWork("2~es~g1y~~~zzzzz~9B")).toBeNull();
+    expect(decodeWork("2~fr~g1y~~~1a")).toBeNull();
+  });
+  it("stretch hides the starter and the second hearing; support keeps the starter and adds replays", () => {
+    expect(readFileSync("components/CallFinale.tsx", "utf8")).toContain('level === "stretch" ? true : level === "support" ? false');
+    const d = readFileSync("components/Dictation.tsx", "utf8");
+    expect(d).toContain('lvl === "stretch" ? 0 : lvl === "support" ? 3 : 2');
+    expect(readFileSync("components/ClassWork.tsx", "utf8")).toContain("?level=${w.x}");
+    expect(readFileSync("components/ClassWorkBuilder.tsx", "utf8")).toContain("/tutor/work?from=");
+  });
+  it("dictation tips say why a word slipped, in plain words", async () => {
+    const { tipFor } = await import("../lib/dictation");
+    expect(tipFor("esperé", "espere", "es", "en")).toContain("accent mark");
+    expect(tipFor("hora", "ora", "es", "en")).toContain("h is silent");
+    expect(tipFor("vamos", "bamos", "es", "es")).toContain("b y la v");
+    expect(tipFor("perro", "pero", "es", "en")).toContain("rr");
+    expect(tipFor("stopped", "stopp", "en", "es")).toContain("-ed");
+    expect(tipFor("think", "fink", "en", "es")).toContain("th");
+    expect(tipFor("casa", "perro", "es", "en")).toBeNull();
+  });
+});

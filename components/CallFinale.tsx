@@ -186,7 +186,9 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
     const echoed = new Set<string>();
     // Keyed by the scene line it replaces: the plan reaches the page as a copy, so objects don't match.
     const thenFor = new Map<string, string>();
-    const cold = len === 1 && !!loadCall(hackId);
+    // Class work level (19 Dec): stretch hides the starter from the first try; support always shows it.
+    const level = new URLSearchParams(location.search).get("level");
+    const cold = level === "stretch" ? true : level === "support" ? false : len === 1 && !!loadCall(hackId);
     const rate = street ? 1.1 : 0.9;
     let clock: ReturnType<typeof setInterval> | null = null;
     try {

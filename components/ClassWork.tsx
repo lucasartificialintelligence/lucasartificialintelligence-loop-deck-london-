@@ -133,6 +133,7 @@ export default function ClassWork({ calls }: { calls: CallItem[] }) {
         {t.title}
         {w.l ? ` · ${w.l}` : ""}
       </h1>
+      {w.n && <p className="cw-note">📌 {w.n}</p>}
       <label className="cw-num">
         {t.num}
         <input inputMode="numeric" value={num} onChange={(e) => saveNum(e.target.value)} placeholder="7" aria-describedby="cw-numnote" />
@@ -160,7 +161,7 @@ export default function ClassWork({ calls }: { calls: CallItem[] }) {
             <li key={h}>
               <span className="cw-t">{titleOf(h)}</span>
               <span className="cw-r">{x ? `${x.m === x.o ? "✅" : "🟡"} ${x.m}/${x.o}` : t.notYet}</span>
-              <a className={`btn small ${x ? "ghost" : ""}`} href={isDictation(h) ? `/dictado/${hackOf(h)}` : `/llamada/${h}`}>
+              <a className={`btn small ${x ? "ghost" : ""}`} href={`${isDictation(h) ? `/dictado/${hackOf(h)}` : `/llamada/${h}`}${w.x ? `?level=${w.x}` : ""}`}>
                 {x ? t.again : isDictation(h) ? t.goDict : t.go}
               </a>
             </li>

@@ -6,26 +6,56 @@
  */
 import type { CallRecord } from "./call";
 
-export type Work = { v: 1; /** the course: "en" London English, "es" Spanish */ c: "en" | "es"; /** hack ids of the calls */ s: string[]; /** a class label such as "9B" (never a pupil's name) */ l: string; /** set on (day number) */ t: number; /** cover lesson: minutes on the pupils' timer (19 Dec) */ m?: number };
+export type Work = { v: 1; /** the course: "en" London English, "es" Spanish */ c: "en" | "es"; /** hack ids of the calls */ s: string[]; /** a class label such as "9B" (never a pupil's name) */ l: string; /** set on (day number) */ t: number; /** cover lesson: minutes on the pupils' timer (19 Dec) */ m?: number; /** level: support (starters, extra replays) or stretch (from memory, one hearing) */ x?: "support" | "stretch"; /** the teacher's own note for pupils, e.g. "Higher, Theme 2" (their words, never a name) */ n?: string };
 
 export const MAX_CALLS = 8;
 export const MAX_NUMBER = 60;
 export const tidyLabel = (s: string) => s.replace(/[^\p{L}\p{N} ·\-/]/gu, "").trim().slice(0, 20);
+export const tidyNote = (s: string) => s.replace(/[^\p{L}\p{N} ·\-/.,:;!?¡¿()']/gu, "").replace(/\s+/g, " ").trim().slice(0, 80);
 
 const b64 = (s: string) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64 = (s: string) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
 
 export const today = () => Math.floor(Date.now() / 86_400_000);
 
+/**
+ * Short links (19 Dec, Gemini: "the cover-sheet link wraps mid-token"): 2~es~<day>~<minutes>~<level>~<items>~<label>~<note>,
+ * items as scene numbers in base 36 ("1a", or "d1a" for a dictation), e.g. 2~es~g1a~25~s~1a.d1a~9B. Older long links
+ * (base64) still open.
+ */
+const PRE = { es: "esh", en: "enh" } as const;
 export function encodeWork(w: Work): string {
-  return b64(JSON.stringify({ v: 1, c: w.c, s: w.s.slice(0, MAX_CALLS), l: tidyLabel(w.l), t: w.t, ...(w.m ? { m: w.m } : {}) }));
+  const pre = PRE[w.c];
+  const items = w.s.slice(0, MAX_CALLS).map((h) => {
+    const d = isDictation(h);
+    const m = hackOf(h).match(new RegExp(`^${pre}(\\d+)$`));
+    return m ? `${d ? "d" : ""}${Number(m[1]).toString(36)}` : null;
+  });
+  if (items.every(Boolean))
+    return ["2", w.c, w.t.toString(36), w.m ? String(w.m) : "", w.x === "support" ? "s" : w.x === "stretch" ? "t" : "", items.join("."), tidyLabel(w.l), tidyNote(w.n ?? "")].join("~").replace(/~+$/, "");
+  return b64(JSON.stringify({ v: 1, c: w.c, s: w.s.slice(0, MAX_CALLS), l: tidyLabel(w.l), t: w.t, ...(w.m ? { m: w.m } : {}), ...(w.x ? { x: w.x } : {}), ...(w.n ? { n: tidyNote(w.n) } : {}) }));
 }
+const okMinutes = (v: unknown) => (typeof v === "number" && v >= 5 && v <= 90 ? Math.round(v) : undefined);
 export function decodeWork(code: string): Work | null {
   try {
+    if (code.startsWith("2~")) {
+      const [, c, t36, m, x, items, l = "", n = ""] = code.split("~");
+      if ((c !== "en" && c !== "es") || !items) return null;
+      const s = items.split(".").map((it) => {
+        const mm = it.match(/^(d?)([0-9a-z]{1,4})$/);
+        return mm ? `${mm[1] ? "d-" : ""}${PRE[c]}${parseInt(mm[2]!, 36)}` : "";
+      });
+      const t = parseInt(t36 ?? "", 36);
+      if (!s.length || s.length > MAX_CALLS || s.some((h) => !h) || !Number.isFinite(t)) return null;
+      const mins = okMinutes(Number(m));
+      const lvl = x === "s" ? "support" : x === "t" ? "stretch" : undefined;
+      return { v: 1, c, s, l: tidyLabel(l), t, ...(mins ? { m: mins } : {}), ...(lvl ? { x: lvl } : {}), ...(tidyNote(n) ? { n: tidyNote(n) } : {}) };
+    }
     const w = JSON.parse(unb64(code)) as Work;
     if (w.v !== 1 || (w.c !== "en" && w.c !== "es") || !Array.isArray(w.s) || !w.s.length || w.s.length > MAX_CALLS || !w.s.every((x) => typeof x === "string" && /^[a-z0-9-]{1,40}$/i.test(x)) || typeof w.t !== "number") return null;
-    const m = typeof w.m === "number" && w.m >= 5 && w.m <= 90 ? Math.round(w.m) : undefined;
-    return { v: 1, c: w.c, s: w.s, l: tidyLabel(String(w.l ?? "")), t: w.t, ...(m ? { m } : {}) };
+    const m = okMinutes(w.m);
+    const x = w.x === "support" || w.x === "stretch" ? w.x : undefined;
+    return { v: 1, c: w.c, s: w.s, l: tidyLabel(String(w.l ?? "")), t: w.t, ...(m ? { m } : {}), ...(x ? { x } : {}), ...(w.n ? { n: tidyNote(String(w.n)) } : {}) };
   } catch {
     return null;
   }

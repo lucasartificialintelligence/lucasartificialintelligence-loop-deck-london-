@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { DIRECTION_KEY } from "@/lib/spanish";
-import { encodeWork, hackOf, isDictation, MAX_CALLS, MAX_NUMBER, missingNumbers, ranges, readPasted, SET_KEY, tidyLabel, today, workId, type Parsed, type SetWork, type Why } from "@/lib/class-work";
+import { decodeWork, encodeWork, hackOf, isDictation, MAX_CALLS, MAX_NUMBER, tidyNote, missingNumbers, ranges, readPasted, SET_KEY, tidyLabel, today, workId, type Parsed, type SetWork, type Why } from "@/lib/class-work";
 import type { CallItem } from "@/lib/class-calls";
 
 const T = {
@@ -44,6 +44,15 @@ const T = {
     restore: "Restore",
     del: "Delete",
     showArch: "Show archived",
+    note: "Note for pupils (optional, your own words, e.g. \"Higher, Theme 2\")",
+    level: "Level",
+    levels: { std: "Standard", support: "Support: starters and extra replays", stretch: "Stretch: from memory, one hearing" },
+    brief: "Copy assignment brief",
+    briefText: (label: string, mins: number | undefined, note: string, link: string) =>
+      `${label ? `${label}: ` : ""}Loop Deck speaking practice${mins ? ` (${mins} minutes)` : ""}.${note ? ` ${note}.` : ""}\nOpen the link, type your number in the class (never your name), do each task out loud, then paste your message here as a private comment.\n${link}`,
+    again: "Use again",
+    template: "Share as a template",
+    fromTemplate: "Loaded from a shared template: check it, then make your class link.",
     call: "📞 Call",
     dict: "✍️ Dictation",
     coverOn: "Cover lesson: give pupils a timer and print a sheet for the cover teacher",
@@ -97,6 +106,15 @@ const T = {
     restore: "Recuperar",
     del: "Borrar",
     showArch: "Ver archivadas",
+    note: "Nota para los alumnos (opcional, con tus palabras)",
+    level: "Nivel",
+    levels: { std: "Normal", support: "Apoyo: principios de frase y más repeticiones", stretch: "Reto: de memoria, una sola escucha" },
+    brief: "Copiar instrucciones de la tarea",
+    briefText: (label: string, mins: number | undefined, note: string, link: string) =>
+      `${label ? `${label}: ` : ""}Práctica oral con Loop Deck${mins ? ` (${mins} minutos)` : ""}.${note ? ` ${note}.` : ""}\nAbre el enlace, escribe tu número de lista (nunca tu nombre), haz cada tarea en voz alta y pega aquí tu mensaje como comentario privado.\n${link}`,
+    again: "Usar otra vez",
+    template: "Compartir como plantilla",
+    fromTemplate: "Cargada desde una plantilla compartida: revísala y crea el enlace de tu clase.",
     call: "📞 Llamada",
     dict: "✍️ Dictado",
     coverOn: "Clase de guardia: un temporizador para los alumnos y una hoja para el profesor de guardia",
@@ -120,7 +138,8 @@ const T = {
 
 const loadSet = (): SetWork[] => {
   try {
-    return JSON.parse(localStorage.getItem(SET_KEY) || "[]") as SetWork[];
+    // Ids are recomputed: links got shorter on 19 Dec, and the id follows the link.
+    return (JSON.parse(localStorage.getItem(SET_KEY) || "[]") as SetWork[]).map((x) => ({ ...x, id: workId(x.w), code: encodeWork(x.w) }));
   } catch {
     return [];
   }
@@ -139,6 +158,10 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
   const [cover, setCover] = useState(false);
   const [mins, setMins] = useState(25);
   const [madeCover, setMadeCover] = useState<{ label: string; m: number } | null>(null);
+  const [note, setNote] = useState("");
+  const [level, setLevel] = useState<"" | "support" | "stretch">("");
+  const [fromTpl, setFromTpl] = useState(false);
+  const [made, setMade] = useState<{ label: string; m?: number; note: string } | null>(null);
   const [showArch, setShowArch] = useState(false);
   const [flash, setFlash] = useState("");
   const ui = course === "en" ? "es" : "en";
@@ -151,17 +174,36 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
       /* private mode */
     }
     setSets(loadSet());
+    // A template shared by a colleague: /tutor/work?from=<code> fills the form.
+    const from = decodeWork(new URLSearchParams(location.search).get("from") ?? "");
+    if (from) {
+      fill(from);
+      setFromTpl(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const mine = calls.filter((c) => c.lang === course && (!q.trim() || c.title.toLowerCase().includes(q.trim().toLowerCase())));
   const titleOf = (h: string) => `${isDictation(h) ? "✍️" : "📞"} ${calls.find((c) => c.hack === hackOf(h))?.title ?? h}`;
 
+  const fill = (w: SetWork["w"]) => {
+    setCourse(w.c);
+    setPicked(w.s);
+    setLabel(w.l);
+    setNote(w.n ?? "");
+    setLevel(w.x ?? "");
+    setCover(!!w.m);
+    if (w.m) setMins(w.m);
+    setLink("");
+  };
+  const linkFor = (code: string, c: "en" | "es") => `${location.origin}/clase?${c === "es" ? "c=es&" : ""}w=${encodeURIComponent(code)}`;
   const toggle = (hack: string) => setPicked((p) => (p.includes(hack) ? p.filter((x) => x !== hack) : p.length < MAX_CALLS ? [...p, hack] : p));
   const make = () => {
-    const w = { v: 1 as const, c: course, s: picked, l: tidyLabel(label), t: today(), ...(cover ? { m: mins } : {}) };
+    const w = { v: 1 as const, c: course, s: picked, l: tidyLabel(label), t: today(), ...(cover ? { m: mins } : {}), ...(level ? { x: level } : {}), ...(tidyNote(note) ? { n: tidyNote(note) } : {}) };
     setMadeCover(cover ? { label: w.l, m: mins } : null);
+    setMade({ label: w.l, m: w.m, note: w.n ?? "" });
     const code = encodeWork(w);
-    const url = `${location.origin}/clase?${course === "es" ? "c=es&" : ""}w=${code}`;
+    const url = linkFor(code, course);
     setLink(url);
     const next = [{ id: workId(w), code, w }, ...loadSet().filter((x) => x.code !== code)].slice(0, 30);
     try {
@@ -219,6 +261,7 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
     <div className="classwork" lang={ui}>
       <h1>{t.title}</h1>
       <p className="note">{t.intro}</p>
+      {fromTpl && <p className="flag">{t.fromTemplate}</p>}
 
       <section className="card">
         <div className="row cw-course" role="radiogroup" aria-label={t.course}>
@@ -233,6 +276,18 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
           {t.label}
           <input value={label} maxLength={20} onChange={(e) => setLabel(e.target.value)} placeholder="9B" />
         </label>
+        <label className="cw-label">
+          {t.note}
+          <input value={note} maxLength={80} onChange={(e) => setNote(e.target.value)} />
+        </label>
+        <div className="row cw-level" role="radiogroup" aria-label={t.level}>
+          <span>{t.level}:</span>
+          {(["", "support", "stretch"] as const).map((v) => (
+            <button key={v || "std"} role="radio" aria-checked={level === v} className={`rp-chip small ${level === v ? "on" : ""}`} onClick={() => setLevel(v)}>
+              {t.levels[v || "std"]}
+            </button>
+          ))}
+        </div>
         <h3>{t.pick(picked.length, MAX_CALLS)}</h3>
         <input className="cw-find" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.find} aria-label={t.find} />
         <ul className="cw-list">
@@ -274,6 +329,11 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
               <a className="btn ghost small" href={`https://classroom.google.com/share?url=${encodeURIComponent(link)}`} target="_blank" rel="noopener noreferrer">
                 {t.classroom}
               </a>
+              {made && (
+                <button className="btn ghost small" onClick={() => void copyText(t.briefText(made.label, made.m, made.note, link), "brief")}>
+                  {flash === "brief" ? t.copiedShort : t.brief}
+                </button>
+              )}
             </div>
             {madeCover && (
               <div className="cw-sheet">
@@ -281,6 +341,11 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
                 {t.sheetSteps(madeCover.label, madeCover.m).map((x) => (
                   <p key={x}>{x}</p>
                 ))}
+                {made?.note && (
+                  <p>
+                    <b>{made.note}</b>
+                  </p>
+                )}
                 <p>
                   <code>{link}</code>
                 </p>
@@ -411,8 +476,14 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
             {shown.map((x) => (
               <li key={x.code} className={x.archived ? "arch" : ""}>
                 <b>{x.w.l || "—"}</b> · {x.id} · {x.w.s.map(titleOf).join(", ")}{" "}
-                <button className="btn ghost small" title={t.link} onClick={() => (setLink(`${location.origin}/clase?${x.w.c === "es" ? "c=es&" : ""}w=${x.code}`), setCopied(false))}>
+                <button className="btn ghost small" title={t.link} onClick={() => (setLink(linkFor(x.code, x.w.c)), setCopied(false))}>
                   🔗
+                </button>
+                <button className="btn ghost small" onClick={() => (fill(x.w), window.scrollTo({ top: 0, behavior: "smooth" }))}>
+                  {t.again}
+                </button>
+                <button className="btn ghost small" onClick={() => void copyText(`${location.origin}/tutor/work?from=${encodeURIComponent(x.code)}`, `tpl-${x.code}`)}>
+                  {flash === `tpl-${x.code}` ? t.copiedShort : t.template}
                 </button>
                 <button className="btn ghost small" onClick={() => saveSets(sets.map((y) => (y.code === x.code ? { ...y, archived: !y.archived } : y)))}>
                   {x.archived ? t.restore : t.archive}

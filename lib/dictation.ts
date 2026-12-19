@@ -67,3 +67,31 @@ export function saveDict(hack: string, r: DictRecord): void {
     /* private mode */
   }
 }
+
+/**
+ * Why a word slipped (19 Dec, Gemini: "say why esperé went amber"): one plain tip per word, no grammar terms. Spanish
+ * spelling traps for the Spanish course, a few English ones for the English course. Null when there's no clear pattern.
+ */
+export function tipFor(target: string, typed: string | undefined, lang: "en" | "es", ui: "en" | "es"): string | null {
+  const T = plain(target);
+  const Y = plain(typed ?? "");
+  const en = ui === "en";
+  const swap = (a: RegExp, b: string) => !!Y && T.replace(a, b) === Y.replace(a, b);
+  if (lang === "es") {
+    if (bare(T) === bare(Y)) return en ? `This word has an accent mark: «${target}».` : `Esta palabra lleva tilde: «${target}».`;
+    if (T.startsWith("h") && Y === T.slice(1)) return en ? `The h is silent in Spanish: you hear «${T.slice(1)}», you write «${T}».` : `La h no suena: oyes «${T.slice(1)}», escribes «${T}».`;
+    if (swap(/v/g, "b")) return en ? `B and v sound the same in Spanish: «${T}».` : `La b y la v suenan igual: «${T}».`;
+    if (swap(/ll/g, "y")) return en ? `Ll and y sound alike: «${T}».` : `La ll y la y suenan parecido: «${T}».`;
+    if (swap(/g(?=[ei])/g, "j")) return en ? `Before e and i, g sounds like j: «${T}».` : `Delante de e, i, la g suena como j: «${T}».`;
+    if (swap(/z|c(?=[ei])/g, "s")) return en ? `C, z and s can sound alike: «${T}».` : `La c, la z y la s pueden sonar igual: «${T}».`;
+    if (swap(/rr/g, "r")) return en ? `The strong rolled r between vowels is written rr: «${T}».` : `La r fuerte entre vocales se escribe rr: «${T}».`;
+    if (swap(/ñ/g, "n")) return en ? `Ñ sounds like «ny»: «${T}».` : `La ñ suena como «ny»: «${T}».`;
+    if (swap(/qu(?=[ei])|c(?=[aou])|k/g, "k")) return en ? `The k sound is written c or qu: «${T}».` : `El sonido k se escribe c o qu: «${T}».`;
+    return null;
+  }
+  if (/ed$/.test(T) && (Y === T.slice(0, -2) || Y === T.slice(0, -1))) return en ? `The -ed at the end is barely heard, but it's written: «${T}».` : `La -ed del final casi no se oye, pero se escribe: «${T}».`;
+  if (/(.)\1/.test(T) && T.replace(/(.)\1/g, "$1") === Y.replace(/(.)\1/g, "$1")) return en ? `Double letter: «${T}».` : `Letra doble: «${T}».`;
+  if (/^(k|w)/.test(T) && Y === T.slice(1)) return en ? `Silent first letter: «${T}».` : `La primera letra no suena: «${T}».`;
+  if (swap(/th/g, "d") || swap(/th/g, "t") || swap(/th/g, "f")) return en ? `That sound is written th: «${T}».` : `Ese sonido se escribe th: «${T}».`;
+  return null;
+}
