@@ -7,6 +7,9 @@
  * school mode, and not if "keep my last answer" is off.
  */
 import { useEffect, useRef, useState } from "react";
+import KaraokeStage from "./KaraokeStage";
+import type { Pose } from "@/content/films";
+import { onMic } from "@/lib/audio";
 import { playSong, type Band } from "@/lib/karaoke-audio";
 import { speak, chime } from "@/lib/audio";
 import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
@@ -65,6 +68,8 @@ const T = {
   },
 };
 
+const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+
 export default function Karaoke({ s, school = false }: { s: Song; school?: boolean }) {
   const ui = s.lang === "es" ? "en" : "es";
   const t = T[ui];
@@ -74,6 +79,8 @@ export default function Karaoke({ s, school = false }: { s: Song; school?: boole
   const [showNotes, setShowNotes] = useState(false);
   const [playing, setPlaying] = useState<"" | "listen" | "sing" | "back">("");
   const [active, setActive] = useState(-1);
+  const [pos, setPos] = useState(-1);
+  const [lineSec, setLineSec] = useState(2);
   const [counting, setCounting] = useState(false);
   const [heard, setHeard] = useState("");
   const [take, setTake] = useState<string | null>(null);
@@ -88,6 +95,10 @@ export default function Karaoke({ s, school = false }: { s: Song; school?: boole
   const takeEl = useRef<HTMLAudioElement | null>(null);
   const takeUrl = useRef<string | null>(null);
   const box = useRef<HTMLOListElement | null>(null);
+  const meter = useRef<HTMLSpanElement | null>(null);
+  const bar = useRef<HTMLSpanElement | null>(null);
+  const clock = useRef<HTMLSpanElement | null>(null);
+  const mic = useRef(0);
 
   useEffect(() => {
     setRec(canRecognise());
@@ -117,13 +128,43 @@ export default function Karaoke({ s, school = false }: { s: Song; school?: boole
     setPlaying("");
     setCounting(false);
     setActive(-1);
+    setPos(-1);
   };
+
+  // The meter and the progress bar: drawn straight onto the page every frame (no React re-render). While you sing it
+  // shows your voice (the phone's mic level, never recorded for this); otherwise the band.
+  useEffect(() => {
+    if (!playing) return;
+    const off = onMic((lv) => (mic.current = lv));
+    let raf = 0;
+    const draw = () => {
+      const b = band.current;
+      const bars = meter.current?.parentElement?.querySelectorAll<HTMLElement>(".ks-meter i");
+      if (b && bars) {
+        const n = bars.length;
+        const lv = playing === "sing" ? Array.from({ length: n }, (_, k) => Math.min(1, mic.current * 9 * (0.6 + 0.4 * Math.sin(k * 1.7 + performance.now() / 90)))) : b.levels(n);
+        for (let k = 0; k < n; k++) bars[k]!.style.transform = `scaleY(${0.08 + 0.92 * lv[k]!})`;
+        const len = b.order.length * b.lineSec;
+        const now = Math.max(0, Math.min(len, b.now()));
+        if (bar.current) bar.current.style.transform = `scaleX(${len ? now / len : 0})`;
+        if (clock.current) clock.current.textContent = `${mmss(now)} / ${mmss(len)}`;
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => {
+      cancelAnimationFrame(raf);
+      off();
+      mic.current = 0;
+    };
+  }, [playing]);
 
   const run = (mode: "listen" | "sing" | "back", o: { loop?: boolean } = {}) => {
     halt();
     const ch = chorusRange(s);
     const b = playSong(s, { rate, guide: mode === "back" ? false : guide, volume: mode === "back" ? musicVol : 0.8, ...(o.loop && ch ? { from: ch[0], to: ch[1], loops: 3 } : {}) });
     band.current = b;
+    setLineSec(b.lineSec);
     setPlaying(mode);
     setCounting(true);
     tick.current = setInterval(() => {
@@ -131,6 +172,7 @@ export default function Karaoke({ s, school = false }: { s: Song; school?: boole
       setCounting(now < 0);
       const k = b.at(now);
       setActive(k < 0 ? -1 : b.order[k]!);
+      setPos(k);
     }, 100);
     void b.done.then(() => {
       if (band.current === b) halt();
@@ -187,12 +229,55 @@ export default function Karaoke({ s, school = false }: { s: Song; school?: boole
     void speak(text, { lang: s.lang, voice: "a", flavour: s.lang === "es" ? "spain" : "neutral", rate: 0.8, signal: ac.signal }).catch(() => {});
   };
 
+  // The singer: arms out on the chorus, pointing ahead on the others, a wave before the music starts.
+  const cur = active >= 0 ? s.lines[active] : null;
+  const nk = pos + 1;
+  const next = band.current && nk < band.current.order.length ? s.lines[band.current.order[nk]!] : null;
+  const pose: Pose = !playing ? "wave" : counting ? "nod" : cur?.chorus ? (pos % 2 ? "laugh" : "wave") : pos % 2 ? "point-ahead" : "idle";
+  const beat = 60 / (s.bpm * rate);
+
   const caught = heard ? modelHits(s.lines.map((l) => l.t).join(" "), heard) : [];
   const pct = caught.length ? Math.round((100 * caught.filter((w) => w.hit).length) / caught.length) : 0;
 
   return (
     <div className="kar">
       <p className="note">{s.blurb}</p>
+      <div className={`ks-frame ${playing ? "on" : ""}`}>
+        <KaraokeStage s={s} playing={!!playing} pose={pose} talking={!!playing && active >= 0} beat={beat} />
+        <div className="ks-strip" aria-live="off">
+          <span className="ks-meter" ref={meter} aria-hidden>
+            {Array.from({ length: 12 }, (_, k) => (
+              <i key={k} />
+            ))}
+          </span>
+          <div className="ks-words" lang={s.lang}>
+            {playing && counting ? (
+              <b className="ks-count">{t.count}</b>
+            ) : cur ? (
+              <>
+                <b key={pos} className="ks-sweep" style={{ animationDuration: `${lineSec}s` }}>
+                  {cur.t}
+                </b>
+                {showTr && <small className="ks-tr">{cur.tr}</small>}
+                {next && <small className="ks-next">{next.t}</small>}
+              </>
+            ) : (
+              <b className="ks-idle">🎤 {s.lines[0]!.t}</b>
+            )}
+          </div>
+          <span className="ks-meter right" aria-hidden>
+            {Array.from({ length: 12 }, (_, k) => (
+              <i key={k} />
+            ))}
+          </span>
+        </div>
+        <div className="ks-progress" aria-hidden>
+          <span className="ks-track">
+            <span ref={bar} />
+          </span>
+          <span ref={clock} className="ks-clock" />
+        </div>
+      </div>
       <div className="kar-controls">
         {playing ? (
           <button className="btn" onClick={() => (ctl.current?.abort(), halt())}>
@@ -206,6 +291,11 @@ export default function Karaoke({ s, school = false }: { s: Song; school?: boole
             {rec && (
               <button className="btn kar-sing" onClick={() => void sing()}>
                 {take ? t.again : t.sing}
+              </button>
+            )}
+            {take && (
+              <button className="btn ghost" onClick={playBack}>
+                {t.take}
               </button>
             )}
             {chorusRange(s) && (

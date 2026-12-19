@@ -46,3 +46,19 @@ describe("Karaoke Room (19 Dec)", () => {
     expect(spanishTrack("/karaoke/en_kar_think", null)).toBe(false);
   });
 });
+
+describe("Karaoke stage (19 Dec)", () => {
+  it("every song has a drawn scene, moving to its own beat, with no video or audio files", () => {
+    const stage = readFileSync("components/KaraokeStage.tsx", "utf8");
+    for (const x of SONGS) expect(stage).toContain(`${x.id}: "`);
+    const src = readFileSync("components/KaraokeStage.tsx", "utf8") + readFileSync("components/Karaoke.tsx", "utf8");
+    expect(src).toContain("--beat");
+    expect(src).not.toMatch(/\.mp4|\.webm|\.mp3|fetch\(/);
+    expect(src).not.toMatch(/filter=|blur\(/);
+  });
+  it("the meter reads the mic level only, and nothing is uploaded", () => {
+    const src = readFileSync("components/Karaoke.tsx", "utf8");
+    expect(src).toContain("onMic(");
+    expect(src).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon/);
+  });
+});

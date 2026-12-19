@@ -2289,3 +2289,61 @@ main:has(.kar-page) { max-width: 1100px; }
 /* a little whiteboard on each lesson card */
 .cls-thumb { display: block; padding: 10px 12px; border-radius: 10px; background: #fbfbf7; border: 4px solid #7a5a3c; color: #1e3a8a; font-weight: 800; font-size: .9rem; line-height: 1.35; }
 .cls-thumb i { display: block; font-style: normal; color: #b45309; }
+/* Karaoke stage (19 Dec): the drawn scene moves on the beat (--beat) while the band plays; paused otherwise */
+.ks-frame { border-radius: 20px; overflow: hidden; background: #0f172a; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); margin: 10px 0 14px; }
+.ks-svg { display: block; width: 100%; height: auto; max-height: 52vh; }
+.ks-svg * { animation-play-state: paused; }
+.ks-svg.on * { animation-play-state: running; }
+.ks-bob { animation: ks-bob var(--beat) ease-in-out infinite; }
+@keyframes ks-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.ks-bob-slow { animation: ks-bob calc(var(--beat) * 4) ease-in-out infinite; }
+.ks-drift { animation: ks-drift 40s linear infinite alternate; }
+@keyframes ks-drift { from { transform: translateX(-60px); } to { transform: translateX(80px); } }
+.ks-sway { animation: ks-sway calc(var(--beat) * 2) ease-in-out infinite alternate; }
+.ks-sway-soft { animation: ks-sway-soft calc(var(--beat) * 4) ease-in-out infinite alternate; transform-origin: 50% 0; }
+@keyframes ks-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes ks-sway-soft { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+.ks-wave { animation: ks-wave calc(var(--beat) * 4) linear infinite; }
+@keyframes ks-wave { to { transform: translateX(60px); } }
+.ks-spin { animation: ks-spin calc(var(--beat) * 32) linear infinite; }
+.ks-spin.fast { animation-duration: calc(var(--beat) * 4); }
+@keyframes ks-spin { to { transform: rotate(360deg); } }
+.ks-fly { animation: ks-fly 14s linear infinite; }
+@keyframes ks-fly { 0% { transform: translate(-120px, 10px); } 50% { transform: translate(60px, -10px); } 100% { transform: translate(260px, 10px); } }
+.ks-note { animation: ks-note calc(var(--beat) * 4) ease-out infinite; opacity: 0; }
+@keyframes ks-note { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-30px, -90px); opacity: 0; } }
+.ks-splash { animation: ks-splash var(--beat) ease-in-out infinite; transform-origin: 0 -60px; }
+@keyframes ks-splash { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.25); } }
+.ks-twinkle { animation: ks-twinkle calc(var(--beat) * 2) ease-in-out infinite; }
+@keyframes ks-twinkle { 50% { opacity: .2; } }
+.ks-light { animation: ks-light calc(var(--beat) * 8) ease-in-out infinite alternate; transform-origin: 0 0; }
+.ks-light.rev { animation-direction: alternate-reverse; }
+@keyframes ks-light { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+.ks-thump { animation: ks-thump var(--beat) ease-out infinite; }
+@keyframes ks-thump { 0% { transform: scale(1.18); } 40%, 100% { transform: scale(1); } }
+.ks-bus { animation: ks-bus calc(var(--beat) * 32) linear infinite; }
+@keyframes ks-bus { from { transform: translateX(-180px); } to { transform: translateX(820px); } }
+.ks-train { animation: ks-train calc(var(--beat) * 32) ease-in-out infinite; }
+@keyframes ks-train { 0% { transform: translateX(-400px); } 30%, 60% { transform: translateX(400px); } 100% { transform: translateX(860px); } }
+.ks-flip { animation: ks-flip calc(var(--beat) * 4) steps(1) infinite; }
+@keyframes ks-flip { 50% { transform: scaleX(.6); } }
+/* the words strip, under the picture */
+.ks-strip { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 14px 16px 8px; background: #0b1222; }
+.ks-words { text-align: center; min-height: 3.6em; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.ks-words b { font-size: clamp(1.15rem, 2.6vw, 1.9rem); line-height: 1.2; }
+.ks-sweep { background: linear-gradient(90deg, #fbbf24 50%, rgba(255, 255, 255, .6) 50%); background-size: 200% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; color: transparent; animation: ks-fill linear forwards; }
+@keyframes ks-fill { to { background-position: 0 0; } }
+.ks-tr { opacity: .8; }
+.ks-next { opacity: .45; font-size: .95rem; }
+.ks-count { color: #fbbf24; }
+.ks-idle { opacity: .55; font-size: 1.1rem !important; }
+.ks-meter { display: flex; align-items: center; gap: 3px; height: 40px; }
+.ks-meter i { display: block; width: 4px; height: 100%; border-radius: 2px; background: linear-gradient(#f472b6, #fbbf24 50%, #34d399); transform: scaleY(.08); transform-origin: 50% 50%; transition: transform 60ms linear; }
+.ks-meter.right { flex-direction: row-reverse; }
+.ks-progress { display: flex; align-items: center; gap: 10px; padding: 0 16px 12px; background: #0b1222; }
+.ks-track { flex: 1; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.ks-track span { display: block; height: 100%; background: #fbbf24; transform: scaleX(0); transform-origin: 0 50%; }
+.ks-clock { font-size: .8rem; opacity: .7; min-width: 6.5em; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .ks-meter { display: none; } .ks-strip { grid-template-columns: 1fr; } }
+@media (min-width: 1100px) { main:has(.ks-frame) { max-width: 1180px; } }
+@media (prefers-reduced-motion: reduce) { .ks-svg.on * { animation-play-state: paused; } }

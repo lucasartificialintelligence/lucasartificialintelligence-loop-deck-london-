@@ -26,6 +26,8 @@ export type Band = {
   lead: number;
   total: number;
   setVolume: (v: number) => void;
+  /** How loud the band is right now, in a few frequency bands (0–1 each), for the stage's meter. */
+  levels: (n: number) => number[];
   stop: () => void;
   done: Promise<void>;
 };
@@ -38,6 +40,11 @@ export function playSong(s: Song, o: { rate: number; from?: number; to?: number;
   master.gain.value = o.volume ?? 0.8;
   const comp = ctx.createDynamicsCompressor();
   master.connect(comp).connect(ctx.destination);
+  const an = ctx.createAnalyser();
+  an.fftSize = 64;
+  an.smoothingTimeConstant = 0.7;
+  comp.connect(an);
+  const bins = new Uint8Array(an.frequencyBinCount);
 
   const beat = 60 / (s.bpm * o.rate);
   const bar = beat * s.meter;
@@ -147,6 +154,18 @@ export function playSong(s: Song, o: { rate: number; from?: number; to?: number;
     lead,
     total,
     setVolume: (v) => master.gain.setTargetAtTime(v, ctx.currentTime, 0.05),
+    levels: (n) => {
+      if (stopped) return Array(n).fill(0);
+      an.getByteFrequencyData(bins);
+      const use = Math.floor(bins.length * 0.75);
+      return Array.from({ length: n }, (_, k) => {
+        const a = Math.floor((k * use) / n);
+        const b = Math.max(a + 1, Math.floor(((k + 1) * use) / n));
+        let m = 0;
+        for (let i = a; i < b; i++) m = Math.max(m, bins[i]!);
+        return m / 255;
+      });
+    },
     stop,
     done,
   };
