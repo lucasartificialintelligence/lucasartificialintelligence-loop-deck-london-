@@ -2028,3 +2028,7 @@ main:has(.border-page){max-width:1100px}
 .pod-proof q { font-style: italic; opacity: 0.9; }
 .pod-proof .btn { margin-top: 0.35rem; }
 .pod-score { font-weight: 700; font-size: 1.1rem; margin: 0.4rem 0 0; }
+/* After the last line, the hot seat button lights up (19 Dec, Gemini review): still a button, never opens the mic itself */
+.pod-hot.ready .btn { box-shadow: 0 0 0 0 rgba(167, 139, 250, 0.6); animation: pod-ready 1.8s ease-out 3; }
+@keyframes pod-ready { 0% { box-shadow: 0 0 0 0 rgba(167, 139, 250, 0.6); } 100% { box-shadow: 0 0 0 14px rgba(167, 139, 250, 0); } }
+@media (prefers-reduced-motion: reduce) { .pod-hot.ready .btn { animation: none; outline: 2px solid #a78bfa; } }

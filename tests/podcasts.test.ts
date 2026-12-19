@@ -58,8 +58,8 @@ describe("podcast studio and tidier player (19 Dec)", () => {
     expect(p).toContain("<PodcastStudio speakers={Object.keys(e.speakers)} active={l.speaker} playing={playing} />");
     expect(p).toContain("{file ? t.studio : t.device}");
     expect(p).not.toContain("t.voices");
-    expect(p.indexOf('className="pod-hot"')).toBeGreaterThan(p.indexOf('className="pod-lines"'));
-    expect(p.indexOf('className="pod-hot"')).toBeLessThan(p.indexOf('className="pod-checks card"'));
+    expect(p.indexOf('pod-hot ${')).toBeGreaterThan(p.indexOf('className="pod-lines"'));
+    expect(p.indexOf('pod-hot ${')).toBeLessThan(p.indexOf('className="pod-checks card"'));
     const st = readFileSync("components/PodcastStudio.tsx", "utf8");
     expect(st).toContain("onVoice(");
     expect(st).not.toMatch(/<image|\.jpg|\.png|\.webp/i);
@@ -83,5 +83,18 @@ describe("each question points at the line that answers it (19 Dec)", () => {
     expect(p).toContain("playFrom(lineAt(e, c.evidence_seconds))");
     expect(p).toContain('markDone(e.episode_id, "quiz"');
     expect(readFileSync("components/PodcastList.tsx", "utf8")).toContain("prog[e.episode_id]!.quiz");
+  });
+});
+
+describe("Gemini review fixes (19 Dec)", () => {
+  it("each course's own voices; speed restarts from setSpeed (no effect); no questions = no score; hot seat lights up after listening", () => {
+    const p = readFileSync("components/PodcastPlayer.tsx", "utf8");
+    expect(p).toContain('const flavour = e.lang === "es" ? "spain" : "neutral";');
+    expect(p).not.toContain('flavour: "spain"');
+    expect(p).not.toMatch(/\}, \[rate\]\);/);
+    expect(p).toContain("rateRef.current = r;");
+    expect(p).toContain("e.checks.length > 0 && Object.keys(next).length === e.checks.length");
+    expect(p).toContain('done?.listened && !hot ? "ready" : ""');
+    expect(p).toContain("open[k.phrase]");
   });
 });

@@ -12,8 +12,8 @@ import { speak, ding, chime } from "@/lib/audio";
 import { lineAt, markDone, mmss, skipTo, loadProgress, type Episode, type Progress } from "@/lib/podcasts";
 
 const T = {
-  en: { before: "Before you listen: four phrases to listen out for", tap: "Tap to see and hear", play: "▶ Play", pause: "⏸ Pause", back: "−15 s", fwd: "+15 s", learner: "🐢 0.85×", natural: "🗣️ 1.0×", learnerL: "Learner speed", naturalL: "Natural speed", trans: "📜 Text", trs: "🌐 English", device: "🔊 Device voices", studio: "🎙️ Studio audio", deviceWhy: "Read by your device's own voices until the episode is recorded.", checks: "Did you catch it?", right: "✓ Right.", wrong: "✗ Not quite.", proof: "You hear it here:", hearIt: (s: string) => `▶ Play from ${s}`, score: (r: number, n: number) => `${r} of ${n} right.`, hot: "🔥 60-second hot seat", hotWhy: "Now talk about it yourself: a topic from the episode, ten seconds to think, a minute to talk.", listened: "✓ Listened", hotDone: "🔥 Hot seat done", summary: "What it's about" },
-  es: { before: "Antes de escuchar: cuatro frases en las que fijarte", tap: "Toca para verla y oírla", play: "▶ Escuchar", pause: "⏸ Pausa", back: "−15 s", fwd: "+15 s", learner: "🐢 0,85×", natural: "🗣️ 1,0×", learnerL: "Velocidad de aprendiz", naturalL: "Velocidad natural", trans: "📜 Texto", trs: "🌐 Español", device: "🔊 Voces del dispositivo", studio: "🎙️ Audio de estudio", deviceWhy: "Lo leen las voces de tu dispositivo hasta que se grabe el episodio.", checks: "¿Lo has pillado?", right: "✓ Correcto.", wrong: "✗ No exactamente.", proof: "Se oye aquí:", hearIt: (s: string) => `▶ Escuchar desde ${s}`, score: (r: number, n: number) => `${r} de ${n} bien.`, hot: "🔥 Reto de 60 segundos", hotWhy: "Ahora habla tú: un tema del episodio, diez segundos para pensar y un minuto hablando.", listened: "✓ Escuchado", hotDone: "🔥 Reto hecho", summary: "De qué va" },
+  en: { before: "Before you listen: four phrases to listen out for", tap: "Tap to see and hear", play: "▶ Play", pause: "⏸ Pause", back: "−15 s", fwd: "+15 s", learner: "🐢 0.85×", natural: "🗣️ 1.0×", learnerL: "Learner speed", naturalL: "Natural speed", trans: "📜 Text", trs: "🌐 English", device: "🔊 Device voices", studio: "🎙️ Studio audio", deviceWhy: "Read by your device's own voices until the episode is recorded.", checks: "Did you catch it?", right: "✓ Right.", wrong: "✗ Not quite.", proof: "You hear it here:", hearIt: (s: string) => `▶ Play from ${s}`, score: (r: number, n: number) => `${r} of ${n} right.`, hot: "🔥 60-second hot seat", ready: "Ready for 60 seconds?", hotWhy: "Now talk about it yourself: a topic from the episode, ten seconds to think, a minute to talk.", listened: "✓ Listened", hotDone: "🔥 Hot seat done", summary: "What it's about" },
+  es: { before: "Antes de escuchar: cuatro frases en las que fijarte", tap: "Toca para verla y oírla", play: "▶ Escuchar", pause: "⏸ Pausa", back: "−15 s", fwd: "+15 s", learner: "🐢 0,85×", natural: "🗣️ 1,0×", learnerL: "Velocidad de aprendiz", naturalL: "Velocidad natural", trans: "📜 Texto", trs: "🌐 Español", device: "🔊 Voces del dispositivo", studio: "🎙️ Audio de estudio", deviceWhy: "Lo leen las voces de tu dispositivo hasta que se grabe el episodio.", checks: "¿Lo has pillado?", right: "✓ Correcto.", wrong: "✗ No exactamente.", proof: "Se oye aquí:", hearIt: (s: string) => `▶ Escuchar desde ${s}`, score: (r: number, n: number) => `${r} de ${n} bien.`, hot: "🔥 Reto de 60 segundos", ready: "¿Listo para 60 segundos?", hotWhy: "Ahora habla tú: un tema del episodio, diez segundos para pensar y un minuto hablando.", listened: "✓ Escuchado", hotDone: "🔥 Reto hecho", summary: "De qué va" },
 };
 
 export default function PodcastPlayer({ e }: { e: Episode }) {
@@ -24,7 +24,7 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
   const [rate, setRate] = useState(0.85);
   const [showT, setShowT] = useState(true);
   const [showTr, setShowTr] = useState(false);
-  const [open, setOpen] = useState<Record<number, boolean>>({});
+  const [open, setOpen] = useState<Record<string, boolean>>({});
   const [ans, setAns] = useState<Record<number, number>>({});
   const [hot, setHot] = useState(false);
   const [prog, setProg] = useState<Progress>({});
@@ -35,6 +35,9 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
   const iRef = useRef(0);
   iRef.current = i;
   const file = e.audio_url;
+  const flavour = e.lang === "es" ? "spain" : "neutral";
+  // The speed in a ref, so a run that is already reading uses the speed chosen (no effect re-triggering it).
+  const rateRef = useRef(0.85);
 
   useEffect(() => setProg(loadProgress()), []);
   useEffect(() => () => ctl.current?.abort(), []);
@@ -62,7 +65,7 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
       if (ac.signal.aborted || me !== run.current) return;
       setI(n);
       const l = e.transcript[n]!;
-      await speak(l.text, { lang: e.lang, voice: e.speakers[l.speaker] ?? "a", flavour: "spain", rate, signal: ac.signal }).catch(() => {});
+      await speak(l.text, { lang: e.lang, voice: e.speakers[l.speaker] ?? "a", flavour, rate: rateRef.current, signal: ac.signal }).catch(() => {});
       if (ac.signal.aborted) return;
       await new Promise((r) => setTimeout(r, 350));
     }
@@ -96,7 +99,7 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
     setAns(next);
     if (j === e.checks[n]!.a) ding();
     // All answered: the score is kept on this device (the list card shows it).
-    if (Object.keys(next).length === e.checks.length) {
+    if (e.checks.length > 0 && Object.keys(next).length === e.checks.length) {
       const right = e.checks.filter((c, k) => next[k] === c.a).length;
       setProg(markDone(e.episode_id, "quiz", `${right}/${e.checks.length}`));
     }
@@ -114,14 +117,13 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
     } else void readFrom(i >= e.transcript.length - 1 ? 0 : i);
   };
   const setSpeed = (r: number) => {
+    if (r === rateRef.current) return;
+    rateRef.current = r;
     setRate(r);
     if (audio.current) audio.current.playbackRate = r;
+    // With the device voices, the line being read starts again at the new speed.
+    else if (playing) void readFrom(iRef.current);
   };
-  // A speed change mid-line with the device voices restarts that line at the new speed.
-  useEffect(() => {
-    if (!file && playing) void readFrom(iRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rate]);
 
   const done = prog[e.episode_id];
   const l = e.transcript[i]!;
@@ -142,16 +144,16 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
           {e.key_phrases.slice(0, 4).map((k, n) => (
             <button
               key={k.phrase}
-              className={`pod-phrase ${open[n] ? "open" : ""}`}
+              className={`pod-phrase ${open[k.phrase] ? "open" : ""}`}
               title={t.tap}
               onClick={() => {
-                setOpen((o) => ({ ...o, [n]: true }));
+                setOpen((o) => ({ ...o, [k.phrase]: true }));
                 const ac = new AbortController();
-                void speak(k.phrase, { lang: e.lang, voice: "a", flavour: "spain", rate: 0.85, signal: ac.signal }).catch(() => {});
+                void speak(k.phrase, { lang: e.lang, voice: Object.values(e.speakers)[0] ?? "a", flavour, rate: 0.85, signal: ac.signal }).catch(() => {});
               }}
             >
               <b lang={e.lang}>{k.phrase}</b>
-              <small>{open[n] ? k.meaning : t.tap}</small>
+              <small>{open[k.phrase] ? k.meaning : t.tap}</small>
             </button>
           ))}
         </div>
@@ -222,8 +224,8 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
             ))}
           </ol>
         )}
-        <div className="pod-hot">
-          <p className="note">{t.hotWhy}</p>
+        <div className={`pod-hot ${done?.listened && !hot ? "ready" : ""}`}>
+          <p className="note">{done?.listened && !hot ? <b>{t.ready}</b> : null} {t.hotWhy}</p>
           {!hot ? (
             <button className="btn wide" onClick={() => (ctl.current?.abort(), run.current++, setPlaying(false), audio.current?.pause(), setHot(true))}>
               {t.hot}
@@ -263,7 +265,7 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
             )}
           </div>
         ))}
-        {Object.keys(ans).length === e.checks.length && (
+        {e.checks.length > 0 && Object.keys(ans).length === e.checks.length && (
           <p className="pod-score" role="status">
             {t.score(e.checks.filter((c, k) => ans[k] === c.a).length, e.checks.length)}
           </p>
