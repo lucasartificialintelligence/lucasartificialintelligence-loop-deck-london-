@@ -32,6 +32,9 @@ export default function ClassroomHub({ lessons, c }: { lessons: { id: string; ti
       <div className="cine-list" role="tabpanel">
         {shown.map((l) => (
           <a key={l.id} className="cine-card card" href={`/classroom/${l.id}`}>
+            <span className="cls-thumb" lang={c} aria-hidden>
+              {l.peek.split(" · ").slice(0, 2).map((x, k) => (k ? <i key={k}>{x}</i> : <span key={k}>{x}</span>))}
+            </span>
             <b lang={c}>
               {done[l.id] ? "✓ " : ""}
               {l.title}

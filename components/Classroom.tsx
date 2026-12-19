@@ -6,16 +6,12 @@
  * quick checks. The device's voices only; nothing recorded or stored but "done" on this device.
  */
 import { useEffect, useRef, useState } from "react";
-import CallCharacter, { type CallState } from "./CallCharacter";
-import type { Caller } from "@/lib/callers";
+import ClassScene, { TEACHERS } from "./ClassScene";
+import type { Pose } from "@/content/films";
 import { speak, ding, chime } from "@/lib/audio";
 import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
 import { matchFaq, parts, type Faq, type Lesson } from "@/content/classroom";
 
-const TEACHER: Record<"es" | "en", Caller> = {
-  es: { name: "Marta", skin: "#8d5a3b", shade: "#734629", hair: "#120c09", style: "bun", top: "#b45309", iris: "#2d1b10", earrings: true },
-  en: { name: "Ellie", skin: "#f1c9a5", shade: "#dcaa83", hair: "#e3b860", style: "bob", top: "#14b8a6", iris: "#3b6e8f" },
-};
 
 const T = {
   en: {
@@ -86,12 +82,12 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export default function Classroom({ l }: { l: Lesson }) {
   const ui = l.lang === "es" ? "en" : "es";
   const t = T[ui];
-  const teacher = TEACHER[l.lang];
+  const teacher = TEACHERS[l.lang];
   const [phase, setPhase] = useState<"ready" | "teaching" | "paused" | "asking" | "answered" | "checks">("ready");
   const [b, setB] = useState(0);
   const [show, setShow] = useState<string[]>([]);
   const [hl, setHl] = useState<string[]>([]);
-  const [state, setState] = useState<CallState>("");
+  const [state, setState] = useState<"" | "speaking" | "listening">("");
   const [line, setLine] = useState("");
   const [rate, setRate] = useState(0.9);
   const rateRef = useRef(0.9);
@@ -258,41 +254,47 @@ export default function Classroom({ l }: { l: Lesson }) {
     void teach(0);
   };
 
+  // She points at the board while a line is lit up, thinks while you ask, waves before the lesson starts.
+  const pose: Pose = phase === "ready" ? "wave" : phase === "asking" || state === "listening" ? "think" : state === "speaking" && hl.length ? "point-right" : phase === "answered" ? "nod" : "idle";
+  const progress = phase === "checks" ? l.beats.length : phase === "ready" ? 0 : b + (state === "speaking" ? 0.5 : 1);
+
   return (
     <div className="cls">
-      <div className="cls-stage">
-        <div className="cls-teacher call-stage call-video">
-          <div className="call-view">
-            <CallCharacter caller={teacher} state={state} heard={heard} />
-            <span className="call-top">
-              <span className="call-who">
-                <b>{teacher.name}</b>
-                <small>{ui === "en" ? "Your teacher" : "Tu profe"}</small>
-              </span>
-              {phase === "teaching" && (
-                <i className="call-live">
-                  {b + 1}/{l.beats.length}
-                </i>
-              )}
-            </span>
+      <ClassScene
+        lang={l.lang}
+        pose={pose}
+        talking={state === "speaking"}
+        label={`${teacher.name}, ${ui === "en" ? "your teacher" : "tu profe"}`}
+        board={
+          <div className="cls-board" aria-label="Board">
+            {l.board.map((col) => (
+              <div key={col.label} className="cls-col">
+                <h3>{col.label}</h3>
+                {col.rows
+                  .filter((r) => show.includes(r.id))
+                  .map((r) => (
+                    <button key={r.id} className={`cls-row ${hl.includes(r.id) ? "hl" : ""}`} onClick={() => hearRow(r.t)} lang={l.lang}>
+                      <b>{r.t}</b>
+                      <small lang={ui}>{r.tr}</small>
+                    </button>
+                  ))}
+              </div>
+            ))}
+            {phase === "ready" && <p className="cls-hint">{t.hear}</p>}
           </div>
-        </div>
-        <div className="cls-board" aria-label="Board">
-          {l.board.map((col) => (
-            <div key={col.label} className="cls-col">
-              <h3>{col.label}</h3>
-              {col.rows
-                .filter((r) => show.includes(r.id))
-                .map((r) => (
-                  <button key={r.id} className={`cls-row ${hl.includes(r.id) ? "hl" : ""}`} onClick={() => hearRow(r.t)} lang={l.lang}>
-                    <b>{r.t}</b>
-                    <small lang={ui}>{r.tr}</small>
-                  </button>
-                ))}
-            </div>
+        }
+      />
+      {/* where we are in the lesson: tap a step to go there */}
+      <div className="cls-progress" aria-label={`${Math.min(b + 1, l.beats.length)}/${l.beats.length}`}>
+        <span className="cls-who">
+          <b>{teacher.name}</b> · {ui === "en" ? "your teacher" : "tu profe"}
+        </span>
+        <span className="cls-steps">
+          {l.beats.map((_, k) => (
+            <button key={k} className={`cls-step ${k < progress - 0.5 ? "done" : ""} ${k === b && phase !== "ready" && phase !== "checks" ? "now" : ""}`} onClick={() => void teach(k)} aria-label={`${k + 1}`} />
           ))}
-          {phase === "ready" && <p className="note">{t.hear}</p>}
-        </div>
+          <button className={`cls-step check ${phase === "checks" ? "now" : ""}`} onClick={() => toChecks()} aria-label="✅" />
+        </span>
       </div>
 
       {/* what she's saying, below the picture */}

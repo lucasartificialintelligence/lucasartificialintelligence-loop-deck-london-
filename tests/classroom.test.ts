@@ -80,3 +80,17 @@ describe("Classroom, more lessons (19 Dec)", () => {
     }
   });
 });
+
+describe("Classroom, drawn (19 Dec)", () => {
+  it("answers the phone, exam and coffee questions", () => {
+    const ask = (id: string, q: string) => matchFaq(LESSONS.find((l) => l.id === id)!, q)?.id;
+    expect(ask("es_tu_usted", "¿Se usa dígame por teléfono?")).toBe("phone");
+    expect(ask("es_tu_usted", "what about with the examiner in my oral exam?")).toBe("exam");
+    expect(ask("es_pedir", "what's a cortado?")).toBe("coffee");
+  });
+  it("the teacher is drawn in the classroom, no audio or video files, no AI", () => {
+    const src = readFileSync("components/Classroom.tsx", "utf8") + readFileSync("components/ClassScene.tsx", "utf8");
+    expect(src).toContain("<ClassScene");
+    expect(src).not.toMatch(/\.mp4|\.webm|fetch\(/);
+  });
+});

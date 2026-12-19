@@ -299,6 +299,8 @@ export const MORE: Lesson[] = [
     faqs: [
       { id: "when", ask: "When do I use which?", keys: ["when", "who", "which", "strangers", "polite", "cuando", "quien"], say: "«Tú» for friends, family, children and people your age. «Usted» for older strangers, shop and office staff, and anywhere formal, like an exam.", hl: ["u1", "d1"] },
       { id: "plural", ask: "What about talking to a group?", keys: ["group", "all of you", "plural", "vosotros", "ustedes", "latin", "mexico", "america"], say: "For a group: in Spain «vosotros» is friendly and «ustedes» polite. In Latin America, «ustedes» covers everyone.", hl: ["d1"] },
+      { id: "phone", ask: "Do you say «dígame» on the phone?", keys: ["phone", "telephone", "call", "answer", "telefono", "llamada", "descolgar"], say: "Yes! Answering the phone in Spain, «¿Dígame?» is the classic. Lots of people also just say «¿Sí?».", hl: ["d2"] },
+      { id: "exam", ask: "What about in a speaking exam?", keys: ["exam", "examiner", "test", "oral", "examen", "examinador"], say: "With an examiner, use «usted» unless they invite you to use «tú». «¿Puede repetir la pregunta, por favor?»", hl: ["d1"] },
       { id: "tutear", ask: "What does «tutéame» mean?", keys: ["tutear", "tuteame", "tutearme", "switch", "change"], say: "If someone says «Puedes tutearme», they're inviting you to use «tú». Go ahead!", hl: ["u1"] },
       { id: "example", ask: "Give me another example", keys: ["example", "another", "ejemplo", "otro"], say: "«Siéntate», sit down, to a friend. «Siéntese», to someone you've just met.", hl: ["u3", "d3"] },
     ],
@@ -339,6 +341,7 @@ export const MORE: Lesson[] = [
       { q: "You want the bill.", o: ["¿Me trae la cuenta, por favor?", "Dame la cuenta."], a: 0, why: "«¿Me trae…?» is polite; «dame» is blunt with a waiter.", hl: ["q3"] },
     ],
     faqs: [
+      { id: "coffee", ask: "Solo, cortado or con leche?", keys: ["cortado", "solo", "con leche", "black", "milk", "white coffee", "types", "kinds"], say: "«Un café solo»: black. «Un cortado»: with a dash of milk. «Un café con leche»: about half milk.", hl: ["q1"] },
       { id: "water", ask: "How do I ask for tap water?", keys: ["water", "tap", "glass", "agua", "grifo", "vaso"], say: "«¿Me pone un vaso de agua?» A glass of water. Tap water is «agua del grifo».", hl: ["q1"] },
       { id: "card", ask: "How do I pay by card?", keys: ["card", "pay", "cash", "tarjeta", "pagar", "efectivo"], say: "«¿Puedo pagar con tarjeta?» Can I pay by card? «En efectivo»: in cash.", hl: ["q3"] },
       { id: "quiero", ask: "Is «quiero» rude?", keys: ["quiero", "want", "rude", "blunt", "maleducado"], say: "«Quiero un café» isn't rude, just plain. «¿Me pone…?» or «Quería…» sound friendlier.", hl: ["x1", "q2"] },

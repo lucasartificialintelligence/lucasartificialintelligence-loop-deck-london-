@@ -59,7 +59,7 @@ function Hair({ look }: { look: Look }) {
   return <path fill={c} d="M-24 -156 a24 22 0 0 1 48 0 q-10 -6 -22 -4 q-14 2 -26 4 z" />;
 }
 
-function Person({ look, a, z }: { look: Look; a: Actor; z?: number }) {
+export function Person({ look, a, z }: { look: Look; a: Actor; z?: number }) {
   const arm = arms(a.pose, a.facing);
   const cls = ["fm-person", a.talking ? "talking" : "", a.walking ? "walking" : "", arm.cls ?? ""].join(" ");
   const shade = "rgba(0,0,0,.18)";

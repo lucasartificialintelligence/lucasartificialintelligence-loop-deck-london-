@@ -2258,3 +2258,34 @@ main:has(.kar-page) { max-width: 1100px; }
 .kar-mix { display: flex; flex-wrap: wrap; gap: 16px; margin: 8px 0; }
 .kar-mix label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .kar-lyrics li { transition: none; } }
+/* Classroom, drawn (19 Dec, the owner's mock-up): the teacher by the whiteboard, the board's text on it */
+.cls-scene { position: relative; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); background: #f1e4c9; }
+.cls-scene-svg { display: block; width: 100%; height: auto; }
+.cls-scene-board { padding: 12px; background: #0f1d33; }
+@media (min-width: 760px) {
+  .cls-scene-board { position: absolute; left: 35%; top: 11%; width: 61.5%; height: 63%; padding: 1.2% 1.6%; overflow-y: auto; background: transparent; }
+  .cls-scene .cls-board { background: transparent; border: 0; box-shadow: none; padding: 0; min-height: 0; gap: 2.2%; }
+  .cls-scene .cls-col h3 { color: #b45309; font-size: clamp(.72rem, 1.05vw, .92rem); margin: 0 0 4px; }
+  .cls-scene .cls-row { background: rgba(15, 23, 42, .04); padding: .45em .6em; margin: 0 0 .35em; border-color: transparent; }
+  .cls-scene .cls-row b { color: #1e3a8a; font-size: clamp(.82rem, 1.35vw, 1.12rem); }
+  .cls-scene .cls-row small { color: #475569; font-size: clamp(.68rem, 1vw, .85rem); opacity: 1; }
+  .cls-scene .cls-row.hl { background: rgba(251, 191, 36, .28); border-color: #d97706; box-shadow: none; }
+  .cls-scene .cls-hint { color: #64748b; font-size: .85rem; }
+}
+.cls-progress { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 2px 0; }
+.cls-who { opacity: .85; }
+.cls-steps { display: flex; gap: 6px; align-items: center; }
+.cls-step { width: 34px; height: 8px; border-radius: 4px; border: 0; padding: 0; cursor: pointer; background: rgba(255, 255, 255, .15); }
+.cls-step.done { background: #fbbf24; }
+.cls-step.now { background: #fbbf24; box-shadow: 0 0 0 3px rgba(251, 191, 36, .3); }
+.cls-step.check { width: 14px; height: 14px; border-radius: 50%; }
+/* the lesson page: the class, with the other lessons beside it */
+.cls-layout { display: grid; gap: 18px; }
+@media (min-width: 1100px) { .cls-layout { grid-template-columns: minmax(0, 1fr) 290px; align-items: start; } main:has(.cls-layout) { max-width: 1420px; } }
+.cls-aside { display: flex; flex-direction: column; gap: 10px; }
+.cls-aside a { text-decoration: none; color: inherit; display: block; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); }
+.cls-aside a.now { border-color: #fbbf24; background: rgba(251, 191, 36, .12); }
+.cls-aside small { display: block; opacity: .75; }
+/* a little whiteboard on each lesson card */
+.cls-thumb { display: block; padding: 10px 12px; border-radius: 10px; background: #fbfbf7; border: 4px solid #7a5a3c; color: #1e3a8a; font-weight: 800; font-size: .9rem; line-height: 1.35; }
+.cls-thumb i { display: block; font-style: normal; color: #b45309; }
