@@ -53,6 +53,7 @@ export default function Dictation({ id, lang, ui, lines }: { id: string; lang: "
   const [score, setScore] = useState<boolean[]>([]);
   const ctl = useRef<AbortController | null>(null);
   const input = useRef<HTMLInputElement | null>(null);
+  const slipsRef = useRef<number[]>([]);
   useEffect(() => () => ctl.current?.abort(), []);
 
   const play = async (k: number, both: boolean) => {
@@ -80,7 +81,8 @@ export default function Dictation({ id, lang, ui, lines }: { id: string; lang: "
     const next = [...score];
     next[i] = r.right;
     setScore(next);
-    if (i === lines.length - 1) saveDict(id, { right: next.filter(Boolean).length, of: lines.length, at: new Date().toISOString() });
+    slipsRef.current[i] = r.slips;
+    if (i === lines.length - 1) saveDict(id, { right: next.filter(Boolean).length, of: lines.length, at: new Date().toISOString(), slips: slipsRef.current.reduce((x, y) => x + (y || 0), 0) });
   };
 
   if (i === -1)
@@ -104,7 +106,7 @@ export default function Dictation({ id, lang, ui, lines }: { id: string; lang: "
             </li>
           ))}
         </ol>
-        <button className="btn" onClick={() => (setScore([]), go(0))}>
+        <button className="btn" onClick={() => ((slipsRef.current = []), setScore([]), go(0))}>
           {t.redo}
         </button>
       </div>

@@ -1841,3 +1841,33 @@ main:has(.call-video){max-width:1100px}
 .cw-note{font-weight:700;padding:8px 12px;border-radius:12px;background:#a78bfa22;border:1px solid #a78bfa55;width:fit-content}
 .cw-level{gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
 .dict-tips{margin:0;padding-left:4px;list-style:none;display:grid;gap:4px}
+.cw-slip{color:#f59e0b}
+
+/* Class slides (19 Dec): one slide on screen, all slides when printed. */
+main:has(.slides){max-width:1200px}
+.slides .s-bar{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:10px}
+.slides .s-all{display:none}
+.slide{aspect-ratio:16/9;width:100%;box-sizing:border-box;padding:4% 5%;border-radius:20px;background:linear-gradient(160deg,#241a4a,#14112b);border:1px solid #ffffff1f;display:flex;flex-direction:column;gap:2.2vh;overflow:hidden;cursor:pointer}
+.slide h1{font-size:clamp(28px,4.4vw,56px);margin:0}
+.slide h2{font-size:clamp(22px,3.2vw,40px);margin:0}
+.slide .s-sub,.slide .s-goal{font-size:clamp(16px,1.9vw,24px);opacity:.85;margin:0}
+.slide .s-link{font-size:clamp(16px,2.2vw,28px);font-weight:800;color:#c4b5fd;word-break:break-all;margin:0}
+.slide .s-steps{font-size:clamp(16px,2vw,26px);line-height:1.5;margin:0}
+.slide .s-lines{list-style:none;padding:0;margin:0;display:grid;gap:1.6vh;font-size:clamp(15px,1.8vw,24px)}
+.slide .s-lines li{display:grid;gap:2px}
+.slide .s-say{font-weight:800;font-size:1.15em}
+.slide .s-start{color:#fde68a}
+.slide .s-ans{color:#86efac;font-weight:700}
+.slide .s-help{font-size:clamp(20px,2.8vw,36px);font-weight:800;display:grid;gap:1.4vh;margin:0}
+.slides.teacher .slide{border-color:#86efac88}
+@media print{
+  @page{size:landscape;margin:0}
+  body *{visibility:hidden}
+  .slides .s-all,.slides .s-all *{visibility:visible}
+  .slides .s-all{display:block;position:absolute;inset:0}
+  .slides .s-stage,.slides .s-bar{display:none}
+  .slides .s-all .slide{page-break-after:always;break-after:page;border-radius:0;height:100vh;aspect-ratio:auto;background:#fff;color:#000;border:0}
+  .slides .s-all .slide .s-link{color:#4c1d95}
+  .slides .s-all .slide .s-start{color:#92400e}
+  .slides .s-all .slide .s-ans{color:#166534}
+}

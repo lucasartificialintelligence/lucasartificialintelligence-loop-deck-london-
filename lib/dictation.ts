@@ -50,7 +50,7 @@ export function markDictation(typed: string, target: string): { marks: Marked[];
   return { marks, extra, right: marks.every((x) => x.mark === "ok" || x.mark === "accent") && !extra.length, slips };
 }
 
-export type DictRecord = { right: number; of: number; at: string };
+export type DictRecord = { right: number; of: number; at: string; /** accent slips across the lines (19 Dec) */ slips?: number };
 const key = (hack: string) => `loopdeck.dict.${hack}`;
 export function loadDict(hack: string): DictRecord | null {
   try {

@@ -70,13 +70,21 @@ export function fnv(s: string): number {
 export const workId = (w: Work) => (fnv(encodeWork(w)) % 36 ** 4).toString(36).toUpperCase().padStart(4, "0");
 
 /** One call's result for the code: done since the work was set, best lines from memory of lines. */
-export type Item = { m: number; o: number } | null;
+/** m right of o; s: accent slips (dictations only, 19 Dec). */
+export type Item = { m: number; o: number; s?: number } | null;
 /** A piece of class work: a 1-minute call ("esh46") or a dictation of that scene ("d-esh46"). */
 export const isDictation = (s: string) => s.startsWith("d-");
 export const hackOf = (s: string) => (isDictation(s) ? s.slice(2) : s);
-export function itemFrom(rec: CallRecord | null, w: Work): Item {
+export function itemFrom(rec: (CallRecord & { slips?: number }) | null, w: Work): Item {
   if (!rec || Math.floor(Date.parse(rec.at) / 86_400_000) < w.t) return null;
-  return { m: Math.max(0, Math.min(35, rec.memory)), o: Math.max(1, Math.min(35, rec.of)) };
+  return { m: Math.max(0, Math.min(35, rec.memory)), o: Math.max(1, Math.min(35, rec.of)), ...(typeof rec.slips === "number" ? { s: Math.max(0, Math.min(35, rec.slips)) } : {}) };
+}
+
+/** A draft mark (19 Dec): right out of possible across the work done, as a %; the teacher decides what it's worth. */
+export function draftMark(items: Item[]): number | null {
+  const done = items.filter((x): x is NonNullable<Item> => !!x);
+  if (!done.length) return null;
+  return Math.round((100 * done.reduce((a, x) => a + x.m, 0)) / done.reduce((a, x) => a + x.o, 0));
 }
 
 const D = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -86,21 +94,21 @@ const D = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
  * homework, not an exam.
  */
 export function resultCode(w: Work, num: number, items: Item[]): string {
-  const body = `LD.${workId(w)}.${num}.${items.map((x) => (x ? D[x.m]! + D[x.o]! : "X")).join("-")}`;
+  const body = `LD.${workId(w)}.${num}.${items.map((x) => (x ? D[x.m]! + D[x.o]! + (x.s !== undefined ? D[x.s]! : "") : "X")).join("-")}`;
   const ck = fnv(body) % 1296;
   return `${body}.${D[Math.floor(ck / 36)]}${D[ck % 36]}`;
 }
 
 export type Parsed = { id: string; num: number; items: Item[] };
 export function parseResult(code: string): Parsed | null {
-  const m = code.trim().toUpperCase().match(/^LD\.([0-9A-Z]{4})\.(\d{1,2})\.((?:[0-9A-Z]{2}|X)(?:-(?:[0-9A-Z]{2}|X)){0,7})\.([0-9A-Z]{2})$/);
+  const m = code.trim().toUpperCase().match(/^LD\.([0-9A-Z]{4})\.(\d{1,2})\.((?:[0-9A-Z]{2,3}|X)(?:-(?:[0-9A-Z]{2,3}|X)){0,7})\.([0-9A-Z]{2})$/);
   if (!m) return null;
   const body = `LD.${m[1]}.${m[2]}.${m[3]}`;
   const ck = fnv(body) % 1296;
   if (m[4] !== `${D[Math.floor(ck / 36)]}${D[ck % 36]}`) return null;
   const num = Number(m[2]);
   if (num < 1 || num > MAX_NUMBER) return null;
-  const items = m[3]!.split("-").map((x) => (x === "X" ? null : { m: D.indexOf(x[0]!), o: D.indexOf(x[1]!) }));
+  const items = m[3]!.split("-").map((x) => (x === "X" ? null : { m: D.indexOf(x[0]!), o: D.indexOf(x[1]!), ...(x[2] ? { s: D.indexOf(x[2]) } : {}) }));
   return { id: m[1]!, num, items };
 }
 
@@ -109,7 +117,7 @@ export type Why = "cut" | "check" | "number";
 export function whyBad(code: string): Why | null {
   const c = code.trim().toUpperCase();
   if (parseResult(c)) return null;
-  const m = c.match(/^LD\.([0-9A-Z]{4})\.(\d{1,2})\.((?:[0-9A-Z]{2}|X)(?:-(?:[0-9A-Z]{2}|X)){0,7})\.([0-9A-Z]{2})$/);
+  const m = c.match(/^LD\.([0-9A-Z]{4})\.(\d{1,2})\.((?:[0-9A-Z]{2,3}|X)(?:-(?:[0-9A-Z]{2,3}|X)){0,7})\.([0-9A-Z]{2})$/);
   if (!m) return "cut";
   const n = Number(m[2]);
   return n < 1 || n > MAX_NUMBER ? "number" : "check";

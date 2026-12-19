@@ -180,3 +180,30 @@ describe("schools round 2 (19 Dec): short links, levels, notes, templates, dicta
     expect(tipFor("casa", "perro", "es", "en")).toBeNull();
   });
 });
+
+describe("marking and slides (19 Dec)", () => {
+  it("dictation codes carry accent slips; a draft mark is right over possible across the work done", async () => {
+    const { draftMark } = await import("../lib/class-work");
+    const w = { v: 1 as const, c: "es" as const, s: ["esh46", "d-esh46"], l: "9B", t: 1 };
+    const code = resultCode(w, 4, [{ m: 2, o: 3 }, { m: 4, o: 4, s: 2 }]);
+    expect(code).toMatch(/\.23-442\./);
+    expect(parseResult(code)?.items).toEqual([{ m: 2, o: 3 }, { m: 4, o: 4, s: 2 }]);
+    expect(parseResult(resultCode(w, 4, [{ m: 3, o: 3 }, null]))?.items).toEqual([{ m: 3, o: 3 }, null]);
+    expect(draftMark([{ m: 2, o: 3 }, { m: 4, o: 4 }])).toBe(86);
+    expect(draftMark([null, null])).toBeNull();
+  });
+  it("slides come from the class link, show starters only below Stretch, answers only in the teacher view, and no names", () => {
+    const c = readFileSync("components/ClassSlides.tsx", "utf8");
+    expect(c).toContain('work.x !== "stretch"');
+    expect(c).toContain("{teacher ? (");
+    expect(c).toContain("never your name");
+    expect(readFileSync("app/tutor/work/slides/page.tsx", "utf8")).toContain("decodeWork(code)");
+    expect(readFileSync("components/ClassWorkBuilder.tsx", "utf8")).toContain("/tutor/work/slides?w=");
+  });
+  it("no pupil's work goes to an AI or a server", () => {
+    for (const f of ["components/ClassWork.tsx", "components/ClassWorkBuilder.tsx", "components/ClassSlides.tsx", "components/Dictation.tsx"]) {
+      const s = readFileSync(f, "utf8");
+      expect(s, f).not.toMatch(/fetch\(|api\.anthropic|\/api\/spar/);
+    }
+  });
+});

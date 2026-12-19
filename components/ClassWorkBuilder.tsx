@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { DIRECTION_KEY } from "@/lib/spanish";
-import { decodeWork, encodeWork, hackOf, isDictation, MAX_CALLS, MAX_NUMBER, tidyNote, missingNumbers, ranges, readPasted, SET_KEY, tidyLabel, today, workId, type Parsed, type SetWork, type Why } from "@/lib/class-work";
+import { decodeWork, draftMark, encodeWork, hackOf, isDictation, MAX_CALLS, MAX_NUMBER, tidyNote, missingNumbers, ranges, readPasted, SET_KEY, tidyLabel, today, workId, type Parsed, type SetWork, type Why } from "@/lib/class-work";
 import type { CallItem } from "@/lib/class-calls";
 
 const T = {
@@ -53,6 +53,11 @@ const T = {
     again: "Use again",
     template: "Share as a template",
     fromTemplate: "Loaded from a shared template: check it, then make your class link.",
+    slides: "🖥️ Slides for the board",
+    mark: "Draft mark",
+    markNote: "Draft mark: lines right out of lines possible, across the work done. A guide for you, not a grade; adjust it as you see fit.",
+    avg: (n: number) => `Class average: ${n}%`,
+    slips: (n: number) => `${n} accent`,
     call: "📞 Call",
     dict: "✍️ Dictation",
     coverOn: "Cover lesson: give pupils a timer and print a sheet for the cover teacher",
@@ -115,6 +120,11 @@ const T = {
     again: "Usar otra vez",
     template: "Compartir como plantilla",
     fromTemplate: "Cargada desde una plantilla compartida: revísala y crea el enlace de tu clase.",
+    slides: "🖥️ Diapositivas para la pizarra",
+    mark: "Nota orientativa",
+    markNote: "Nota orientativa: frases bien sobre frases posibles en lo hecho. Es una guía para ti, no una calificación; ajústala como veas.",
+    avg: (n: number) => `Media de la clase: ${n}%`,
+    slips: (n: number) => `${n} tilde${n === 1 ? "" : "s"}`,
     call: "📞 Llamada",
     dict: "✍️ Dictado",
     coverOn: "Clase de guardia: un temporizador para los alumnos y una hoja para el profesor de guardia",
@@ -329,6 +339,9 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
               <a className="btn ghost small" href={`https://classroom.google.com/share?url=${encodeURIComponent(link)}`} target="_blank" rel="noopener noreferrer">
                 {t.classroom}
               </a>
+              <a className="btn ghost small" href={`/tutor/work/slides?w=${link.split("w=")[1] ?? ""}`} target="_blank" rel="noopener">
+                {t.slides}
+              </a>
               {made && (
                 <button className="btn ghost small" onClick={() => void copyText(t.briefText(made.label, made.m, made.note, link), "brief")}>
                   {flash === "brief" ? t.copiedShort : t.brief}
@@ -383,7 +396,12 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
           const full = rows.filter((p) => cols.every((_, i) => p.items[i]));
           const helped = rows.filter((p) => p.items.some((x) => x && x.m < x.o)).map((p) => p.num);
           const missing = set?.size ? missingNumbers(rows.map((p) => p.num), set.size) : [];
-          const csv = [["No.", ...cols.map((c) => (set ? titleOf(c) : c))].join(","), ...rows.map((p) => [p.num, ...cols.map((_, i) => (p.items[i] ? `${p.items[i]!.m}/${p.items[i]!.o}` : ""))].join(","))].join("\n");
+          const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
+          const csv = [
+            ["No.", ...cols.map((c) => q(set ? titleOf(c) : c)), q(t.mark)].join(","),
+            ...rows.map((p) => [p.num, ...cols.map((_, i) => (p.items[i] ? `${p.items[i]!.m}/${p.items[i]!.o}${p.items[i]!.s ? ` (${t.slips(p.items[i]!.s!)})` : ""}` : "")), draftMark(p.items) ?? ""].join(",")),
+          ].join("\n");
+          const marks = rows.map((p) => draftMark(p.items)).filter((x): x is number => x !== null);
           return (
             <div key={id} className="cw-table">
               <h3>{set ? `${set.w.l ? `${set.w.l} · ` : ""}${id}` : `${t.unknown} · ${id}`}</h3>
@@ -404,6 +422,7 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
                     {cols.map((c) => (
                       <th key={c}>{set ? titleOf(c) : c}</th>
                     ))}
+                    <th>{t.mark}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -412,8 +431,16 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
                       <td>{p.num}</td>
                       {cols.map((c, i) => {
                         const x = p.items[i];
-                        return <td key={c}>{x ? `${x.m === x.o ? "✅" : "🟡"} ${x.m}/${x.o}` : "—"}</td>;
+                        return (
+                          <td key={c}>
+                            {x ? `${x.m === x.o ? "✅" : "🟡"} ${x.m}/${x.o}` : "—"}
+                            {x?.s ? <small className="cw-slip"> · {t.slips(x.s)}</small> : null}
+                          </td>
+                        );
                       })}
+                      <td>
+                        <b>{draftMark(p.items) ?? "—"}{draftMark(p.items) !== null ? "%" : ""}</b>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -423,6 +450,7 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
                     {cols.map((c, i) => (
                       <td key={c}>{t.done(rows.filter((p) => p.items[i]).length, rows.length)}</td>
                     ))}
+                    <td>{marks.length ? t.avg(Math.round(marks.reduce((a, b) => a + b, 0) / marks.length)) : ""}</td>
                   </tr>
                 </tfoot>
               </table>
@@ -447,6 +475,7 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
           );
         })}
         <p className="note">{t.key}</p>
+        {byWork.size > 0 && <p className="note">{t.markNote}</p>}
       </section>
 
       {sets.length > 0 && (

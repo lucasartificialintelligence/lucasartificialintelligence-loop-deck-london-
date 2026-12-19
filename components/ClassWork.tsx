@@ -100,7 +100,7 @@ export default function ClassWork({ calls }: { calls: CallItem[] }) {
   const items = w.s.map((h) => {
     if (!isDictation(h)) return itemFrom(loadCall(h), w);
     const d = loadDict(hackOf(h));
-    return itemFrom(d ? { memory: d.right, of: d.of, at: d.at } : null, w);
+    return itemFrom(d ? { memory: d.right, of: d.of, at: d.at, slips: d.slips ?? 0 } : null, w);
   });
   const n = Number(num);
   const okNum = Number.isInteger(n) && n >= 1 && n <= MAX_NUMBER;
