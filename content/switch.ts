@@ -71,6 +71,13 @@ export function saidIt(heard: string[], target: string): boolean {
   return heard.some((h) => ` ${plain(h)} `.includes(` ${want} `));
 }
 
+/** Sounds the same, spelt the English way (double letters, y for i, ph, th): right when spoken, with a spelling tip. */
+const sound = (s: string) => plain(s).replace(/ph/g, "f").replace(/th/g, "t").replace(/y/g, "i").replace(/([a-z])\1+/g, "$1");
+export function soundsRight(heard: string[], target: string): boolean {
+  const want = sound(target).replace(/^(a|an|the|una|un|la|el|en)\s+/, "");
+  return heard.some((h) => ` ${sound(h)} `.includes(` ${want} `));
+}
+
 /** A round: the given number of words in a shuffled order (seeded), always including two traps. */
 export function round(set: SwitchSet, n: number, seed: number): SwitchItem[] {
   let s = seed >>> 0 || 1;

@@ -7,13 +7,13 @@
 import { useEffect, useRef, useState } from "react";
 import { chime, ding, speak } from "@/lib/audio";
 import { canRecognise, listen, releaseMic } from "@/lib/listen";
-import { SWITCH, round, saidIt, type SwitchItem } from "@/content/switch";
+import { SWITCH, round, saidIt, soundsRight, type SwitchItem } from "@/content/switch";
 
 const N = 12;
 const BEST = (c: string) => `loopdeck.switch.${c}`;
 const T = {
-  en: { h: "🔁 Word switch", rules: "The three switches", tap: "Tap an example to hear it.", start: "▶ Start: 12 words", say: "🎙️ Say it in Spanish", listening: "Listening…", type: "⌨️ Type it", check: "Check", show: "Show me", right: "✓ Yes!", notQuite: "Not quite. It's:", heard: "Heard:", next: "Next →", done: (r: number, n: number) => `${r} of ${n}.`, best: (b: number) => `Your best: ${b} of ${N}.`, again: "↺ Another 12", hint: "Switch:", noRec: "This browser can't hear you: type it instead.", honest: "The phone's estimate of what it heard. Nothing is recorded." },
-  es: { h: "🔁 Cambia la palabra", rules: "Los tres cambios", tap: "Toca un ejemplo para oírlo.", start: "▶ Empezar: 12 palabras", say: "🎙️ Dilo en inglés", listening: "Te escucho…", type: "⌨️ Escribirlo", check: "Comprobar", show: "Enséñamelo", right: "✓ ¡Eso es!", notQuite: "Casi. Es:", heard: "Oí:", next: "Siguiente →", done: (r: number, n: number) => `${r} de ${n}.`, best: (b: number) => `Tu mejor marca: ${b} de ${N}.`, again: "↺ Otras 12", hint: "Cambio:", noRec: "Este navegador no puede oírte: escríbelo.", honest: "Lo que oyó el teléfono es una estimación. No se graba nada." },
+  en: { h: "🔁 Word switch", rules: "The three switches", tap: "Tap an example to hear it.", start: "▶ Start: 12 words", say: "🎙️ Say it in Spanish", listening: "Listening…", type: "⌨️ Type it", check: "Check", show: "Show me", right: "✓ Yes!", notQuite: "Not quite. It's:", heard: "Heard:", next: "Next →", done: (r: number, n: number) => `${r} of ${n}.`, best: (b: number) => `Your best: ${b} of ${N}.`, again: "↺ Another 12", hint: "Switch:", noRec: "This browser can't hear you: type it instead.", honest: "The phone's estimate of what it heard. Nothing is recorded.", spell: "Spelling tip: Spanish uses one letter where English doubles it (posibilidad, comunidad) and i where English has y (misterioso)." },
+  es: { h: "🔁 Cambia la palabra", rules: "Los tres cambios", tap: "Toca un ejemplo para oírlo.", start: "▶ Empezar: 12 palabras", say: "🎙️ Dilo en inglés", listening: "Te escucho…", type: "⌨️ Escribirlo", check: "Comprobar", show: "Enséñamelo", right: "✓ ¡Eso es!", notQuite: "Casi. Es:", heard: "Oí:", next: "Siguiente →", done: (r: number, n: number) => `${r} de ${n}.`, best: (b: number) => `Tu mejor marca: ${b} de ${N}.`, again: "↺ Otras 12", hint: "Cambio:", noRec: "Este navegador no puede oírte: escríbelo.", honest: "Lo que oyó el teléfono es una estimación. No se graba nada.", spell: "Ortografía: el inglés dobla letras que el español no (possibility, community) y usa y donde el español pone i (mystery)." },
 };
 
 export default function WordSwitch({ c }: { c: "es" | "en" }) {
@@ -24,7 +24,7 @@ export default function WordSwitch({ c }: { c: "es" | "en" }) {
   const flavour = c === "es" ? "spain" : "neutral";
   const [items, setItems] = useState<SwitchItem[]>([]);
   const [k, setK] = useState(-1);
-  const [res, setRes] = useState<null | { ok: boolean; heard: string }>(null);
+  const [res, setRes] = useState<null | { ok: boolean; heard: string; spell?: boolean }>(null);
   const [score, setScore] = useState(0);
   const [state, setState] = useState<"" | "listening">("");
   const [typing, setTyping] = useState(false);
@@ -60,12 +60,15 @@ export default function WordSwitch({ c }: { c: "es" | "en" }) {
   const it = items[k];
   const judge = (heard: string[]) => {
     if (!it) return;
-    const ok = saidIt(heard, it.say);
+    const exact = saidIt(heard, it.say);
+    // Same sound, English spelling (possibilidad, mysterioso): right, with a spelling tip.
+    const spell = !exact && !it.trap && soundsRight(heard, it.say);
+    const ok = exact || spell;
     if (ok) {
       ding();
       setScore((s) => s + 1);
     }
-    setRes({ ok, heard: heard[0] ?? "" });
+    setRes({ ok, heard: heard[0] ?? "", spell });
     hear(it.say);
   };
   const sayIt = async () => {
@@ -188,6 +191,7 @@ export default function WordSwitch({ c }: { c: "es" | "en" }) {
                   {t.heard} «{res.heard}»
                 </p>
               )}
+              {res.spell && <p className="note">✍️ {t.spell}</p>}
               {it.trap && <p className="ws-trap">⚠️ {it.trap}</p>}
               <button className="btn" onClick={next}>
                 {t.next}

@@ -37,3 +37,14 @@ describe("word switch (19 Dec)", () => {
     expect(spanLabel(levelOf("/terminaciones?c=es")!, "en")).toBe("🌱 Beginner · A1–A2");
   });
 });
+
+describe("word switch: same sound, English spelling (19 Dec)", () => {
+  it("possibilidad / communidad / mysterioso count as said, with a tip; traps never do", async () => {
+    const { soundsRight } = await import("../content/switch");
+    expect(soundsRight(["possibilidad"], "posibilidad")).toBe(true);
+    expect(soundsRight(["communidad"], "comunidad")).toBe(true);
+    expect(soundsRight(["mysterioso"], "misterioso")).toBe(true);
+    expect(soundsRight(["dangeroso"], "peligroso")).toBe(false);
+    expect(readFileSync("components/WordSwitch.tsx", "utf8")).toContain("!it.trap && soundsRight(heard, it.say)");
+  });
+});
