@@ -2545,3 +2545,4 @@ main:has(.gc-page) { max-width: 1060px; }
 .gc-foot { margin-top: 16px; }
 @media (max-width: 640px) { .gc-row { grid-template-columns: 1fr; } }
 @media print { .gc-top, .gc-parts, .gc-report .row, .gc-foot { display: none !important; } }
+.gc-tier .btn.on, .lib-range .btn.on { background: #7c6cf2; color: #fff; border-color: #7c6cf2; }
