@@ -277,7 +277,7 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
       })()}
       {/* street names */}
       {Array.from({ length: ROWS }, (_, y) => (
-        <text key={`rn${y}`} x={X(0) + 24} y={Y(y) - 19} fontSize="10" fontWeight="800" fill="#334155" className="dg-street">
+        <text key={`rn${y}`} x={X(0) + 36} y={Y(y) - 19} fontSize="10" fontWeight="800" fill="#334155" className="dg-street">
           {STREETS[course][`r${y}`]!.replace(/^la /, "")}
         </text>
       ))}
