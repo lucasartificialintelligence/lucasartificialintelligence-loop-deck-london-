@@ -28,6 +28,33 @@ export function roleOk(task: RoleTask, heard: string): boolean {
 }
 
 /** What one spoken answer shows. */
+/** The word that earned each tick, so the tick shows its proof ("why ✓ porque"). */
+const WHY_W = ["porque", "por eso", "ya que", "asi que"];
+const JOIN_W = ["pero", "tambien", "ademas", "luego", "despues", "y", "o"];
+const firstOf = (text: string, words: string[]) => {
+  const t = plain(text);
+  const hit = words.map((w) => ({ w, i: t.indexOf(` ${plain(w).trim()} `) })).filter((x) => x.i >= 0).sort((a, b) => a.i - b.i)[0];
+  if (!hit) return "";
+  // Back to the learner's own spelling (accents kept).
+  const words2 = text.split(/\s+/);
+  const n = hit.w.split(" ").length;
+  const at = plain(text).trim().split(" ").findIndex((_, k, all) => all.slice(k, k + n).join(" ") === plain(hit.w).trim());
+  return at >= 0 ? words2.slice(at, at + n).join(" ").replace(/[¿?¡!.,;:]+/g, "") : hit.w;
+};
+export function proof(text: string) {
+  return { past: firstOf(text, PAST), future: firstOf(text, FUTURE), opinion: firstOf(text, OPINION), why: firstOf(text, WHY_W), join: firstOf(text, JOIN_W), askBack: firstOf(text, ASKBACK) };
+}
+
+/** Describing a picture: who, where, doing what, what you think (ticked as you go). */
+const WHO = ["hay", "familia", "personas", "persona", "chico", "chica", "nino", "nina", "ninos", "padre", "madre", "hombre", "mujer", "alumnos", "alumno", "alumna", "profesora", "profesor", "amigos", "gente", "dos", "tres"];
+const WHERE = ["parque", "estacion", "clase", "aula", "playa", "casa", "calle", "tren", "instituto", "colegio", "en un", "en una", "en el", "en la"];
+const THINK = ["creo que", "pienso que", "parece", "parecen", "me parece", "en mi opinion", "seguramente", "quizas"];
+export function photoChecklist(text: string) {
+  const t = plain(text);
+  const doing = /\b(esta|estan) \w+(ando|iendo|yendo)\b/.test(t) || hasAny(text, ["comen", "come", "juegan", "juega", "esperan", "espera", "hablan", "habla", "trabajan", "trabaja", "escribe", "escriben", "llevan", "lleva", "viajan"]);
+  return { who: hasAny(text, WHO), where: hasAny(text, WHERE), doing, think: hasAny(text, THINK) };
+}
+
 export function features(text: string) {
   const c = checkTalk(text, "es", 0);
   return { words: c.words, why: c.why, join: c.join, past: hasAny(text, PAST), future: hasAny(text, FUTURE), opinion: hasAny(text, OPINION), repair: hasAny(text, REPAIR), askBack: hasAny(text, ASKBACK) };

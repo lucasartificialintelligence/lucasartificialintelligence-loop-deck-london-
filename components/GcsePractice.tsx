@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { THEMES, theme as themeOf, type Tier } from "@/content/gcse";
-import { GCSE_KEY, band, features, missing, readCaught, report, roleOk, soundsIn, weakest, type Criterion, type Part, type Result } from "@/lib/gcse";
+import { GCSE_KEY, band, features, missing, photoChecklist, proof, readCaught, report, roleOk, soundsIn, weakest, type Criterion, type Part, type Result } from "@/lib/gcse";
 import { modelHits } from "@/lib/talk";
 import { markDictation } from "@/lib/dictation";
 import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
@@ -57,7 +57,7 @@ const order = (n: number, seed: string) => {
 type Ask = { prompt: string; target: number; check?: (t: string) => boolean; model?: string; showPrompt?: boolean };
 
 /** One spoken answer: the examiner says it, the phone listens (or you type), and the answer comes back. */
-function Answer({ q, onDone, rec }: { q: Ask; onDone: (text: string) => void; rec: boolean }) {
+function Answer({ q, onDone, rec, compact = false, n }: { q: Ask; onDone: (text: string) => void; rec: boolean; compact?: boolean; n?: number }) {
   const [state, setState] = useState<"" | "asking" | "listening" | "done">("");
   const [heard, setHeard] = useState("");
   const [typed, setTyped] = useState("");
@@ -66,6 +66,8 @@ function Answer({ q, onDone, rec }: { q: Ask; onDone: (text: string) => void; re
   const [slow, setSlow] = useState(true);
   const [showModel, setShowModel] = useState(false);
   const [secs, setSecs] = useState(0);
+  const [typing, setTyping] = useState(!rec);
+  const [open, setOpen] = useState(false);
   const ctl = useRef<AbortController | null>(null);
   useEffect(() => () => ctl.current?.abort(), []);
   // How long you've been answering: a gentle pace cue, not a limit.
@@ -115,6 +117,21 @@ function Answer({ q, onDone, rec }: { q: Ask; onDone: (text: string) => void; re
   };
   const ok = heard && q.check ? q.check(heard) : null;
 
+  // An earlier turn, once answered, folds to one line (tap to open it again).
+  if (compact && state === "done" && heard && !open) {
+    const f = features(heard);
+    const p = proof(heard);
+    return (
+      <button className="gc-answer gc-folded" onClick={() => setOpen(true)}>
+        <span>✓ {n ? `Question ${n}` : "Answered"}</span>
+        <span>{f.words} words</span>
+        {p.why && <span lang="es">«{p.why}»</span>}
+        {(p.past || p.future) && <span lang="es">«{p.past || p.future}»</span>}
+        <span className="gc-open">Open ▾</span>
+      </button>
+    );
+  }
+
   return (
     <div className={`gc-answer ${state}`}>
       <div className="row">
@@ -128,13 +145,18 @@ function Answer({ q, onDone, rec }: { q: Ask; onDone: (text: string) => void; re
           {slow ? "🐢 0.85×" : "🗣️ 1.0×"}
         </button>
         {state === "listening" && <span className="gc-timer">⏱️ {secs}s</span>}
-        {!seen && (
+        {!seen && state !== "done" && (
           <button className="btn ghost" onClick={() => setSeen(true)}>
-            👀 Show the question
+            👀 Stuck? Show the question
+          </button>
+        )}
+        {rec && !typing && (
+          <button className="btn ghost" onClick={() => setTyping(true)}>
+            ⌨️ Type instead
           </button>
         )}
       </div>
-      {seen && (
+      {(seen || state === "done") && (
         <p className="gc-q" lang="es">
           {q.prompt}
         </p>
@@ -148,16 +170,17 @@ function Answer({ q, onDone, rec }: { q: Ask; onDone: (text: string) => void; re
       )}
       {state === "done" && heard && (() => {
         const f = features(heard);
+        const p = proof(heard);
         return (
           <p className="gc-chips">
             <span className={f.words >= q.target ? "on" : ""}>
               {f.words} words{f.words >= q.target ? " ✓" : ` · aim for ${q.target}+`}
             </span>
-            {(f.past || f.future) && <span className="on">🕒 when ✓</span>}
-            {f.why && <span className="on">💬 why ✓</span>}
-            {f.opinion && <span className="on">🙋 what you think ✓</span>}
-            {f.join && <span className="on">🔗 joined up ✓</span>}
-            {f.askBack && <span className="on">↩️ asked back ✓</span>}
+            {(f.past || f.future) && <span className="on">🕒 when ✓ <i lang="es">{p.past || p.future}</i></span>}
+            {f.why && <span className="on">💬 why ✓ <i lang="es">{p.why}</i></span>}
+            {f.opinion && <span className="on">🙋 what you think ✓ <i lang="es">{p.opinion}</i></span>}
+            {f.join && <span className="on">🔗 joined up ✓ <i lang="es">{p.join}</i></span>}
+            {f.askBack && <span className="on">↩️ asked back ✓ <i lang="es">{p.askBack}</i></span>}
           </p>
         );
       })()}
@@ -172,6 +195,7 @@ function Answer({ q, onDone, rec }: { q: Ask; onDone: (text: string) => void; re
         </p>
       )}
       {err && <p className="note">{err}</p>}
+      {typing && (
       <form
         className="dg-type"
         onSubmit={(e) => {
@@ -182,11 +206,12 @@ function Answer({ q, onDone, rec }: { q: Ask; onDone: (text: string) => void; re
           setTyped("");
         }}
       >
-        <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="…or type your answer in Spanish" aria-label="Type your answer" lang="es" />
+        <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Type your answer in Spanish" aria-label="Type your answer" lang="es" autoFocus={rec} />
         <button className="btn ghost" disabled={!typed.trim()}>
           Send
         </button>
       </form>
+      )}
     </div>
   );
 }
@@ -430,7 +455,7 @@ export default function GcsePractice() {
               <h3>Questions you haven't seen</h3>
               {th.read[tier].qs.map((qq, i) =>
                 i <= answers.filter(Boolean).length ? (
-                  <Answer key={`${themeId}-${tier}-rq-${i}`} rec={rec} q={{ prompt: qq, target }} onDone={(text) => record(i, text)} />
+                  <Answer key={`${themeId}-${tier}-rq-${i}`} n={i + 1} compact={i < answers.filter(Boolean).length - 1} rec={rec} q={{ prompt: qq, target }} onDone={(text) => record(i, text)} />
                 ) : null,
               )}
               {answers.filter(Boolean).length >= th.read[tier].qs.length && (
@@ -452,13 +477,28 @@ export default function GcsePractice() {
       {part === "photo" && (
         <section className="gc-card">
           <h2>Picture card</h2>
-          <GcseScene scene={th.scene} label={th.title} />
-          <p className="note">{th.photo.describe} Then two questions you haven&apos;t seen.</p>
-          {[`Describe la foto, por favor.`, ...th.photo.qs[tier]].map((qq, i) =>
-            i <= answers.filter(Boolean).length ? (
-              <Answer key={`${themeId}-${tier}-pq-${i}`} rec={rec} q={{ prompt: qq, target, showPrompt: i === 0 }} onDone={(text) => record(i, text)} />
-            ) : null,
-          )}
+          <div className="gc-photo">
+            <div className="gc-photo-pin">
+              <GcseScene scene={th.scene} label={th.title} />
+              {(() => {
+                const c = photoChecklist(answers[0] ?? "");
+                return (
+                  <p className="gc-chips gc-check">
+                    <span className={c.who ? "on" : ""}>👥 Who {c.who ? "✓" : ""}</span>
+                    <span className={c.where ? "on" : ""}>📍 Where {c.where ? "✓" : ""}</span>
+                    <span className={c.doing ? "on" : ""}>🏃 Doing what {c.doing ? "✓" : ""}</span>
+                    <span className={c.think ? "on" : ""}>🙋 What you think {c.think ? "✓" : ""}</span>
+                  </p>
+                );
+              })()}
+            </div>
+            <div className="gc-turns">
+              <p className="note">{th.photo.describe} Then two questions you haven&apos;t seen.</p>
+              {[`Describe la foto, por favor.`, ...th.photo.qs[tier]].map((qq, i) =>
+                i <= answers.filter(Boolean).length ? (
+                  <Answer key={`${themeId}-${tier}-pq-${i}`} n={i + 1} compact={i < answers.filter(Boolean).length - 1} rec={rec} q={{ prompt: qq, target, showPrompt: i === 0 }} onDone={(text) => record(i, text)} />
+                ) : null,
+              )}
           {answers.filter(Boolean).length >= 3 && (
             <>
               <p className="note">
@@ -475,6 +515,8 @@ export default function GcsePractice() {
               </button>
             </>
           )}
+            </div>
+          </div>
         </section>
       )}
 

@@ -2566,3 +2566,12 @@ main:has(.gc-page) { max-width: 1060px; }
   .gc-parts { display: flex; overflow-x: auto; }
   .gc-part { flex: none; padding: 8px 12px; }
 }
+/* GCSE picture card (19 Dec): picture stays in view; answered turns fold to one line */
+.gc-photo { display: grid; gap: 14px; }
+@media (min-width: 900px) { .gc-photo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } .gc-photo-pin { position: sticky; top: 12px; } }
+@media (max-width: 899px) { .gc-photo-pin { position: sticky; top: 0; z-index: 5; background: #17142e; padding: 6px 0; } .gc-photo-pin .gc-scene { max-height: 26vh; } }
+.gc-check { margin-top: 8px; }
+.gc-chips i { font-style: normal; font-weight: 800; margin-left: 3px; color: #fff; opacity: .9; }
+.gc-folded { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; width: 100%; text-align: left; color: inherit; cursor: pointer; font: inherit; border-style: solid; padding: 8px 12px; }
+.gc-folded span:first-child { color: #34d399; font-weight: 800; }
+.gc-folded .gc-open { margin-left: auto; opacity: .6; font-size: .85rem; }

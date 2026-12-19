@@ -64,4 +64,15 @@ describe("GCSE Spanish practice (19 Dec)", () => {
     expect(src).toContain("Replay the question");
     expect(src).toMatch(/role-play \$\{r\.role\.filter\(Boolean\)\.length\}\/\$\{r\.role\.length\} tasks/);
   });
+
+  it("ticks show the word that earned them; the picture checklist; no recording of pupils", async () => {
+    const { proof, photoChecklist } = await import("../lib/gcse");
+    const p = proof("Sí, me gusta mucho comer fuera porque hace sol, ¿y tú?");
+    expect(p.why).toBe("porque");
+    expect(p.askBack).toBe("y tú");
+    expect(p.opinion).toBe("me gusta");
+    expect(photoChecklist("En la foto hay una familia en un parque y están comiendo; creo que están contentos")).toEqual({ who: true, where: true, doing: true, think: true });
+    expect(photoChecklist("hay dos personas")).toEqual({ who: true, where: false, doing: false, think: false });
+    expect(readFileSync("components/GcsePractice.tsx", "utf8")).not.toMatch(/MediaRecorder|keepAudio|Hear my take/);
+  });
 });
