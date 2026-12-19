@@ -327,7 +327,7 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
           {mine.map((c) => (
             <li key={c.hack}>
               <span className="cw-ttl">{c.title}</span>
-              <a className="cw-sheet" href={`/tutor/sheet?s=${c.hack}`} target="_blank" rel="noopener" title={t.sheetWhy}>
+              <a className="cw-pair" href={`/tutor/sheet?s=${c.hack}`} target="_blank" rel="noopener" title={t.sheetWhy}>
                 {t.pairSheet}
               </a>
               {[c.hack, `d-${c.hack}`].map((id) => (

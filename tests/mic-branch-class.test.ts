@@ -381,3 +381,11 @@ describe("a third 'sorry?' isn't taken as an answer (19 Dec)", () => {
     expect(readFileSync("components/Border.tsx", "utf8")).toContain("Math.floor(prep / 60)");
   });
 });
+
+describe("the pair sheet prints (19 Dec)", () => {
+  it("shows itself under the cover-sheet print rule, and the builder link doesn't borrow the cover sheet's class", () => {
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toContain(".pair-sheet, .pair-sheet * { visibility: visible !important; }");
+    expect(readFileSync("components/ClassWorkBuilder.tsx", "utf8")).toContain('className="cw-pair"');
+  });
+});
