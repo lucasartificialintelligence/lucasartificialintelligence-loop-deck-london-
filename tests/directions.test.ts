@@ -225,7 +225,7 @@ describe("directions, errands (19 Dec)", () => {
       let at = { ...S };
       for (const m of stops) {
         const leg = planLeg(at, m, true)!;
-        const run = dr(leg, "es", true, { from: at, errand: true });
+        const run = dr(leg, "es", true, { from: at, errand: true, here: true });
         expect(run.ok).toBe(true);
         const e = endOf(run);
         expect(`${e.x},${e.y}`).toBe(L[m]!.at);
@@ -243,7 +243,7 @@ describe("directions, errands (19 Dec)", () => {
   });
   it("stopped at a junction, «gira a la derecha» turns right there", async () => {
     const { drive: dr } = await import("../lib/directions");
-    const run = dr([{ k: "turn", n: 1, d: "R" }], "es", false, { from: { x: 1, y: 1, h: 0 }, errand: true });
+    const run = dr([{ k: "turn", n: 1, d: "R" }], "es", false, { from: { x: 1, y: 1, h: 0 }, errand: true, here: true });
     expect(run.path[run.path.length - 1]).toEqual({ x: 1, y: 1, h: 1 });
   });
 });
@@ -254,5 +254,42 @@ describe("directions, roadworks on the way (19 Dec)", () => {
     const r = dr(p("Gira a la derecha, gira a la izquierda en la calle Alcalá y sigue recto hasta correos", "es"), "es", true, { from: S, errand: true });
     expect(r.why).toBe("works");
     expect(r.path[r.path.length - 1]).toEqual({ x: 3, y: 2, h: 0 });
+  });
+});
+
+describe("directions on foot (19 Dec)", () => {
+  it("every errand leg on foot drives to its stop, and some legs use a shortcut", async () => {
+    const { errand, planLeg, drive: dr, endOf, LANDMARKS: L, START: S } = await import("../lib/directions");
+    let cuts = 0;
+    for (let i = 0; i < PER_LEVEL; i++) {
+      let at = { ...S };
+      for (const m of errand(i)) {
+        const leg = planLeg(at, m, true, true)!;
+        if (leg.some((c) => c.k === "cross")) cuts++;
+        const run = dr(leg, "es", true, { from: at, errand: true, here: true, walk: true });
+        expect(run.ok).toBe(true);
+        const e = endOf(run);
+        expect(`${e.x},${e.y}`).toBe(L[m]!.at);
+        at = e;
+      }
+    }
+    expect(cuts).toBeGreaterThan(3);
+  });
+  it("hears the shortcuts; «pasa por la plaza» is still the landmark; Park Lane is a street", async () => {
+    const { parse: p } = await import("../lib/directions");
+    expect(p("Cruza la plaza", "es")).toEqual([{ k: "cross", b: "plaza" }]);
+    expect(p("atraviesa el parque", "es")).toEqual([{ k: "cross", b: "park" }]);
+    expect(p("cut across the square", "en")).toEqual([{ k: "cross", b: "plaza" }]);
+    expect(p("Pasa por la plaza", "es")[0]!.k).toBe("mark");
+    expect(p("turn left into Park Lane", "en")).toEqual([{ k: "street", s: "r3", d: "L" }]);
+  });
+  it("a car can't cut across; the street market stops a walker but not a car", async () => {
+    const { drive: dr } = await import("../lib/directions");
+    expect(dr([{ k: "cross", b: "plaza" }], "es", true, { from: { x: 2, y: 1, h: 0 }, errand: true }).why).toBe("walk-only");
+    const toChurch = [{ k: "turn", n: 1, d: "R" }, { k: "mark", m: 0, d: "S" }] as const;
+    const onFoot = dr([...toChurch], "es", true, { from: { x: 1, y: 1, h: 1 }, errand: true, here: true, walk: true });
+    expect(onFoot.why).toBe("market");
+    const byCar = dr([...toChurch], "es", true, { from: { x: 1, y: 1, h: 1 }, errand: true, here: true });
+    expect(byCar.why).not.toBe("market");
   });
 });
