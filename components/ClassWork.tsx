@@ -5,7 +5,8 @@
  */
 import { useEffect, useState } from "react";
 import { loadCall } from "@/lib/call";
-import { classLink, decodeWork, hackOf, isDictation, itemFrom, MAX_NUMBER, ownKey, resultCode, tasksOf, workId, type Work } from "@/lib/class-work";
+import { classLink, decodeWork, hackOf, isDictation, itemFrom, MAX_NUMBER, ownKey, resultCode, STREET_TASK, tasksOf, workId, type Work } from "@/lib/class-work";
+import { streetIds } from "@/content/street";
 import { loadDict } from "@/lib/dictation";
 import type { CallItem } from "@/lib/class-calls";
 
@@ -29,6 +30,8 @@ const T = {
     needNum: "Type your number to get your code.",
     goDict: "✍️ Do the dictation",
     ownTitle: "Your teacher's sentences",
+    street: "La Calle: talk to the 3 characters",
+    goStreet: "🏙️ Go to the street",
     cover: (m: number) => `Lesson timer: ${m} minutes`,
     startTimer: "▶ Start the timer",
     left: (s: string) => `${s} left`,
@@ -53,6 +56,8 @@ const T = {
     needNum: "Escribe tu número para ver tu código.",
     goDict: "✍️ Hacer el dictado",
     ownTitle: "Las frases de tu profesor",
+    street: "La calle de Londres: habla con los 3 personajes",
+    goStreet: "🏙️ Ir a la calle",
     cover: (m: number) => `Tiempo de la clase: ${m} minutos`,
     startTimer: "▶ Empezar el tiempo",
     left: (s: string) => `Quedan ${s}`,
@@ -103,6 +108,14 @@ export default function ClassWork({ calls }: { calls: CallItem[] }) {
   void tick;
   const tasks = tasksOf(w);
   const items = tasks.map((h) => {
+    if (h === STREET_TASK) {
+      // Stamps earned since the work was set.
+      const got = streetIds(w.c).filter((id) => {
+        const r = loadCall(id);
+        return r && Math.floor(Date.parse(r.at) / 86_400_000) >= w.t;
+      }).length;
+      return got ? { m: got, o: 3 } : null;
+    }
     if (h !== "own" && !isDictation(h)) return itemFrom(loadCall(h), w);
     const d = loadDict(h === "own" ? ownKey(w) : hackOf(h));
     return itemFrom(d ? { memory: d.right, of: d.of, at: d.at, slips: d.slips ?? 0 } : null, w);
@@ -110,9 +123,10 @@ export default function ClassWork({ calls }: { calls: CallItem[] }) {
   const n = Number(num);
   const okNum = Number.isInteger(n) && n >= 1 && n <= MAX_NUMBER;
   const code = okNum ? resultCode(w, n, items) : "";
-  const titleOf = (h: string) => (h === "own" ? `✍️ ${t.ownTitle}` : `${isDictation(h) ? "✍️" : "📞"} ${calls.find((c) => c.hack === hackOf(h))?.title ?? h}`);
+  const titleOf = (h: string) => (h === STREET_TASK ? `🏙️ ${t.street}` : h === "own" ? `✍️ ${t.ownTitle}` : `${isDictation(h) ? "✍️" : "📞"} ${calls.find((c) => c.hack === hackOf(h))?.title ?? h}`);
   const hrefOf = (h: string) => {
     const lvl = w.x ? `level=${w.x}` : "";
+    if (h === STREET_TASK) return `/calle${w.c === "es" ? "?c=es" : ""}`;
     if (h === "own") return `/dictado/own?${classLink("", code0, w.c).split("?")[1]}${lvl ? `&${lvl}` : ""}`;
     return `${isDictation(h) ? `/dictado/${hackOf(h)}` : `/llamada/${h}`}${lvl ? `?${lvl}` : ""}`;
   };
@@ -172,7 +186,7 @@ export default function ClassWork({ calls }: { calls: CallItem[] }) {
               <span className="cw-t">{titleOf(h)}</span>
               <span className="cw-r">{x ? `${x.m === x.o ? "✅" : "🟡"} ${x.m}/${x.o}` : t.notYet}</span>
               <a className={`btn small ${x ? "ghost" : ""}`} href={hrefOf(h)}>
-                {x ? t.again : h === "own" || isDictation(h) ? t.goDict : t.go}
+                {x ? t.again : h === STREET_TASK ? t.goStreet : h === "own" || isDictation(h) ? t.goDict : t.go}
               </a>
             </li>
           );

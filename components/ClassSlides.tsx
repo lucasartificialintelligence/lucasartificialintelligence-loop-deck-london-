@@ -9,7 +9,8 @@ import { classLink, type Work } from "@/lib/class-work";
 
 export type SlideTask =
   | { kind: "call"; title: string; goal: string; lines: { say: string; means: string; start: string; answer: string }[] }
-  | { kind: "dictation"; title: string; lines: string[] };
+  | { kind: "dictation"; title: string; lines: string[] }
+  | { kind: "street"; title: string; places: string[] };
 
 const T = {
   en: {
@@ -31,6 +32,7 @@ const T = {
     pupils: "Pupil view (T)",
     print: "🖨️ Print / PDF",
     answers: "Answers",
+    streetHow: "Walk along the street and talk to the three characters. Each conversation stamps your passport.",
     of: (i: number, n: number) => `${i} / ${n}`,
   },
   es: {
@@ -52,6 +54,7 @@ const T = {
     pupils: "Vista de alumnos (T)",
     print: "🖨️ Imprimir / PDF",
     answers: "Respuestas",
+    streetHow: "Pasea por la calle y habla con los tres personajes. Cada conversación sella tu pasaporte.",
     of: (i: number, n: number) => `${i} / ${n}`,
   },
 };
@@ -91,7 +94,17 @@ export default function ClassSlides({ work, code, tasks }: { work: Work; code: s
       </ol>
     </section>,
     ...tasks.map((tk, k) =>
-      tk.kind === "call" ? (
+      tk.kind === "street" ? (
+        <section key={k} className="slide">
+          <h2>🏙️ {tk.title}</h2>
+          <p className="s-goal">{t.streetHow}</p>
+          <ul className="s-help">
+            {tk.places.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </section>
+      ) : tk.kind === "call" ? (
         <section key={k} className="slide">
           <h2>
             {t.call} · {tk.title}

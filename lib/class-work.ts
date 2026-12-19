@@ -31,6 +31,7 @@ const PRE = { es: "esh", en: "enh" } as const;
 export function encodeWork(w: Work): string {
   const pre = PRE[w.c];
   const items = w.s.slice(0, MAX_CALLS).map((h) => {
+    if (h === STREET_TASK) return "st";
     const d = isDictation(h);
     const m = hackOf(h).match(new RegExp(`^${pre}(\\d+)$`));
     return m ? `${d ? "d" : ""}${Number(m[1]).toString(36)}` : null;
@@ -52,6 +53,7 @@ export function decodeWork(code: string): Work | null {
       const n = n0.replace(/_/g, " ");
       if (c !== "en" && c !== "es") return null;
       const s = (items ? items.split(".") : []).map((it) => {
+        if (it === "st") return STREET_TASK;
         const mm = it.match(/^(d?)([0-9a-z]{1,4})$/);
         return mm ? `${mm[1] ? "d-" : ""}${PRE[c]}${parseInt(mm[2]!, 36)}` : "";
       });
@@ -85,6 +87,8 @@ export const workId = (w: Work) => (fnv(encodeWork(w)) % 36 ** 4).toString(36).t
 export type Item = { m: number; o: number; s?: number } | null;
 /** A piece of class work: a 1-minute call ("esh46") or a dictation of that scene ("d-esh46"). */
 export const isDictation = (s: string) => s.startsWith("d-");
+/** The street (19 Dec): talk to its three characters; the result is how many stamps. */
+export const STREET_TASK = "st";
 export const hackOf = (s: string) => (isDictation(s) ? s.slice(2) : s);
 /** Everything a pupil does, in order: the scene tasks, then the teacher's own dictation (as "own"), if any. */
 export const tasksOf = (w: Work) => [...w.s, ...(w.d?.length ? ["own"] : [])];

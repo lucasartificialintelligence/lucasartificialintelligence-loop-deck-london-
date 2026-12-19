@@ -236,3 +236,41 @@ describe("scheme of work and the teacher's own lines (19 Dec)", () => {
     expect(readFileSync("components/PlanMatcher.tsx", "utf8")).not.toMatch(/fetch\(/);
   });
 });
+
+describe("the street (19 Dec)", () => {
+  it("each course has one street with three characters, each a short scene with one reaction per answer where written", async () => {
+    const { STREET } = await import("../content/street");
+    for (const c of ["es", "en"] as const) {
+      const s = STREET[c];
+      expect(s.places.map((p) => p.id)).toEqual(["cafe", "station", "corner"]);
+      for (const p of s.places) {
+        expect(p.play.lang).toBe(c);
+        expect(p.play.turns.length).toBe(3);
+        for (const tu of p.play.turns) {
+          expect(tu.answers.length).toBeGreaterThan(1);
+          if (tu.reacts) expect(tu.reacts.length).toBe(tu.answers.length);
+          if (tu.reacts) for (const r of tu.reacts) expect(typeof r === "string" ? r : r.r).not.toMatch(/\?/);
+        }
+      }
+    }
+  });
+  it("is single-player, runs on the call engine, and always uses the 1-minute call so a stamp is saved", () => {
+    const s = readFileSync("components/Street.tsx", "utf8");
+    expect(s).toContain("<CallFinale play={open.play}");
+    expect(s).toContain("no chat, no other players, nothing to buy");
+    expect(s).not.toMatch(/fetch\(|WebSocket|getUserMedia/);
+    expect(readFileSync("components/CallFinale.tsx", "utf8")).toContain("if ((n === 3 || n === 5) && !embedded) setLen(n);");
+  });
+});
+
+describe("the street as class work (19 Dec)", () => {
+  it("travels in the short link and reports stamps out of 3", () => {
+    const w = { v: 1 as const, c: "es" as const, s: ["st", "esh46"], l: "9B", t: 1 };
+    const code = encodeWork(w);
+    expect(code).toBe("2~es~1~~~st.1a~9B");
+    expect(decodeWork(code)?.s).toEqual(["st", "esh46"]);
+    expect(parseResult(resultCode(w, 3, [{ m: 2, o: 3 }, null]))?.items[0]).toEqual({ m: 2, o: 3 });
+    expect(readFileSync("components/ClassWork.tsx", "utf8")).toContain("streetIds(w.c)");
+    expect(readFileSync("components/SiteHeader.tsx", "utf8")).toContain('href="/calle?c=es"');
+  });
+});

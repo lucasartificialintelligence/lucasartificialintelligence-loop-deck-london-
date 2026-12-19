@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { DIRECTION_KEY } from "@/lib/spanish";
-import { classLink, decodeWork, draftMark, encodeWork, hackOf, isDictation, MAX_CALLS, MAX_OWN, tasksOf, tidyLine, MAX_NUMBER, tidyNote, missingNumbers, ranges, readPasted, SET_KEY, tidyLabel, today, workId, type Parsed, type SetWork, type Why } from "@/lib/class-work";
+import { STREET_TASK, classLink, decodeWork, draftMark, encodeWork, hackOf, isDictation, MAX_CALLS, MAX_OWN, tasksOf, tidyLine, MAX_NUMBER, tidyNote, missingNumbers, ranges, readPasted, SET_KEY, tidyLabel, today, workId, type Parsed, type SetWork, type Why } from "@/lib/class-work";
 import type { CallItem } from "@/lib/class-calls";
 
 const T = {
@@ -57,6 +57,7 @@ const T = {
     plan: "📋 Start from your scheme of work",
     own: (n: number) => `✍️ Your own dictation lines (optional, up to ${n}, one per line, in the language they're learning). Your words: for example sentences from your scheme of work.`,
     ownTitle: "Your own lines",
+    street: "The street (3 characters to talk to)",
     mark: "Draft mark",
     markNote: "Draft mark: lines right out of lines possible, across the work done. A guide for you, not a grade; adjust it as you see fit.",
     avg: (n: number) => `Class average: ${n}%`,
@@ -127,6 +128,7 @@ const T = {
     plan: "📋 Empezar desde tu programación",
     own: (n: number) => `✍️ Tus propias frases de dictado (opcional, hasta ${n}, una por línea, en el idioma que aprenden). Tus palabras: por ejemplo, frases de tu programación.`,
     ownTitle: "Tus frases",
+    street: "La calle (3 personajes con los que hablar)",
     mark: "Nota orientativa",
     markNote: "Nota orientativa: frases bien sobre frases posibles en lo hecho. Es una guía para ti, no una calificación; ajústala como veas.",
     avg: (n: number) => `Media de la clase: ${n}%`,
@@ -201,7 +203,7 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
   }, []);
 
   const mine = calls.filter((c) => c.lang === course && (!q.trim() || c.title.toLowerCase().includes(q.trim().toLowerCase())));
-  const titleOf = (h: string) => (h === "own" ? `✍️ ${t.ownTitle}` : `${isDictation(h) ? "✍️" : "📞"} ${calls.find((c) => c.hack === hackOf(h))?.title ?? h}`);
+  const titleOf = (h: string) => (h === STREET_TASK ? `🏙️ ${t.street}` : h === "own" ? `✍️ ${t.ownTitle}` : `${isDictation(h) ? "✍️" : "📞"} ${calls.find((c) => c.hack === hackOf(h))?.title ?? h}`);
   const ownLines = own.split("\n").map(tidyLine).filter(Boolean).slice(0, MAX_OWN);
 
   const fill = (w: SetWork["w"]) => {
@@ -314,6 +316,9 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
         </div>
         <h3>{t.pick(picked.length, MAX_CALLS)}</h3>
         <input className="cw-find" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.find} aria-label={t.find} />
+        <label className="cw-pick cw-street">
+          <input type="checkbox" checked={picked.includes(STREET_TASK)} disabled={!picked.includes(STREET_TASK) && picked.length >= MAX_CALLS} onChange={() => toggle(STREET_TASK)} /> 🏙️ {t.street}
+        </label>
         <ul className="cw-list">
           {mine.map((c) => (
             <li key={c.hack}>

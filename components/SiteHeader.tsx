@@ -85,6 +85,7 @@ export default function SiteHeader() {
               <a href="/alphabet/es"><LineIcon name="alphabet" />Alphabet</a>
               <a href="/leer?c=es"><LineIcon name="book" />Read along</a>
               <a href="/direcciones?c=es"><LineIcon name="compass" />Directions</a>
+              <a href="/calle?c=es"><LineIcon name="chat" />La Calle (walk and talk)</a>
               <a href="/frases?c=es"><LineIcon name="bookmark" />Clutch phrases</a>
               <span className="navgroup">Advanced labs</span>
               <a href="/hotseat?c=es"><LineIcon name="stopwatch" />60-second hot seat</a>
@@ -123,6 +124,7 @@ export default function SiteHeader() {
             <a href="/practice"><LineIcon name="target" />Práctica</a>
             <a href="/leer"><LineIcon name="book" />Lee a la vez</a>
             <a href="/direcciones"><LineIcon name="compass" />Indicaciones</a>
+            <a href="/calle"><LineIcon name="chat" />La calle de Londres (pasea y habla)</a>
             <a href="/frases"><LineIcon name="bookmark" />Frases clave</a>
             {mate && <a href="/mate"><LineIcon name="chat" />London Mate</a>}
             <span className="navgroup">Laboratorios avanzados</span>

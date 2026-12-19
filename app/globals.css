@@ -1872,3 +1872,25 @@ main:has(.slides){max-width:1200px}
   .slides .s-all .slide .s-ans{color:#166534}
 }
 .slide .s-lines{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4%;row-gap:2.4vh}
+
+/* The street (19 Dec). */
+main:has(.street){max-width:1300px}
+.street-passport{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.stamp{padding:6px 12px;border-radius:999px;border:2px dashed #ffffff44;font-weight:700;font-size:14px}
+.stamp.on{border-style:solid;border-color:#22c55e;background:#22c55e22}
+.street-done{font-weight:800;color:#86efac}
+.street-box{overflow-x:auto;border-radius:20px;border:1px solid #ffffff22;box-shadow:0 18px 40px #0006}
+.street-svg{display:block;width:100%;min-width:900px;height:auto}
+.street .npc{cursor:pointer}
+.street .npc:hover .bubble,.street .npc:focus .bubble{transform-box:fill-box}
+.street .bubble{animation:stbub 1.4s ease-in-out infinite}
+.street .bubble.done{animation:none}
+@keyframes stbub{50%{transform:translateY(-6px)}}
+.street .walker{transition:transform 1s ease-in-out}
+.street .walker.walking .walker-bob{animation:stwalk .35s ease-in-out infinite}
+@keyframes stwalk{50%{transform:translateY(-6px)}}
+.street-talk{position:fixed;inset:0;z-index:50;background:#0b0920cc;backdrop-filter:blur(4px);overflow:auto;padding:16px}
+.street-talk-in{max-width:1000px;margin:0 auto;background:var(--bg,#14112b);border-radius:20px;padding:16px;position:relative}
+.street-x{position:absolute;top:12px;right:12px}
+@media (prefers-reduced-motion:reduce){.street .bubble,.street .walker.walking .walker-bob{animation:none}.street .walker{transition:none}}
+.cw-street{display:block;margin:8px 0;font-size:15px;font-weight:700}

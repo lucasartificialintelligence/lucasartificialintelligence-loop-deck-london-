@@ -26,7 +26,7 @@ const T = {
   es: { title: "📞 En llamada", honest: "Una llamada de práctica con un personaje dibujado. Sin cámara, y no se graba nada.", start: "📞 Empezar la llamada", end: "Colgar", you: "Tú", finish: "Termínala en voz alta:", listening: "Te escucho…", yourTurn: "Te toca", ok: "✓ ¡Bien!", help: "Una forma de decirlo. Otra vez tú:", noRec: "Este navegador no puede oírte. Dilo en voz alta y toca.", said: "Lo he dicho", notYet: "Todavía no", show: "Enséñamela", scene: "🎬 Hacer la escena entera", back: "Volver al truco", again: "↺ Llamar otra vez", answer: "Respuesta", hint: "💡 Pista", pin: "Guardar en mis frases clave", calling: "Llamando…", repeat: "🔁 Repetir", skip: "⏭️ Saltar", hearIt: "🔊 Escúchala", sayOnce: "🎙️ Dila otra vez", street: "⚡ Otra vez, a velocidad de calle", len: "Duración", lines: "frases", lens: { 1: "📞 1 min", 3: "💬 Sigue hablando · 3 min", 5: "🚇 Llamada de trayecto · 5 min" } as Record<CallLen, string>, cold: "Esta vez de memoria: sin principio. Toca Pista si la necesitas.", still: "¿Sigues ahí? Toca para oírla otra vez", switched: "El micrófono ha dejado de funcionar: dilo en voz alta y toca.", last: (m: number, n: number) => `Tu mejor llamada: ${m} de ${n} de memoria.`, asked: (n: number) => `Pediste que te lo repitieran ${n === 1 ? "una vez" : `${n} veces`}: eso también es saber defenderse.`, heard: "Te oigo:", ownWay: "Con tus palabras:", sceneWay: "La de la escena:", iHeard: "Oyó:", heardNothing: "No oyó nada.", echo: "Eso era mi propia voz rebotando. Con auriculares va mejor. Dilo otra vez:", ended: (n: number, of: number) => `Llamada terminada tras ${n} de ${of} frases.`, nothingYet: "Dilo ahora, te escucho…", done: "✓ Ya está", type: "⌨️ Escribirla", send: "Enviar", cancel: "Cancelar", typeHere: "Escribe tu respuesta", typedNote: "Las respuestas escritas cuentan como «con ayuda», no de memoria." },
 };
 
-export default function CallFinale({ play, backHref, plans, means = {} }: { play: RolePlay; backHref: string; plans: Record<CallLen, RoleTurn[]>; means?: Record<string, string> }) {
+export default function CallFinale({ play, backHref, plans, means = {}, embedded }: { play: RolePlay; backHref: string; plans: Record<CallLen, RoleTurn[]>; means?: Record<string, string>; /** Inside the street (19 Dec): no length picker, and a way back instead of the scene links. */ embedded?: { back: string; onBack: () => void } }) {
   // One tap to keep a line for real life (18 Dec): it joins your clutch phrases, practised on /frases.
   const [pins, setPins] = useState<Clutch[]>([]);
   useEffect(() => setPins(loadClutch()), []);
@@ -40,7 +40,7 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
   const [len, setLen] = useState<CallLen>(1);
   useEffect(() => {
     const n = Number(new URLSearchParams(location.search).get("len"));
-    if (n === 3 || n === 5) setLen(n);
+    if ((n === 3 || n === 5) && !embedded) setLen(n);
   }, []);
   const turns = plans[len];
   const [phase, setPhase] = useState<"ready" | "on" | "done">("ready");
@@ -574,7 +574,7 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
         </div>
       )}
 
-      {phase !== "on" && (
+      {phase !== "on" && !embedded && (
         <div className="row call-lens" role="radiogroup" aria-label={t.len}>
           {CALL_LENS.map((n) => (
             <button key={n} role="radio" aria-checked={len === n} className={`rp-chip small ${len === n ? "on" : ""}`} onClick={() => (setLen(n), setPhase("ready"), setResults([]))}>
@@ -601,7 +601,12 @@ export default function CallFinale({ play, backHref, plans, means = {} }: { play
             {phase === "done" ? t.again : t.start}
           </button>
         )}
-        {phase === "done" && (
+        {phase === "done" && embedded && (
+          <button className="btn ghost" onClick={embedded.onBack}>
+            {embedded.back}
+          </button>
+        )}
+        {phase === "done" && !embedded && (
           <>
             <a className="btn ghost" href={`/roleplay/${play.id}`}>
               {t.scene}
