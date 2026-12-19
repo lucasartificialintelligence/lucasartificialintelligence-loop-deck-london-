@@ -57,7 +57,7 @@ const order = (n: number, seed: string) => {
 type Ask = { prompt: string; target: number; check?: (t: string) => boolean; model?: string; showPrompt?: boolean };
 
 /** One spoken answer: the examiner says it, the phone listens (or you type), and the answer comes back. */
-function Answer({ q, onDone, rec, compact = false, n }: { q: Ask; onDone: (text: string) => void; rec: boolean; compact?: boolean; n?: number }) {
+function Answer({ q, onDone, rec, compact = false, n, of, onNext }: { q: Ask; onDone: (text: string) => void; rec: boolean; compact?: boolean; n?: number; of?: number; onNext?: () => void }) {
   const [state, setState] = useState<"" | "asking" | "listening" | "done">("");
   const [heard, setHeard] = useState("");
   const [typed, setTyped] = useState("");
@@ -123,7 +123,7 @@ function Answer({ q, onDone, rec, compact = false, n }: { q: Ask; onDone: (text:
     const p = proof(heard);
     return (
       <button className="gc-answer gc-folded" onClick={() => setOpen(true)}>
-        <span>✓ {n ? `Question ${n}` : "Answered"}</span>
+        <span>✓ {n ? `Question ${n}${of ? ` of ${of}` : ""}` : "Answered"}</span>
         <span>{f.words} words</span>
         {p.why && <span lang="es">«{p.why}»</span>}
         {(p.past || p.future) && <span lang="es">«{p.past || p.future}»</span>}
@@ -134,15 +134,27 @@ function Answer({ q, onDone, rec, compact = false, n }: { q: Ask; onDone: (text:
 
   return (
     <div className={`gc-answer ${state}`}>
+      {n && of && <span className="gc-turn">Question {n} of {of}</span>}
       <div className="row">
-        <button className="btn gc-go" onClick={() => void ask()} disabled={state === "asking" || state === "listening"}>
-          {state === "asking" ? "🔊 Listen…" : state === "listening" ? "🎙️ Your turn…" : state === "done" ? "🔁 Answer again" : rec ? "▶ Hear the question, then answer" : "▶ Hear the question"}
-        </button>
+        {state === "done" && onNext ? (
+          <>
+            <button className="btn gc-go" onClick={onNext}>
+              Next question →
+            </button>
+            <button className="btn ghost" onClick={() => void ask()}>
+              🔁 Answer again
+            </button>
+          </>
+        ) : (
+          <button className={`btn ${state === "done" ? "ghost" : "gc-go"}`} onClick={() => void ask()} disabled={state === "asking" || state === "listening"}>
+            {state === "asking" ? "🔊 Listen…" : state === "listening" ? "🎙️ Your turn…" : state === "done" ? "🔁 Answer again" : rec ? "🎤 Hear the question, then answer" : "▶ Hear the question"}
+          </button>
+        )}
         <button className="btn ghost" onClick={replay} disabled={state === "asking" || state === "listening"}>
           🔁 Replay the question
         </button>
         <button className="btn ghost" aria-pressed={slow} onClick={() => setSlow((v) => !v)}>
-          {slow ? "🐢 0.85×" : "🗣️ 1.0×"}
+          {slow ? "🐢 Speed 0.85×" : "🗣️ Speed 1.0×"}
         </button>
         {state === "listening" && <span className="gc-timer">⏱️ {secs}s</span>}
         {!seen && state !== "done" && (
@@ -454,8 +466,8 @@ export default function GcsePractice() {
             <>
               <h3>Questions you haven't seen</h3>
               {th.read[tier].qs.map((qq, i) =>
-                i <= answers.filter(Boolean).length ? (
-                  <Answer key={`${themeId}-${tier}-rq-${i}`} n={i + 1} compact={i < answers.filter(Boolean).length - 1} rec={rec} q={{ prompt: qq, target }} onDone={(text) => record(i, text)} />
+                i <= k ? (
+                  <Answer key={`${themeId}-${tier}-rq-${i}`} n={i + 1} of={th.read[tier].qs.length} compact={i < k} onNext={i === k && i < th.read[tier].qs.length - 1 ? () => setK(k + 1) : undefined} rec={rec} q={{ prompt: qq, target }} onDone={(text) => record(i, text)} />
                 ) : null,
               )}
               {answers.filter(Boolean).length >= th.read[tier].qs.length && (
@@ -495,8 +507,8 @@ export default function GcsePractice() {
             <div className="gc-turns">
               <p className="note">{th.photo.describe} Then two questions you haven&apos;t seen.</p>
               {[`Describe la foto, por favor.`, ...th.photo.qs[tier]].map((qq, i) =>
-                i <= answers.filter(Boolean).length ? (
-                  <Answer key={`${themeId}-${tier}-pq-${i}`} n={i + 1} compact={i < answers.filter(Boolean).length - 1} rec={rec} q={{ prompt: qq, target, showPrompt: i === 0 }} onDone={(text) => record(i, text)} />
+                i <= k ? (
+                  <Answer key={`${themeId}-${tier}-pq-${i}`} n={i + 1} of={th.photo.qs[tier].length + 1} compact={i < k} onNext={i === k && i < th.photo.qs[tier].length ? () => setK(k + 1) : undefined} rec={rec} q={{ prompt: qq, target, showPrompt: i === 0 }} onDone={(text) => record(i, text)} />
                 ) : null,
               )}
           {answers.filter(Boolean).length >= 3 && (

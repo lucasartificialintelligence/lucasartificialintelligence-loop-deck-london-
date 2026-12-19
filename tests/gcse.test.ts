@@ -82,4 +82,11 @@ describe("GCSE Spanish practice (19 Dec)", () => {
     expect(features("Sí, me gusta mucho comer fuera, ¿y tú?").askBack).toBe(true);
     expect(proof("me gusta el cine y el teatro").join).toBe("y");
   });
+
+  it("one question open at a time, with Next question and Question n of N", () => {
+    const src = readFileSync("components/GcsePractice.tsx", "utf8");
+    expect(src).toContain("Next question →");
+    expect(src).toMatch(/Question \{n\} of \{of\}/);
+    expect(src).toMatch(/i <= k \?/);
+  });
 });

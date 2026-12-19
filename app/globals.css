@@ -2575,3 +2575,5 @@ main:has(.gc-page) { max-width: 1060px; }
 .gc-folded { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; width: 100%; text-align: left; color: inherit; cursor: pointer; font: inherit; border-style: solid; padding: 8px 12px; }
 .gc-folded span:first-child { color: #34d399; font-weight: 800; }
 .gc-folded .gc-open { margin-left: auto; opacity: .6; font-size: .85rem; }
+.gc-turn { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; opacity: .7; margin-bottom: 6px; }
+.gc-answer .btn[aria-pressed="true"] { border-color: #fbbf24; color: #fbbf24; }
