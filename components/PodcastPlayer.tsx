@@ -87,8 +87,12 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
       void audio.current.play();
     } else void readFrom(n);
   };
+  // Answers kept in a ref too, so quick taps on several questions all count (19 Dec: fast taps lost earlier answers).
+  const ansRef = useRef<Record<number, number>>({});
   const answer = (n: number, j: number) => {
-    const next = { ...ans, [n]: j };
+    if (ansRef.current[n] !== undefined) return;
+    const next = { ...ansRef.current, [n]: j };
+    ansRef.current = next;
     setAns(next);
     if (j === e.checks[n]!.a) ding();
     // All answered: the score is kept on this device (the list card shows it).
