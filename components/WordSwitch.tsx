@@ -198,6 +198,11 @@ export default function WordSwitch({ c }: { c: "es" | "en" }) {
                 <button className={`ws-chip ${playing === it.say ? "playing" : ""}`} onClick={() => hear(it.say)} lang={c}>
                   <b>{it.say}</b> {playing === it.say ? "🔉" : "🔊"}
                 </button>{" "}
+                {it.alt?.map((x) => (
+                  <button key={x} className={`ws-chip ${playing === x ? "playing" : ""}`} onClick={() => hear(x)} lang={c}>
+                    <b>{x}</b> {playing === x ? "🔉" : "🔊"}
+                  </button>
+                ))}{" "}
                 <button className="ws-chip" onClick={() => hear(it.say, 0.7)}>
                   {t.slow}
                 </button>
