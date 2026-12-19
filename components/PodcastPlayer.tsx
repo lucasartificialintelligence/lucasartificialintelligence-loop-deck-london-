@@ -154,7 +154,7 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
         <p className="pod-time">
           {mmss(l.start)} / {mmss(e.duration_seconds)}
         </p>
-        <div className="pod-ctl">
+        <div className="pod-ctl pod-transport">
           <button className="btn ghost" onClick={() => jump(skipTo(e, i, -15))} aria-label={t.back}>
             ⏪ {t.back}
           </button>

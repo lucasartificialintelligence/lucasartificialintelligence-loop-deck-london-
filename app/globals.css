@@ -2007,3 +2007,5 @@ main:has(.border-page){max-width:1100px}
 .pod-lines li.on { background: rgba(167, 139, 250, 0.18); }
 .pod-check { margin-bottom: 0.8rem; }
 .pod-hot { margin: 1.2rem 0; }
+.pod-transport { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 0.4rem; }
+.pod-transport .btn { min-width: 0; padding-left: 0.4rem; padding-right: 0.4rem; white-space: nowrap; }
