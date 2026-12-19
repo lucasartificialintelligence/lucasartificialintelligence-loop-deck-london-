@@ -281,13 +281,14 @@ export default function CallFinale({ play, backHref, plans, means = {}, embedded
                 await wait(700, ts);
                 // Branching (19 Dec): the reaction written for the answer you gave, and maybe a different next line.
                 const br = reactionFor(tu, top.best);
-                if (br) {
-                  if (br.then) {
+                // A written blank ("") means the next line already reacts: no general reaction either.
+                if (br || tu.reacts) {
+                  if (br?.then) {
                     const at = play.turns.findIndex((x) => x.say === tu.say);
                     const nx = at >= 0 ? play.turns[at + 1] : undefined;
                     if (nx) thenFor.set(nx.say, br.then);
                   }
-                  if (br.r) {
+                  if (br?.r) {
                     setLine(br.r);
                     setState("speaking");
                     await say(br.r, ts, rate);

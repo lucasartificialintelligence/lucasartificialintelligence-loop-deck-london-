@@ -101,5 +101,7 @@ const REACTS: Record<string, string[][]> = {
   "street-en-station": [["Brighton, lovely.", "No problem.", "Sure thing."]],
   "street-en-corner": [["Oh, the chemist's just round here.", "Oh, the hotel's not far.", "Yeah, there's one close by."]],
 };
+// Every line gets its written reactions, or blanks: a street character never falls back on the general reactions
+// (a ticket seller musing about traffic after "what time's the train?").
 for (const c of ["es", "en"] as const)
-  for (const p of STREET[c].places) REACTS[p.play.id]?.forEach((r, i) => p.play.turns[i] && (p.play.turns[i] = { ...p.play.turns[i]!, reacts: r }));
+  for (const p of STREET[c].places) p.play.turns = p.play.turns.map((tu, i) => ({ ...tu, reacts: REACTS[p.play.id]?.[i] ?? tu.answers.map(() => "") }));
