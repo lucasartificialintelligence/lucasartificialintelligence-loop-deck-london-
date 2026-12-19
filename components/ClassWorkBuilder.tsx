@@ -52,7 +52,7 @@ const T = {
     sheet: "Cover sheet",
     print: "🖨️ Print the cover sheet",
     sheetSteps: (label: string, m: number) => [
-      `Class ${label || "—"}: a ${m}-minute speaking lesson on Loop Deck. No Spanish needed to run it.`,
+      `${label ? `Class ${label}: a` : "A"} ${m}-minute speaking lesson on Loop Deck. No Spanish needed to run it.`,
       "1. Pupils put earphones in (or keep the volume low) and open the link below on a phone, tablet or computer.",
       "2. Each pupil types their number in the class (from the register), never their name.",
       "3. Pupils press \"Start the timer\" and work through the calls and dictations on the page, out loud.",
@@ -105,7 +105,7 @@ const T = {
     sheet: "Hoja para la guardia",
     print: "🖨️ Imprimir la hoja",
     sheetSteps: (label: string, m: number) => [
-      `Clase ${label || "—"}: ${m} minutos de práctica oral con Loop Deck. No hace falta saber inglés para llevarla.`,
+      `${label ? `Clase ${label}: ` : ""}${m} minutos de práctica oral con Loop Deck. No hace falta saber inglés para llevarla.`,
       "1. Los alumnos se ponen auriculares (o bajan el volumen) y abren el enlace de abajo en un móvil, tableta u ordenador.",
       "2. Cada alumno escribe su número de lista, nunca su nombre.",
       "3. Pulsan «Empezar el tiempo» y hacen, en voz alta, las llamadas y dictados de la página.",
