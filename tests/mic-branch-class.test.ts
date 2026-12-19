@@ -114,3 +114,38 @@ describe("teacher mode, round 2 (19 Dec)", () => {
     expect(readFileSync("components/ClassWork.tsx", "utf8")).toContain("msg: (label: string, n: number, code: string) =>");
   });
 });
+
+describe("dictation, cover lessons, Classroom, asking to repeat (19 Dec)", () => {
+  it("marks dictation word by word: right, an accent slip, wrong, missing; one missed word doesn't sink the rest", async () => {
+    const { markDictation, dictationLines } = await import("../lib/dictation");
+    expect(markDictation("Estaba en el metro cuando se paró", "Estaba en el metro cuando se paró.").right).toBe(true);
+    const a = markDictation("estaba en el metro cuando se paro", "Estaba en el metro cuando se paró");
+    expect(a.right).toBe(true);
+    expect(a.slips).toBe(1);
+    expect(a.marks.find((m) => m.mark === "accent")?.word).toBe("paró");
+    const b = markDictation("estaba en metro cuando se paró", "Estaba en el metro cuando se paró");
+    expect(b.right).toBe(false);
+    expect(b.marks.filter((m) => m.mark === "missing").map((m) => m.word)).toEqual(["el"]);
+    expect(b.marks.filter((m) => m.mark === "ok").length).toBe(6);
+    const c = markDictation("I was on the tub when it stopped", "I was on the tube when it stopped");
+    expect(c.marks.find((m) => m.mark === "wrong")?.word).toBe("tube");
+    expect(dictationLines([{ answers: ["Hola"] }, { answers: ["Hola"] }, { answers: ["Adiós"] }])).toEqual(["Hola", "Adiós"]);
+  });
+  it("class work can hold dictations and a cover-lesson timer, carried in the link", () => {
+    const w = { v: 1 as const, c: "es" as const, s: ["esh46", "d-esh46"], l: "9B", t: 1, m: 25 };
+    expect(decodeWork(encodeWork(w))).toEqual(w);
+    expect(decodeWork(encodeWork({ ...w, m: 500 }))?.m).toBeUndefined();
+    const p = readFileSync("components/ClassWork.tsx", "utf8");
+    expect(p).toContain("/dictado/${hackOf(h)}");
+    expect(p).toContain("startTimer");
+    const b = readFileSync("components/ClassWorkBuilder.tsx", "utf8");
+    expect(b).toContain("https://classroom.google.com/share?url=${encodeURIComponent(link)}");
+    expect(b).toContain("No Spanish needed to run it");
+    expect(b).not.toMatch(/apis\.google\.com/); // the plain share link: no Google script on the page
+  });
+  it("asking for a repeat in a call is praised, not counted against you; no recordings anywhere", () => {
+    const c = readFileSync("components/CallFinale.tsx", "utf8");
+    expect(c).toContain("setAsked((n) => n + 1)");
+    for (const f of ["components/Dictation.tsx", "components/ClassWork.tsx", "lib/dictation.ts"]) expect(readFileSync(f, "utf8"), f).not.toMatch(/MediaRecorder|getUserMedia/);
+  });
+});

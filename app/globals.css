@@ -1812,3 +1812,29 @@ main:has(.call-video){max-width:1100px}
 .cw-setfilter select{font-size:15px;padding:4px 8px;border-radius:8px;background:transparent;color:inherit;border:1px solid var(--line)}
 .cw-sets li.arch{opacity:.55}
 .flag ul{margin:6px 0 0;padding-left:20px}
+
+/* Dictation, cover lessons (19 Dec). */
+.dict{display:grid;gap:12px;max-width:720px}
+.dict form{display:flex;gap:8px;flex-wrap:wrap}
+.dict-in{flex:1 1 260px;font-size:20px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit}
+.dict-step{font-weight:800;opacity:.7;margin:0}
+.dict-words{font-size:22px;line-height:1.6;display:flex;flex-wrap:wrap;gap:6px}
+.dw{padding:2px 8px;border-radius:8px}
+.dw.ok{background:#22c55e33}
+.dw.accent{background:#f59e0b33;border-bottom:2px solid #f59e0b}
+.dw.wrong{background:#ef444433;border-bottom:2px solid #ef4444}
+.dw.missing{background:#ffffff14;text-decoration:underline dotted;opacity:.7}
+.dict-ok{color:#86efac;font-weight:700}
+.dict-no{font-weight:700}
+.dict-done{font-size:22px;font-weight:800}
+.cw-list li{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cw-ttl{flex:1 1 160px}
+.cw-pick{font-size:13px;white-space:nowrap}
+.cw-list{columns:1}
+.cw-cover{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.cw-cover select{font-size:15px;padding:4px 8px;border-radius:8px;background:transparent;color:inherit;border:1px solid var(--line)}
+.cw-sheet{margin-top:12px;padding:14px;border-radius:12px;border:1px dashed var(--line)}
+.cw-sheet code{word-break:break-all}
+.cw-clock{font-size:32px;font-weight:800;margin:4px 0}
+@media print{body *{visibility:hidden}.cw-sheet,.cw-sheet *{visibility:visible}.cw-sheet{position:absolute;inset:0;border:0;color:#000;background:#fff}.noprint{display:none}}
+.call-asked{color:#86efac;font-weight:600}

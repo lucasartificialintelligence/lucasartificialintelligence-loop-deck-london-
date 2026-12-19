@@ -5,7 +5,8 @@
  */
 import { useEffect, useState } from "react";
 import { loadCall } from "@/lib/call";
-import { decodeWork, itemFrom, MAX_NUMBER, resultCode, workId, type Work } from "@/lib/class-work";
+import { decodeWork, hackOf, isDictation, itemFrom, MAX_NUMBER, resultCode, workId, type Work } from "@/lib/class-work";
+import { loadDict } from "@/lib/dictation";
 import type { CallItem } from "@/lib/class-calls";
 
 const T = {
@@ -26,6 +27,11 @@ const T = {
     copied: "Copied",
     share: "Share",
     needNum: "Type your number to get your code.",
+    goDict: "✍️ Do the dictation",
+    cover: (m: number) => `Lesson timer: ${m} minutes`,
+    startTimer: "▶ Start the timer",
+    left: (s: string) => `${s} left`,
+    up: "Time's up. Copy your message for your teacher below.",
   },
   es: {
     title: "🏫 Tarea de clase",
@@ -44,6 +50,11 @@ const T = {
     copied: "Copiado",
     share: "Compartir",
     needNum: "Escribe tu número para ver tu código.",
+    goDict: "✍️ Hacer el dictado",
+    cover: (m: number) => `Tiempo de la clase: ${m} minutos`,
+    startTimer: "▶ Empezar el tiempo",
+    left: (s: string) => `Quedan ${s}`,
+    up: "Se acabó el tiempo. Copia abajo tu mensaje para el profesor.",
   },
 };
 
@@ -52,6 +63,14 @@ export default function ClassWork({ calls }: { calls: CallItem[] }) {
   const [num, setNum] = useState("");
   const [tick, setTick] = useState(0);
   const [copied, setCopied] = useState("");
+  // Cover lesson (19 Dec): the pupils' own timer, kept across a reload.
+  const [ends, setEnds] = useState<number | null>(null);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!ends) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [ends]);
 
   useEffect(() => {
     const code = new URLSearchParams(location.search).get("w") ?? "";
@@ -60,6 +79,8 @@ export default function ClassWork({ calls }: { calls: CallItem[] }) {
     if (work)
       try {
         setNum(localStorage.getItem(`loopdeck.classwork.${workId(work)}.num`) ?? "");
+        const e = Number(sessionStorage.getItem(`loopdeck.classwork.${workId(work)}.ends`));
+        if (e > Date.now()) setEnds(e);
       } catch {
         /* private mode */
       }
@@ -76,11 +97,26 @@ export default function ClassWork({ calls }: { calls: CallItem[] }) {
   if (!w) return <p className="flag">{T.es.bad} / {T.en.bad}</p>;
 
   void tick;
-  const items = w.s.map((h) => itemFrom(loadCall(h), w));
+  const items = w.s.map((h) => {
+    if (!isDictation(h)) return itemFrom(loadCall(h), w);
+    const d = loadDict(hackOf(h));
+    return itemFrom(d ? { memory: d.right, of: d.of, at: d.at } : null, w);
+  });
   const n = Number(num);
   const okNum = Number.isInteger(n) && n >= 1 && n <= MAX_NUMBER;
   const code = okNum ? resultCode(w, n, items) : "";
-  const titleOf = (hack: string) => calls.find((c) => c.hack === hack)?.title ?? hack;
+  const titleOf = (h: string) => `${isDictation(h) ? "✍️" : "📞"} ${calls.find((c) => c.hack === hackOf(h))?.title ?? h}`;
+  const startTimer = () => {
+    const e = Date.now() + (w.m ?? 0) * 60_000;
+    setEnds(e);
+    setNow(Date.now());
+    try {
+      sessionStorage.setItem(`loopdeck.classwork.${workId(w)}.ends`, String(e));
+    } catch {
+      /* private mode */
+    }
+  };
+  const remain = ends ? Math.max(0, Math.round((ends - now) / 1000)) : 0;
   const saveNum = (v: string) => {
     const clean = v.replace(/\D/g, "").slice(0, 2);
     setNum(clean);
@@ -102,6 +138,20 @@ export default function ClassWork({ calls }: { calls: CallItem[] }) {
         <input inputMode="numeric" value={num} onChange={(e) => saveNum(e.target.value)} placeholder="7" aria-describedby="cw-numnote" />
         <small id="cw-numnote">{t.numNote}</small>
       </label>
+      {w.m && (
+        <section className="card cw-timer">
+          <h3>⏱️ {t.cover(w.m)}</h3>
+          {!ends ? (
+            <button className="btn" onClick={startTimer}>
+              {t.startTimer}
+            </button>
+          ) : remain > 0 ? (
+            <p className="cw-clock">{t.left(`${Math.floor(remain / 60)}:${String(remain % 60).padStart(2, "0")}`)}</p>
+          ) : (
+            <p className="flag">{t.up}</p>
+          )}
+        </section>
+      )}
       <h2>{t.calls}</h2>
       <ol className="cw-calls">
         {w.s.map((h, i) => {
@@ -110,8 +160,8 @@ export default function ClassWork({ calls }: { calls: CallItem[] }) {
             <li key={h}>
               <span className="cw-t">{titleOf(h)}</span>
               <span className="cw-r">{x ? `${x.m === x.o ? "✅" : "🟡"} ${x.m}/${x.o}` : t.notYet}</span>
-              <a className={`btn small ${x ? "ghost" : ""}`} href={`/llamada/${h}`}>
-                {x ? t.again : t.go}
+              <a className={`btn small ${x ? "ghost" : ""}`} href={isDictation(h) ? `/dictado/${hackOf(h)}` : `/llamada/${h}`}>
+                {x ? t.again : isDictation(h) ? t.goDict : t.go}
               </a>
             </li>
           );

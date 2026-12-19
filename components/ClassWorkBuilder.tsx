@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { DIRECTION_KEY } from "@/lib/spanish";
-import { encodeWork, MAX_CALLS, MAX_NUMBER, missingNumbers, ranges, readPasted, SET_KEY, tidyLabel, today, workId, type Parsed, type SetWork, type Why } from "@/lib/class-work";
+import { encodeWork, hackOf, isDictation, MAX_CALLS, MAX_NUMBER, missingNumbers, ranges, readPasted, SET_KEY, tidyLabel, today, workId, type Parsed, type SetWork, type Why } from "@/lib/class-work";
 import type { CallItem } from "@/lib/class-calls";
 
 const T = {
@@ -44,6 +44,21 @@ const T = {
     restore: "Restore",
     del: "Delete",
     showArch: "Show archived",
+    call: "📞 Call",
+    dict: "✍️ Dictation",
+    coverOn: "Cover lesson: give pupils a timer and print a sheet for the cover teacher",
+    minutes: "minutes",
+    classroom: "Share to Google Classroom",
+    sheet: "Cover sheet",
+    print: "🖨️ Print the cover sheet",
+    sheetSteps: (label: string, m: number) => [
+      `Class ${label || "—"}: a ${m}-minute speaking lesson on Loop Deck. No Spanish needed to run it.`,
+      "1. Pupils put earphones in (or keep the volume low) and open the link below on a phone, tablet or computer.",
+      "2. Each pupil types their number in the class (from the register), never their name.",
+      "3. Pupils press \"Start the timer\" and work through the calls and dictations on the page, out loud.",
+      "4. At the end, each pupil copies their message and sends it the way the class usually does (e.g. as a comment on the class's Google Classroom post).",
+      "5. If a microphone won't work, the pupil can still do the dictations, and type answers in the calls.",
+    ],
     done: (d: number, of: number) => `${d} of ${of} done`,
     key: "✅ every line from memory · 🟡 some lines with help · — not done yet",
     set: "Work you've set",
@@ -82,6 +97,21 @@ const T = {
     restore: "Recuperar",
     del: "Borrar",
     showArch: "Ver archivadas",
+    call: "📞 Llamada",
+    dict: "✍️ Dictado",
+    coverOn: "Clase de guardia: un temporizador para los alumnos y una hoja para el profesor de guardia",
+    minutes: "minutos",
+    classroom: "Compartir en Google Classroom",
+    sheet: "Hoja para la guardia",
+    print: "🖨️ Imprimir la hoja",
+    sheetSteps: (label: string, m: number) => [
+      `Clase ${label || "—"}: ${m} minutos de práctica oral con Loop Deck. No hace falta saber inglés para llevarla.`,
+      "1. Los alumnos se ponen auriculares (o bajan el volumen) y abren el enlace de abajo en un móvil, tableta u ordenador.",
+      "2. Cada alumno escribe su número de lista, nunca su nombre.",
+      "3. Pulsan «Empezar el tiempo» y hacen, en voz alta, las llamadas y dictados de la página.",
+      "4. Al final, cada alumno copia su mensaje y lo manda como se haga en la clase (p. ej., como comentario en la publicación de Google Classroom).",
+      "5. Si un micrófono no funciona, el alumno puede hacer los dictados y escribir las respuestas en las llamadas.",
+    ],
     done: (d: number, of: number) => `${d} de ${of} hechas`,
     key: "✅ todas las frases de memoria · 🟡 alguna con ayuda · — sin hacer",
     set: "Tareas que has puesto",
@@ -106,6 +136,9 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
   const [codes, setCodes] = useState("");
   const [sets, setSets] = useState<SetWork[]>([]);
   const [klass, setKlass] = useState("");
+  const [cover, setCover] = useState(false);
+  const [mins, setMins] = useState(25);
+  const [madeCover, setMadeCover] = useState<{ label: string; m: number } | null>(null);
   const [showArch, setShowArch] = useState(false);
   const [flash, setFlash] = useState("");
   const ui = course === "en" ? "es" : "en";
@@ -121,11 +154,12 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
   }, []);
 
   const mine = calls.filter((c) => c.lang === course && (!q.trim() || c.title.toLowerCase().includes(q.trim().toLowerCase())));
-  const titleOf = (hack: string) => calls.find((c) => c.hack === hack)?.title ?? hack;
+  const titleOf = (h: string) => `${isDictation(h) ? "✍️" : "📞"} ${calls.find((c) => c.hack === hackOf(h))?.title ?? h}`;
 
   const toggle = (hack: string) => setPicked((p) => (p.includes(hack) ? p.filter((x) => x !== hack) : p.length < MAX_CALLS ? [...p, hack] : p));
   const make = () => {
-    const w = { v: 1 as const, c: course, s: picked, l: tidyLabel(label), t: today() };
+    const w = { v: 1 as const, c: course, s: picked, l: tidyLabel(label), t: today(), ...(cover ? { m: mins } : {}) };
+    setMadeCover(cover ? { label: w.l, m: mins } : null);
     const code = encodeWork(w);
     const url = `${location.origin}/clase?w=${code}`;
     setLink(url);
@@ -204,12 +238,27 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
         <ul className="cw-list">
           {mine.map((c) => (
             <li key={c.hack}>
-              <label>
-                <input type="checkbox" checked={picked.includes(c.hack)} disabled={!picked.includes(c.hack) && picked.length >= MAX_CALLS} onChange={() => toggle(c.hack)} /> {c.title}
-              </label>
+              <span className="cw-ttl">{c.title}</span>
+              {[c.hack, `d-${c.hack}`].map((id) => (
+                <label key={id} className="cw-pick">
+                  <input type="checkbox" checked={picked.includes(id)} disabled={!picked.includes(id) && picked.length >= MAX_CALLS} onChange={() => toggle(id)} /> {isDictation(id) ? t.dict : t.call}
+                </label>
+              ))}
             </li>
           ))}
         </ul>
+        <label className="cw-cover">
+          <input type="checkbox" checked={cover} onChange={(e) => setCover(e.target.checked)} /> {t.coverOn}
+          {cover && (
+            <select value={mins} onChange={(e) => setMins(Number(e.target.value))} aria-label={t.minutes}>
+              {[15, 20, 25, 30, 40, 50].map((m) => (
+                <option key={m} value={m}>
+                  {m} {t.minutes}
+                </option>
+              ))}
+            </select>
+          )}
+        </label>
         <button className="btn wide" disabled={!picked.length} onClick={make}>
           {t.make}
         </button>
@@ -217,9 +266,29 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
           <div className="cw-link">
             <h3>{t.link}</h3>
             <code>{link}</code>
-            <button className="btn small" onClick={() => void copy()}>
-              {copied ? t.copied : t.copy}
-            </button>
+            <div className="row">
+              <button className="btn small" onClick={() => void copy()}>
+                {copied ? t.copied : t.copy}
+              </button>
+              {/* Google's own share page (classroom.google.com/share?url=): the teacher picks the class and posts it. */}
+              <a className="btn ghost small" href={`https://classroom.google.com/share?url=${encodeURIComponent(link)}`} target="_blank" rel="noopener noreferrer">
+                {t.classroom}
+              </a>
+            </div>
+            {madeCover && (
+              <div className="cw-sheet">
+                <h3>{t.sheet}</h3>
+                {t.sheetSteps(madeCover.label, madeCover.m).map((x) => (
+                  <p key={x}>{x}</p>
+                ))}
+                <p>
+                  <code>{link}</code>
+                </p>
+                <button className="btn small noprint" onClick={() => window.print()}>
+                  {t.print}
+                </button>
+              </div>
+            )}
           </div>
         )}
       </section>

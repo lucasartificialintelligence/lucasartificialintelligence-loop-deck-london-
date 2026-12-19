@@ -25,7 +25,7 @@ export default async function CallPage({ params }: { params: Promise<{ id: strin
   return (
     <div lang={s.ui}>
       <p className="note">
-        <a href={back}>← {es ? "Volver al truco" : "Back to the hack"}</a>
+        <a href={back}>← {es ? "Volver al truco" : "Back to the hack"}</a> · <a href={`/dictado/${id}`}>{es ? "✍️ Dictado de esta escena" : "✍️ Dictation of this scene"}</a>
       </p>
       <h1>{es ? "📞 La llamada" : "📞 The call"}</h1>
       <p className="note">{es ? `«${s.title.replace(/^En escena: /, "")}» como llamada. 1 minuto: tres frases. 3 minutos: la escena entera. 5 minutos: y dos más.` : `"${s.title.replace(/^In scene: /, "")}" as a call. 1 minute: three lines. 3 minutes: the whole scene. 5 minutes: two more on top.`}</p>

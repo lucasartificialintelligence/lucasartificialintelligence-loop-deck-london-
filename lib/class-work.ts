@@ -6,7 +6,7 @@
  */
 import type { CallRecord } from "./call";
 
-export type Work = { v: 1; /** the course: "en" London English, "es" Spanish */ c: "en" | "es"; /** hack ids of the calls */ s: string[]; /** a class label such as "9B" (never a pupil's name) */ l: string; /** set on (day number) */ t: number };
+export type Work = { v: 1; /** the course: "en" London English, "es" Spanish */ c: "en" | "es"; /** hack ids of the calls */ s: string[]; /** a class label such as "9B" (never a pupil's name) */ l: string; /** set on (day number) */ t: number; /** cover lesson: minutes on the pupils' timer (19 Dec) */ m?: number };
 
 export const MAX_CALLS = 8;
 export const MAX_NUMBER = 60;
@@ -18,13 +18,14 @@ const unb64 = (s: string) => decodeURIComponent(escape(atob(s.replace(/-/g, "+")
 export const today = () => Math.floor(Date.now() / 86_400_000);
 
 export function encodeWork(w: Work): string {
-  return b64(JSON.stringify({ v: 1, c: w.c, s: w.s.slice(0, MAX_CALLS), l: tidyLabel(w.l), t: w.t }));
+  return b64(JSON.stringify({ v: 1, c: w.c, s: w.s.slice(0, MAX_CALLS), l: tidyLabel(w.l), t: w.t, ...(w.m ? { m: w.m } : {}) }));
 }
 export function decodeWork(code: string): Work | null {
   try {
     const w = JSON.parse(unb64(code)) as Work;
     if (w.v !== 1 || (w.c !== "en" && w.c !== "es") || !Array.isArray(w.s) || !w.s.length || w.s.length > MAX_CALLS || !w.s.every((x) => typeof x === "string" && /^[a-z0-9-]{1,40}$/i.test(x)) || typeof w.t !== "number") return null;
-    return { v: 1, c: w.c, s: w.s, l: tidyLabel(String(w.l ?? "")), t: w.t };
+    const m = typeof w.m === "number" && w.m >= 5 && w.m <= 90 ? Math.round(w.m) : undefined;
+    return { v: 1, c: w.c, s: w.s, l: tidyLabel(String(w.l ?? "")), t: w.t, ...(m ? { m } : {}) };
   } catch {
     return null;
   }
@@ -40,6 +41,9 @@ export const workId = (w: Work) => (fnv(encodeWork(w)) % 36 ** 4).toString(36).t
 
 /** One call's result for the code: done since the work was set, best lines from memory of lines. */
 export type Item = { m: number; o: number } | null;
+/** A piece of class work: a 1-minute call ("esh46") or a dictation of that scene ("d-esh46"). */
+export const isDictation = (s: string) => s.startsWith("d-");
+export const hackOf = (s: string) => (isDictation(s) ? s.slice(2) : s);
 export function itemFrom(rec: CallRecord | null, w: Work): Item {
   if (!rec || Math.floor(Date.parse(rec.at) / 86_400_000) < w.t) return null;
   return { m: Math.max(0, Math.min(35, rec.memory)), o: Math.max(1, Math.min(35, rec.of)) };
