@@ -9,11 +9,17 @@ import { audioCtx, chime, speak } from "@/lib/audio";
 import { audioSession, canRecognise, listen, releaseMic } from "@/lib/listen";
 import { loadSettings } from "@/lib/store";
 import { polishEn } from "@/lib/growth";
+import CreditBadge from "@/components/CreditBadge";
+import { meterHeaders, noteCredits } from "@/lib/entitlements";
 
 const OK_KEY = "loopdeck.mate.ok";
 
 export default function Mate() {
   const [on, setOn] = useState<boolean | null>(null);
+  // Paid per reply when payments are on (19 Dec): the credits left, and whether they've run out.
+  const [metered, setMetered] = useState(false);
+  const [credits, setCredits] = useState<number | null>(null);
+  const [noCredits, setNoCredits] = useState(false);
   const [ok, setOk] = useState(false);
   const [recognises, setRecognises] = useState(true);
   const [scene, setScene] = useState<Scene | null>(null);
@@ -36,8 +42,8 @@ export default function Mate() {
       /* private mode */
     }
     void fetch("/api/spar")
-      .then((r) => r.json() as Promise<{ on: boolean }>)
-      .then((j) => setOn(j.on))
+      .then((r) => r.json() as Promise<{ on: boolean; metered?: boolean }>)
+      .then((j) => (setOn(j.on), setMetered(!!j.metered)))
       .catch(() => setOn(false));
     return () => ctrl.current?.abort();
   }, []);
@@ -80,8 +86,13 @@ export default function Mate() {
     try {
       for (;;) {
         setState("thinking");
-        const r = await fetch("/api/spar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scene: sc, turns: convo.map(({ who, text }) => ({ who, text })) }), signal: c.signal });
-        const j = (await r.json()) as { reply?: string; meaningEs?: string; tipEs?: string; bridgeEs?: string; stretchEs?: string; done?: boolean; error?: string };
+        const r = await fetch("/api/spar", { method: "POST", headers: { "content-type": "application/json", ...meterHeaders() }, body: JSON.stringify({ scene: sc, turns: convo.map(({ who, text }) => ({ who, text })) }), signal: c.signal });
+        if (r.status === 402) {
+          setNoCredits(true);
+          throw new Error("Sin créditos");
+        }
+        const j = (await r.json()) as { reply?: string; meaningEs?: string; tipEs?: string; bridgeEs?: string; stretchEs?: string; done?: boolean; error?: string; credits?: number };
+        if (typeof j.credits === "number") (setCredits(j.credits), noteCredits(j.credits));
         if (!j.reply) throw new Error(j.error || "Sin respuesta");
         // The tip is about your last answer: it goes under it.
         if (j.tipEs && convo.length) convo = convo.map((t, i) => (i === convo.length - 1 ? { ...t, tip: j.tipEs } : t));
@@ -124,7 +135,12 @@ export default function Mate() {
 
   return (
     <>
-      <h1>London Mate</h1>
+      <h1>London Mate {metered && <CreditBadge ui="es" credits={credits} />}</h1>
+      {noCredits && (
+        <p className="flag">
+          No te quedan créditos para London Mate. <a href="/unlock">Recargar</a> · o practica gratis con las <a href="/escenas">escenas y llamadas</a>.
+        </p>
+      )}
       <p className="note">Conversación libre con un londinense de inteligencia artificial. Te habla, contestas en voz alta, te responde. Si te quedas en blanco, te susurra cómo empezar. Di «más despacio» o «¿qué significa?» cuando quieras. Para después del módulo 4.</p>
 
       {on === false && (

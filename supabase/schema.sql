@@ -115,3 +115,54 @@ create or replace function loopdeck_retention() returns void language sql as $$
   delete from errors where created_at < now() - interval '180 days';
   delete from phrase_requests where created_at < now() - interval '365 days';
 $$;
+
+-- ─── Payments (19 Dec): licence keys without accounts. Off until PAYMENTS_ON=1 and Stripe's keys are set. ───────────
+-- No names, emails or passwords: Stripe keeps the receipt. Only a hash of each key is kept, never the key itself
+-- (except a tutor's pupil seat codes, which the tutor needs to see, and a just-bought key for 48 hours so the buyer can
+-- collect it). Devices are random ids made for licences only, not the id used for shared scores.
+create table if not exists licences (
+  key_hash text primary key,
+  kind text not null check (kind in ('solo', 'cohort_admin', 'student_voucher')),
+  packs text[] not null default '{}',
+  credits integer not null default 0 check (credits >= 0),
+  max_devices integer not null default 3,
+  devices text[] not null default '{}',
+  voucher_codes text[],
+  parent_hash text references licences (key_hash) on delete cascade,
+  stripe_session text unique,
+  revoked boolean not null default false,
+  expires_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists licences_parent on licences (parent_hash);
+create table if not exists licence_claims (session_id text primary key, keys jsonb not null, created_at timestamptz not null default now());
+create table if not exists stripe_events (id text primary key, created_at timestamptz not null default now());
+alter table licences enable row level security;
+alter table licence_claims enable row level security;
+alter table stripe_events enable row level security;
+-- No policies: only the server (service role) reads or writes these.
+
+-- Use a key on a device, atomically: a device already on the key is fine; a new one only if there's room.
+create or replace function activate_licence(p_hash text, p_device text) returns setof licences language sql as $$
+  update licences set devices = case when p_device = any(devices) then devices else array_append(devices, p_device) end
+  where key_hash = p_hash and not revoked and (expires_at is null or expires_at > now())
+    and (p_device = any(devices) or coalesce(array_length(devices, 1), 0) < max_devices)
+  returning *;
+$$;
+-- Spend credits, atomically: only from a device on the key, never below zero. Returns what's left, or null.
+create or replace function debit_credits(p_hash text, p_device text, p_n integer) returns integer language sql as $$
+  update licences set credits = credits - p_n
+  where key_hash = p_hash and not revoked and (expires_at is null or expires_at > now())
+    and p_device = any(devices) and credits >= p_n
+  returning credits;
+$$;
+-- Add credits (a top-up, or a refund when an AI call failed). Returns the new total, or null if there's no such key.
+create or replace function add_credits(p_hash text, p_n integer) returns integer language sql as $$
+  update licences set credits = credits + p_n where key_hash = p_hash returning credits;
+$$;
+-- Free this device's slot ("Remove this device" on /unlock, when changing phone). Returns false if it wasn't on the key.
+create or replace function release_device(p_hash text, p_device text) returns boolean language sql as $$
+  with u as (update licences set devices = array_remove(devices, p_device) where key_hash = p_hash and p_device = any(devices) returning 1)
+  select exists (select 1 from u);
+$$;
+-- Refund or chargeback: update licences set revoked = true where stripe_session = '<cs_…>';

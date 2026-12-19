@@ -36,6 +36,9 @@ export default function Privacy() {
           <li>
             <strong>Reportar un problema</strong>: lo que escribas, con la lección y la parte.
           </li>
+          <li>
+            <strong>Comprar</strong> (solo si hay algo a la venta; ahora mismo todo es gratis): el pago lo hace Stripe, que guarda tu recibo; Loop Deck nunca ve tu tarjeta ni guarda tu nombre o tu correo. Guardamos solo una huella de tu código (no el código), qué desbloquea, los créditos que te quedan y un número al azar por dispositivo, distinto del de «Compartir mis notas». Cada respuesta de London Mate con créditos gasta uno; si falla, se devuelve.
+          </li>
         </ul>
       </section>
       <p className="note">¿Preguntas sobre tus datos? Escríbenos con el botón «Reportar un problema».</p>

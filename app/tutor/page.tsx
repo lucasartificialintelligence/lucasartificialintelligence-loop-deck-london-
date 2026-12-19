@@ -10,6 +10,7 @@ import { isBackup } from "@/lib/backup";
 import { DEFAULT_GOAL, buckets, results, slidesWithTargets, targets, type Results, type Slide } from "@/lib/results";
 import { TAG_ES } from "@/lib/tags-es";
 import type { Attempt, PromptSegment, Tag } from "@/lib/types";
+import CohortSeats from "@/components/CohortSeats";
 
 type Learner = { n: number; r: Results; deck: Slide[] };
 const tagEs = (t: Tag) => TAG_ES[t];
@@ -54,6 +55,8 @@ export default function Tutor() {
   return (
     <>
       <h1>Para profesores</h1>
+      {/* A class bought as a cohort (19 Dec): the pupils' seat codes. Shows nothing without a tutor key on this device. */}
+      <CohortSeats ui="es" />
       <p className="note">Abre las copias de tus alumnos (Mi progreso → Descargar copia). Se leen en este navegador: no se sube ni se guarda nada, y los alumnos van numerados, sin nombres.</p>
       <section className="card noprint">
         <label className="row">

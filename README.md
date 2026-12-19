@@ -146,7 +146,29 @@ you answer out loud, the phone scores it and says one thing back. No notes, no r
 
 After deploying: rerun `supabase/schema.sql` (new tables `errors`, `reports`, `lesson_versions` and `phrase_requests`, plus indexes and the retention function), then run `supabase/checks.sql`. Every row should say "ok".
 
+## Added in December 2026
+
+- **The Spanish course** (for English speakers), built to mirror the English one: `content/spanish*.ts`, scenes in
+  `content/scenes-es.ts` (59) next to `content/scenes-en.ts` (65), meanings in `content/scene-meanings.ts`.
+- **Scenes and hacks**: each hack (`/lesson/enh…`, `/spanish/esh…`) ends in a scene to play and a 1-minute call.
+- **The call** (`/llamada/[id]`, `components/CallFinale.tsx`, `components/CallCharacter.tsx`): a drawn caller in a
+  room (four per course, `lib/callers.ts`) who lip-syncs, blinks and nods; your tile with no camera shows the words
+  heard live, with Done and Type it. The caller reacts to what you mention (`lib/call-react.ts`), acknowledges your
+  own words, speaks up when the line goes quiet, and never scores its own voice coming back (`lib/echo.ts`). The end
+  screen shows what the phone heard on each missed line. Still a script: replies to anything need London Mate (off).
+- **Sounds and alphabet** (`/sounds/[lang]`, `/alphabet/[lang]`): sessions with mouth diagrams (`lib/mouth.ts`), stress
+  dots, a minimal-pair ear trainer (`/sounds/[lang]/pairs`).
+- **Advanced (C1–C2)** in three stages on `/start` (Think on your feet, Sound natural, Hold the floor), with lessons
+  `esa1–4` / `ena1–4` (`content/advanced.ts`) and eleven labs, each in both courses (`?c=es`): hot seat, pass it on,
+  concede and turn, devil's advocate ladder, repair clinic, hold your turn, tone dial, say it without the word,
+  subtext radar, claim audit, dialect room (`lib/hotseat.ts`, `lib/advlab.ts`, `lib/friction.ts`, `lib/ear.ts`).
+- **The path**: the profile is remembered, finished labs mark themselves done (`lib/lab-progress.ts`), and `/start`
+  offers "Carry on: next →".
+
 ## Before sharing a lesson publicly: the phone test
+
+The full real-device checklist (iPhone, Android, Mac; with and without earphones; the call, the hot seat, the labs and
+the sounds) is in `docs/DEVICE_QA.md`. The short version for a lesson:
 
 Run once on mobile data (not Wi-Fi), with Bluetooth earphones, in Chrome on Android and Safari on iOS:
 
@@ -158,10 +180,12 @@ Run once on mobile data (not Wi-Fi), with Bluetooth earphones, in Chrome on Andr
 
 ## Not in this version (on purpose)
 
-- Payments (Stripe) and paid pronunciation scoring (Speechace): off. `/api/score` returns 501 until a key is set and the
+- Payments: built but switched off (`docs/MONETISATION_RUNBOOK.md`); nothing is paid until the owner sets the Stripe keys and
+  chooses what's in each pack. Paid pronunciation scoring (Speechace): off. `/api/score` returns 501 until a key is set and the
   integration is written against their current documentation.
 - Voice cloning, WhatsApp bot.
-- Checkpoint 3 and modules 9–12, 14–24: outlined; drafted with the studio's AI button, then checked and recorded.
+- Modules 14–24 (Track B): outlined in `content/curriculum.ts`, not yet written. Modules 1–13 and checkpoints 1–3 are
+  written (`content/lesson-01.ts` … `lesson-13.ts`, `content/checks.ts`).
 - A 6-word recovery phrase for progress: it would need a server copy. The backup file does the same with nothing stored.
 
 ## Run it

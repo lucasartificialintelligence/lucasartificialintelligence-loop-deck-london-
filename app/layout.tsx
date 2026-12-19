@@ -3,6 +3,7 @@ import "./globals.css";
 import RegisterSW from "@/components/RegisterSW";
 import SiteHeader from "@/components/SiteHeader";
 import { features } from "@/lib/features";
+import PackGate from "@/components/PackGate";
 
 /** Lucas Deck, the music side of the switch at the top (NEXT_PUBLIC_MUSIC_URL to move it). */
 const MUSIC_URL = process.env.NEXT_PUBLIC_MUSIC_URL || "https://lucasdeck.com";
@@ -32,7 +33,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </nav>
         )}
         <SiteHeader />
-        <main>{children}</main>
+        <main>
+          <PackGate>{children}</PackGate>
+        </main>
         <RegisterSW />
       </body>
     </html>
