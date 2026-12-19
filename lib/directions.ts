@@ -139,7 +139,10 @@ export function drive(cmds: Cmd[], lang: Lang, works = false, o: { from?: Pos; e
     } else if (c.k === "mark") {
       const at = LANDMARKS[c.m]?.at;
       if (!at) return fail("no-mark");
-      do if (step()) return fail("no-mark");
+      do {
+        const w = step();
+        if (w) return fail(w === "works" ? "works" : "no-mark");
+      }
       while (key(p.x, p.y) !== at);
       p.h = turnH(p.h, c.d);
       path[path.length - 1] = { ...p };
@@ -148,7 +151,10 @@ export function drive(cmds: Cmd[], lang: Lang, works = false, o: { from?: Pos; e
       const isRow = c.s.startsWith("r");
       const n = Number(c.s.slice(1));
       if (isRow === (p.h === 1 || p.h === 3)) return fail("not-a-cross-street");
-      do if (step()) return fail("no-street");
+      do {
+        const w = step();
+        if (w) return fail(w === "works" ? "works" : "no-street");
+      }
       while ((isRow ? p.y : p.x) !== n);
       if (atRound()) return fail("roundabout");
       p.h = turnH(p.h, c.d);

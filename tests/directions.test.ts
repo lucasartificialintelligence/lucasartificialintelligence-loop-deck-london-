@@ -247,3 +247,12 @@ describe("directions, errands (19 Dec)", () => {
     expect(run.path[run.path.length - 1]).toEqual({ x: 1, y: 1, h: 1 });
   });
 });
+
+describe("directions, roadworks on the way (19 Dec)", () => {
+  it("driving into the roadworks on the way to a landmark stops the car with «works», so the driver asks for a detour", async () => {
+    const { parse: p, drive: dr, START: S } = await import("../lib/directions");
+    const r = dr(p("Gira a la derecha, gira a la izquierda en la calle Alcalá y sigue recto hasta correos", "es"), "es", true, { from: S, errand: true });
+    expect(r.why).toBe("works");
+    expect(r.path[r.path.length - 1]).toEqual({ x: 3, y: 2, h: 0 });
+  });
+});
