@@ -2135,3 +2135,7 @@ main:has(.border-page){max-width:1100px}
 @keyframes dgfount { 50% { transform: scale(1.8); opacity: .5; } }
 .dg-map .dg-wave { animation: dgwave 3s ease-in-out infinite; }
 @keyframes dgwave { 50% { transform: translateX(6px); } }
+/* Directions, Advanced old town (19 Dec): the map fills more of a laptop screen */
+@media (min-width: 1200px) { main:has(.dgame) { max-width: min(1760px, 100vw); padding-left: 20px; padding-right: 20px; } .dg-layout { grid-template-columns: minmax(0, 2.5fr) minmax(300px, 1fr); } }
+.dg-mapwrap.dg-adv:not(.flat) .dg-map { transform: rotateX(24deg) scale(1.0); }
+.dg-mapwrap.dg-adv { background: #1e293b; }

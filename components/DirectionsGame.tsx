@@ -233,7 +233,7 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
   const spot = placeSpot(target.e, target.side);
   return (
     <svg viewBox="0 0 600 430" className="dg-map" role="img" aria-label="Town map">
-      <rect width="600" height="430" fill="#cde8c0" />
+      <rect width="600" height="430" fill={level === "advanced" ? "#d9cdb4" : "#cde8c0"} />
       {/* blocks: buildings with a roof, a front wall and windows (they stand up in 3D), parks with trees; Advanced adds the seafront */}
       {Array.from({ length: COLS + 1 }, (_, bx) =>
         Array.from({ length: ROWS + 1 }, (_, by) => {
@@ -243,6 +243,7 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
           const y1 = by === ROWS ? 430 : Y(by) - 18;
           if (level === "advanced" && by === ROWS) return <Sea key={`${bx}-${by}`} x0={x0} x1={x1} y0={y0} />;
           const park = (bx * 3 + by * 5) % 7 === 0;
+          if (level === "advanced") return <OldBlock key={`${bx}-${by}`} x0={x0} x1={x1} y0={y0} y1={y1} park={park} seed={bx * 7 + by * 13} kind={OLD_SPECIAL[`${bx},${by}`]} />;
           return <Block key={`${bx}-${by}`} x0={x0} x1={x1} y0={y0} y1={y1} park={park} seed={bx * 7 + by * 13} level={level} />;
         }),
       )}
@@ -880,7 +881,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
       </div>
 
       <div className="dg-layout">
-        <div className={`dg-mapwrap${flat ? " flat" : ""}`}>
+        <div className={`dg-mapwrap${flat ? " flat" : ""}${level === "advanced" ? " dg-adv" : ""}`}>
           <button className="dg-flat" onClick={() => setFlat((v) => !v)}>
             {flat ? t.tilt : t.flat}
           </button>
@@ -1272,9 +1273,123 @@ function Sea({ x0, x1, y0 }: { x0: number; x1: number; y0: number }) {
     <g>
       <rect x={x0} y={y0} width={w} height={10} fill="#f4e3b5" />
       <rect x={x0} y={y0 + 10} width={w} height={430 - y0} fill="#5fb3d9" />
+      {w > 60 && (
+        <g transform={`translate(${x0 + w * 0.6} ${y0 + 26})`}>
+          <ellipse rx="10" ry="3.5" fill="#fff" stroke="#334155" strokeWidth="1" />
+          <rect x="-3" y="-6" width="6" height="4" rx="1" fill="#e76f51" />
+        </g>
+      )}
       {[0, 1].map((k) => (
         <path key={k} className="dg-wave" style={{ animationDelay: `${-k * 1.5}s` }} d={`M${x0} ${y0 + 18 + k * 9} q10 -4 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0`} stroke="#e0f2fe" strokeWidth="1.5" fill="none" opacity=".8" />
       ))}
+    </g>
+  );
+}
+
+/** Advanced (19 Dec, the owner: "the advanced version to look more like this"): an old town. Blocks are packed with
+ *  small terracotta-roofed houses; a few blocks are the town's big buildings. All drawn here, nothing from the mock-up. */
+const OLD_SPECIAL: Record<string, "cathedral" | "museum" | "market" | "plaza"> = { "1,1": "cathedral", "4,2": "museum", "1,3": "market", "3,1": "plaza" };
+const OLD_ROOFS = ["#c8553d", "#b5482f", "#d9734e", "#a94a33", "#e08e5a", "#c96442"];
+const OLD_WALLS = ["#f3e3c3", "#ead7b0", "#f6ead2", "#e9d2a8"];
+
+function OldBlock({ x0, x1, y0, y1, park, seed, kind }: { x0: number; x1: number; y0: number; y1: number; park: boolean; seed: number; kind?: "cathedral" | "museum" | "market" | "plaza" }) {
+  const w = Math.max(0, x1 - x0);
+  const h = Math.max(0, y1 - y0);
+  const cx = x0 + w / 2;
+  const cy = y0 + h / 2;
+  const base = <rect x={x0} y={y0} width={w} height={h} rx="6" fill="#cfc2a4" />;
+  if (kind === "plaza" || (park && !kind))
+    return (
+      <g>
+        {base}
+        <rect x={x0 + 4} y={y0 + 4} width={w - 8} height={h - 8} rx="5" fill={kind === "plaza" ? "#e6dcc6" : "#7cb867"} />
+        {kind === "plaza" && <circle cx={cx} cy={cy} r={Math.min(w, h) * 0.22} fill="#8ecae6" stroke="#b7a98a" strokeWidth="3" />}
+        {[[0.18, 0.22], [0.82, 0.22], [0.18, 0.8], [0.82, 0.8], [0.5, 0.15], [0.5, 0.86]].map(([fx, fy], k) => (
+          <g key={k}>
+            <circle cx={x0 + w * fx! + 1.5} cy={y0 + h * fy! + 3} r="6" fill="#000" opacity=".15" />
+            <circle cx={x0 + w * fx!} cy={y0 + h * fy!} r="6" fill="#3f8f3a" />
+            <circle cx={x0 + w * fx! - 2} cy={y0 + h * fy! - 2} r="2.5" fill="#6fbf5a" />
+          </g>
+        ))}
+      </g>
+    );
+  if (kind === "cathedral")
+    return (
+      <g>
+        {base}
+        <rect x={x0 + 10} y={y0 + 16} width={w - 20} height={h - 22} rx="2" fill="#000" opacity=".18" transform="translate(3 4)" />
+        {/* the nave and transept, slate roofs */}
+        <rect x={x0 + 10} y={y0 + 22} width={w - 20} height={h - 30} fill="#d8c7a3" />
+        <rect x={x0 + 12} y={y0 + 22} width={w - 24} height={(h - 30) * 0.55} fill="#5b6b7a" />
+        <line x1={x0 + 12} y1={y0 + 22 + (h - 30) * 0.27} x2={x1 - 12} y2={y0 + 22 + (h - 30) * 0.27} stroke="#3e4a56" strokeWidth="1.5" />
+        <rect x={cx - 8} y={y0 + 14} width="16" height={h - 18} fill="#4f5e6c" />
+        <circle cx={cx} cy={y1 - 12} r="4" fill="#9cc3e6" stroke="#7a6a50" strokeWidth="1" />
+        {/* two towers with spires */}
+        {[x0 + 8, x1 - 22].map((tx, k) => (
+          <g key={k}>
+            <rect x={tx} y={y0 + 10} width="14" height="22" fill="#cdb88f" stroke="#a8936a" strokeWidth=".8" />
+            <path d={`M${tx - 1} ${y0 + 10} L${tx + 7} ${y0 - 12} L${tx + 15} ${y0 + 10} Z`} fill="#4f5e6c" />
+            <rect x={tx + 5} y={y0 + 16} width="4" height="7" rx="2" fill="#7a6a50" />
+          </g>
+        ))}
+      </g>
+    );
+  if (kind === "museum")
+    return (
+      <g>
+        {base}
+        <rect x={x0 + 8} y={y0 + 12} width={w - 16} height={h - 18} fill="#000" opacity=".18" transform="translate(3 4)" />
+        <rect x={x0 + 8} y={y0 + 12} width={w - 16} height={h - 32} fill="#6d8f7e" />
+        <line x1={x0 + 10} y1={y0 + 12 + (h - 32) / 2} x2={x1 - 10} y2={y0 + 12 + (h - 32) / 2} stroke="#4e6b5c" strokeWidth="1.5" />
+        <path d={`M${x0 + 8} ${y1 - 20} L${cx} ${y1 - 30} L${x1 - 8} ${y1 - 20} Z`} fill="#efe6d2" stroke="#b7a98a" strokeWidth="1" />
+        <rect x={x0 + 8} y={y1 - 20} width={w - 16} height="14" fill="#f3ecdc" />
+        {Array.from({ length: 7 }, (_, k) => (
+          <rect key={k} x={x0 + 11 + k * ((w - 24) / 6)} y={y1 - 19} width="2.5" height="12" fill="#c9bb9c" />
+        ))}
+      </g>
+    );
+  if (kind === "market")
+    return (
+      <g>
+        {base}
+        <rect x={x0 + 6} y={y0 + 10} width={w - 12} height={h - 16} fill="#000" opacity=".18" transform="translate(3 4)" />
+        <rect x={x0 + 6} y={y0 + 10} width={w - 12} height={h - 22} fill="#b9c7cf" stroke="#6b7f8a" strokeWidth="1.2" />
+        {Array.from({ length: 6 }, (_, k) => (
+          <line key={k} x1={x0 + 8 + k * ((w - 16) / 5)} y1={y0 + 11} x2={x0 + 8 + k * ((w - 16) / 5)} y2={y1 - 13} stroke="#6b7f8a" strokeWidth=".9" />
+        ))}
+        <rect x={x0 + 6} y={y1 - 12} width={w - 12} height="8" fill="#a3543b" />
+        {[0, 1, 2, 3].map((k) => (
+          <rect key={k} x={x0 + 10 + k * ((w - 24) / 3)} y={y1 - 10} width="6" height="5" fill={["#f4a261", "#90be6d", "#e76f51", "#f9c74f"][k]} />
+        ))}
+      </g>
+    );
+  // An ordinary block: rows of small houses, roof on top and a cream front with windows below.
+  const cw = w / Math.max(1, Math.round(w / 24));
+  const ch = h / Math.max(1, Math.round(h / 22));
+  const cols = Math.round(w / cw);
+  const rows = Math.round(h / ch);
+  return (
+    <g>
+      {base}
+      {Array.from({ length: rows }, (_, r) =>
+        Array.from({ length: cols }, (_, c) => {
+          const k = seed + r * 5 + c * 3;
+          if (rows > 2 && cols > 2 && r > 0 && r < rows - 1 && c > 0 && c < cols - 1) return <rect key={`${r}-${c}`} x={x0 + c * cw + 2} y={y0 + r * ch + 2} width={cw - 4} height={ch - 4} fill="#bfae8a" />; // a courtyard
+          const hx = x0 + c * cw + 1;
+          const hy = y0 + r * ch + 1;
+          const roofH = ch * 0.58;
+          return (
+            <g key={`${r}-${c}`}>
+              <rect x={hx + 2} y={hy + 3} width={cw - 2} height={ch - 2} fill="#000" opacity=".16" />
+              <rect x={hx} y={hy + roofH} width={cw - 2} height={ch - 2 - roofH} fill={OLD_WALLS[k % OLD_WALLS.length]} />
+              <rect x={hx + cw * 0.22} y={hy + roofH + 2} width="3" height="3" fill="#6b8fb0" />
+              <rect x={hx + cw * 0.58} y={hy + roofH + 2} width="3" height="3" fill={k % 4 === 0 ? "#fde68a" : "#6b8fb0"} />
+              <rect x={hx} y={hy} width={cw - 2} height={roofH} fill={OLD_ROOFS[k % OLD_ROOFS.length]} />
+              <line x1={hx + 1} y1={hy + roofH / 2} x2={hx + cw - 3} y2={hy + roofH / 2} stroke="#00000030" strokeWidth="1" />
+            </g>
+          );
+        }),
+      )}
     </g>
   );
 }
