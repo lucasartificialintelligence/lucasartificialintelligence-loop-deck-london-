@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { THEMES } from "../content/gcse";
+import { band, missing, readCaught, report, roleOk, weakest } from "../lib/gcse";
+
+describe("GCSE Spanish practice (19 Dec)", () => {
+  it("has the four kinds of task at both tiers in every theme", () => {
+    for (const t of THEMES) {
+      for (const tier of ["F", "H"] as const) {
+        expect(t.role[tier].tasks).toHaveLength(5);
+        expect(t.role[tier].tasks.some((x) => x.ask)).toBe(true);
+        expect(t.read[tier].qs.length).toBeGreaterThanOrEqual(3);
+        expect(t.photo.qs[tier].length).toBeGreaterThanOrEqual(2);
+        expect(t.dictation[tier].length).toBeGreaterThanOrEqual(3);
+        expect(t.clip[tier].qs.length).toBeGreaterThanOrEqual(3);
+      }
+      expect(t.read.F.text.split(/\s+/).length).toBeGreaterThanOrEqual(35);
+      expect(t.read.H.text.split(/\s+/).length).toBeGreaterThanOrEqual(50);
+    }
+  });
+  it("names no exam board, gives no grade, and keeps no recordings", () => {
+    const src = ["content/gcse.ts", "lib/gcse.ts", "components/GcsePractice.tsx", "app/gcse/page.tsx"].map((f) => readFileSync(f, "utf8")).join("\n");
+    expect(src).not.toMatch(/\b(AQA|Edexcel|OCR|WJEC|Eduqas|Pearson)\b/);
+    expect(src).not.toMatch(/keepAudio|MediaRecorder|fetch\(|\/api\//);
+    expect(src).not.toMatch(/grade [1-9]|\bgrade\b \d|you got a [1-9]/i);
+    const shown = readFileSync("components/GcsePractice.tsx", "utf8");
+    expect(shown).toMatch(/not GCSE marks or grades/);
+    const JARGON = /\b(verb|preterite|imperfect|conjugat|infinitive|subjunctive|tense|adjective|noun|pronoun)\b/i;
+    expect(readFileSync("lib/gcse.ts", "utf8").match(/"[^"]*"/g)!.join(" ").match(JARGON)).toBeNull();
+    expect(JSON.stringify(THEMES).match(JARGON)).toBeNull();
+  });
+  it("checks role-play answers for the right kind of reply", () => {
+    const t = THEMES[1]!.role.F.tasks;
+    expect(roleOk(t[0]!, "tengo una habitación para dos noches")).toBe(true);
+    expect(roleOk(t[0]!, "hola")).toBe(false);
+    expect(roleOk(t[4]!, "a qué hora es el desayuno")).toBe(true);
+    expect(roleOk(t[4]!, "me gusta el desayuno")).toBe(false);
+  });
+  it("builds an honest report and finds what to fix", () => {
+    const r = report({
+      tier: "F",
+      theme: "family",
+      role: [true, true, false, true, true],
+      read: { caught: 0.9, answers: ["vivo con mi madre y mi hermano", "es muy simpático porque me ayuda"] },
+      photo: { answers: ["hay una familia en un parque", "me gusta comer fuera porque hace sol", "los domingos vamos al cine"] },
+    });
+    expect(r.find((c) => c.id === "listening")!.score).toBeNull();
+    expect(band(0.9)).toBe("strong");
+    expect(weakest(r)).not.toBeNull();
+    expect(missing({ tier: "F", theme: "x", photo: { answers: ["me gusta el cine porque es divertido y barato"] } })).toEqual(["past", "future"]);
+    expect(readCaught("Me llamo Lucía", "me llamo lucia")).toBe(1);
+  });
+});

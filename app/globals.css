@@ -2488,3 +2488,60 @@ main:has(.stars-page) { max-width: 1140px; }
 .cls-pin-row { background: #fbfbf7; color: #1e3a8a; font-weight: 800; border-radius: 10px; padding: 4px 10px; border-left: 4px solid #d97706; }
 .cls-pin-row i { font-style: normal; font-size: .68rem; color: #b45309; margin-right: 4px; }
 .dg-chip.ghost { background: transparent; border-style: dashed; }
+/* GCSE Spanish practice (19 Dec) */
+main:has(.gc-page) { max-width: 1060px; }
+.gc-top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin: 10px 0; }
+.gc-tier { display: flex; gap: 6px; }
+.gc-themes { display: flex; flex-wrap: wrap; gap: 6px; }
+.dg-chip.on { background: #fbbf24; color: #1f1300; border-color: #fbbf24; }
+.gc-parts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 8px 0 14px; }
+.gc-part { padding: 10px 8px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); color: inherit; font-weight: 700; cursor: pointer; }
+.gc-part.now { background: #7c6cf2; border-color: #7c6cf2; color: #fff; }
+.gc-part.done { border-color: rgba(52, 211, 153, .6); }
+.gc-part:disabled { opacity: .45; cursor: default; }
+@media (max-width: 640px) { .gc-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.gc-card { background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .1); border-radius: 18px; padding: 16px clamp(12px, 2.5vw, 24px); }
+.gc-card h2 { margin-top: 0; }
+.gc-rolecard { background: #fbfbf7; color: #1e293b; border-radius: 14px; padding: 12px 18px; border: 3px solid #1e3a5f; }
+.gc-setting { font-weight: 800; margin: 0 0 6px; }
+.gc-rolecard ol { margin: 0; padding-left: 22px; }
+.gc-rolecard li { padding: 4px 6px; border-radius: 8px; }
+.gc-rolecard li.now { background: #fff3c4; font-weight: 700; }
+.gc-rolecard li.ok::marker { color: #059669; }
+.gc-rolecard li.ok { color: #047857; }
+.gc-rolecard li.miss { color: #b45309; }
+.gc-answer { margin: 10px 0; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .03); border: 1px dashed rgba(255, 255, 255, .14); }
+.gc-answer.listening { border-color: rgba(52, 211, 153, .6); }
+.gc-go { background: #10b981 !important; color: #04251a !important; border: 0 !important; font-weight: 800; }
+.gc-q { font-size: 1.15rem; font-weight: 700; margin: 8px 0 4px; }
+.gc-live { color: #34d399; font-weight: 700; }
+.gc-heard { margin: 6px 0; }
+.gc-heard.hit { color: #34d399; }
+.gc-heard.miss { color: #fbbf24; }
+.gc-text { font-size: clamp(1.05rem, 1.8vw, 1.3rem); line-height: 1.7; background: #fbfbf7; color: #1e293b; padding: 14px 18px; border-radius: 14px; }
+.gc-text .hit { color: #047857; }
+.gc-text .miss { color: #b45309; text-decoration: underline dotted; }
+.gc-sum { margin: 10px 0; }
+.gc-sounds { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.gc-sound b { display: inline-block; min-width: 4.5em; color: #fbbf24; }
+.gc-models { padding-left: 4px; list-style: none; }
+.gc-models li { margin: 4px 0; }
+.gc-scene { display: block; width: 100%; height: auto; border-radius: 14px; border: 6px solid #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); max-height: 46vh; background: #fff; }
+.gc-mcq { margin: 10px 0; }
+.gc-mcq p { margin: 0 0 6px; font-weight: 700; }
+.gc-mcq .btn.right { background: #10b981; color: #04251a; border-color: #10b981; }
+.gc-mcq .btn.wrong { background: #b45309; color: #fff; border-color: #b45309; }
+.gc-transcript { margin: 8px 0; }
+.gc-dict { margin: 10px 0; }
+.gc-crit { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.gc-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 7em; gap: 10px; align-items: center; }
+.gc-row.off { grid-template-columns: minmax(0, 1.4fr) auto; opacity: .7; }
+.gc-bar { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.gc-bar span { display: block; height: 100%; border-radius: 999px; }
+.gc-row.start .gc-bar span { background: #f59e0b; }
+.gc-row.solid .gc-bar span { background: #60a5fa; }
+.gc-row.strong .gc-bar span { background: #34d399; }
+.gc-fix { margin: 10px 0; padding: 10px 14px; border-radius: 12px; background: rgba(251, 191, 36, .08); border: 1px solid rgba(251, 191, 36, .35); }
+.gc-foot { margin-top: 16px; }
+@media (max-width: 640px) { .gc-row { grid-template-columns: 1fr; } }
+@media print { .gc-top, .gc-parts, .gc-report .row, .gc-foot { display: none !important; } }

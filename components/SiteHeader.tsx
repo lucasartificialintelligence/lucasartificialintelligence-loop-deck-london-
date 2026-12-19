@@ -92,6 +92,7 @@ export default function SiteHeader() {
               <a href="/cine?c=es"><LineIcon name="ear" />Short films</a>
               <a href="/classroom?c=es"><LineIcon name="ear" />Classroom</a>
               <a href="/karaoke?c=es"><LineIcon name="ear" />Karaoke</a>
+              <a href="/gcse"><LineIcon name="path" />GCSE Spanish speaking &amp; listening</a>
               <a href="/stars?c=es"><LineIcon name="path" />⭐ My stars</a>
               <a href="/revision?c=es"><LineIcon name="path" />Revision timetable</a>
               <a href="/terminaciones?c=es"><LineIcon name="relay" />Word switch (-tion → -ción)</a>
