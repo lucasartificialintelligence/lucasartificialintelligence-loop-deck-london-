@@ -167,7 +167,7 @@ function lamp(key: string, x: number, y: number): Item {
 const SPECIALS: Record<Theme, Record<string, string>> = {
   old: { "2,2": "cathedral", "4,1": "museum", "1,2": "market", "3,1": "plaza", "2,3": "park" },
   // Intermediate (19 Dec, the owner's second picture): a modern town — a park with a fountain, a bank, a station.
-  modern: { "3,1": "plaza", "2,3": "park", "4,1": "museum", "5,0": "station", "-1,1": "park", "6,3": "park" },
+  modern: { "3,1": "plaza", "2,3": "park", "4,1": "museum", "3,-1": "station", "-1,1": "park", "6,3": "park" },
 };
 let SPECIAL = SPECIALS.old;
 const RIVER_ROW = 4; // the band below avenida del Mar / Park Lane
@@ -290,7 +290,7 @@ export const IsoCity = memo(function IsoCity({ theme }: { theme: Theme }) {
   return <g>{items.map((it) => it.el)}</g>;
 });
 
-const RAIL_ROW = -1;
+const RAIL_ROW = 0;
 const SEA_ROW = 4;
 
 function ModernGround() {
@@ -384,7 +384,7 @@ function ModernCity() {
   // A train at the platform.
   const ty = Y(RAIL_ROW - 1) + 34;
   [0, 1, 2].forEach((k) => {
-    const a = X(4) + 20 + k * 44;
+    const a = X(2) + 30 + k * 44;
     items.push({
       depth: a + 40 + ty + 6,
       el: (
