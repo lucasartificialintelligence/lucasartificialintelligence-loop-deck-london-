@@ -124,10 +124,55 @@ function tree(key: string, x: number, y: number, s = 1): Item {
   };
 }
 
-const SPECIAL: Record<string, string> = { "2,2": "cathedral", "4,1": "museum", "1,2": "market", "3,1": "plaza", "2,3": "park" };
+export type Theme = "old" | "modern";
+const MOD = ["#f28482", "#7fb3d5", "#84c69b", "#f6bd60", "#b39ddb", "#f4a261", "#e5989b", "#6fa8dc", "#9ccc65"];
+
+/** A modern block of flats or offices: flat roof, rows of windows, a shop awning on the ground floor. */
+function tower3d(key: string, x0: number, y0: number, x1: number, y1: number, h: number, col: string, awning: string): Item {
+  const rows: number[] = [];
+  for (let z = 11; z < h - 3; z += 7) rows.push(z);
+  const u1 = x0 + (x1 - x0) * 0.25, u2 = y0 + (y1 - y0) * 0.3;
+  return {
+    depth: x1 + y1,
+    el: (
+      <g key={key}>
+        <polygon points={poly([[x0, y1, 0], [x1, y1, 0], [x1, y1, h], [x0, y1, h]])} fill={col} />
+        <polygon points={poly([[x1, y0, 0], [x1, y1, 0], [x1, y1, h], [x1, y0, h]])} fill={shade(col, 0.78)} />
+        {rows.map((z) => (
+          <g key={z}>
+            <polyline points={poly([[x0 + 3, y1, z], [x1 - 3, y1, z]])} stroke="#e8f4fb" strokeWidth="3.4" strokeDasharray="3.5 3" fill="none" />
+            <polyline points={poly([[x1, y0 + 3, z], [x1, y1 - 3, z]])} stroke="#c9dde8" strokeWidth="3.4" strokeDasharray="3.5 3" fill="none" />
+          </g>
+        ))}
+        <polygon points={poly([[x0, y1, 4], [x1, y1, 4], [x1, y1 + 4, 7], [x0, y1 + 4, 7]])} fill={awning} />
+        <polygon points={poly([[x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h]])} fill={shade(col, 1.12)} stroke={shade(col, 0.7)} strokeWidth="1.5" />
+        <polygon points={poly([[u1, u2, h], [u1 + 8, u2, h], [u1 + 8, u2 + 6, h + 4], [u1, u2 + 6, h + 4]])} fill="#cbd5e1" />
+      </g>
+    ),
+  };
+}
+
+function lamp(key: string, x: number, y: number): Item {
+  return {
+    depth: x + y,
+    el: (
+      <g key={key} transform={`translate(${f(x)} ${f(y)}) ${UPRIGHT}`}>
+        <rect x="-.8" y="-14" width="1.6" height="14" fill="#475569" />
+        <circle cy="-15" r="2.2" fill="#fde68a" />
+      </g>
+    ),
+  };
+}
+
+const SPECIALS: Record<Theme, Record<string, string>> = {
+  old: { "2,2": "cathedral", "4,1": "museum", "1,2": "market", "3,1": "plaza", "2,3": "park" },
+  // Intermediate (19 Dec, the owner's second picture): a modern town — a park with a fountain, a bank, a station.
+  modern: { "3,1": "plaza", "2,3": "park", "4,1": "museum", "5,-1": "station", "-1,1": "park", "6,3": "park" },
+};
+let SPECIAL = SPECIALS.old;
 const RIVER_ROW = 4; // the band below avenida del Mar / Park Lane
 const CANAL_COL = 6; // a canal down the east side
-const isPark = (i: number, j: number) => SPECIAL[`${i},${j}`] === "park" || (i < 0 && j < 0 && (i + j) % 3 === 0) || (i === 0 && j === 0);
+const isPark = (i: number, j: number) => SPECIAL === SPECIALS.modern ? SPECIAL[`${i},${j}`] === "park" : SPECIAL[`${i},${j}`] === "park" || (i < 0 && j < 0 && (i + j) % 3 === 0) || (i === 0 && j === 0);
 
 function blockBox(i: number, j: number) {
   return { x0: X(i - 1) + 18, x1: X(i) - 18, y0: Y(j - 1) + 18, y1: Y(j) - 18 };
@@ -141,7 +186,9 @@ function visible(i: number, j: number) {
 }
 
 /** Ground: road surface everywhere, pavements, parks, the plaza, the river and the canal with bridges. Drawn before the roads. */
-export const IsoGround = memo(function IsoGround() {
+export const IsoGround = memo(function IsoGround({ theme }: { theme: Theme }) {
+  SPECIAL = SPECIALS[theme];
+  if (theme === "modern") return <ModernGround />;
   const out: ReactElement[] = [<rect key="bg" x="-700" y="-700" width="2000" height="1800" fill="#8a8f99" />];
   for (let i = -4; i <= 10; i++)
     for (let j = -4; j <= 9; j++) {
@@ -176,7 +223,9 @@ export const IsoGround = memo(function IsoGround() {
 });
 
 /** Everything that stands up, nearest drawn last. Drawn after the roads, before the labels and the car. */
-export const IsoCity = memo(function IsoCity() {
+export const IsoCity = memo(function IsoCity({ theme }: { theme: Theme }) {
+  SPECIAL = SPECIALS[theme];
+  if (theme === "modern") return <ModernCity />;
   const items: Item[] = [];
   for (let i = -4; i <= 10; i++)
     for (let j = -4; j <= 9; j++) {
@@ -240,3 +289,114 @@ export const IsoCity = memo(function IsoCity() {
   items.sort((a, b) => a.depth - b.depth);
   return <g>{items.map((it) => it.el)}</g>;
 });
+
+const RAIL_ROW = -1;
+const SEA_ROW = 4;
+
+function ModernGround() {
+  const out: ReactElement[] = [<rect key="bg" x="-700" y="-700" width="2000" height="1800" fill="#7d8492" />];
+  for (let i = -4; i <= 10; i++)
+    for (let j = -4; j <= 9; j++) {
+      if (!visible(i, j) || j >= SEA_ROW || j === RAIL_ROW) continue;
+      const b = blockBox(i, j);
+      const kind = SPECIAL[`${i},${j}`];
+      out.push(<rect key={`g${i},${j}`} x={b.x0 - 4} y={b.y0 - 4} width={b.x1 - b.x0 + 8} height={b.y1 - b.y0 + 8} rx="5" fill="#d9dde3" />);
+      out.push(<rect key={`p${i},${j}`} x={b.x0} y={b.y0} width={b.x1 - b.x0} height={b.y1 - b.y0} rx="4" fill={kind === "plaza" || kind === "park" ? "#86c96a" : "#c9ced6"} />);
+      if (kind === "plaza") {
+        const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+        out.push(
+          <path key="pp1" d={`M${b.x0} ${cy} H${b.x1} M${cx} ${b.y0} V${b.y1}`} stroke="#e9dcc2" strokeWidth="7" />,
+          <circle key="pp2" cx={cx} cy={cy} r="17" fill="#e9dcc2" />,
+          <circle key="pp3" cx={cx} cy={cy} r="12" fill="#7cc4e4" stroke="#b9c2cc" strokeWidth="2" />,
+        );
+      }
+      if (kind === "park") out.push(<path key={`pk${i},${j}`} d={`M${b.x0 + 6} ${b.y1 - 8} Q${(b.x0 + b.x1) / 2} ${(b.y0 + b.y1) / 2} ${b.x1 - 6} ${b.y0 + 8}`} stroke="#e9dcc2" strokeWidth="5" fill="none" />);
+    }
+  // The railway: two tracks on gravel, sleepers.
+  const r0 = Y(RAIL_ROW - 1) + 22, r1 = Y(RAIL_ROW) - 22;
+  out.push(<rect key="ballast" x="-700" y={r0} width="2000" height={r1 - r0} fill="#a39e93" />);
+  for (const ty of [r0 + 12, r1 - 12]) {
+    out.push(<path key={`sl${ty}`} d={`M-700 ${ty} H1300`} stroke="#6b5b4b" strokeWidth="9" strokeDasharray="2 5" />);
+    out.push(<path key={`ra${ty}a`} d={`M-700 ${ty - 3} H1300 M-700 ${ty + 3} H1300`} stroke="#4b5563" strokeWidth="1.4" />);
+  }
+  // The beach and the sea.
+  const sy = Y(SEA_ROW - 1) + 16;
+  out.push(<rect key="sand" x="-700" y={sy} width="2000" height="40" fill="#f1dca7" />, <rect key="sea" x="-700" y={sy + 34} width="2000" height="1000" fill="#5fb3d9" />);
+  for (let k = 0; k < 10; k++) out.push(<path key={`wv${k}`} d={`M${-250 + k * 105} ${sy + 48 + (k % 3) * 16} q12 -4 24 0 t24 0`} stroke="#e0f2fe" strokeWidth="2" fill="none" opacity=".85" />);
+  out.push(<rect key="hedge" x={X(0) - 50} y={sy + 6} width="60" height="7" rx="3" fill="#4d9a3a" />);
+  return <g>{out}</g>;
+}
+
+function ModernCity() {
+  const items: Item[] = [];
+  for (let i = -4; i <= 10; i++)
+    for (let j = -4; j <= 9; j++) {
+      if (!visible(i, j) || j >= SEA_ROW) continue;
+      const { x0, x1, y0, y1 } = blockBox(i, j);
+      const kind = SPECIAL[`${i},${j}`];
+      const seed = Math.abs(i * 7 + j * 13 + 50);
+      const w = x1 - x0, d = y1 - y0;
+      if (j === RAIL_ROW) continue;
+      // lamps on the pavement corners
+      items.push(lamp(`l${i},${j}`, x1 + 2, y1 + 2));
+      if (kind === "plaza" || kind === "park") {
+        const spots = [[0.15, 0.18], [0.85, 0.18], [0.15, 0.82], [0.85, 0.82], [0.32, 0.5], [0.68, 0.5], [0.5, 0.2]];
+        spots.forEach(([fx, fy], k) => items.push(tree(`t${i},${j},${k}`, x0 + w * fx!, y0 + d * fy!, 0.9)));
+        if (kind === "plaza") items.push({ depth: x0 + w / 2 + y0 + d / 2, el: <g key={`sp${i}${j}`} transform={`translate(${x0 + w / 2} ${y0 + d / 2}) ${UPRIGHT}`}><rect x="-2" y="-12" width="4" height="12" fill="#e2e8f0" /><circle cy="-14" r="4" fill="#bfe3f4" className="dg-fountain" /></g> });
+        continue;
+      }
+      if (kind === "museum") {
+        // the bank: stone columns and a green roof
+        items.push(house("bank", x0 + 8, y0 + 8, x1 - 8, y1 - 12, 22, "#eef0f2", "#3f8f7a", 7, false));
+        items.push({
+          depth: x1 + y1 + 1,
+          el: (
+            <g key="bcols">
+              {Array.from({ length: 6 }, (_, k) => {
+                const cx = x0 + 11 + k * ((w - 22) / 5);
+                return <polyline key={k} points={poly([[cx, y1 - 7, 0], [cx, y1 - 7, 17]])} stroke="#ffffff" strokeWidth="3.5" />;
+              })}
+              <polygon points={poly([[x0 + w * 0.2, y1 - 7, 19], [x0 + w * 0.8, y1 - 7, 19], [x0 + w / 2, y1 - 7, 28]])} fill="#f3f4f6" stroke="#a8b0ba" strokeWidth=".8" />
+            </g>
+          ),
+        });
+        continue;
+      }
+      if (kind === "station") {
+        items.push(house("stn", x0 + 6, y0 + 10, x1 - 6, y1 - 8, 20, "#b45f45", "#475569", 12));
+        items.push({ depth: x1 + y1 + 1, el: <g key="clock" transform={`translate(${f(x0 + w / 2 + 26 * UX)} ${f(y1 - 8 + 26 * UY)}) ${UPRIGHT}`}><circle r="5" fill="#fff" stroke="#334155" strokeWidth="1.5" /><path d="M0 -3 V0 H2.5" stroke="#334155" strokeWidth="1" fill="none" /></g> });
+        continue;
+      }
+      // One, two or four buildings on the block.
+      const layout = seed % 3;
+      const parts: [number, number, number, number][] =
+        layout === 0
+          ? [[x0 + 4, y0 + 4, x1 - 4, y1 - 4]]
+          : layout === 1
+            ? [[x0 + 3, y0 + 4, x0 + w / 2 - 3, y1 - 4], [x0 + w / 2 + 3, y0 + 4, x1 - 3, y1 - 4]]
+            : [[x0 + 3, y0 + 3, x0 + w / 2 - 3, y0 + d / 2 - 3], [x0 + w / 2 + 3, y0 + 3, x1 - 3, y0 + d / 2 - 3], [x0 + 3, y0 + d / 2 + 3, x0 + w / 2 - 3, y1 - 3], [x0 + w / 2 + 3, y0 + d / 2 + 3, x1 - 3, y1 - 3]];
+      parts.forEach(([a, b, c, e], k) => {
+        const s2 = seed + k * 5;
+        items.push(tower3d(`m${i},${j},${k}`, a, b, c, e, 20 + (s2 % 5) * 7, MOD[s2 % MOD.length]!, MOD[(s2 + 4) % MOD.length]!));
+      });
+      items.push(tree(`mt${i},${j}`, x0 - 2, y1 + 1, 0.7));
+    }
+  // A train at the platform.
+  const ty = Y(RAIL_ROW - 1) + 34;
+  [0, 1, 2].forEach((k) => {
+    const a = X(3) + 10 + k * 44;
+    items.push({
+      depth: a + 40 + ty + 6,
+      el: (
+        <g key={`car${k}`}>
+          <polygon points={poly([[a, ty + 6, 0], [a + 40, ty + 6, 0], [a + 40, ty + 6, 10], [a, ty + 6, 10]])} fill="#f8fafc" />
+          <polygon points={poly([[a + 40, ty - 6, 0], [a + 40, ty + 6, 0], [a + 40, ty + 6, 10], [a + 40, ty - 6, 10]])} fill="#cbd5e1" />
+          <polyline points={poly([[a + 3, ty + 6, 6], [a + 37, ty + 6, 6]])} stroke="#3b82f6" strokeWidth="3" strokeDasharray="5 2" />
+          <polygon points={poly([[a, ty - 6, 10], [a + 40, ty - 6, 10], [a + 40, ty + 6, 10], [a, ty + 6, 10]])} fill="#e2e8f0" />
+        </g>
+      ),
+    });
+  });
+  items.sort((p, q) => p.depth - q.depth);
+  return <g>{items.map((it) => it.el)}</g>;
+}

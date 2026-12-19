@@ -233,13 +233,14 @@ function placeSpot(e: Edge, side: "L" | "R") {
 function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, course, works, blink, level, flat }: { flat?: boolean; level: DLevel; works?: boolean; blink?: "L" | "R" | null; car: Pos; angle: number; trail: Pos[]; target: { e: Edge; side: "L" | "R" }; show: boolean; place: { icon: string; label: string }; lost?: Pos | null; ghost?: Pos[] | null; exits?: { x: number; y: number; n: number }[]; course: Lang }) {
   const spot = placeSpot(target.e, target.side);
   // Advanced, 3D: the town seen from a diagonal (IsoCity). Things that should stand up get U.
-  const iso = level === "advanced" && !flat;
+  const iso = level !== "beginner" && !flat;
+  const theme = level === "advanced" ? "old" : "modern";
   const U = iso ? ` ${UPRIGHT}` : "";
   return (
     <svg viewBox="0 0 600 430" className="dg-map" role="img" aria-label="Town map">
-      <rect width="600" height="430" fill={level === "advanced" ? "#8a8f99" : "#cde8c0"} />
+      <rect width="600" height="430" fill={iso ? "#8a8f99" : "#cde8c0"} />
       <g transform={iso ? ISO_M : undefined}>
-      {iso && <IsoGround />}
+      {iso && <IsoGround theme={theme} />}
       {/* blocks: buildings with a roof, a front wall and windows (they stand up in 3D), parks with trees; Advanced adds the seafront */}
       {!iso && Array.from({ length: COLS + 1 }, (_, bx) =>
         Array.from({ length: ROWS + 1 }, (_, by) => {
@@ -282,7 +283,7 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
           </g>
         );
       })()}
-      {iso && <IsoCity />}
+      {iso && <IsoCity theme={theme} />}
       {/* street names */}
       {Array.from({ length: ROWS }, (_, y) => (
         <text key={`rn${y}`} x={X(0) + 36} y={iso ? Y(y) + 4 : Y(y) - 19} fontSize="10" fontWeight="800" fill="#334155" className="dg-street">
@@ -891,7 +892,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
       </div>
 
       <div className="dg-layout">
-        <div className={`dg-mapwrap${flat ? " flat" : ""}${level === "advanced" ? " dg-adv" : ""}`}>
+        <div className={`dg-mapwrap${flat ? " flat" : ""}${level !== "beginner" ? " dg-adv" : ""}`}>
           <button className="dg-flat" onClick={() => setFlat((v) => !v)}>
             {flat ? t.tilt : t.flat}
           </button>
