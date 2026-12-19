@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { LESSONS, lessonsFor, matchFaq, parts } from "../content/classroom";
+import { LESSONS, groupOf, lessonsFor, matchFaq, parts } from "../content/classroom";
 import { levelOf } from "../lib/activity-level";
 import { spanishTrack } from "../lib/track";
 
 describe("Classroom (19 Dec)", () => {
-  it("both courses: three lessons each, ids say the course", () => {
-    expect(lessonsFor("es").length).toBe(3);
-    expect(lessonsFor("en").length).toBe(3);
+  it("both courses, every tab filled, ids say the course and are unique", () => {
+    expect(lessonsFor("es").length).toBe(13);
+    expect(lessonsFor("en").length).toBe(10);
+    expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length);
+    for (const c of ["es", "en"] as const) for (const g of ["foundations", "past", "local"] as const) expect(lessonsFor(c).filter((l) => groupOf(l) === g).length, `${c} ${g}`).toBeGreaterThan(1);
     for (const l of LESSONS) expect(l.id.startsWith(`${l.lang}_`)).toBe(true);
   });
   it("every beat, check and answer points at rows that exist; beats only show what's on the board", () => {
@@ -57,5 +59,24 @@ describe("Classroom (19 Dec)", () => {
     expect(levelOf("/classroom/es_fue_ir_o_ser")).toBeTruthy();
     expect(spanishTrack("/classroom/es_fue_ir_o_ser", null)).toBe(true);
     expect(spanishTrack("/classroom/en_make_or_do", null)).toBe(false);
+  });
+});
+
+describe("Classroom, more lessons (19 Dec)", () => {
+  it("each lesson's quick answers can be found by asking in plain words", () => {
+    const ask = (id: string, q: string) => matchFaq(LESSONS.find((l) => l.id === id)!, q)?.id;
+    expect(ask("es_por_para", "what about paying for something?")).toBe("money");
+    expect(ask("es_saber_conocer", "how do I say nice to meet you")).toBe("meet");
+    expect(ask("es_me_gusta", "how do I say I don't like it")).toBe("not");
+    expect(ask("es_medico", "what if it's an emergency")).toBe("emergency");
+    expect(ask("es_sonidos", "how do I roll the r")).toBe("roll");
+    expect(ask("en_for_since", "¿y hace dos años?")).toBe("ago");
+    expect(ask("en_polite", "¿qué significa cheers?")).toBe("cheers");
+  });
+  it("every board line has its translation and each beat has something to say", () => {
+    for (const l of LESSONS) {
+      for (const c of l.board) for (const r of c.rows) expect(r.tr.trim().length, `${l.id} ${r.id}`).toBeGreaterThan(0);
+      for (const b of l.beats) expect(b.say.includes("«"), `${l.id}: a beat with no example`).toBe(true);
+    }
   });
 });

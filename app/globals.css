@@ -2239,3 +2239,5 @@ main:has(.cls-page) { max-width: 1240px; }
 .cls-hand { background: #fbbf24; color: #1c1917; }
 .cls-ask, .cls-checks { margin: 10px 0; }
 @media (prefers-reduced-motion: reduce) { .cls-row { animation: none; } }
+.cls-tabs { margin: 10px 0 14px; flex-wrap: wrap; }
+.cls-tabs small { opacity: .7; margin-left: 4px; }

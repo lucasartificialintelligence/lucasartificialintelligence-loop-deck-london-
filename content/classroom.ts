@@ -4,15 +4,20 @@
  * so there is no AI and no cost (paid services are off). Plain words throughout: no grammar terms in anything a learner
  * reads or hears. Words in «» are said in the language being learned; the rest in the learner's own language.
  * Spanish course: soy/estoy, «fue», está abierto. English course (mirrors): I'm hungry, make/do, say/tell.
+ * More lessons are in classroom-more.ts; each belongs to one of three tabs (Group).
  */
+import { MORE } from "./classroom-more";
+
 export type Row = { id: string; t: string; tr: string };
 export type Column = { label: string; rows: Row[] };
 export type Beat = { say: string; show: string[]; hl?: string[] };
 export type Check = { q: string; o: string[]; a: number; why: string; hl: string[] };
 export type Faq = { id: string; ask: string; keys: string[]; say: string; hl: string[]; more?: string };
-export type Lesson = { id: string; lang: "es" | "en"; title: string; level: string; board: Column[]; beats: Beat[]; checks: Check[]; faqs: Faq[] };
+/** The three tabs on the classroom page (19 Dec). */
+export type Group = "foundations" | "past" | "local";
+export type Lesson = { id: string; lang: "es" | "en"; group?: Group; title: string; level: string; board: Column[]; beats: Beat[]; checks: Check[]; faqs: Faq[] };
 
-export const LESSONS: Lesson[] = [
+const BASE: Lesson[] = [
   {
     id: "es_ser_vs_estar_basics",
     lang: "es",
@@ -266,6 +271,17 @@ export const LESSONS: Lesson[] = [
   },
 ];
 
+const GROUP_OF: Record<string, Group> = {
+  es_ser_vs_estar_basics: "foundations",
+  es_estar_estados_resultados: "foundations",
+  es_fue_ir_o_ser: "past",
+  en_be_hungry_not_have: "foundations",
+  en_make_or_do: "foundations",
+  en_say_or_tell: "past",
+};
+export const LESSONS: Lesson[] = [...BASE.map((l) => ({ ...l, group: GROUP_OF[l.id] ?? l.group })), ...MORE];
+export const groupOf = (l: Lesson): Group => l.group ?? "foundations";
+
 export const lesson = (id: string) => LESSONS.find((l) => l.id === id) ?? null;
 export const lessonsFor = (lang: "es" | "en") => LESSONS.filter((l) => l.lang === lang);
 
@@ -279,7 +295,12 @@ export function matchFaq(l: Lesson, question: string): Faq | null {
   let score = 0;
   for (const f of l.faqs) {
     let s = 0;
-    for (const k of f.keys) if (q.includes(plain(k))) s += plain(k).trim().split(" ").length + (k.length > 5 ? 1 : 0);
+    for (const k of f.keys) {
+      const w = plain(k);
+      // Whole words; a longer word may also start a longer one ("pay" finds "paying", "feel" finds "feelings").
+      const hit = q.includes(w) || (w.trim().length >= 3 && q.includes(w.trimEnd()));
+      if (hit) s += w.trim().split(" ").length + (k.length > 5 ? 1 : 0);
+    }
     if (s > score) {
       score = s;
       best = f;
