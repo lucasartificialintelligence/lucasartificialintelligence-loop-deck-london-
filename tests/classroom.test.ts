@@ -100,10 +100,30 @@ describe("Classroom polish (19 Dec)", () => {
     const src = readFileSync("components/Classroom.tsx", "utf8");
     expect(src).toContain("modelHits(");
     expect(src).toMatch(/estimate, not a mark/);
-    expect(src).not.toMatch(/keepAudio|MediaRecorder|fetch\(/);
+    expect(src).not.toMatch(/fetch\(/);
+    // Your own take only when "keep my last answer" is on, never in school mode, and only in memory.
+    expect(src).toMatch(/keepAudio: mayKeep/);
+    expect(src).toMatch(/keepTake && typeof MediaRecorder !== "undefined" && !\/\[\?&\]school=1/);
+    expect(src).toContain("URL.revokeObjectURL(takeUrl.current)");
   });
   it("the phone answer explains ¿Sí?", () => {
     const l = LESSONS.find((x) => x.id === "es_tu_usted")!;
     expect(l.faqs.find((f) => f.id === "phone")!.say).toMatch(/just as polite/);
+  });
+});
+
+describe("Strong beats (19 Dec)", () => {
+  it("splits Spanish words and marks the strong beat from the spelling", async () => {
+    const { syllables } = await import("../lib/syllables");
+    const show = (w: string) => {
+      const s = syllables(w);
+      return s.parts.map((p, i) => (i === s.strong && s.parts.length > 1 ? p.toUpperCase() : p)).join("·");
+    };
+    for (const [w, want] of [["dígame", "DÍ·ga·me"], ["dime", "DI·me"], ["ahora", "a·HO·ra"], ["ciudad", "ciu·DAD"], ["día", "DÍ·a"], ["aeropuerto", "a·e·ro·PUER·to"], ["guitarra", "gui·TA·rra"], ["construir", "cons·TRUIR"], ["vacaciones", "va·ca·CIO·nes"], ["hoy", "hoy"]] as const) expect(show(w)).toBe(want);
+  });
+  it("answers the little-mark question", () => {
+    const l = LESSONS.find((x) => x.id === "es_tu_usted")!;
+    expect(matchFaq(l, "¿Por qué lleva tilde?")?.id).toBe("accent");
+    expect(matchFaq(l, "is it formal?")?.id).toBe("when");
   });
 });

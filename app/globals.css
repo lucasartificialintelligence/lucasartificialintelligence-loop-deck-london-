@@ -2434,3 +2434,25 @@ main:has(.stars-page) { max-width: 1140px; }
   .sm-map { margin: 0; break-inside: avoid; }
   .sm-row { break-inside: avoid; }
 }
+/* Classroom (19 Dec, second Gemini pass): live mic, beats card, two button rows, headings */
+.cls-mic { display: flex; align-items: center; gap: 10px; font-weight: 800; color: #34d399; }
+.cls-mic-dot { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(52, 211, 153, .16); animation: talkpulse 1.2s ease-in-out infinite; }
+.cls-mic-bars { display: inline-flex; align-items: center; gap: 3px; height: 30px; }
+.cls-mic-bars i { display: block; width: 4px; height: 100%; border-radius: 2px; background: #34d399; transform: scaleY(.12); transition: transform 70ms linear; }
+.cls-line.listening { border-color: rgba(52, 211, 153, .5); background: rgba(52, 211, 153, .06); }
+.cls-try-line { font-size: 1.4rem; }
+.cls-beats { margin-top: 6px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px dashed rgba(255, 255, 255, .18); display: flex; flex-direction: column; gap: 6px; }
+.cls-beats-h { text-transform: uppercase; letter-spacing: .05em; opacity: .7; font-size: .72rem; }
+.cls-beats-row { display: flex; flex-wrap: wrap; gap: 14px; }
+.cls-beat-word { display: inline-flex; gap: 3px; }
+.cls-beat-word i { font-style: normal; font-size: 1.25rem; padding: 2px 8px; border-radius: 8px; background: rgba(255, 255, 255, .07); }
+.cls-beat-word i.strong { background: #fbbf24; color: #1f1300; font-weight: 900; transform: translateY(-3px); box-shadow: 0 3px 0 #b7791f; }
+.cls-compare { gap: 8px; margin-top: 4px; }
+.cls-controls.primary { margin-top: 10px; }
+.cls-controls.primary .btn { font-size: 1.05rem; padding: .75em 1.3em; }
+.cls-controls.primary .cls-tryit { background: #10b981; color: #04251a; border: 0; box-shadow: 0 4px 0 #047857; font-weight: 800; }
+.cls-controls.secondary { margin-top: 8px; opacity: .95; }
+.cls-controls.secondary .btn { font-size: .88rem; padding: .45em .9em; }
+.cls-col-who { margin: -4px 0 8px; font-size: .78rem; opacity: .75; }
+.cls-scene .cls-col-who { color: #7c5a3a; font-size: clamp(.66rem, .95vw, .82rem); opacity: 1; }
+.cls-scene .cls-col h3 { white-space: nowrap; }

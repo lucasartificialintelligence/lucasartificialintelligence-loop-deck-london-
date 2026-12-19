@@ -297,10 +297,11 @@ export const MORE: Lesson[] = [
       { q: "To someone older, in the street: «Perdone, ¿me ___ la hora?»", o: ["dice", "dices"], a: 0, why: "Polite with a stranger: «usted», so «me dice».", hl: ["d2"] },
     ],
     faqs: [
-      { id: "when", ask: "When do I use which?", keys: ["when", "who", "which", "strangers", "polite", "cuando", "quien"], say: "«Tú» for friends, family, children and people your age. «Usted» for older strangers, shop and office staff, and anywhere formal, like an exam.", hl: ["u1", "d1"] },
+      { id: "when", ask: "When do I use which?", keys: ["when", "who", "which", "strangers", "polite", "formal", "informal", "cuando", "quien"], say: "«Tú» for friends, family, children and people your age. «Usted» for older strangers, shop and office staff, and anywhere formal, like an exam.", hl: ["u1", "d1"] },
       { id: "plural", ask: "What about talking to a group?", keys: ["group", "all of you", "plural", "vosotros", "ustedes", "latin", "mexico", "america"], say: "For a group: in Spain «vosotros» is friendly and «ustedes» polite. In Latin America, «ustedes» covers everyone.", hl: ["d1"] },
       { id: "phone", ask: "Do you say «dígame» on the phone?", keys: ["phone", "telephone", "call", "answer", "telefono", "llamada", "descolgar"], say: "Yes! Answering the phone in Spain, «¿Dígame?» is the classic. Lots of people just say «¿Sí?» instead: it's just as polite, it's simply shorter. In an exam, either is fine; «¿Dígame?» shows a bit more.", hl: ["d2"] },
       { id: "exam", ask: "What about in a speaking exam?", keys: ["exam", "examiner", "test", "oral", "examen", "examinador"], say: "With an examiner, use «usted» unless they invite you to use «tú». «¿Puede repetir la pregunta, por favor?»", hl: ["d1"] },
+      { id: "accent", ask: "Why does «dígame» have a little mark?", keys: ["accent", "mark", "tilde", "acento", "stress", "dash", "line"], say: "The little mark shows where the strong beat goes: «DÍ-ga-me». Without it you'd say «di-GA-me». «Dime» has no mark because it's short: «DI-me».", hl: ["d2", "u2"] },
       { id: "tutear", ask: "What does «tutéame» mean?", keys: ["tutear", "tuteame", "tutearme", "switch", "change"], say: "If someone says «Puedes tutearme», they're inviting you to use «tú». Go ahead!", hl: ["u1"] },
       { id: "example", ask: "Give me another example", keys: ["example", "another", "ejemplo", "otro"], say: "«Siéntate», sit down, to a friend. «Siéntese», to someone you've just met.", hl: ["u3", "d3"] },
     ],

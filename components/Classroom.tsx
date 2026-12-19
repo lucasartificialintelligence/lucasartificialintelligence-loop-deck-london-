@@ -6,12 +6,40 @@
  * quick checks. The device's voices only; nothing recorded or stored but "done" on this device.
  */
 import { useEffect, useRef, useState } from "react";
+
+/** The mic, live: bars that move with how loud the phone hears you (the level only; nothing kept). */
+function MicBars({ label }: { label: string }) {
+  const box = useRef<HTMLSpanElement | null>(null);
+  useEffect(
+    () =>
+      onMic((lv) => {
+        const bars = box.current?.children;
+        if (!bars) return;
+        for (let k = 0; k < bars.length; k++) (bars[k] as HTMLElement).style.transform = `scaleY(${Math.min(1, 0.12 + lv * 10 * (0.55 + 0.45 * Math.abs(Math.sin(k * 1.3 + performance.now() / 120))))})`;
+      }),
+    [],
+  );
+  return (
+    <span className="cls-mic" role="status">
+      <span className="cls-mic-dot" aria-hidden>🎙️</span>
+      <span className="cls-mic-bars" ref={box} aria-hidden>
+        {Array.from({ length: 14 }, (_, k) => (
+          <i key={k} />
+        ))}
+      </span>
+      <b>{label}</b>
+    </span>
+  );
+}
 import ClassScene, { TEACHERS } from "./ClassScene";
 import type { Pose } from "@/content/films";
 import { speak, ding, chime } from "@/lib/audio";
 import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
 import { matchFaq, parts, type Faq, type Lesson } from "@/content/classroom";
 import { modelHits } from "@/lib/talk";
+import { beatsOf } from "@/lib/syllables";
+import { loadSettings } from "@/lib/store";
+import { onMic } from "@/lib/audio";
 
 
 const T = {
@@ -38,7 +66,15 @@ const T = {
     sayGood: "Lovely! Every word came through.",
     saySome: "Nearly: the lit words came through. Tap the line on the board to hear it again.",
     sayNone: "Nothing came through that time. Try once more, a little closer to the phone.",
-    sayNote: "The phone's estimate, not a mark. Nothing is recorded.",
+    sayNote: "The phone's estimate, not a mark.",
+    sayKept: "Your take stays in this page's memory only: it's gone when you try again or leave.",
+    sayNotKept: "Nothing is recorded.",
+    beatTitle: "Where the strong beat goes",
+    beatTip: (w: string) => `Lean on the big part: ${w}.`,
+    beatMark: "The little mark over the letter shows you where.",
+    beatHonest: "The phone checks the words, not where your strong beat fell: listen to both and compare.",
+    hearT: (n: string) => `🔊 Hear ${n}`,
+    hearMe: "🔊 Hear me",
     noTr: "🙈 Hide the English",
     showTr: "👀 Show the English",
     noMatch: "Good question! I don't have a ready answer for that one yet. Try one of these, or ask it another way.",
@@ -77,7 +113,15 @@ const T = {
     sayGood: "¡Muy bien! Se oyeron todas las palabras.",
     saySome: "Casi: las palabras iluminadas se oyeron. Toca la frase en la pizarra para oírla otra vez.",
     sayNone: "Esta vez no se oyó nada. Prueba otra vez, un poco más cerca del móvil.",
-    sayNote: "Es la estimación del móvil, no una nota. No se graba nada.",
+    sayNote: "Es la estimación del móvil, no una nota.",
+    sayKept: "Tu toma solo se queda en la memoria de esta página: desaparece al repetir o al salir.",
+    sayNotKept: "No se graba nada.",
+    beatTitle: "Dónde va la fuerza",
+    beatTip: (w: string) => `Apóyate en la parte grande: ${w}.`,
+    beatMark: "",
+    beatHonest: "El móvil comprueba las palabras, no dónde pusiste la fuerza: escucha las dos y compara.",
+    hearT: (n: string) => `🔊 Escuchar a ${n}`,
+    hearMe: "🔊 Escucharme",
     noTr: "🙈 Ocultar el español",
     showTr: "👀 Mostrar el español",
     noMatch: "¡Buena pregunta! Para esa todavía no tengo respuesta preparada. Prueba una de estas, o pregúntalo de otra forma.",
@@ -123,16 +167,24 @@ export default function Classroom({ l }: { l: Lesson }) {
   const [mine, setMine] = useState<{ t: string; heard: string } | null>(null);
   const [tryingIt, setTryingIt] = useState(false);
   const [hideTr, setHideTr] = useState(false);
+  const [myTake, setMyTake] = useState<string | null>(null);
+  const takeUrl = useRef<string | null>(null);
+  const [mayKeep, setMayKeep] = useState(false);
   const ctl = useRef<AbortController | null>(null);
 
   useEffect(() => {
     setRec(canRecognise());
+    // Your own take, to compare with the teacher: only if "keep my last answer" is on, never in school mode.
+    setMayKeep(loadSettings().keepTake && typeof MediaRecorder !== "undefined" && !/[?&]school=1\b/.test(location.search));
     try {
       setDoneAt((JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, string>)[l.id] ?? null);
     } catch {
       /* private mode */
     }
-    return () => ctl.current?.abort();
+    return () => {
+      ctl.current?.abort();
+      if (takeUrl.current) URL.revokeObjectURL(takeUrl.current);
+    };
   }, [l.id]);
 
   const fresh = () => {
@@ -248,12 +300,19 @@ export default function Classroom({ l }: { l: Lesson }) {
     if (phase === "teaching") setPhase("paused");
     setErr("");
     setMine({ t: text, heard: "" });
+    if (takeUrl.current) URL.revokeObjectURL(takeUrl.current);
+    takeUrl.current = null;
+    setMyTake(null);
     setTryingIt(true);
     setState("listening");
     void primeMic();
     try {
-      const h = await listen({ ms: 6000, signal: ac.signal, lang: l.lang === "es" ? "es-ES" : "en-GB", expect: text.split(/\s+/).length, onWords: (w) => setMine({ t: text, heard: w }) });
+      const h = await listen({ ms: 6000, signal: ac.signal, keepAudio: mayKeep, lang: l.lang === "es" ? "es-ES" : "en-GB", expect: text.split(/\s+/).length, onWords: (w) => setMine({ t: text, heard: w }) });
       if (ac.signal.aborted) return;
+      if (h.blob && mayKeep) {
+        takeUrl.current = URL.createObjectURL(h.blob);
+        setMyTake(takeUrl.current);
+      }
       if (h.error && ["not-allowed", "service-not-allowed", "audio-capture", "network"].includes(h.error)) setErr(micReason(h.error, ui));
       setMine({ t: text, heard: (h.text || "").trim() });
     } catch {
@@ -323,7 +382,16 @@ export default function Classroom({ l }: { l: Lesson }) {
           <div className={`cls-board ${hideTr ? "no-tr" : ""}`} aria-label="Board">
             {l.board.map((col) => (
               <div key={col.label} className="cls-col">
-                <h3>{col.label}</h3>
+                {(() => {
+                  // "tú: friends, family…" → a heading pill, with who it's for on its own line
+                  const [head, ...rest] = col.label.split(":");
+                  return (
+                    <>
+                      <h3>{rest.length ? head!.trim().toUpperCase() : col.label}</h3>
+                      {rest.length > 0 && <p className="cls-col-who">{rest.join(":").trim()}</p>}
+                    </>
+                  );
+                })()}
                 {col.rows
                   .filter((r) => show.includes(r.id))
                   .map((r) => (
@@ -356,7 +424,12 @@ export default function Classroom({ l }: { l: Lesson }) {
       </div>
 
       {/* what she's saying, below the picture */}
-      {line && (
+      {hearing && (
+        <p className="cls-line listening">
+          <MicBars label={heard ? `${t.listening} «${heard}»` : t.listening} />
+        </p>
+      )}
+      {line && !hearing && (
         <p className="cls-line" aria-live="polite">
           {line.split(/(«[^»]+»)/).map((p, k) =>
             p.startsWith("«") ? (
@@ -369,85 +442,6 @@ export default function Classroom({ l }: { l: Lesson }) {
           )}
         </p>
       )}
-
-      {mine && (
-        <div className="cls-try" role="status">
-          <b lang={l.lang}>
-            {myHits
-              ? myHits.map((w, k) => (
-                  <span key={k} className={w.hit ? "hit" : ""}>
-                    {w.word}{" "}
-                  </span>
-                ))
-              : mine.t}
-          </b>
-          <small>{tryingIt ? (mine.heard ? `${t.sayHeard} «${mine.heard}»` : t.sayNow) : !myHits ? t.sayNone : myHits.every((w) => w.hit) ? t.sayGood : myHits.some((w) => w.hit) ? t.saySome : t.sayNone}</small>
-          {!tryingIt && <small className="note">{t.sayNote}</small>}
-        </div>
-      )}
-
-      <div className="cls-controls">
-        {phase === "ready" && (
-          <button className="btn" onClick={() => void teach(0)}>
-            {t.start}
-          </button>
-        )}
-        {phase === "teaching" && (
-          <button className="btn" onClick={pause}>
-            {t.pause}
-          </button>
-        )}
-        {(phase === "paused" || phase === "answered") && (
-          <button className="btn" onClick={() => void teach(b)}>
-            {phase === "answered" ? t.back : t.resume}
-          </button>
-        )}
-        {(phase === "teaching" || phase === "paused") && (
-          <>
-            <button className="btn ghost" onClick={() => void teach(b)}>
-              {t.again}
-            </button>
-            {b < l.beats.length - 1 ? (
-              <button className="btn ghost" onClick={() => void teach(b + 1)}>
-                {t.next}
-              </button>
-            ) : (
-              <button className="btn ghost" onClick={() => toChecks()}>
-                {t.check}
-              </button>
-            )}
-          </>
-        )}
-        {phase === "answered" && (
-          <button className="btn ghost" onClick={() => void teach(b)}>
-            {t.again}
-          </button>
-        )}
-        {rec && target && phase !== "ready" && state !== "speaking" && !tryingIt && (
-          <button className="btn ghost cls-tryit" lang={l.lang} onClick={() => void tryIt(target)}>
-            {t.sayIt(target)}
-          </button>
-        )}
-        {phase !== "ready" && phase !== "asking" && (
-          <button className="btn cls-hand" onClick={raise}>
-            {t.hand}
-          </button>
-        )}
-        <button
-          className="btn ghost"
-          aria-pressed={rate < 1}
-          onClick={() => {
-            const r = rate < 1 ? 1 : 0.9;
-            setRate(r);
-            rateRef.current = r;
-          }}
-        >
-          {rate < 1 ? t.slow : t.normal}
-        </button>
-        <button className="btn ghost" aria-pressed={hideTr} onClick={() => setHideTr((v) => !v)}>
-          {hideTr ? t.showTr : t.noTr}
-        </button>
-      </div>
 
       {(phase === "asking" || phase === "answered") && (
         <section className="cls-ask card">
@@ -505,6 +499,123 @@ export default function Classroom({ l }: { l: Lesson }) {
           </div>
         </section>
       )}
+
+      {mine && (
+        <div className="cls-try" role="status">
+          {tryingIt && <MicBars label={mine.heard ? `${t.sayHeard} «${mine.heard}»` : t.sayNow} />}
+          <b lang={l.lang} className="cls-try-line">
+            {myHits
+              ? myHits.map((w, k) => (
+                  <span key={k} className={w.hit ? "hit" : ""}>
+                    {w.word}{" "}
+                  </span>
+                ))
+              : mine.t}
+          </b>
+          {!tryingIt && (
+            <>
+              <small>{!myHits ? t.sayNone : myHits.every((w) => w.hit) ? t.sayGood : myHits.some((w) => w.hit) ? t.saySome : t.sayNone}</small>
+              {l.lang === "es" && (() => {
+                const words = beatsOf(mine.t).filter((w) => w.parts.length > 1);
+                if (!words.length) return null;
+                const show = (w: (typeof words)[number]) => w.parts.map((x, k) => (k === w.strong ? x.toUpperCase() : x)).join("·");
+                return (
+                  <div className="cls-beats">
+                    <small className="cls-beats-h">{t.beatTitle}</small>
+                    <div className="cls-beats-row" lang="es">
+                      {words.map((w) => (
+                        <span key={w.word} className="cls-beat-word">
+                          {w.parts.map((x, k) => (
+                            <i key={k} className={k === w.strong ? "strong" : ""}>
+                              {k === w.strong ? x.toUpperCase() : x}
+                            </i>
+                          ))}
+                        </span>
+                      ))}
+                    </div>
+                    <small>
+                      {t.beatTip(show(words[0]!))} {words.some((w) => w.marked) ? t.beatMark : ""}
+                    </small>
+                  </div>
+                );
+              })()}
+              <div className="row cls-compare">
+                <button className="btn ghost" onClick={() => hearRow(mine.t)} lang={l.lang}>
+                  {t.hearT(teacher.name)}
+                </button>
+                {myTake && (
+                  <button className="btn ghost" onClick={() => void new Audio(myTake).play().catch(() => {})}>
+                    {t.hearMe}
+                  </button>
+                )}
+              </div>
+              <small className="note">
+                {l.lang === "es" ? `${t.beatHonest} ` : ""}
+                {t.sayNote} {myTake ? t.sayKept : t.sayNotKept}
+              </small>
+            </>
+          )}
+        </div>
+      )}
+
+      <div className="cls-controls primary">
+        {phase === "ready" && (
+          <button className="btn" onClick={() => void teach(0)}>
+            {t.start}
+          </button>
+        )}
+        {rec && target && phase !== "ready" && state !== "speaking" && !tryingIt && (
+          <button className="btn cls-tryit" lang={l.lang} onClick={() => void tryIt(target)}>
+            {t.sayIt(target)}
+          </button>
+        )}
+        {phase !== "ready" && phase !== "asking" && (
+          <button className="btn cls-hand" onClick={raise}>
+            {t.hand}
+          </button>
+        )}
+      </div>
+      <div className="cls-controls secondary">
+        {phase === "teaching" && (
+          <button className="btn ghost" onClick={pause}>
+            {t.pause}
+          </button>
+        )}
+        {(phase === "paused" || phase === "answered") && (
+          <button className="btn ghost" onClick={() => void teach(b)}>
+            {phase === "answered" ? t.back : t.resume}
+          </button>
+        )}
+        {(phase === "teaching" || phase === "paused" || phase === "answered") && (
+          <button className="btn ghost" onClick={() => void teach(b)}>
+            {t.again}
+          </button>
+        )}
+        {(phase === "teaching" || phase === "paused") &&
+          (b < l.beats.length - 1 ? (
+            <button className="btn ghost" onClick={() => void teach(b + 1)}>
+              {t.next}
+            </button>
+          ) : (
+            <button className="btn ghost" onClick={() => toChecks()}>
+              {t.check}
+            </button>
+          ))}
+        <button
+          className="btn ghost"
+          aria-pressed={rate < 1}
+          onClick={() => {
+            const r = rate < 1 ? 1 : 0.9;
+            setRate(r);
+            rateRef.current = r;
+          }}
+        >
+          {rate < 1 ? t.slow : t.normal}
+        </button>
+        <button className="btn ghost" aria-pressed={hideTr} onClick={() => setHideTr((v) => !v)}>
+          {hideTr ? t.showTr : t.noTr}
+        </button>
+      </div>
 
       {phase === "checks" && (
         <section className="cls-checks card">
