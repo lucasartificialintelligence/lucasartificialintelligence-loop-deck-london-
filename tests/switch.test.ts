@@ -45,6 +45,35 @@ describe("word switch: same sound, English spelling (19 Dec)", () => {
     expect(soundsRight(["communidad"], "comunidad")).toBe(true);
     expect(soundsRight(["mysterioso"], "misterioso")).toBe(true);
     expect(soundsRight(["dangeroso"], "peligroso")).toBe(false);
-    expect(readFileSync("components/WordSwitch.tsx", "utf8")).toContain("!it.trap && soundsRight(heard, it.say)");
+    expect(readFileSync("components/WordSwitch.tsx", "utf8")).toContain("!it.trap && soundsRight(heard, it.say, it.alt)");
+  });
+});
+
+describe("word switch: Gemini review (19 Dec)", () => {
+  it("every word has a sentence; -oso words also take -osa; the rule says who each is for", async () => {
+    const { SWITCH: S, saidIt: said } = await import("../content/switch");
+    for (const c of ["es", "en"] as const) for (const i of S[c].items) expect(i.eg[0].length && i.eg[1].length, i.cue).toBeTruthy();
+    for (const i of S.es.items.filter((x) => /oso$/.test(x.say))) expect(i.alt, i.cue).toEqual([i.say.replace(/oso$/, "osa")]);
+    expect(said(["generosa"], "generoso", ["generosa"])).toBe(true);
+    expect(S.es.rules[2]!.note).toMatch(/-osa for a woman/);
+    // Each sentence actually uses the word (or its -osa form).
+    for (const i of S.es.items) expect(i.eg[0].toLowerCase(), i.cue).toMatch(new RegExp(i.say.replace(/^una? /, "").replace(/oso$/, "os[oa]")));
+  });
+  it("the spelling tip says exactly what's different; typed answers missing an accent get a reminder", async () => {
+    const { spellTip, accentSlip } = await import("../content/switch");
+    expect(spellTip("possibilidad", "posibilidad", "en")).toBe("One s, not two: posibilidad.");
+    expect(spellTip("communidad", "comunidad", "en")).toBe("One m, not two: comunidad.");
+    expect(spellTip("mysterioso", "misterioso", "en")).toBe("i, not y: misterioso.");
+    expect(spellTip("posibility", "possibility", "es")).toBe("Con dos s: possibility.");
+    expect(accentSlip("informacion", "información")).toBe(true);
+    expect(accentSlip("información", "información")).toBe(false);
+    expect(accentSlip("generoso", "generoso")).toBe(false);
+  });
+  it("honest privacy wording: no recordings kept, never 'on-device'", () => {
+    const w = readFileSync("components/WordSwitch.tsx", "utf8");
+    expect(w).toContain("Loop Deck keeps no recordings of your voice.");
+    expect(w).not.toMatch(/on-device|never leaves/i);
+    expect(w).toContain("open={k < 0}");
+    expect(w).toContain("hear(it.say, 0.7)");
   });
 });

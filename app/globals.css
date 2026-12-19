@@ -2118,3 +2118,9 @@ main:has(.border-page){max-width:1100px}
 .ws-res.ok b:first-child { color: #7ee2a8; }
 .ws-res.no b:first-child { color: #ffcf99; }
 .ws-trap { color: #ffcf99; font-weight: 600; }
+/* Word switch polish (19 Dec, Gemini's review) */
+.ws-rules-box > summary { cursor: pointer; font-weight: 700; margin: 0.4rem 0; }
+.ws-pill { display: inline-block; margin: 0.3rem 0 0; padding: 0.15rem 0.7rem; border-radius: 999px; font-size: 0.85rem; background: rgba(167, 139, 250, 0.18); }
+.ws-chip.playing { border-color: #a78bfa; background: rgba(167, 139, 250, 0.25); }
+.ws-eg-line { margin: 0.6rem 0; }
+.ws-eg-line small { opacity: 0.75; }
