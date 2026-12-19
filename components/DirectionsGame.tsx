@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { COLS, LANDMARKS, LIGHTS, PER_LEVEL, ROUNDABOUT, ROWS, START, STREETS, bothSides, chip, describe, describeCmds, divergeAt, drive, exercise, firstDiff, isRepeat, isStop, isUndo, mistake, passes, errand, planLeg, describeLeg, endOf, move, oneMove, WORKS, parse, reached, sameEdge, type Cmd, type DLevel, type Edge, type Lang, type Pos } from "@/lib/directions";
 import { ding, speak, warmVoice } from "@/lib/audio";
-import { ISO_M, IsoCity, IsoGround, UPRIGHT } from "@/components/IsoCity";
+import { ISO_H, ISO_M, IsoCity, IsoGround, UPRIGHT } from "@/components/IsoCity";
 import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
 
 const X = (x: number) => 70 + x * 115;
@@ -279,8 +279,8 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
   const theme = level === "advanced" ? "old" : "modern";
   const U = iso ? ` ${UPRIGHT}` : "";
   return (
-    <svg viewBox="0 0 600 430" className="dg-map" role="img" aria-label="Town map">
-      <rect width="600" height="430" fill={iso ? "#8a8f99" : "#cde8c0"} />
+    <svg viewBox={`0 0 600 ${iso ? ISO_H : 430}`} className="dg-map" role="img" aria-label="Town map">
+      <rect width="600" height={iso ? ISO_H : 430} fill={iso ? "#8a8f99" : "#cde8c0"} />
       <g transform={iso ? ISO_M : undefined}>
       {iso && <IsoGround theme={theme} />}
       {/* blocks: buildings with a roof, a front wall and windows (they stand up in 3D), parks with trees; Advanced adds the seafront */}
@@ -347,7 +347,7 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
         const muted = !!stops && !st;
         const tw = nm.length * 5.8 + 16;
         return (
-          <g key={l.at} transform={`translate(${X(lx) - 30} ${Y(ly) + 30})${U}${iso ? " translate(0 -14)" : ""}`} className="dg-mark" opacity={muted ? 0.6 : 1}>
+          <g key={`${l.at}${m}`} transform={`translate(${X(lx) + (l.tag?.[0] ?? -30)} ${Y(ly) + (l.tag?.[1] ?? 30)})${U}${iso ? " translate(0 -14)" : ""}`} className="dg-mark" opacity={muted ? 0.6 : 1}>
             <g className={hot ? "dg-hot" : undefined}>
             <circle r="15" fill={iso ? "#0f172a" : "#fffaf0"} stroke={hot ? "#fbbf24" : iso ? "#e2e8f0" : INK} strokeWidth={hot ? 3 : 2} />
             <text y="6" textAnchor="middle" fontSize="16">

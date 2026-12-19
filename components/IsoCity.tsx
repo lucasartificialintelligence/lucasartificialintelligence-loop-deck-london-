@@ -10,11 +10,13 @@
  */
 import { memo, type ReactElement } from "react";
 
+/** The 3D map's frame: wide and a little shorter than the flat one. */
+export const ISO_H = 344;
 export const X = (x: number) => 70 + x * 115;
 export const Y = (y: number) => 50 + y * 110;
 
-const TH = Math.PI / 4;
-const Z = 0.95;
+const TH = Math.PI / 6; // 19 Dec: 30°, so the town you can drive in fills the frame (45° left big empty corners)
+const Z = 0.89;
 const K = 0.6;
 const CX = 300;
 const CY = 215;
@@ -23,7 +25,7 @@ const B = -Z * Math.sin(TH);
 const C = Z * K * Math.sin(TH);
 const D = Z * K * Math.cos(TH);
 const OX = 300;
-const OY = 222;
+const OY = 172;
 const DET = A * D - B * C;
 const IA = D / DET;
 const IB = -B / DET;
@@ -51,6 +53,8 @@ const shade = (hex: string, k: number) => {
 };
 
 type Item = { depth: number; el: ReactElement };
+/** How near the viewer a ground point is (bigger = nearer, drawn later). */
+const dep = (x: number, y: number) => Math.sin(TH) * x + Math.cos(TH) * y;
 
 /** A house or hall: walls (the two sides that face you), a pitched roof, rows of windows. */
 function house(key: string, x0: number, y0: number, x1: number, y1: number, h: number, wall: string, roof: string, r = 8, win = true): Item {
@@ -86,7 +90,7 @@ function house(key: string, x0: number, y0: number, x1: number, y1: number, h: n
       )}
     </g>
   );
-  return { depth: x1 + y1, el };
+  return { depth: dep(x1, y1), el };
 }
 
 /** A spire: a square tower and a pointed roof. */
@@ -94,7 +98,7 @@ function tower(key: string, x: number, y: number, s: number, h: number, spire: n
   const x0 = x - s / 2, x1 = x + s / 2, y0 = y - s / 2, y1 = y + s / 2;
   const apex: P3 = [x, y, h + spire];
   return {
-    depth: x1 + y1 + 0.5,
+    depth: dep(x1, y1) + 0.5,
     el: (
       <g key={key}>
         <polygon points={poly([[x0, y1, 0], [x1, y1, 0], [x1, y1, h], [x0, y1, h]])} fill={stone} />
@@ -112,7 +116,7 @@ function tower(key: string, x: number, y: number, s: number, h: number, spire: n
 
 function tree(key: string, x: number, y: number, s = 1): Item {
   return {
-    depth: x + y,
+    depth: dep(x, y),
     el: (
       <g key={key} transform={`translate(${f(x)} ${f(y)}) ${UPRIGHT}`}>
         <ellipse cx="2" cy="1" rx={6 * s} ry={2.5 * s} fill="#000" opacity=".18" />
@@ -133,7 +137,7 @@ function tower3d(key: string, x0: number, y0: number, x1: number, y1: number, h:
   for (let z = 11; z < h - 3; z += 7) rows.push(z);
   const u1 = x0 + (x1 - x0) * 0.25, u2 = y0 + (y1 - y0) * 0.3;
   return {
-    depth: x1 + y1,
+    depth: dep(x1, y1),
     el: (
       <g key={key}>
         <polygon points={poly([[x0, y1, 0], [x1, y1, 0], [x1, y1, h], [x0, y1, h]])} fill={col} />
@@ -154,7 +158,7 @@ function tower3d(key: string, x0: number, y0: number, x1: number, y1: number, h:
 
 function lamp(key: string, x: number, y: number): Item {
   return {
-    depth: x + y,
+    depth: dep(x, y),
     el: (
       <g key={key} transform={`translate(${f(x)} ${f(y)}) ${UPRIGHT}`}>
         <rect x="-.8" y="-14" width="1.6" height="14" fill="#475569" />
@@ -238,7 +242,7 @@ export const IsoCity = memo(function IsoCity({ theme }: { theme: Theme }) {
         const spots = kind === "plaza" ? [[0.12, 0.15], [0.88, 0.15], [0.12, 0.85], [0.88, 0.85]] : [[0.2, 0.25], [0.7, 0.2], [0.45, 0.55], [0.85, 0.6], [0.25, 0.8], [0.65, 0.85]];
         spots.forEach(([fx, fy], k) => items.push(tree(`t${i},${j},${k}`, x0 + w * fx!, y0 + d * fy!, kind === "plaza" ? 0.8 : 1)));
         if (kind === "plaza")
-          items.push({ depth: x0 + w / 2 + y0 + d / 2, el: <g key="spray" transform={`translate(${x0 + w / 2} ${y0 + d / 2}) ${UPRIGHT}`}><rect x="-2" y="-14" width="4" height="14" fill="#cfc2a4" /><circle cy="-16" r="4" fill="#bfe3f4" className="dg-fountain" /></g> });
+          items.push({ depth: dep(x0 + w / 2, y0 + d / 2), el: <g key="spray" transform={`translate(${x0 + w / 2} ${y0 + d / 2}) ${UPRIGHT}`}><rect x="-2" y="-14" width="4" height="14" fill="#cfc2a4" /><circle cy="-16" r="4" fill="#bfe3f4" className="dg-fountain" /></g> });
         continue;
       }
       if (kind === "cathedral") {
@@ -248,13 +252,13 @@ export const IsoCity = memo(function IsoCity({ theme }: { theme: Theme }) {
         items.push(tower("crossing", x0 + w / 2 - 6, y0 + d / 2, 10, 50, 26, "#cdb88f"));
         items.push(tower("tw1", x1 - 9, y0 + 15, 16, 60, 40, "#d4bf95"));
         items.push(tower("tw2", x1 - 9, y1 - 15, 16, 60, 40, "#d4bf95"));
-        items.push({ depth: x1 + y1 + 2, el: <circle key="rose" cx={f(x1 - 1 + 44 * UX)} cy={f(y0 + d / 2 + 44 * UY)} r="5" fill="#9cc3e6" stroke="#7a6a50" strokeWidth="1.5" /> });
+        items.push({ depth: dep(x1, y1) + 2, el: <circle key="rose" cx={f(x1 - 1 + 44 * UX)} cy={f(y0 + d / 2 + 44 * UY)} r="5" fill="#9cc3e6" stroke="#7a6a50" strokeWidth="1.5" /> });
         continue;
       }
       if (kind === "museum") {
         items.push(house("mus", x0 + 6, y0 + 6, x1 - 6, y1 - 10, 22, "#efe6d2", "#6d8f7e", 7, false));
         items.push({
-          depth: x1 + y1 + 1,
+          depth: dep(x1, y1) + 1,
           el: (
             <g key="cols">
               {Array.from({ length: 8 }, (_, k) => {
@@ -342,14 +346,14 @@ function ModernCity() {
       if (kind === "plaza" || kind === "park") {
         const spots = [[0.15, 0.18], [0.85, 0.18], [0.15, 0.82], [0.85, 0.82], [0.32, 0.5], [0.68, 0.5], [0.5, 0.2]];
         spots.forEach(([fx, fy], k) => items.push(tree(`t${i},${j},${k}`, x0 + w * fx!, y0 + d * fy!, 0.9)));
-        if (kind === "plaza") items.push({ depth: x0 + w / 2 + y0 + d / 2, el: <g key={`sp${i}${j}`} transform={`translate(${x0 + w / 2} ${y0 + d / 2}) ${UPRIGHT}`}><rect x="-2" y="-12" width="4" height="12" fill="#e2e8f0" /><circle cy="-14" r="4" fill="#bfe3f4" className="dg-fountain" /></g> });
+        if (kind === "plaza") items.push({ depth: dep(x0 + w / 2, y0 + d / 2), el: <g key={`sp${i}${j}`} transform={`translate(${x0 + w / 2} ${y0 + d / 2}) ${UPRIGHT}`}><rect x="-2" y="-12" width="4" height="12" fill="#e2e8f0" /><circle cy="-14" r="4" fill="#bfe3f4" className="dg-fountain" /></g> });
         continue;
       }
       if (kind === "museum") {
         // the bank: stone columns and a green roof
         items.push(house("bank", x0 + 8, y0 + 8, x1 - 8, y1 - 12, 22, "#eef0f2", "#3f8f7a", 7, false));
         items.push({
-          depth: x1 + y1 + 1,
+          depth: dep(x1, y1) + 1,
           el: (
             <g key="bcols">
               {Array.from({ length: 6 }, (_, k) => {
@@ -364,7 +368,7 @@ function ModernCity() {
       }
       if (kind === "station") {
         items.push(house("stn", x0 + 6, y0 + 10, x1 - 6, y1 - 8, 20, "#b45f45", "#475569", 12));
-        items.push({ depth: x1 + y1 + 1, el: <g key="clock" transform={`translate(${f(x0 + w / 2 + 26 * UX)} ${f(y1 - 8 + 26 * UY)}) ${UPRIGHT}`}><circle r="5" fill="#fff" stroke="#334155" strokeWidth="1.5" /><path d="M0 -3 V0 H2.5" stroke="#334155" strokeWidth="1" fill="none" /></g> });
+        items.push({ depth: dep(x1, y1) + 1, el: <g key="clock" transform={`translate(${f(x0 + w / 2 + 26 * UX)} ${f(y1 - 8 + 26 * UY)}) ${UPRIGHT}`}><circle r="5" fill="#fff" stroke="#334155" strokeWidth="1.5" /><path d="M0 -3 V0 H2.5" stroke="#334155" strokeWidth="1" fill="none" /></g> });
         continue;
       }
       // One, two or four buildings on the block.
@@ -386,7 +390,7 @@ function ModernCity() {
   [0, 1, 2].forEach((k) => {
     const a = X(2) + 30 + k * 44;
     items.push({
-      depth: a + 40 + ty + 6,
+      depth: dep(a + 40, ty + 6),
       el: (
         <g key={`car${k}`}>
           <polygon points={poly([[a, ty + 6, 0], [a + 40, ty + 6, 0], [a + 40, ty + 6, 10], [a, ty + 6, 10]])} fill="#f8fafc" />

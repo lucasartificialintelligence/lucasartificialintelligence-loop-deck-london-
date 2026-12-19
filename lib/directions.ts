@@ -32,7 +32,7 @@ export const blocked = (x1: number, y1: number, x2: number, y2: number) => {
 };
 
 /** Landmarks on corners (18 Dec, the review: "landmark kit + street labels"): "when you get to the church, turn right". */
-export type Landmark = { at: string; icon: string; es: string; en: string; adv?: boolean };
+export type Landmark = { at: string; icon: string; es: string; en: string; adv?: boolean; tag?: [number, number] };
 export const LANDMARKS: Landmark[] = [
   { at: "1,2", icon: "⛪", es: "la iglesia", en: "the church" },
   { at: "3,2", icon: "⛽", es: "la gasolinera", en: "the petrol station" },
@@ -52,9 +52,18 @@ export const LANDMARKS: Landmark[] = [
   { at: "1,1", icon: "🎭", es: "el teatro", en: "the theatre", adv: true },
   { at: "3,1", icon: "☕", es: "la cafetería", en: "the café", adv: true },
   { at: "4,2", icon: "🏟️", es: "el polideportivo", en: "the sports centre", adv: true },
-  { at: "0,3", icon: "🌁", es: "el puente viejo", en: "the old bridge", adv: true },
+  { at: "0,3", icon: "🌁", es: "el puente viejo", en: "the old bridge", adv: true, tag: [18, 34] },
   { at: "1,3", icon: "🕰️", es: "la torre del reloj", en: "the clock tower", adv: true },
   { at: "3,3", icon: "🍦", es: "la heladería", en: "the ice-cream shop", adv: true },
+  // 19 Dec (the owner: "the right side has nothing"): across the road from each corner on the edge of town.
+  { at: "4,0", icon: "🏰", es: "el castillo", en: "the castle", adv: true, tag: [30, 30] },
+  { at: "4,1", icon: "🏟", es: "el estadio", en: "the stadium", adv: true, tag: [34, 28] },
+  { at: "4,2", icon: "🎓", es: "la universidad", en: "the university", adv: true, tag: [34, 26] },
+  { at: "1,3", icon: "🐠", es: "el acuario", en: "the aquarium", adv: true, tag: [40, 98] },
+  { at: "0,0", icon: "🔭", es: "el mirador", en: "the viewpoint", adv: true, tag: [50, -36] },
+  { at: "1,0", icon: "🎻", es: "el auditorio", en: "the concert hall", adv: true, tag: [40, -52] },
+  { at: "2,0", icon: "👑", es: "el palacio", en: "the palace", adv: true, tag: [40, -52] },
+  { at: "3,0", icon: "🔔", es: "el convento", en: "the convent", adv: true, tag: [40, -52] },
 ];
 /** How many landmarks a level steers by: the first six everywhere, all of them in Advanced. */
 export const marksFor = (level: DLevel) => (level === "advanced" ? LANDMARKS.length : LANDMARKS.filter((l) => !l.adv).length);

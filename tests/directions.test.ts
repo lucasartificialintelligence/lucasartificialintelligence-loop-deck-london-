@@ -188,7 +188,7 @@ describe("directions, a bigger Advanced town (19 Dec)", () => {
   it("Advanced steers by the old town's big buildings; the other levels never do", async () => {
     const { LANDMARKS: L, parse: p } = await import("../lib/directions");
     const adv = L.map((l, m) => (l.adv ? m : -1)).filter((m) => m >= 0);
-    expect(adv.length).toBe(12);
+    expect(adv.length).toBe(20);
     expect(p("Al llegar a la catedral, gira a la izquierda", "es")).toEqual([{ k: "mark", m: adv[0], d: "L" }]);
     expect(p("when you get to the bridge, turn right", "en")).toEqual([{ k: "mark", m: adv[4], d: "R" }]);
     expect(p("turn right into Bridge Street", "en")).toEqual([{ k: "street", s: "c3", d: "R" }]);
