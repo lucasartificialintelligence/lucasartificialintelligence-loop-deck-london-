@@ -99,3 +99,14 @@ export const REPAIR: Record<"en" | "es", string> = {
 
 export const ECHO_TOPICS = Object.keys(WORDS.en) as EchoTopic[];
 export const echoWords = (lang: "en" | "es", topic: EchoTopic) => WORDS[lang][topic];
+
+/**
+ * When you answer in your own words (18 Dec, the owner's Mac: it heard «Solo en la casa» and Marta went straight to
+ * "Here's one way"): the caller acknowledges you first, like a person would. Short, neutral, never a question.
+ */
+export const ACK: Record<"en" | "es", string[]> = {
+  es: ["Ah, vale.", "Ya, ya.", "Vaya…", "Mmm, entiendo."],
+  en: ["Ah, right.", "Oh, OK.", "Fair enough.", "Mm, I see."],
+};
+/** A real attempt in your own words: at least two words. One word or a cough isn't. */
+export const ownWords = (heard: string) => heard.trim().split(/\s+/).filter((w) => /\p{L}/u.test(w)).length >= 2;

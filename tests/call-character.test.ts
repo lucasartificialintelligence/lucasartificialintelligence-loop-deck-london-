@@ -80,3 +80,16 @@ describe("an early hang-up isn't a perfect call", () => {
     expect(readFileSync("components/CallFinale.tsx", "utf8")).toContain("results.length === turns.length && results.every");
   });
 });
+
+describe("your own words on a call (18 Dec: it heard «Solo en la casa» and went straight to the script)", () => {
+  it("the caller acknowledges first; a second go in your own words is accepted and shown next to the scene's way", async () => {
+    const { ACK, ownWords } = await import("../lib/call-react");
+    expect(ownWords("Solo en la casa")).toBe(true);
+    expect(ownWords("eh")).toBe(false);
+    for (const l of ["en", "es"] as const) for (const a of ACK[l]) expect(a).not.toMatch(/\?/);
+    const f = readFileSync("components/CallFinale.tsx", "utf8");
+    expect(f.indexOf("await say(react, ts, rate)")).toBeLessThan(f.indexOf("await say(tu.answers[0]!, ts, 0.75)"));
+    expect(f).toContain("setOwnBy(");
+    expect(f).toContain("t.sceneWay");
+  });
+});
