@@ -17,8 +17,10 @@ import { variantOf } from "@/lib/skill-variant";
 import StageBanner from "@/components/StageBanner";
 import LineIcon from "@/components/LineIcon";
 import { stepLook } from "@/lib/step-look";
-import { ago, labKey, lastLab, readLabs } from "@/lib/lab-progress";
+import { ago, labKey, lastLab } from "@/lib/lab-progress";
 import MicTest from "@/components/MicTest";
+import LevelTabs from "@/components/LevelTabs";
+import { doneSteps } from "@/lib/where";
 
 /** A starting choice as a picture card (18 Dec), like the story covers. */
 function PicChoice({ kind, title, line, badge, onClick, lang }: { kind: ChoiceKind; title: string; line?: string; badge?: string; onClick: () => void; lang?: string }) {
@@ -122,28 +124,6 @@ const LEVEL_EN = [
 const STAGE_KEYS = ["letters", "blocks", "talk"] as const;
 
 /** Steps practised on this device: a hack or lesson with any answer kept, or a scene played to the end. */
-function doneSteps(hrefs: string[]): Set<string> {
-  const out = new Set<string>();
-  try {
-    const en = new Set((JSON.parse(localStorage.getItem("loopdeck.attempts") || "[]") as { lessonId: string }[]).map((a) => a.lessonId));
-    const es = new Set((JSON.parse(localStorage.getItem("loopdeck.es.attempts") || "[]") as { lessonId: string }[]).map((a) => a.lessonId));
-    const labs = readLabs();
-    const alpha = JSON.parse(localStorage.getItem("loopdeck.alpha") || "{}") as Record<string, string>;
-    for (const h of hrefs) {
-      const id = h.split("/").pop()!;
-      if ((h.startsWith("/lesson/") && en.has(id)) || (h.startsWith("/spanish/") && es.has(id)) || (h.startsWith("/roleplay/") && localStorage.getItem(`loopdeck.rp.${id}`))) out.add(h);
-      // The labs and the sound sessions (18 Dec): their own small records on this phone.
-      else if (labs[labKey(h)]) out.add(h);
-      else {
-        const snd = /^\/sounds\/(en|es)\/(\d+)$/.exec(h);
-        if (snd && alpha[`sounds:${snd[1]}${snd[2]}`]) out.add(h);
-      }
-    }
-  } catch {
-    /* private mode: nothing marked */
-  }
-  return out;
-}
 
 export default function Start() {
   const [learn, setLearn] = useState<AlphaLang | null>(null);
@@ -235,6 +215,8 @@ export default function Start() {
   return (
     <section lang={es ? "es" : "en"}>
       <h1>{es ? "Tu camino" : "Your path"}</h1>
+      {/* The level, big and switchable (19 Dec, the owner: "it's getting muddled"). */}
+      <LevelTabs learn={learn} level={level} goal={goal} onPick={(l) => (setLevel(l), window.scrollTo({ top: 0 }))} />
       <p className="note">
         {es ? `${LEVELS[level].es} (${LEVELS[level].cefr}) · ${GOALS[goal].es}. Paso a paso: empieza por el primero.` : `${LEVELS[level].en} (${LEVELS[level].cefr}) · ${GOALS[goal].en}. Step by step: start with the first.`}
       </p>

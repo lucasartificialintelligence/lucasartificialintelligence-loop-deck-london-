@@ -15,7 +15,7 @@ describe("polish pass (18 Dec): progress, resume, next step, mic hygiene", () =>
     expect(ago("2026-12-17T10:00:00Z", "es", Date.parse("2026-12-18T10:00:00Z"))).toBe("ayer");
   });
   it("every advanced lab on the path can be ticked off, on both courses", () => {
-    const page = readFileSync("app/start/page.tsx", "utf8");
+    const page = readFileSync("lib/where.ts", "utf8"); // doneSteps moved here (19 Dec), shared with the level tabs
     expect(page).toContain("labs[labKey(h)]");
     expect(page).toContain("sounds:${snd[1]}${snd[2]}");
     for (const learn of ["es", "en"] as const) {
