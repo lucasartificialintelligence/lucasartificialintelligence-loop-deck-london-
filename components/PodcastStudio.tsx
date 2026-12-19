@@ -22,9 +22,9 @@ function Host({ x, flip, name, look, on, open, bob }: { x: number; flip: boolean
   const s = flip ? -1 : 1;
   const hy = 118 + (on ? bob : 0);
   return (
-    <g opacity={on ? 1 : 0.72} style={{ transition: "opacity .3s" }}>
+    <g opacity={on ? 1 : 0.7} style={{ transition: "opacity .3s" }} transform={`translate(${x} 262) scale(1.32) translate(${-x} -262)`}>
       {/* glow behind whoever is talking */}
-      <circle cx={x} cy={128} r={78} fill={look.colour} opacity={on ? 0.22 + open * 0.12 : 0} style={{ transition: "opacity .25s" }} />
+      <circle cx={x} cy={124} r={70} fill={look.colour} opacity={on ? 0.3 + open * 0.15 : 0} style={{ transition: "opacity .25s" }} />
       {/* body and chair */}
       <rect x={x - 62} y={150} width={124} height={120} rx={46} fill="#1b1631" />
       <path d={`M${x - 52} 270 Q${x - 50} 176 ${x} 172 Q${x + 50} 176 ${x + 52} 270 Z`} fill={look.top} />
@@ -32,6 +32,7 @@ function Host({ x, flip, name, look, on, open, bob }: { x: number; flip: boolean
       <g transform={`translate(${x} ${hy}) rotate(${on ? s * (bob * 0.8) : s * -2})`}>
         {look.style === "long" && <path d="M-36 -8 Q-44 52 -30 64 L30 64 Q44 52 36 -8 Z" fill={look.hair} />}
         <rect x={-10} y={26} width={20} height={26} rx={8} fill={look.skin} />
+        {on && <ellipse cx={0} cy={0} rx={44} ry={49} fill="none" stroke={look.colour} strokeWidth={3} opacity={0.85} />}
         <ellipse cx={0} cy={0} rx={32} ry={37} fill={look.skin} />
         {/* hair */}
         {look.style === "curly" && (
@@ -70,9 +71,6 @@ function Host({ x, flip, name, look, on, open, bob }: { x: number; flip: boolean
         <circle cx={18} cy={9} r={5} fill="#ff8f8f" opacity={0.25} />
       </g>
       {/* name */}
-      <text x={x} y={52} textAnchor="middle" fontSize={15} fontWeight={700} fill={on ? "#fff" : "#cfc6ee"}>
-        {name}
-      </text>
     </g>
   );
 }
@@ -141,9 +139,9 @@ export default function PodcastStudio({ speakers, active, playing }: { speakers:
           </g>
         ))}
         <rect width="640" height="270" fill="url(#ps-lamp)" />
-        <path d="M300 0 V14 M286 14 H354 L346 24 H294 Z" fill="#3b3256" stroke="#3b3256" />
+
         {/* ON AIR */}
-        <g transform="translate(470 22)">
+        <g transform="translate(283 10)">
           <rect width={74} height={26} rx={5} fill="none" stroke={playing ? "#ff5d8f" : "#5b4a72"} strokeWidth={2} />
           <text x={37} y={18} textAnchor="middle" fontSize={13} fontWeight={800} fill={playing ? "#ff8fb1" : "#6c5d86"} letterSpacing="1">
             ON AIR
@@ -151,15 +149,15 @@ export default function PodcastStudio({ speakers, active, playing }: { speakers:
           {playing && <rect width={74} height={26} rx={5} fill="#ff5d8f" opacity={0.12} />}
         </g>
         {/* waveform, leaning towards whoever is talking */}
-        <g transform={`translate(${320 + shift} 92)`} style={{ transition: "transform .3s" }}>
+        <g transform={`translate(${320 + shift} 104)`} style={{ transition: "transform .3s" }}>
           {bars.map((h, i) => {
             const x = (i - (BARS - 1) / 2) * 7;
             const y = Math.max(2, h * 46);
             return <rect key={i} x={x - 2} y={-y} width={4} height={y * 2} rx={2} fill={col} opacity={0.85} />;
           })}
         </g>
-        <Host x={130} flip={false} name={left} look={lookOf(left, 0)} on={onL} open={onL ? level : 0} bob={bob} />
-        <Host x={510} flip name={right} look={lookOf(right, 1)} on={onR} open={onR ? level : 0} bob={bob} />
+        <Host x={150} flip={false} name={left} look={lookOf(left, 0)} on={onL} open={onL ? level : 0} bob={bob} />
+        <Host x={490} flip name={right} look={lookOf(right, 1)} on={onR} open={onR ? level : 0} bob={bob} />
         {/* desk, mics, mugs */}
         <path d="M60 222 H580 L600 270 H40 Z" fill="#6b4a33" />
         <path d="M60 222 H580" stroke="#8a6346" strokeWidth={3} />
@@ -167,6 +165,14 @@ export default function PodcastStudio({ speakers, active, playing }: { speakers:
           <g key={mx} stroke="#2a2438" strokeWidth={5} strokeLinecap="round" fill="none">
             <path d={`M${mx} 222 V188 L${mx! - d! * 28} 162`} />
             <rect x={mx! - d! * 28 - 9} y={144} width={18} height={28} rx={8} fill="#2a2438" transform={`rotate(${d! * 30} ${mx! - d! * 28} 158)`} />
+          </g>
+        ))}
+        {[[150, left, onL, lookOf(left, 0)], [490, right, onR, lookOf(right, 1)]].map(([nx, nm, on, lk]) => (
+          <g key={nm as string} transform={`translate(${nx} 247)`}>
+            <rect x={-44} y={-13} width={88} height={26} rx={13} fill={on ? (lk as Look).colour : "#2a2240"} opacity={on ? 0.95 : 0.9} />
+            <text y={5} textAnchor="middle" fontSize={15} fontWeight={800} fill={on ? "#140f26" : "#d8d0f5"}>
+              {nm as string}
+            </text>
           </g>
         ))}
         <g fill="#f3efe9">

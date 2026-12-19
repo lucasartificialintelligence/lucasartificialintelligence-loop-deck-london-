@@ -12,8 +12,8 @@ import { speak, ding, chime } from "@/lib/audio";
 import { lineAt, markDone, mmss, skipTo, loadProgress, type Episode, type Progress } from "@/lib/podcasts";
 
 const T = {
-  en: { before: "Before you listen: four phrases to listen out for", tap: "Tap to see and hear", play: "▶ Play", pause: "⏸ Pause", back: "−15 s", fwd: "+15 s", learner: "🐢 0.85×", natural: "🗣️ 1.0×", learnerL: "Learner speed", naturalL: "Natural speed", trans: "📜 Transcript", trs: "🌐 Translation", device: "🔊 Device voices", studio: "🎙️ Studio audio", deviceWhy: "Read by your device's own voices until the episode is recorded.", checks: "Did you catch it?", right: "✓ Right.", wrong: "✗ Listen again to that part.", hot: "🔥 60-second hot seat", hotWhy: "Now talk about it yourself: a topic from the episode, ten seconds to think, a minute to talk.", listened: "✓ Listened", hotDone: "🔥 Hot seat done", summary: "What it's about" },
-  es: { before: "Antes de escuchar: cuatro frases en las que fijarte", tap: "Toca para verla y oírla", play: "▶ Escuchar", pause: "⏸ Pausa", back: "−15 s", fwd: "+15 s", learner: "🐢 0,85×", natural: "🗣️ 1,0×", learnerL: "Velocidad de aprendiz", naturalL: "Velocidad natural", trans: "📜 Texto", trs: "🌐 Traducción", device: "🔊 Voces del dispositivo", studio: "🎙️ Audio de estudio", deviceWhy: "Lo leen las voces de tu dispositivo hasta que se grabe el episodio.", checks: "¿Lo has pillado?", right: "✓ Correcto.", wrong: "✗ Vuelve a escuchar esa parte.", hot: "🔥 Reto de 60 segundos", hotWhy: "Ahora habla tú: un tema del episodio, diez segundos para pensar y un minuto hablando.", listened: "✓ Escuchado", hotDone: "🔥 Reto hecho", summary: "De qué va" },
+  en: { before: "Before you listen: four phrases to listen out for", tap: "Tap to see and hear", play: "▶ Play", pause: "⏸ Pause", back: "−15 s", fwd: "+15 s", learner: "🐢 0.85×", natural: "🗣️ 1.0×", learnerL: "Learner speed", naturalL: "Natural speed", trans: "📜 Text", trs: "🌐 English", device: "🔊 Device voices", studio: "🎙️ Studio audio", deviceWhy: "Read by your device's own voices until the episode is recorded.", checks: "Did you catch it?", right: "✓ Right.", wrong: "✗ Listen again to that part.", hot: "🔥 60-second hot seat", hotWhy: "Now talk about it yourself: a topic from the episode, ten seconds to think, a minute to talk.", listened: "✓ Listened", hotDone: "🔥 Hot seat done", summary: "What it's about" },
+  es: { before: "Antes de escuchar: cuatro frases en las que fijarte", tap: "Toca para verla y oírla", play: "▶ Escuchar", pause: "⏸ Pausa", back: "−15 s", fwd: "+15 s", learner: "🐢 0,85×", natural: "🗣️ 1,0×", learnerL: "Velocidad de aprendiz", naturalL: "Velocidad natural", trans: "📜 Texto", trs: "🌐 Español", device: "🔊 Voces del dispositivo", studio: "🎙️ Audio de estudio", deviceWhy: "Lo leen las voces de tu dispositivo hasta que se grabe el episodio.", checks: "¿Lo has pillado?", right: "✓ Correcto.", wrong: "✗ Vuelve a escuchar esa parte.", hot: "🔥 Reto de 60 segundos", hotWhy: "Ahora habla tú: un tema del episodio, diez segundos para pensar y un minuto hablando.", listened: "✓ Escuchado", hotDone: "🔥 Reto hecho", summary: "De qué va" },
 };
 
 export default function PodcastPlayer({ e }: { e: Episode }) {
@@ -179,10 +179,10 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
           <button className={`rp-chip small ${rate === 1 ? "on" : ""}`} aria-pressed={rate === 1} aria-label={t.naturalL} title={t.naturalL} onClick={() => setSpeed(1)}>
             {t.natural}
           </button>
-          <button className={`rp-chip small ${showT ? "on" : ""}`} aria-pressed={showT} onClick={() => setShowT((v) => !v)}>
+          <button className={`rp-chip small ${showT ? "on" : ""}`} aria-pressed={showT} title={ui === "en" ? "Transcript" : "Transcripción"} onClick={() => setShowT((v) => !v)}>
             {t.trans}
           </button>
-          <button className={`rp-chip small ${showTr ? "on" : ""}`} aria-pressed={showTr} disabled={!showT} onClick={() => setShowTr((v) => !v)}>
+          <button className={`rp-chip small ${showTr ? "on" : ""}`} aria-pressed={showTr} title={ui === "en" ? "Translation" : "Traducción"} disabled={!showT} onClick={() => setShowTr((v) => !v)}>
             {t.trs}
           </button>
         </div>
