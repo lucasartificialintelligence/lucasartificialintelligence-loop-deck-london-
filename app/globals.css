@@ -2241,3 +2241,20 @@ main:has(.cls-page) { max-width: 1240px; }
 @media (prefers-reduced-motion: reduce) { .cls-row { animation: none; } }
 .cls-tabs { margin: 10px 0 14px; flex-wrap: wrap; }
 .cls-tabs small { opacity: .7; margin-left: 4px; }
+/* Karaoke Room (19 Dec) */
+main:has(.kar-page) { max-width: 1100px; }
+.kar-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.kar-controls .btn.on { outline: 2px solid #fbbf24; }
+.kar-sing { background: #fbbf24; color: #1c1917; }
+.kar-lyrics { list-style: none; margin: 10px 0; padding: 14px; max-height: 56vh; overflow-y: auto; border-radius: 20px; background: linear-gradient(180deg, #0f1d33, #13243f); border: 2px solid #2c3e5c; }
+.kar-lyrics li { padding: 6px 10px; border-radius: 12px; transition: background .3s, opacity .3s; opacity: .72; }
+.kar-lyrics li.chorus { border-left: 3px solid rgba(251, 191, 36, .45); }
+.kar-lyrics li.now { opacity: 1; background: rgba(251, 191, 36, .14); }
+.kar-line { all: unset; cursor: pointer; display: block; font-size: 1.25rem; font-weight: 800; line-height: 1.35; color: #f8fafc; }
+.kar-lyrics li.now .kar-line { font-size: 1.55rem; color: #fbbf24; }
+.kar-line .hit { color: #22c55e; }
+.kar-tr { display: block; opacity: .8; }
+.kar-note { display: block; color: #fcd34d; opacity: .9; }
+.kar-mix { display: flex; flex-wrap: wrap; gap: 16px; margin: 8px 0; }
+.kar-mix label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .kar-lyrics li { transition: none; } }

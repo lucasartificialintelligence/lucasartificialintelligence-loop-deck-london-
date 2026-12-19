@@ -91,6 +91,7 @@ export default function SiteHeader() {
               <a href="/podcasts?c=es"><LineIcon name="ear" />Podcasts</a>
               <a href="/cine?c=es"><LineIcon name="ear" />Short films</a>
               <a href="/classroom?c=es"><LineIcon name="ear" />Classroom</a>
+              <a href="/karaoke?c=es"><LineIcon name="ear" />Karaoke</a>
               <a href="/revision?c=es"><LineIcon name="path" />Revision timetable</a>
               <a href="/terminaciones?c=es"><LineIcon name="relay" />Word switch (-tion → -ción)</a>
               <a href="/frases?c=es"><LineIcon name="bookmark" />Clutch phrases</a>
@@ -137,6 +138,7 @@ export default function SiteHeader() {
             <a href="/podcasts"><LineIcon name="ear" />Pódcasts</a>
             <a href="/cine"><LineIcon name="ear" />Cortos</a>
             <a href="/classroom"><LineIcon name="ear" />Clase</a>
+            <a href="/karaoke"><LineIcon name="ear" />Karaoke</a>
             <a href="/revision"><LineIcon name="path" />Plan de repaso</a>
             <a href="/terminaciones"><LineIcon name="relay" />Cambia la palabra (-ción → -tion)</a>
             <a href="/frases"><LineIcon name="bookmark" />Frases clave</a>
