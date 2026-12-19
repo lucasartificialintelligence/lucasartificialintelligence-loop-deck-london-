@@ -28,7 +28,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             <a key={x.id} href={`/classroom/${x.id}`} className={x.id === l.id ? "now" : ""} lang={x.lang}>
               <b>{x.title}</b>
               <small>
-                {x.level} · {x.board.map((c) => c.rows[0]!.t).join(" · ")}
+                {x.level} · {x.board[0]!.rows[0]!.t}
               </small>
             </a>
           ))}

@@ -94,3 +94,16 @@ describe("Classroom, drawn (19 Dec)", () => {
     expect(src).not.toMatch(/\.mp4|\.webm|fetch\(/);
   });
 });
+
+describe("Classroom polish (19 Dec)", () => {
+  it("try it aloud uses the on-device check, says it's an estimate, keeps nothing", () => {
+    const src = readFileSync("components/Classroom.tsx", "utf8");
+    expect(src).toContain("modelHits(");
+    expect(src).toMatch(/estimate, not a mark/);
+    expect(src).not.toMatch(/keepAudio|MediaRecorder|fetch\(/);
+  });
+  it("the phone answer explains ¿Sí?", () => {
+    const l = LESSONS.find((x) => x.id === "es_tu_usted")!;
+    expect(l.faqs.find((f) => f.id === "phone")!.say).toMatch(/just as polite/);
+  });
+});
