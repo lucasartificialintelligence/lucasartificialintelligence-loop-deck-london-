@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import { COLS, LANDMARKS, LIGHTS, PER_LEVEL, ROUNDABOUT, ROWS, START, STREETS, bothSides, chip, describe, describeCmds, divergeAt, drive, exercise, firstDiff, isRepeat, isStop, isUndo, mistake, move, oneMove, WORKS, parse, reached, sameEdge, type Cmd, type DLevel, type Edge, type Lang, type Pos } from "@/lib/directions";
 import { ding, speak, warmVoice } from "@/lib/audio";
+import { ISO_M, IsoCity, IsoGround, UPRIGHT } from "@/components/IsoCity";
 import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
 
 const X = (x: number) => 70 + x * 115;
@@ -229,13 +230,18 @@ function placeSpot(e: Edge, side: "L" | "R") {
   return { x: mx + DX[rh]! * 36, y: my + DY[rh]! * 36 };
 }
 
-function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, course, works, blink, level }: { level: DLevel; works?: boolean; blink?: "L" | "R" | null; car: Pos; angle: number; trail: Pos[]; target: { e: Edge; side: "L" | "R" }; show: boolean; place: { icon: string; label: string }; lost?: Pos | null; ghost?: Pos[] | null; exits?: { x: number; y: number; n: number }[]; course: Lang }) {
+function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, course, works, blink, level, flat }: { flat?: boolean; level: DLevel; works?: boolean; blink?: "L" | "R" | null; car: Pos; angle: number; trail: Pos[]; target: { e: Edge; side: "L" | "R" }; show: boolean; place: { icon: string; label: string }; lost?: Pos | null; ghost?: Pos[] | null; exits?: { x: number; y: number; n: number }[]; course: Lang }) {
   const spot = placeSpot(target.e, target.side);
+  // Advanced, 3D: the town seen from a diagonal (IsoCity). Things that should stand up get U.
+  const iso = level === "advanced" && !flat;
+  const U = iso ? ` ${UPRIGHT}` : "";
   return (
     <svg viewBox="0 0 600 430" className="dg-map" role="img" aria-label="Town map">
-      <rect width="600" height="430" fill={level === "advanced" ? "#d9cdb4" : "#cde8c0"} />
+      <rect width="600" height="430" fill={level === "advanced" ? "#8a8f99" : "#cde8c0"} />
+      <g transform={iso ? ISO_M : undefined}>
+      {iso && <IsoGround />}
       {/* blocks: buildings with a roof, a front wall and windows (they stand up in 3D), parks with trees; Advanced adds the seafront */}
-      {Array.from({ length: COLS + 1 }, (_, bx) =>
+      {!iso && Array.from({ length: COLS + 1 }, (_, bx) =>
         Array.from({ length: ROWS + 1 }, (_, by) => {
           const x0 = bx === 0 ? 0 : X(bx - 1) + 18;
           const x1 = bx === COLS ? 600 : X(bx) - 18;
@@ -276,14 +282,15 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
           </g>
         );
       })()}
+      {iso && <IsoCity />}
       {/* street names */}
       {Array.from({ length: ROWS }, (_, y) => (
-        <text key={`rn${y}`} x={X(0) + 36} y={Y(y) - 19} fontSize="10" fontWeight="800" fill="#334155" className="dg-street">
+        <text key={`rn${y}`} x={X(0) + 36} y={iso ? Y(y) + 4 : Y(y) - 19} fontSize="10" fontWeight="800" fill="#334155" className="dg-street">
           {STREETS[course][`r${y}`]!.replace(/^la /, "")}
         </text>
       ))}
       {Array.from({ length: COLS }, (_, x) => (
-        <text key={`cn${x}`} x={X(x) + 19} y={Y(ROWS - 1) - 24} fontSize="10" fontWeight="800" fill="#334155" transform={`rotate(-90 ${X(x) + 19} ${Y(ROWS - 1) - 24})`} className="dg-street">
+        <text key={`cn${x}`} x={X(x) + (iso ? 4 : 19)} y={Y(ROWS - 1) - 24} fontSize="10" fontWeight="800" fill="#334155" transform={`rotate(-90 ${X(x) + (iso ? 4 : 19)} ${Y(ROWS - 1) - 24})`} className="dg-street">
           {STREETS[course][`c${x}`]!.replace(/^la /, "")}
         </text>
       ))}
@@ -291,7 +298,7 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
       {LANDMARKS.map((l) => {
         const [lx, ly] = l.at.split(",").map(Number) as [number, number];
         return (
-          <g key={l.at} transform={`translate(${X(lx) - 30} ${Y(ly) + 30})`} className="dg-mark">
+          <g key={l.at} transform={`translate(${X(lx) - 30} ${Y(ly) + 30})${U}${iso ? " translate(0 -14)" : ""}`} className="dg-mark">
             <circle r="15" fill="#fffaf0" stroke={INK} strokeWidth="2" />
             <text y="6" textAnchor="middle" fontSize="16">
               {l.icon}
@@ -309,7 +316,7 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
       })}
       {/* roundabout exits, numbered the way you'd count them from where you come in */}
       {exits?.map((e) => (
-        <g key={e.n} transform={`translate(${e.x} ${e.y})`}>
+        <g key={e.n} transform={`translate(${e.x} ${e.y})${U}`}>
           <g className="dg-exit">
             <circle r="11" fill="#7c3aed" stroke="#fff" strokeWidth="2" />
             <text y="4" textAnchor="middle" fontSize="12" fontWeight="900" fill="#fff">
@@ -334,7 +341,7 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
       {[...LIGHTS].map((k, i) => {
         const [lx, ly] = k.split(",").map(Number) as [number, number];
         return (
-          <g key={k} transform={`translate(${X(lx) + 20} ${Y(ly) - 34})`}>
+          <g key={k} transform={iso ? `translate(${X(lx) + 20} ${Y(ly) - 20})${U} translate(-5 -30)` : `translate(${X(lx) + 20} ${Y(ly) - 34})`}>
             <rect x="0" y="0" width="10" height="24" rx="3" fill="#1f2937" />
             <circle className="dg-red" cx="5" cy="5" r="3" fill="#ef4444" style={{ animationDelay: `${-i * 0.7}s` }} />
             <circle className="dg-amber" cx="5" cy="12" r="3" fill="#f59e0b" style={{ animationDelay: `${-i * 0.7}s` }} />
@@ -353,7 +360,7 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
         </g>
       ))}
       {/* start flag */}
-      <g transform={`translate(${X(START.x) - 34} ${Y(START.y) + 4})`}>
+      <g transform={`translate(${X(START.x) - 34} ${Y(START.y) + 4})${U}`}>
         <line x1="0" y1="0" x2="0" y2="-26" stroke={INK} strokeWidth="2" />
         <path d="M0 -26 l16 5 l-16 5 z" fill="#ef4444" />
       </g>
@@ -381,7 +388,7 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
       {ghost && ghost.length > 1 && <polyline className="dg-ghost" pathLength={1} points={ghost.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ")} fill="none" stroke="#14b8a6" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" opacity=".85" />}
       {/* the place */}
       {show && (
-        <g transform={`translate(${spot.x} ${spot.y})`} className="dg-place">
+        <g transform={`translate(${spot.x} ${spot.y})${U}${iso ? " translate(0 -16)" : ""}`} className="dg-place">
           <circle className="dg-ping" r="22" fill="none" stroke="#7c3aed" strokeWidth="3" />
           <circle r="19" fill="#fffaf0" stroke="#7c3aed" strokeWidth="3" />
           <text y="7" textAnchor="middle" fontSize="20">
@@ -394,9 +401,11 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
         </g>
       )}
       {lost && (
-        <text x={X(lost.x)} y={Y(lost.y) - 22} textAnchor="middle" fontSize="22">
-          📍
-        </text>
+        <g transform={`translate(${X(lost.x)} ${Y(lost.y)})${U}`}>
+          <text y="-22" textAnchor="middle" fontSize="22">
+            📍
+          </text>
+        </g>
       )}
       {/* your car */}
       <g className="dg-car" style={{ transform: `translate(${X(car.x)}px, ${Y(car.y)}px) rotate(${angle}deg)` }}>
@@ -406,6 +415,7 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
         <circle cx="-5" cy="-16" r="2" fill="#fde047" />
         <circle cx="5" cy="-16" r="2" fill="#fde047" />
         {blink && <path className="dg-blink" d={blink === "L" ? "M-14 -4 l-9 6 l9 6 z" : "M14 -4 l9 6 l-9 6 z"} fill="#f59e0b" stroke={INK} strokeWidth="1.5" />}
+      </g>
       </g>
     </svg>
   );
@@ -885,7 +895,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
           <button className="dg-flat" onClick={() => setFlat((v) => !v)}>
             {flat ? t.tilt : t.flat}
           </button>
-          <TownMap level={level} works={ex.works} blink={blink} car={car} angle={angle} trail={trail} target={{ e: ex.target, side: ex.side }} show={mode !== "follow" || won || shown} place={{ icon: ex.place.icon, label: placeName }} lost={lost} ghost={mode === "spot" && spotStyle === "read" ? ex.path : ghost} exits={level === "advanced" ? exits : undefined} course={course} />
+          <TownMap flat={flat} level={level} works={ex.works} blink={blink} car={car} angle={angle} trail={trail} target={{ e: ex.target, side: ex.side }} show={mode !== "follow" || won || shown} place={{ icon: ex.place.icon, label: placeName }} lost={lost} ghost={mode === "spot" && spotStyle === "read" ? ex.path : ghost} exits={level === "advanced" ? exits : undefined} course={course} />
           <span className="dg-count">
             {i + 1} {t.of} {PER_LEVEL} · {t.done(doneHere)}
           </span>
