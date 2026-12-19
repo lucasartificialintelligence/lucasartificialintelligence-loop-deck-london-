@@ -1,0 +1,180 @@
+{
+  "episode_id": "es_pod_002_roles",
+  "lang": "es",
+  "audience": "consumer",
+  "topic": "Relationship Roles",
+  "title": "¿Quién hace qué en casa?",
+  "level": "B1",
+  "duration_seconds": 77,
+  "audio_url": null,
+  "summary": "Lucía and Dani talk about housework, the 'mental load' of remembering everything, and fitting it all around work.",
+  "speakers": {
+    "Lucía": "a",
+    "Dani": "b"
+  },
+  "key_phrases": [
+    {
+      "phrase": "las tareas de casa",
+      "meaning": "the housework"
+    },
+    {
+      "phrase": "la carga mental",
+      "meaning": "the mental load: remembering and planning everything"
+    },
+    {
+      "phrase": "repartir",
+      "meaning": "to share out, to divide"
+    },
+    {
+      "phrase": "echar una mano",
+      "meaning": "to help out (but not take charge)"
+    }
+  ],
+  "transcript": [
+    {
+      "start": 0.0,
+      "end": 6.2,
+      "speaker": "Dani",
+      "text": "Hoy vamos a hablar de un tema que da para mucho: las tareas de casa.",
+      "tr": "Today we're going to talk about a topic with a lot to say: the housework."
+    },
+    {
+      "start": 6.8,
+      "end": 13.5,
+      "speaker": "Lucía",
+      "text": "Uf, sí. En mi casa, al principio yo lo hacía casi todo, y sin darme cuenta.",
+      "tr": "Oof, yes. At home, at first I did almost everything, without even noticing."
+    },
+    {
+      "start": 14.1,
+      "end": 16.2,
+      "speaker": "Dani",
+      "text": "¿Y tu pareja no ayudaba?",
+      "tr": "And didn't your partner help?"
+    },
+    {
+      "start": 16.8,
+      "end": 22.6,
+      "speaker": "Lucía",
+      "text": "Ayudaba, sí, echaba una mano. Pero yo era la que se acordaba de todo.",
+      "tr": "He helped, yes, he helped out. But I was the one who remembered everything."
+    },
+    {
+      "start": 23.2,
+      "end": 31.6,
+      "speaker": "Dani",
+      "text": "Ah, la famosa carga mental. Saber que falta leche, que hay que pagar el gas, que tu madre cumple años…",
+      "tr": "Ah, the famous mental load. Knowing you're out of milk, that the gas bill needs paying, that your mum's birthday is coming up…"
+    },
+    {
+      "start": 32.2,
+      "end": 38.0,
+      "speaker": "Lucía",
+      "text": "Exacto. No es solo hacer las cosas, es pensar en ellas todo el tiempo.",
+      "tr": "Exactly. It's not just doing things, it's thinking about them all the time."
+    },
+    {
+      "start": 38.6,
+      "end": 40.3,
+      "speaker": "Dani",
+      "text": "¿Y cómo lo solucionasteis?",
+      "tr": "And how did you sort it out?"
+    },
+    {
+      "start": 40.9,
+      "end": 52.1,
+      "speaker": "Lucía",
+      "text": "Hicimos una lista y nos repartimos las tareas: él se encarga de la compra y de la ropa, y yo de las facturas y de la limpieza.",
+      "tr": "We made a list and shared out the jobs: he takes care of the shopping and the laundry, and I do the bills and the cleaning."
+    },
+    {
+      "start": 52.7,
+      "end": 59.4,
+      "speaker": "Dani",
+      "text": "Me parece buena idea. Así cada uno es responsable de lo suyo, de principio a fin.",
+      "tr": "Sounds like a good idea. That way each person is responsible for their own jobs, from start to finish."
+    },
+    {
+      "start": 60.0,
+      "end": 67.5,
+      "speaker": "Lucía",
+      "text": "Y cuando uno trabaja más horas una semana, el otro hace un poco más. Sin llevar la cuenta.",
+      "tr": "And when one of us works longer hours one week, the other does a bit more. Without keeping score."
+    },
+    {
+      "start": 68.1,
+      "end": 71.8,
+      "speaker": "Dani",
+      "text": "Eso es lo más difícil: no llevar la cuenta.",
+      "tr": "That's the hardest part: not keeping score."
+    },
+    {
+      "start": 72.4,
+      "end": 76.6,
+      "speaker": "Lucía",
+      "text": "Ya. Pero si se habla, se arregla. ¡Hasta la próxima!",
+      "tr": "Yeah. But if you talk about it, you can fix it. Until next time!"
+    }
+  ],
+  "checks": [
+    {
+      "q": "What was Lucía's problem at first?",
+      "o": [
+        "Her partner never helped",
+        "She remembered and planned everything",
+        "They had no time to clean"
+      ],
+      "a": 1
+    },
+    {
+      "q": "What is her partner in charge of now?",
+      "o": [
+        "The bills and cleaning",
+        "The shopping and laundry",
+        "Everything"
+      ],
+      "a": 1
+    },
+    {
+      "q": "What does Dani say is the hardest part?",
+      "o": [
+        "Making a list",
+        "Not keeping score",
+        "Working long hours"
+      ],
+      "a": 1
+    }
+  ],
+  "hot_seat_prompts": [
+    {
+      "prompt": "How would you share the housework fairly? Explain your system.",
+      "model": "Yo haría una lista con todas las tareas y nos las repartiríamos. Cada uno se encarga de lo suyo de principio a fin, así nadie tiene que acordarse de todo. Y si uno trabaja más una semana, el otro hace un poco más.",
+      "cues": [
+        "The list",
+        "Who does what",
+        "Busy weeks"
+      ],
+      "twist": "Your flatmate says: \"I hate cleaning, I'll do all the cooking instead.\""
+    },
+    {
+      "prompt": "Explain 'the mental load' to someone who's never heard of it.",
+      "model": "La carga mental es acordarse de todo y planificarlo: que falta leche, que hay que pagar una factura, que alguien cumple años. No es solo hacer las cosas, es pensar en ellas todo el tiempo. Y cansa muchísimo, aunque no se vea.",
+      "cues": [
+        "What it is",
+        "Examples",
+        "Why it's tiring"
+      ],
+      "twist": "They say: \"But I always help when I'm asked!\""
+    },
+    {
+      "prompt": "Complain, nicely, to a flatmate who never does their share.",
+      "model": "Oye, ¿tienes un momento? Quería hablar de la casa. Últimamente estoy haciendo casi todo yo y la verdad es que no me llega el tiempo. ¿Qué te parece si hacemos una lista y nos repartimos las tareas?",
+      "cues": [
+        "Start kindly",
+        "What's happening",
+        "Suggest a fix"
+      ],
+      "twist": "Your flatmate says they've been really busy at work."
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "episode_id": "en_pod_002_roles",
+  "lang": "en",
+  "audience": "consumer",
+  "topic": "Relationship Roles",
+  "title": "Who does what at home?",
+  "level": "B1",
+  "duration_seconds": 78,
+  "audio_url": null,
+  "summary": "Priya y Tom hablan de las tareas de casa, de la «carga mental» de acordarse de todo y de cómo encajarlo con el trabajo.",
+  "speakers": {
+    "Priya": "a",
+    "Tom": "b"
+  },
+  "key_phrases": [
+    {
+      "phrase": "the housework",
+      "meaning": "las tareas de casa"
+    },
+    {
+      "phrase": "the mental load",
+      "meaning": "la carga mental: acordarse de todo y planificarlo"
+    },
+    {
+      "phrase": "to share out",
+      "meaning": "repartir"
+    },
+    {
+      "phrase": "to keep score",
+      "meaning": "llevar la cuenta"
+    }
+  ],
+  "transcript": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "speaker": "Tom",
+      "text": "Today we're talking about something everyone's got an opinion on: the housework.",
+      "tr": "Hoy hablamos de algo sobre lo que todo el mundo tiene una opinión: las tareas de casa."
+    },
+    {
+      "start": 5.6,
+      "end": 12.3,
+      "speaker": "Priya",
+      "text": "Oh, yes. When we first moved in, I did nearly everything, and I didn't even notice.",
+      "tr": "Ay, sí. Cuando nos fuimos a vivir juntos, yo lo hacía casi todo, y ni me daba cuenta."
+    },
+    {
+      "start": 12.9,
+      "end": 14.5,
+      "speaker": "Tom",
+      "text": "Didn't your partner help?",
+      "tr": "¿Y tu pareja no ayudaba?"
+    },
+    {
+      "start": 15.1,
+      "end": 19.7,
+      "speaker": "Priya",
+      "text": "He did help. But I was the one who remembered everything.",
+      "tr": "Sí que ayudaba. Pero yo era la que se acordaba de todo."
+    },
+    {
+      "start": 20.3,
+      "end": 28.6,
+      "speaker": "Tom",
+      "text": "Ah, the famous mental load. Knowing you're out of milk, that the gas bill's due, that it's your mum's birthday…",
+      "tr": "Ah, la famosa carga mental. Saber que no queda leche, que hay que pagar el gas, que es el cumpleaños de tu madre…"
+    },
+    {
+      "start": 29.2,
+      "end": 34.7,
+      "speaker": "Priya",
+      "text": "Exactly. It's not just doing things, it's thinking about them all the time.",
+      "tr": "Exacto. No es solo hacer las cosas, es pensar en ellas todo el tiempo."
+    },
+    {
+      "start": 35.3,
+      "end": 38.2,
+      "speaker": "Tom",
+      "text": "So how did you sort it out?",
+      "tr": "¿Y cómo lo arreglasteis?"
+    },
+    {
+      "start": 38.8,
+      "end": 49.6,
+      "speaker": "Priya",
+      "text": "We made a list and shared out the jobs. He's in charge of the shopping and the washing, and I do the bills and the cleaning.",
+      "tr": "Hicimos una lista y nos repartimos las tareas. Él se encarga de la compra y de la ropa, y yo de las facturas y la limpieza."
+    },
+    {
+      "start": 50.2,
+      "end": 56.9,
+      "speaker": "Tom",
+      "text": "That makes sense. That way you're each responsible for your own jobs, from start to finish.",
+      "tr": "Tiene sentido. Así cada uno es responsable de lo suyo, de principio a fin."
+    },
+    {
+      "start": 57.5,
+      "end": 65.8,
+      "speaker": "Priya",
+      "text": "And if one of us is working late all week, the other one does a bit more. Without keeping score.",
+      "tr": "Y si uno trabaja hasta tarde toda la semana, el otro hace un poco más. Sin llevar la cuenta."
+    },
+    {
+      "start": 66.4,
+      "end": 70.2,
+      "speaker": "Tom",
+      "text": "That's the hardest bit, isn't it? Not keeping score.",
+      "tr": "Eso es lo más difícil, ¿no? No llevar la cuenta."
+    },
+    {
+      "start": 70.8,
+      "end": 77.4,
+      "speaker": "Priya",
+      "text": "It is. But if you talk about it, you can sort it. See you next time!",
+      "tr": "Sí. Pero si se habla, se arregla. ¡Hasta la próxima!"
+    }
+  ],
+  "checks": [
+    {
+      "q": "¿Cuál era el problema de Priya al principio?",
+      "o": [
+        "Su pareja nunca ayudaba",
+        "Ella se acordaba de todo y lo planificaba",
+        "No tenían tiempo para limpiar"
+      ],
+      "a": 1
+    },
+    {
+      "q": "¿De qué se encarga ahora su pareja?",
+      "o": [
+        "De las facturas y la limpieza",
+        "De la compra y la ropa",
+        "De todo"
+      ],
+      "a": 1
+    },
+    {
+      "q": "¿Qué es lo más difícil, según Tom?",
+      "o": [
+        "Hacer una lista",
+        "No llevar la cuenta",
+        "Trabajar hasta tarde"
+      ],
+      "a": 1
+    }
+  ],
+  "hot_seat_prompts": [
+    {
+      "prompt": "¿Cómo repartirías las tareas de casa de forma justa? Explica tu sistema.",
+      "model": "I'd make a list of all the jobs and we'd share them out. Each of us would be in charge of our own jobs from start to finish, so nobody has to remember everything. And if one of us is busy one week, the other does a bit more.",
+      "cues": [
+        "La lista",
+        "Quién hace qué",
+        "Las semanas con mucho trabajo"
+      ],
+      "twist": "Tu compañero de piso dice: «Odio limpiar; yo cocino siempre y ya está»."
+    },
+    {
+      "prompt": "Explica qué es «la carga mental» a alguien que nunca ha oído hablar de ella.",
+      "model": "The mental load is remembering and planning everything: that you're out of milk, that a bill needs paying, that it's someone's birthday. It's not just doing things, it's thinking about them all the time. And it's really tiring, even though nobody sees it.",
+      "cues": [
+        "Qué es",
+        "Ejemplos",
+        "Por qué cansa"
+      ],
+      "twist": "Te dicen: «¡Pero si yo siempre ayudo cuando me lo piden!»"
+    },
+    {
+      "prompt": "Quéjate, con educación, a un compañero de piso que nunca hace su parte.",
+      "model": "Have you got a minute? I wanted to talk about the flat. Lately I've been doing nearly everything, and to be honest I haven't got the time. How about we make a list and share the jobs out?",
+      "cues": [
+        "Empieza con amabilidad",
+        "Qué está pasando",
+        "Propón una solución"
+      ],
+      "twist": "Tu compañero dice que ha tenido muchísimo trabajo."
+    }
+  ]
+}

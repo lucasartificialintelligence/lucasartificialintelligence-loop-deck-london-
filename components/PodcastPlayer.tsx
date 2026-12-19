@@ -1,0 +1,236 @@
+"use client";
+/**
+ * The episode player (19 Dec). Four key phrases first (tap to see and hear), then the episode: play/pause, back and
+ * forward 15 s, learner or natural speed, the transcript following along (tap a line to jump there), translations on
+ * a tap. Then three quick questions and the 60-second hot seat with the episode's own prompts (the existing hot seat,
+ * not a second timer). A recorded file (audio_url) plays when there is one; until then the device's voices read it.
+ */
+import { useEffect, useRef, useState } from "react";
+import HotSeat from "./HotSeat";
+import { speak, ding, chime } from "@/lib/audio";
+import { lineAt, markDone, mmss, skipTo, loadProgress, type Episode, type Progress } from "@/lib/podcasts";
+
+const T = {
+  en: { before: "Before you listen: four phrases to listen out for", tap: "Tap to see and hear", play: "▶ Play", pause: "⏸ Pause", back: "−15 s", fwd: "+15 s", learner: "🐢 0.85× Learner", natural: "🗣️ 1.0× Natural", showT: "📜 Show transcript", hideT: "Hide transcript", showTr: "Show translations", hideTr: "Hide translations", voices: "Read by your device's voices for now.", checks: "Did you catch it?", right: "✓ Right.", wrong: "✗ Listen again to that part.", hot: "🔥 60-second hot seat", hotWhy: "Now talk about it yourself: a topic from the episode, ten seconds to think, a minute to talk.", listened: "✓ Listened", hotDone: "🔥 Hot seat done", summary: "What it's about" },
+  es: { before: "Antes de escuchar: cuatro frases en las que fijarte", tap: "Toca para verla y oírla", play: "▶ Escuchar", pause: "⏸ Pausa", back: "−15 s", fwd: "+15 s", learner: "🐢 0,85× Aprendiz", natural: "🗣️ 1,0× Natural", showT: "📜 Ver transcripción", hideT: "Ocultar transcripción", showTr: "Ver traducciones", hideTr: "Ocultar traducciones", voices: "Por ahora lo leen las voces de tu dispositivo.", checks: "¿Lo has pillado?", right: "✓ Correcto.", wrong: "✗ Vuelve a escuchar esa parte.", hot: "🔥 Reto de 60 segundos", hotWhy: "Ahora habla tú: un tema del episodio, diez segundos para pensar y un minuto hablando.", listened: "✓ Escuchado", hotDone: "🔥 Reto hecho", summary: "De qué va" },
+};
+
+export default function PodcastPlayer({ e }: { e: Episode }) {
+  const ui = e.lang === "es" ? "en" : "es";
+  const t = T[ui];
+  const [i, setI] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [rate, setRate] = useState(0.85);
+  const [showT, setShowT] = useState(true);
+  const [showTr, setShowTr] = useState(false);
+  const [open, setOpen] = useState<Record<number, boolean>>({});
+  const [ans, setAns] = useState<Record<number, number>>({});
+  const [hot, setHot] = useState(false);
+  const [prog, setProg] = useState<Progress>({});
+  const ctl = useRef<AbortController | null>(null);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const list = useRef<HTMLOListElement | null>(null);
+  const run = useRef(0);
+  const iRef = useRef(0);
+  iRef.current = i;
+  const file = e.audio_url;
+
+  useEffect(() => setProg(loadProgress()), []);
+  useEffect(() => () => ctl.current?.abort(), []);
+  // Keep the playing line in view inside the transcript box (the page itself doesn't jump).
+  useEffect(() => {
+    const box = list.current;
+    const li = box?.children[i] as HTMLElement | undefined;
+    if (box && li && playing) box.scrollTo({ top: li.offsetTop - box.offsetTop - box.clientHeight / 3, behavior: "smooth" });
+  }, [i, playing]);
+
+  const finished = () => {
+    setPlaying(false);
+    setProg(markDone(e.episode_id, "listened"));
+    chime();
+  };
+
+  /** Device voices: read from line k to the end; a new play, jump or pause cancels the old run. */
+  const readFrom = async (k: number) => {
+    ctl.current?.abort();
+    const ac = new AbortController();
+    ctl.current = ac;
+    const me = ++run.current;
+    setPlaying(true);
+    for (let n = k; n < e.transcript.length; n++) {
+      if (ac.signal.aborted || me !== run.current) return;
+      setI(n);
+      const l = e.transcript[n]!;
+      await speak(l.text, { lang: e.lang, voice: e.speakers[l.speaker] ?? "a", flavour: "spain", rate, signal: ac.signal }).catch(() => {});
+      if (ac.signal.aborted) return;
+      await new Promise((r) => setTimeout(r, 350));
+    }
+    if (me === run.current) finished();
+  };
+
+  const jump = (k: number) => {
+    const n = Math.max(0, Math.min(e.transcript.length - 1, k));
+    setI(n);
+    if (file && audio.current) {
+      audio.current.currentTime = e.transcript[n]!.start;
+      return;
+    }
+    if (playing) void readFrom(n);
+  };
+  const toggle = () => {
+    if (file && audio.current) {
+      if (audio.current.paused) void audio.current.play();
+      else audio.current.pause();
+      return;
+    }
+    if (playing) {
+      run.current++;
+      ctl.current?.abort();
+      setPlaying(false);
+    } else void readFrom(i >= e.transcript.length - 1 ? 0 : i);
+  };
+  const setSpeed = (r: number) => {
+    setRate(r);
+    if (audio.current) audio.current.playbackRate = r;
+  };
+  // A speed change mid-line with the device voices restarts that line at the new speed.
+  useEffect(() => {
+    if (!file && playing) void readFrom(iRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rate]);
+
+  const done = prog[e.episode_id];
+  const l = e.transcript[i]!;
+
+  return (
+    <div className="pod" lang={ui}>
+      <p className="pod-badges">
+        <span className="pod-badge">{e.level}</span> <span className="pod-badge">⏱ {mmss(e.duration_seconds)}</span>{" "}
+        {done?.listened && <span className="pod-badge ok">{t.listened}</span>} {done?.hotSeat && <span className="pod-badge ok">{t.hotDone}</span>}
+      </p>
+      <p>
+        <b>{t.summary}:</b> {e.summary}
+      </p>
+
+      <section className="pod-strip">
+        <h2>{t.before}</h2>
+        <div className="pod-phrases">
+          {e.key_phrases.slice(0, 4).map((k, n) => (
+            <button
+              key={k.phrase}
+              className={`pod-phrase ${open[n] ? "open" : ""}`}
+              title={t.tap}
+              onClick={() => {
+                setOpen((o) => ({ ...o, [n]: true }));
+                const ac = new AbortController();
+                void speak(k.phrase, { lang: e.lang, voice: "a", flavour: "spain", rate: 0.85, signal: ac.signal }).catch(() => {});
+              }}
+            >
+              <b lang={e.lang}>{k.phrase}</b>
+              <small>{open[n] ? k.meaning : t.tap}</small>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="pod-player card">
+        {file && (
+          <audio
+            ref={audio}
+            src={file}
+            preload="metadata"
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onEnded={finished}
+            onTimeUpdate={(ev) => setI(lineAt(e, (ev.target as HTMLAudioElement).currentTime))}
+          />
+        )}
+        <p className="pod-now" lang={e.lang}>
+          <small>{l.speaker}</small> {l.text}
+        </p>
+        <div className="pod-bar" aria-hidden="true">
+          <span style={{ width: `${Math.round((l.start / e.duration_seconds) * 100)}%` }} />
+        </div>
+        <p className="pod-time">
+          {mmss(l.start)} / {mmss(e.duration_seconds)}
+        </p>
+        <div className="pod-ctl">
+          <button className="btn ghost" onClick={() => jump(skipTo(e, i, -15))} aria-label={t.back}>
+            ⏪ {t.back}
+          </button>
+          <button className="btn pod-play" onClick={toggle}>
+            {playing ? t.pause : t.play}
+          </button>
+          <button className="btn ghost" onClick={() => jump(skipTo(e, i, 15))} aria-label={t.fwd}>
+            {t.fwd} ⏩
+          </button>
+        </div>
+        <div className="pod-ctl">
+          <button className={`rp-chip small ${rate === 0.85 ? "on" : ""}`} aria-pressed={rate === 0.85} onClick={() => setSpeed(0.85)}>
+            {t.learner}
+          </button>
+          <button className={`rp-chip small ${rate === 1 ? "on" : ""}`} aria-pressed={rate === 1} onClick={() => setSpeed(1)}>
+            {t.natural}
+          </button>
+          <button className="rp-chip small" onClick={() => setShowT((v) => !v)}>
+            {showT ? t.hideT : t.showT}
+          </button>
+          {showT && (
+            <button className="rp-chip small" onClick={() => setShowTr((v) => !v)}>
+              {showTr ? t.hideTr : t.showTr}
+            </button>
+          )}
+        </div>
+        {!file && <p className="note">{t.voices}</p>}
+        {showT && (
+          <ol className="pod-lines" ref={list}>
+            {e.transcript.map((x, n) => (
+              <li key={n} className={n === i ? "on" : ""} onClick={() => jump(n)} aria-current={n === i ? "true" : undefined}>
+                <small>
+                  {mmss(x.start)} · {x.speaker}
+                </small>
+                <span lang={e.lang}>{x.text}</span>
+                {showTr && x.tr && <em>{x.tr}</em>}
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      <section className="pod-checks card">
+        <h2>{t.checks}</h2>
+        {e.checks.map((c, n) => (
+          <div key={n} className="pod-check">
+            <p>
+              <b>{c.q}</b>
+            </p>
+            <div className="civ-opts">
+              {c.o.map((o, j) => (
+                <button
+                  key={j}
+                  className={`civ-opt ${ans[n] !== undefined && j === c.a ? "good" : ""} ${ans[n] === j && j !== c.a ? "bad" : ""}`}
+                  disabled={ans[n] !== undefined}
+                  onClick={() => (setAns((a) => ({ ...a, [n]: j })), j === c.a && ding())}
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
+            {ans[n] !== undefined && <p className="note">{ans[n] === c.a ? t.right : t.wrong}</p>}
+          </div>
+        ))}
+      </section>
+
+      <section className="pod-hot">
+        <p className="note">{t.hotWhy}</p>
+        {!hot ? (
+          <button className="btn wide" onClick={() => (ctl.current?.abort(), run.current++, setPlaying(false), audio.current?.pause(), setHot(true))}>
+            {t.hot}
+          </button>
+        ) : (
+          <HotSeat course={e.lang} prompts={e.hot_seat_prompts} keyPrefix={`pod:${e.episode_id}`} onDone={() => setProg(markDone(e.episode_id, "hotSeat"))} />
+        )}
+      </section>
+    </div>
+  );
+}

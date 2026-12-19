@@ -1,0 +1,187 @@
+{
+  "episode_id": "en_pod_001_money",
+  "lang": "en",
+  "audience": "consumer",
+  "topic": "Managing Finances",
+  "title": "Fifty-fifty or by what you earn?",
+  "level": "B1",
+  "duration_seconds": 85,
+  "audio_url": null,
+  "summary": "Priya y Tom acaban de irse a vivir juntos y no se ponen de acuerdo en cómo repartir las facturas: a medias o según lo que gana cada uno. Una charla entre amigos, no asesoramiento financiero.",
+  "speakers": {
+    "Priya": "a",
+    "Tom": "b"
+  },
+  "key_phrases": [
+    {
+      "phrase": "to split the bills",
+      "meaning": "repartir las facturas"
+    },
+    {
+      "phrase": "fifty-fifty",
+      "meaning": "a medias"
+    },
+    {
+      "phrase": "in proportion to what you earn",
+      "meaning": "según lo que gana cada uno"
+    },
+    {
+      "phrase": "a joint account",
+      "meaning": "una cuenta conjunta"
+    }
+  ],
+  "transcript": [
+    {
+      "start": 0.0,
+      "end": 8.3,
+      "speaker": "Priya",
+      "text": "Hello and welcome back. Today we're talking about money as a couple. Tom, how do you two split the bills?",
+      "tr": "Hola y bienvenidos otra vez. Hoy hablamos del dinero en pareja. Tom, ¿cómo os repartís las facturas?"
+    },
+    {
+      "start": 8.9,
+      "end": 14.8,
+      "speaker": "Tom",
+      "text": "Well, at first we did everything fifty-fifty. It seemed the obvious thing to do.",
+      "tr": "Pues al principio lo hacíamos todo a medias. Parecía lo más lógico."
+    },
+    {
+      "start": 15.4,
+      "end": 17.0,
+      "speaker": "Priya",
+      "text": "And did it work?",
+      "tr": "¿Y funcionó?"
+    },
+    {
+      "start": 17.6,
+      "end": 26.4,
+      "speaker": "Tom",
+      "text": "Not really. I earn quite a lot less than my partner, so by the end of the month I was skint.",
+      "tr": "La verdad es que no. Yo gano bastante menos que mi pareja, así que a final de mes estaba sin un duro."
+    },
+    {
+      "start": 27.0,
+      "end": 31.2,
+      "speaker": "Priya",
+      "text": "The thing is, fifty-fifty sounds fair, but it isn't always.",
+      "tr": "Es que a medias suena justo, pero no siempre lo es."
+    },
+    {
+      "start": 31.8,
+      "end": 40.5,
+      "speaker": "Tom",
+      "text": "Exactly. So now we pay in proportion to what we earn. She puts in sixty percent and I put in forty.",
+      "tr": "Exacto. Ahora pagamos según lo que gana cada uno. Ella pone el sesenta por ciento y yo el cuarenta."
+    },
+    {
+      "start": 41.1,
+      "end": 44.0,
+      "speaker": "Priya",
+      "text": "For everything, or just the fixed costs?",
+      "tr": "¿Para todo, o solo para los gastos fijos?"
+    },
+    {
+      "start": 44.6,
+      "end": 51.7,
+      "speaker": "Tom",
+      "text": "Just the fixed costs: rent, energy, broadband and the food shop. Everything else, we pay for ourselves.",
+      "tr": "Solo los gastos fijos: el alquiler, la luz y el gas, internet y la compra. Todo lo demás, cada uno lo suyo."
+    },
+    {
+      "start": 52.3,
+      "end": 60.6,
+      "speaker": "Priya",
+      "text": "We've got a joint account. We each pay in every month, and all the household stuff comes out of that.",
+      "tr": "Nosotros tenemos una cuenta conjunta. Cada mes ponemos dinero los dos, y todo lo de casa sale de ahí."
+    },
+    {
+      "start": 61.2,
+      "end": 64.2,
+      "speaker": "Tom",
+      "text": "And do you save together as well?",
+      "tr": "¿Y también ahorráis juntos?"
+    },
+    {
+      "start": 64.8,
+      "end": 70.6,
+      "speaker": "Priya",
+      "text": "Yeah, a little bit every month, for holidays or a rainy day. Nothing stressful.",
+      "tr": "Sí, un poquito cada mes, para las vacaciones o para un imprevisto. Sin agobios."
+    },
+    {
+      "start": 71.2,
+      "end": 77.4,
+      "speaker": "Tom",
+      "text": "In the end, the main thing is to talk about it properly from the start.",
+      "tr": "Al final, lo principal es hablarlo bien desde el principio."
+    },
+    {
+      "start": 78.0,
+      "end": 84.3,
+      "speaker": "Priya",
+      "text": "Absolutely. And what about you, listeners? How do you do it? See you next time.",
+      "tr": "Totalmente. ¿Y vosotros, los que escucháis? ¿Cómo lo hacéis? Hasta la próxima."
+    }
+  ],
+  "checks": [
+    {
+      "q": "¿Cómo pagaban Tom y su pareja al principio?",
+      "o": [
+        "A medias",
+        "Según lo que ganaba cada uno",
+        "Ella lo pagaba todo"
+      ],
+      "a": 0
+    },
+    {
+      "q": "¿Qué porcentaje paga Tom ahora?",
+      "o": [
+        "El cincuenta",
+        "El cuarenta",
+        "El sesenta"
+      ],
+      "a": 1
+    },
+    {
+      "q": "¿Para qué usa Priya la cuenta conjunta?",
+      "o": [
+        "Solo para las vacaciones",
+        "Para todo lo de casa",
+        "Para las cosas de cada uno"
+      ],
+      "a": 1
+    }
+  ],
+  "hot_seat_prompts": [
+    {
+      "prompt": "¿A medias o según lo que gana cada uno? Defiende tu postura.",
+      "model": "For me, the fairest way is to pay in proportion to what you earn. If one of you earns a lot less, fifty-fifty isn't fair, because they'll be skint by the end of the month. Having said that, it depends on the couple. The main thing is to talk about it from the start.",
+      "cues": [
+        "Tu postura",
+        "Por qué es justo",
+        "La otra postura, con justicia"
+      ],
+      "twist": "Tu amigo dice: «¡Pero eso no es igual para los dos!»"
+    },
+    {
+      "prompt": "Explica cómo organizarías el dinero si te fueras a vivir con alguien.",
+      "model": "I'd open a joint account for the fixed costs: rent, energy and the food shop. We'd both pay in every month, and anything else we'd pay for ourselves. We'd also save a little bit for holidays.",
+      "cues": [
+        "Los gastos fijos",
+        "Cuenta conjunta o no",
+        "Ahorrar"
+      ],
+      "twist": "Tu pareja quiere una cuenta conjunta para todo."
+    },
+    {
+      "prompt": "Dile a un amigo, con tacto, que no puedes pagar el restaurante que ha elegido.",
+      "model": "Oh, I love the idea, but money's a bit tight this month. How about somewhere a bit cheaper? Or even better, let's cook at mine and have a proper catch-up.",
+      "cues": [
+        "Dale las gracias",
+        "Explícalo, sin demasiados detalles",
+        "Propón otro plan"
+      ],
+      "twist": "Tu amigo se ofrece a pagar."
+    }
+  ]
+}

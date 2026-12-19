@@ -64,6 +64,16 @@ export default function Tutor() {
         </a>{" "}
         <span className="note">Tus alumnos usan solo su número de lista y te mandan un código con sus resultados.</span>
       </p>
+      {/* Podcasts (19 Dec): only the school-safe episodes are offered here; the money and relationship ones stay out. */}
+      <p className="card">
+        <a className="btn ghost" href="/podcasts?c=es&school=1">
+          🎧 Spanish podcasts for class
+        </a>{" "}
+        <a className="btn ghost" href="/podcasts?school=1">
+          🎧 Pódcasts en inglés para clase
+        </a>{" "}
+        <span className="note">Solo los episodios aptos para clase.</span>
+      </p>
       <p className="note">Abre las copias de tus alumnos (Mi progreso → Descargar copia). Se leen en este navegador: no se sube ni se guarda nada, y los alumnos van numerados, sin nombres.</p>
       <section className="card noprint">
         <label className="row">

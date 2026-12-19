@@ -1,0 +1,187 @@
+{
+  "episode_id": "es_pod_001_finanzas",
+  "lang": "es",
+  "audience": "consumer",
+  "topic": "Managing Finances",
+  "title": "¿Mitad y mitad o según lo que ganas?",
+  "level": "B1",
+  "duration_seconds": 78,
+  "audio_url": null,
+  "summary": "Lucía and Dani have just moved in together and can't agree how to split the bills: fifty-fifty, or in proportion to what each of them earns. Two friends chatting, not financial advice.",
+  "speakers": {
+    "Lucía": "a",
+    "Dani": "b"
+  },
+  "key_phrases": [
+    {
+      "phrase": "a medias",
+      "meaning": "half each, fifty-fifty"
+    },
+    {
+      "phrase": "en proporción a lo que gana cada uno",
+      "meaning": "in proportion to what each person earns"
+    },
+    {
+      "phrase": "los gastos fijos",
+      "meaning": "the fixed costs (rent, bills)"
+    },
+    {
+      "phrase": "un fondo común",
+      "meaning": "a shared pot of money"
+    }
+  ],
+  "transcript": [
+    {
+      "start": 0.0,
+      "end": 6.2,
+      "speaker": "Lucía",
+      "text": "Bienvenidos a otro episodio. Hoy hablamos de dinero en pareja. Dani, ¿cómo lo hacéis vosotros?",
+      "tr": "Welcome to another episode. Today we're talking about money as a couple. Dani, how do you two do it?"
+    },
+    {
+      "start": 6.8,
+      "end": 12.7,
+      "speaker": "Dani",
+      "text": "Pues al principio lo pagábamos todo a medias, mitad y mitad, sin pensarlo mucho.",
+      "tr": "Well, at first we paid for everything half each, fifty-fifty, without thinking much."
+    },
+    {
+      "start": 13.3,
+      "end": 14.9,
+      "speaker": "Lucía",
+      "text": "¿Y funcionó?",
+      "tr": "And did it work?"
+    },
+    {
+      "start": 15.5,
+      "end": 23.0,
+      "speaker": "Dani",
+      "text": "No del todo. Yo gano bastante menos que mi pareja, y a final de mes no me llegaba.",
+      "tr": "Not completely. I earn quite a bit less than my partner, and by the end of the month I didn't have enough."
+    },
+    {
+      "start": 23.6,
+      "end": 28.2,
+      "speaker": "Lucía",
+      "text": "Es que a medias parece justo, pero no siempre lo es.",
+      "tr": "The thing is, half each seems fair, but it isn't always."
+    },
+    {
+      "start": 28.8,
+      "end": 37.5,
+      "speaker": "Dani",
+      "text": "Exacto. Ahora pagamos en proporción a lo que gana cada uno. Ella pone el sesenta por ciento y yo el cuarenta.",
+      "tr": "Exactly. Now we pay in proportion to what each of us earns. She puts in sixty percent and I put in forty."
+    },
+    {
+      "start": 38.1,
+      "end": 41.5,
+      "speaker": "Lucía",
+      "text": "¿Para todo, o solo para los gastos fijos?",
+      "tr": "For everything, or just the fixed costs?"
+    },
+    {
+      "start": 42.0,
+      "end": 49.5,
+      "speaker": "Dani",
+      "text": "Para los gastos fijos: el alquiler, la luz, internet y la compra. Lo demás, cada uno lo suyo.",
+      "tr": "For the fixed costs: rent, electricity, internet and the food shop. The rest, each to their own."
+    },
+    {
+      "start": 50.1,
+      "end": 57.6,
+      "speaker": "Lucía",
+      "text": "Nosotros tenemos un fondo común. Cada mes ponemos una cantidad y de ahí sale todo lo de casa.",
+      "tr": "We have a shared pot. Every month we put in an amount and everything for the house comes out of it."
+    },
+    {
+      "start": 58.2,
+      "end": 59.9,
+      "speaker": "Dani",
+      "text": "¿Y también ahorráis juntos?",
+      "tr": "And do you save together too?"
+    },
+    {
+      "start": 60.5,
+      "end": 66.3,
+      "speaker": "Lucía",
+      "text": "Sí, un poquito cada mes, para las vacaciones o para un imprevisto. Sin agobiarnos.",
+      "tr": "Yes, a little bit every month, for holidays or for something unexpected. Without stressing."
+    },
+    {
+      "start": 67.0,
+      "end": 71.1,
+      "speaker": "Dani",
+      "text": "Al final, lo importante es hablarlo claro desde el principio.",
+      "tr": "In the end, the important thing is to talk about it openly from the start."
+    },
+    {
+      "start": 71.7,
+      "end": 77.1,
+      "speaker": "Lucía",
+      "text": "Totalmente. Y vosotros, los que nos escucháis, ¿cómo lo hacéis? Hasta la próxima.",
+      "tr": "Totally. And you, our listeners, how do you do it? Until next time."
+    }
+  ],
+  "checks": [
+    {
+      "q": "How did Dani and his partner split the bills at first?",
+      "o": [
+        "Half each",
+        "In proportion to their pay",
+        "She paid everything"
+      ],
+      "a": 0
+    },
+    {
+      "q": "What percentage does Dani pay now?",
+      "o": [
+        "Fifty",
+        "Forty",
+        "Sixty"
+      ],
+      "a": 1
+    },
+    {
+      "q": "What does Lucía's shared pot pay for?",
+      "o": [
+        "Only holidays",
+        "Everything for the house",
+        "Each person's own things"
+      ],
+      "a": 1
+    }
+  ],
+  "hot_seat_prompts": [
+    {
+      "prompt": "Half each, or in proportion to pay? Argue your side.",
+      "model": "Para mí, lo más justo es pagar en proporción a lo que gana cada uno. Si uno gana mucho menos, a medias no es justo, porque a final de mes no le llega. Dicho esto, depende de la pareja, claro. Lo importante es hablarlo desde el principio.",
+      "cues": [
+        "Your side",
+        "Why it's fair",
+        "The other side, fairly"
+      ],
+      "twist": "Your friend says: \"But that's not equal!\""
+    },
+    {
+      "prompt": "Explain how you'd organise the money if you moved in with someone.",
+      "model": "Yo abriría un fondo común para los gastos fijos: el alquiler, la luz y la compra. Cada mes pondríamos una cantidad, y lo demás, cada uno lo suyo. Además, ahorraríamos un poquito para las vacaciones.",
+      "cues": [
+        "The fixed costs",
+        "A shared pot or not",
+        "Saving"
+      ],
+      "twist": "Your partner wants a joint account for everything."
+    },
+    {
+      "prompt": "Tell a friend, kindly, that you can't afford the restaurant they've chosen.",
+      "model": "Oye, me encanta la idea, pero este mes voy un poco justo de dinero. ¿Qué te parece si vamos a un sitio más barato? O mejor, cocinamos en casa y así charlamos tranquilos.",
+      "cues": [
+        "Thank them",
+        "Explain, without too much detail",
+        "Suggest another plan"
+      ],
+      "twist": "Your friend offers to pay."
+    }
+  ]
+}

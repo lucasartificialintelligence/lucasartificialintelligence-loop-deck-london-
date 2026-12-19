@@ -1,0 +1,180 @@
+{
+  "episode_id": "es_pod_003_familia",
+  "lang": "es",
+  "audience": "school_safe",
+  "topic": "Raising Families",
+  "title": "Rutinas, pantallas y paciencia",
+  "level": "A2-B1",
+  "duration_seconds": 70,
+  "audio_url": null,
+  "summary": "Dani and Lucía talk about family life with children: daily routines, how much time on screens, and the patience it all takes.",
+  "speakers": {
+    "Dani": "b",
+    "Lucía": "a"
+  },
+  "key_phrases": [
+    {
+      "phrase": "la rutina",
+      "meaning": "the routine"
+    },
+    {
+      "phrase": "las pantallas",
+      "meaning": "screens: phones, tablets, TV"
+    },
+    {
+      "phrase": "tener paciencia",
+      "meaning": "to be patient"
+    },
+    {
+      "phrase": "a la hora de",
+      "meaning": "when it comes to"
+    }
+  ],
+  "transcript": [
+    {
+      "start": 0.0,
+      "end": 5.8,
+      "speaker": "Lucía",
+      "text": "Dani, tú tienes dos hijos, ¿no? ¿Cómo es un día normal en tu casa?",
+      "tr": "Dani, you've got two children, haven't you? What's a normal day like at your house?"
+    },
+    {
+      "start": 6.4,
+      "end": 13.1,
+      "speaker": "Dani",
+      "text": "Pues nos levantamos a las siete, desayunamos juntos y los llevo al colegio a las nueve.",
+      "tr": "Well, we get up at seven, have breakfast together and I take them to school at nine."
+    },
+    {
+      "start": 13.7,
+      "end": 15.4,
+      "speaker": "Lucía",
+      "text": "¿Y por la tarde?",
+      "tr": "And in the afternoon?"
+    },
+    {
+      "start": 16.0,
+      "end": 24.7,
+      "speaker": "Dani",
+      "text": "Por la tarde hacen los deberes, luego juegan un rato y cenamos a las ocho. A las nueve, a la cama.",
+      "tr": "In the afternoon they do their homework, then they play for a while and we have dinner at eight. At nine, bed."
+    },
+    {
+      "start": 25.3,
+      "end": 29.1,
+      "speaker": "Lucía",
+      "text": "Qué organizado. ¿Y las pantallas? ¿Cuánto tiempo les dejas?",
+      "tr": "How organised. And screens? How much time do you let them have?"
+    },
+    {
+      "start": 29.7,
+      "end": 36.3,
+      "speaker": "Dani",
+      "text": "Una hora al día, más o menos, y nunca en la mesa ni antes de dormir.",
+      "tr": "An hour a day, more or less, and never at the table or before bed."
+    },
+    {
+      "start": 36.9,
+      "end": 38.5,
+      "speaker": "Lucía",
+      "text": "¿Y lo cumplen?",
+      "tr": "And do they stick to it?"
+    },
+    {
+      "start": 39.1,
+      "end": 45.0,
+      "speaker": "Dani",
+      "text": "No siempre. A veces se enfadan, pero intento tener paciencia y explicarles por qué.",
+      "tr": "Not always. Sometimes they get cross, but I try to be patient and explain why."
+    },
+    {
+      "start": 45.6,
+      "end": 52.6,
+      "speaker": "Lucía",
+      "text": "Yo creo que lo más importante es dar ejemplo. Si los padres están siempre con el móvil…",
+      "tr": "I think the most important thing is setting an example. If the parents are always on their phones…"
+    },
+    {
+      "start": 53.2,
+      "end": 59.9,
+      "speaker": "Dani",
+      "text": "Tienes razón. Por eso los domingos, toda la familia deja el móvil y salimos al parque.",
+      "tr": "You're right. That's why on Sundays the whole family puts their phones away and we go to the park."
+    },
+    {
+      "start": 60.5,
+      "end": 65.5,
+      "speaker": "Lucía",
+      "text": "Me encanta. A la hora de educar, la paciencia lo es todo.",
+      "tr": "I love that. When it comes to bringing up children, patience is everything."
+    },
+    {
+      "start": 66.1,
+      "end": 69.9,
+      "speaker": "Dani",
+      "text": "Y el sentido del humor también. ¡Hasta la próxima!",
+      "tr": "And a sense of humour too. Until next time!"
+    }
+  ],
+  "checks": [
+    {
+      "q": "What time does Dani take the children to school?",
+      "o": [
+        "At seven",
+        "At eight",
+        "At nine"
+      ],
+      "a": 2
+    },
+    {
+      "q": "How much screen time do the children get?",
+      "o": [
+        "About an hour a day",
+        "Three hours a day",
+        "None"
+      ],
+      "a": 0
+    },
+    {
+      "q": "What does the family do on Sundays?",
+      "o": [
+        "Watch films",
+        "Put their phones away and go to the park",
+        "Visit their grandparents"
+      ],
+      "a": 1
+    }
+  ],
+  "hot_seat_prompts": [
+    {
+      "prompt": "Describe a normal day at your house, from morning to night.",
+      "model": "Normalmente me levanto a las siete y desayuno con mi familia. Luego voy al instituto. Por la tarde hago los deberes y después juego un rato o salgo con mis amigos. Cenamos a las ocho y a las diez me voy a la cama.",
+      "cues": [
+        "The morning",
+        "The afternoon",
+        "The evening"
+      ],
+      "twist": "Someone asks: \"And at the weekend?\""
+    },
+    {
+      "prompt": "How much time on screens is too much? Give your opinion.",
+      "model": "Para mí, más de dos horas al día es demasiado. Las pantallas son útiles, pero si pasas todo el día con el móvil, no haces deporte ni hablas con tu familia. Por eso creo que es mejor dejar el móvil en la mesa y antes de dormir.",
+      "cues": [
+        "Your limit",
+        "Why",
+        "One rule you'd make"
+      ],
+      "twist": "Your friend says: \"But I do my homework on my phone!\""
+    },
+    {
+      "prompt": "Talk about a person in your family you admire, and why.",
+      "model": "Admiro mucho a mi abuela, porque es muy paciente y siempre me escucha. Cuando era pequeño, me enseñó a cocinar. Ahora la visito los domingos y comemos juntos.",
+      "cues": [
+        "Who",
+        "Why",
+        "Something you do together"
+      ],
+      "twist": "Someone asks: \"What would you like to learn from them?\""
+    }
+  ]
+}

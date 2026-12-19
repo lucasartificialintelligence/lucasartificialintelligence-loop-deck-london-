@@ -9,4 +9,5 @@ export const spanishTrack = (path: string, learn: string | null, c: string | nul
   (path === "/start" && learn === "es") ||
   /^\/roleplay\/(scene-esh\d+|dinner-es|gauntlet-es)$/.test(path) ||
   /^\/(llamada|mapa|resumen|dictado)\/esh\d+/.test(path) ||
+  path.startsWith("/podcasts/es_") ||
   c === "es";

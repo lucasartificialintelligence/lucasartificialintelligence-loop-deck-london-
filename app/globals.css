@@ -1975,3 +1975,35 @@ main:has(.border-page){max-width:1100px}
 .talk-check li { margin: 0.25rem 0; }
 .talk-check li.ok { color: #7ee2a8; }
 .talk-check li.tip { color: #ffd166; }
+
+/* Podcasts (19 Dec): mobile first, nothing wider than the screen */
+.podcasts { max-width: 920px; margin: 0 auto; overflow-wrap: anywhere; }
+.podcasts *, .pod * { min-width: 0; }
+.pod-topics { flex-wrap: wrap; margin: 0.6rem 0; }
+.pod-cards { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.pod-card { display: flex; flex-direction: column; gap: 0.35rem; text-decoration: none; color: inherit; padding: 0.9rem 1rem; }
+.pod-card b { font-size: 1.1rem; }
+.pod-card-top, .pod-card-foot { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.pod-go { font-weight: 700; color: #c4b5fd; margin-right: auto; }
+.pod-badge { display: inline-block; font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: rgba(255, 255, 255, 0.1); }
+.pod-badge.ok { background: rgba(126, 226, 168, 0.18); color: #7ee2a8; }
+.pod-strip h2, .pod-checks h2 { font-size: 1.05rem; margin: 1rem 0 0.5rem; }
+.pod-phrases { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
+.pod-phrase { display: flex; flex-direction: column; gap: 0.2rem; text-align: left; padding: 0.6rem 0.8rem; border-radius: 12px; border: 1px dashed rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; cursor: pointer; }
+.pod-phrase.open { border-style: solid; border-color: #a78bfa; }
+.pod-phrase small { opacity: 0.75; }
+.pod-player { margin: 1rem 0; }
+.pod-now { font-size: 1.15rem; min-height: 3.2em; margin: 0.2rem 0 0.6rem; }
+.pod-now small { display: block; opacity: 0.6; font-size: 0.75rem; }
+.pod-bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.pod-bar span { display: block; height: 100%; background: #a78bfa; transition: width 0.4s; }
+.pod-time { font-size: 0.8rem; opacity: 0.7; font-variant-numeric: tabular-nums; margin: 0.3rem 0; }
+.pod-ctl { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0.5rem 0; }
+.pod-play { min-width: 8.5em; }
+.pod-lines { list-style: none; padding: 0; margin: 0.6rem 0 0; max-height: 46vh; overflow-y: auto; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.pod-lines li { padding: 0.5rem 0.4rem; border-radius: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 0.15rem; }
+.pod-lines li small { opacity: 0.55; font-size: 0.72rem; }
+.pod-lines li em { opacity: 0.7; font-size: 0.88rem; }
+.pod-lines li.on { background: rgba(167, 139, 250, 0.18); }
+.pod-check { margin-bottom: 0.8rem; }
+.pod-hot { margin: 1.2rem 0; }

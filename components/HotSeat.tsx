@@ -2,7 +2,7 @@
 
 import PathNext from "./PathNext";
 import { useEffect, useRef, useState } from "react";
-import { HOT_PROMPTS, LINKS, PACE_BAND, opener, score, takeaway, type Course, type HotReport } from "@/lib/hotseat";
+import { HOT_PROMPTS, LINKS, PACE_BAND, opener, score, takeaway, type Course, type HotPrompt, type HotReport } from "@/lib/hotseat";
 import { canRecognise, releaseMic } from "@/lib/listen";
 import { chime, ding, speak } from "@/lib/audio";
 import MicTest from "./MicTest";
@@ -133,10 +133,11 @@ type Phase = "ready" | "prep" | "talk" | "done";
 type Mic = "on" | "hearing" | "off" | "denied";
 
 /** The 60-second hot seat (18 Dec): prep, a minute of talking with the words appearing live, then the debrief. */
-export default function HotSeat({ course }: { course: Course }) {
+export default function HotSeat({ course, prompts, keyPrefix, onDone }: { course: Course; prompts?: HotPrompt[]; keyPrefix?: string; onDone?: () => void }) {
   const learn = course === "es" ? "es" : "en";
   const t = T[course === "es" ? "en" : "es"];
-  const list = HOT_PROMPTS[course];
+  // A podcast episode (19 Dec) brings its own three prompts, with its own best scores.
+  const list = prompts?.length ? prompts : HOT_PROMPTS[course];
   const [n, setN] = useState(0);
   const [phase, setPhase] = useState<Phase>("ready");
   const [left, setLeft] = useState(SECONDS);
@@ -155,7 +156,7 @@ export default function HotSeat({ course }: { course: Course }) {
   const cancelRef = useRef<() => void>(() => {});
   const speakCtl = useRef<AbortController | null>(null);
 
-  const bestKey = (i: number) => `${course}:${i}`;
+  const bestKey = (i: number) => (keyPrefix ? `${keyPrefix}:${i}` : `${course}:${i}`);
   const readBest = (i: number) => {
     try {
       const b = JSON.parse(localStorage.getItem(BEST) || "{}") as Record<string, number>;
@@ -351,6 +352,7 @@ export default function HotSeat({ course }: { course: Course }) {
       if (!usable || denied) return;
       const r = score(said, secs, course);
       setReport(r);
+      onDone?.();
       if (!r.lowSample) {
         try {
           const b = JSON.parse(localStorage.getItem(BEST) || "{}") as Record<string, number>;
