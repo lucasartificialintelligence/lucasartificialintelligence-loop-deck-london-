@@ -32,14 +32,19 @@ export function encodeWork(w: Work): string {
     return m ? `${d ? "d" : ""}${Number(m[1]).toString(36)}` : null;
   });
   if (items.every(Boolean))
-    return ["2", w.c, w.t.toString(36), w.m ? String(w.m) : "", w.x === "support" ? "s" : w.x === "stretch" ? "t" : "", items.join("."), tidyLabel(w.l), tidyNote(w.n ?? "")].join("~").replace(/~+$/, "");
+    return ["2", w.c, w.t.toString(36), w.m ? String(w.m) : "", w.x === "support" ? "s" : w.x === "stretch" ? "t" : "", items.join("."), tidyLabel(w.l).replace(/ /g, "_"), tidyNote(w.n ?? "").replace(/ /g, "_")].join("~").replace(/~+$/, "");
   return b64(JSON.stringify({ v: 1, c: w.c, s: w.s.slice(0, MAX_CALLS), l: tidyLabel(w.l), t: w.t, ...(w.m ? { m: w.m } : {}), ...(w.x ? { x: w.x } : {}), ...(w.n ? { n: tidyNote(w.n) } : {}) }));
 }
+/** The class link, readable: commas and · stay as they are (19 Dec). */
+export const classLink = (origin: string, code: string, c: "en" | "es") => `${origin}/clase?${c === "es" ? "c=es&" : ""}w=${encodeURIComponent(code).replace(/%2C/g, ",").replace(/%C2%B7/g, "·")}`;
 const okMinutes = (v: unknown) => (typeof v === "number" && v >= 5 && v <= 90 ? Math.round(v) : undefined);
 export function decodeWork(code: string): Work | null {
   try {
     if (code.startsWith("2~")) {
-      const [, c, t36, m, x, items, l = "", n = ""] = code.split("~");
+      const [, c, t36, m, x, items, l0 = "", n0 = ""] = code.split("~");
+      // Spaces travel as "_" so links stay readable (labels and notes can't contain "_").
+      const l = l0.replace(/_/g, " ");
+      const n = n0.replace(/_/g, " ");
       if ((c !== "en" && c !== "es") || !items) return null;
       const s = items.split(".").map((it) => {
         const mm = it.match(/^(d?)([0-9a-z]{1,4})$/);

@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { DIRECTION_KEY } from "@/lib/spanish";
-import { decodeWork, draftMark, encodeWork, hackOf, isDictation, MAX_CALLS, MAX_NUMBER, tidyNote, missingNumbers, ranges, readPasted, SET_KEY, tidyLabel, today, workId, type Parsed, type SetWork, type Why } from "@/lib/class-work";
+import { classLink, decodeWork, draftMark, encodeWork, hackOf, isDictation, MAX_CALLS, MAX_NUMBER, tidyNote, missingNumbers, ranges, readPasted, SET_KEY, tidyLabel, today, workId, type Parsed, type SetWork, type Why } from "@/lib/class-work";
 import type { CallItem } from "@/lib/class-calls";
 
 const T = {
@@ -206,7 +206,7 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
     if (w.m) setMins(w.m);
     setLink("");
   };
-  const linkFor = (code: string, c: "en" | "es") => `${location.origin}/clase?${c === "es" ? "c=es&" : ""}w=${encodeURIComponent(code)}`;
+  const linkFor = (code: string, c: "en" | "es") => classLink(location.origin, code, c);
   const toggle = (hack: string) => setPicked((p) => (p.includes(hack) ? p.filter((x) => x !== hack) : p.length < MAX_CALLS ? [...p, hack] : p));
   const make = () => {
     const w = { v: 1 as const, c: course, s: picked, l: tidyLabel(label), t: today(), ...(cover ? { m: mins } : {}), ...(level ? { x: level } : {}), ...(tidyNote(note) ? { n: tidyNote(note) } : {}) };
@@ -339,7 +339,7 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
               <a className="btn ghost small" href={`https://classroom.google.com/share?url=${encodeURIComponent(link)}`} target="_blank" rel="noopener noreferrer">
                 {t.classroom}
               </a>
-              <a className="btn ghost small" href={`/tutor/work/slides?w=${link.split("w=")[1] ?? ""}`} target="_blank" rel="noopener">
+              <a className="btn ghost small" href={`/tutor/work/slides?${course === "es" ? "c=es&" : ""}w=${link.split("w=")[1] ?? ""}`} target="_blank" rel="noopener">
                 {t.slides}
               </a>
               {made && (
@@ -511,7 +511,7 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
                 <button className="btn ghost small" onClick={() => (fill(x.w), window.scrollTo({ top: 0, behavior: "smooth" }))}>
                   {t.again}
                 </button>
-                <button className="btn ghost small" onClick={() => void copyText(`${location.origin}/tutor/work?from=${encodeURIComponent(x.code)}`, `tpl-${x.code}`)}>
+                <button className="btn ghost small" onClick={() => void copyText(`${location.origin}/tutor/work?${x.w.c === "es" ? "c=es&" : ""}from=${encodeURIComponent(x.code).replace(/%2C/g, ",")}`, `tpl-${x.code}`)}>
                   {flash === `tpl-${x.code}` ? t.copiedShort : t.template}
                 </button>
                 <button className="btn ghost small" onClick={() => saveSets(sets.map((y) => (y.code === x.code ? { ...y, archived: !y.archived } : y)))}>

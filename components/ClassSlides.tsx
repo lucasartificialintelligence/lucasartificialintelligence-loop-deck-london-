@@ -5,7 +5,7 @@
  * Pupils appear only as "your number in the class"; there are no names.
  */
 import { useEffect, useState } from "react";
-import type { Work } from "@/lib/class-work";
+import { classLink, type Work } from "@/lib/class-work";
 
 export type SlideTask =
   | { kind: "call"; title: string; goal: string; lines: { say: string; means: string; start: string; answer: string }[] }
@@ -62,7 +62,7 @@ export default function ClassSlides({ work, code, tasks }: { work: Work; code: s
   const [i, setI] = useState(0);
   const [teacher, setTeacher] = useState(false);
   const [link, setLink] = useState("");
-  useEffect(() => setLink(`${location.origin}/clase?${work.c === "es" ? "c=es&" : ""}w=${encodeURIComponent(code)}`), [work.c, code]);
+  useEffect(() => setLink(classLink(location.origin, code, work.c)), [work.c, code]);
   const total = tasks.length + 3;
   useEffect(() => {
     const k = (e: KeyboardEvent) => {

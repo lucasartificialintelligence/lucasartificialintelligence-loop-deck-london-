@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { EXTENSIONS } from "../content/roleplays";
 import { BRANCHES } from "../content/branches";
 import { reactionFor } from "../lib/branch";
-import { decodeWork, encodeWork, itemFrom, parseResult, resultCode, tidyLabel, workId, type Work } from "../lib/class-work";
+import { classLink, decodeWork, encodeWork, itemFrom, parseResult, resultCode, tidyLabel, workId, type Work } from "../lib/class-work";
 
 describe("the 10-second mic test (19 Dec)", () => {
   it("tries this device's way of listening, switches to words-only when that hears nothing, and remembers what worked", () => {
@@ -154,7 +154,8 @@ describe("schools round 2 (19 Dec): short links, levels, notes, templates, dicta
   it("links are short, carry the level and the teacher's own note, and old long links still open", () => {
     const w = { v: 1 as const, c: "es" as const, s: ["esh46", "d-esh46", "esh1"], l: "9B", t: 20806, m: 25, x: "stretch" as const, n: "Higher, Theme 2" };
     const code = encodeWork(w);
-    expect(code).toBe("2~es~g1y~25~t~1a.d1a.1~9B~Higher, Theme 2");
+    expect(code).toBe("2~es~g1y~25~t~1a.d1a.1~9B~Higher,_Theme_2");
+    expect(classLink("https://x.app", code, "es")).toBe("https://x.app/clase?c=es&w=2~es~g1y~25~t~1a.d1a.1~9B~Higher,_Theme_2");
     expect(decodeWork(code)).toEqual(w);
     expect(decodeWork(encodeWork({ ...w, x: "support" }))?.x).toBe("support");
     expect(decodeWork("eyJ2IjoxLCJjIjoiZXMiLCJzIjpbImVzaDQ2IiwiZXNoMSJdLCJsIjoiOUIiLCJ0IjoyMDgwNn0")?.s).toEqual(["esh46", "esh1"]);
