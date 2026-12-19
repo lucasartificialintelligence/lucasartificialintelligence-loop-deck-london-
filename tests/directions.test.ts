@@ -183,3 +183,35 @@ describe("live mistake: time to react (19 Dec)", () => {
     expect(g).toContain("if (!stopped && !c.signal.aborted) await new Promise((r) => setTimeout(r, 3000));");
   });
 });
+
+describe("directions, a bigger Advanced town (19 Dec)", () => {
+  it("Advanced steers by the old town's big buildings; the other levels never do", async () => {
+    const { LANDMARKS: L, parse: p } = await import("../lib/directions");
+    const adv = L.map((l, m) => (l.adv ? m : -1)).filter((m) => m >= 0);
+    expect(adv.length).toBe(5);
+    expect(p("Al llegar a la catedral, gira a la izquierda", "es")).toEqual([{ k: "mark", m: adv[0], d: "L" }]);
+    expect(p("when you get to the bridge, turn right", "en")).toEqual([{ k: "mark", m: adv[4], d: "R" }]);
+    expect(p("turn right into Bridge Street", "en")).toEqual([{ k: "street", s: "c3", d: "R" }]);
+    for (const lang of LANGS)
+      for (const lv of ["beginner", "intermediate"] as const)
+        for (let i = 0; i < PER_LEVEL; i++) expect(exercise(lv, i, lang).cmds.some((c) => c.k === "mark" && adv.includes(c.m))).toBe(false);
+  });
+  it("errands: the landmark to go past really is on the route, and a route that skips it doesn't count", async () => {
+    const { LANDMARKS: L, passes } = await import("../lib/directions");
+    let n = 0;
+    for (const lang of LANGS)
+      for (let i = 0; i < PER_LEVEL; i++) {
+        const ex = exercise("advanced", i, lang);
+        if (ex.via === undefined) continue;
+        n++;
+        expect(passes(ex.path, ex.via)).toBe(true);
+        expect(passes([ex.path[0]!, ex.path[ex.path.length - 1]!].filter((q) => `${q.x},${q.y}` !== L[ex.via!]!.at), ex.via)).toBe(false);
+      }
+    expect(n).toBeGreaterThan(3);
+  });
+});
+describe("directions, English wording (19 Dec)", () => {
+  it("never says «the chemist's's»", () => {
+    for (const lv of LEVELS) for (let i = 0; i < PER_LEVEL; i++) expect(words(exercise(lv, i, "en"), "en").join(" ")).not.toContain("'s's");
+  });
+});

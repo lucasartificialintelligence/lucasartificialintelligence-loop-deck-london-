@@ -7,7 +7,7 @@
  * Our own drawings; no recordings kept; the route logic lives in lib/directions.ts.
  */
 import { useEffect, useRef, useState } from "react";
-import { COLS, LANDMARKS, LIGHTS, PER_LEVEL, ROUNDABOUT, ROWS, START, STREETS, bothSides, chip, describe, describeCmds, divergeAt, drive, exercise, firstDiff, isRepeat, isStop, isUndo, mistake, move, oneMove, WORKS, parse, reached, sameEdge, type Cmd, type DLevel, type Edge, type Lang, type Pos } from "@/lib/directions";
+import { COLS, LANDMARKS, LIGHTS, PER_LEVEL, ROUNDABOUT, ROWS, START, STREETS, bothSides, chip, describe, describeCmds, divergeAt, drive, exercise, firstDiff, isRepeat, isStop, isUndo, mistake, passes, move, oneMove, WORKS, parse, reached, sameEdge, type Cmd, type DLevel, type Edge, type Lang, type Pos } from "@/lib/directions";
 import { ding, speak, warmVoice } from "@/lib/audio";
 import { ISO_M, IsoCity, IsoGround, UPRIGHT } from "@/components/IsoCity";
 import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
@@ -45,6 +45,9 @@ const T = {
     heard: "I heard:",
     nothing: "I couldn't make out any directions. Try: «Toma la segunda a la derecha…»",
     madeIt: (p: string) => `✅ The driver got to «${p}». Perfect directions!`,
+    errand: (m: string, p: string) => `🧭 Errand: go past ${m} on the way to ${p}.`,
+    viaMissed: (m: string) => `You got there, but not past ${m}. Find a way that goes by it.`,
+    followTipAdv: "Listen, then drive by voice, one move at a time. The arrows are there if you need them.",
     missed: "❌ The driver ended up somewhere else. Watch where your words took them, then try again.",
     model: "💡 How a local would say it",
     followTip: "Listen, then drive: each tap goes one block. You don't see the place until you get there.",
@@ -119,6 +122,9 @@ const T = {
     heard: "He entendido:",
     nothing: "No he entendido ninguna indicación. Prueba: «Take the second right…»",
     madeIt: (p: string) => `✅ El conductor ha llegado a «${p}». ¡Indicaciones perfectas!`,
+    errand: (m: string, p: string) => `🧭 Recado: pasa por ${m} de camino a ${p}.`,
+    viaMissed: (m: string) => `Has llegado, pero sin pasar por ${m}. Busca un camino que pase por ahí.`,
+    followTipAdv: "Escucha y conduce con la voz, un movimiento cada vez. Las flechas están por si las necesitas.",
     missed: "❌ El conductor ha acabado en otro sitio. Mira adónde le han llevado tus palabras y vuelve a intentarlo.",
     model: "💡 Cómo lo diría alguien de allí",
     followTip: "Escucha y conduce: cada toque avanza una manzana. No ves el sitio hasta que llegas.",
@@ -230,7 +236,7 @@ function placeSpot(e: Edge, side: "L" | "R") {
   return { x: mx + DX[rh]! * 36, y: my + DY[rh]! * 36 };
 }
 
-function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, course, works, blink, level, flat }: { flat?: boolean; level: DLevel; works?: boolean; blink?: "L" | "R" | null; car: Pos; angle: number; trail: Pos[]; target: { e: Edge; side: "L" | "R" }; show: boolean; place: { icon: string; label: string }; lost?: Pos | null; ghost?: Pos[] | null; exits?: { x: number; y: number; n: number }[]; course: Lang }) {
+function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, course, works, blink, level, flat, via }: { via?: number; flat?: boolean; level: DLevel; works?: boolean; blink?: "L" | "R" | null; car: Pos; angle: number; trail: Pos[]; target: { e: Edge; side: "L" | "R" }; show: boolean; place: { icon: string; label: string }; lost?: Pos | null; ghost?: Pos[] | null; exits?: { x: number; y: number; n: number }[]; course: Lang }) {
   const spot = placeSpot(target.e, target.side);
   // Advanced, 3D: the town seen from a diagonal (IsoCity). Things that should stand up get U.
   const iso = level !== "beginner" && !flat;
@@ -296,19 +302,23 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
         </text>
       ))}
       {/* landmarks on the corners */}
-      {LANDMARKS.map((l) => {
+      {LANDMARKS.map((l, m) => {
+        if (l.adv && level !== "advanced") return null;
         const [lx, ly] = l.at.split(",").map(Number) as [number, number];
+        const nm = course === "es" ? l.es : l.en;
+        const hot = m === via;
+        const tw = nm.length * 5.8 + 16;
         return (
-          <g key={l.at} transform={`translate(${X(lx) - 30} ${Y(ly) + 30})${U}${iso ? " translate(0 -14)" : ""}`} className="dg-mark">
-            <circle r="15" fill="#fffaf0" stroke={INK} strokeWidth="2" />
+          <g key={l.at} transform={`translate(${X(lx) - 30} ${Y(ly) + 30})${U}${iso ? " translate(0 -14)" : ""}`} className={`dg-mark${hot ? " dg-hot" : ""}`}>
+            <circle r="15" fill={iso ? "#0f172a" : "#fffaf0"} stroke={hot ? "#fbbf24" : iso ? "#e2e8f0" : INK} strokeWidth={hot ? 3 : 2} />
             <text y="6" textAnchor="middle" fontSize="16">
               {l.icon}
             </text>
             {level !== "beginner" && (
               <g transform="translate(0 25)">
-                <rect x={-((course === "es" ? l.es : l.en).length * 2.9 + 8)} y="-8" width={(course === "es" ? l.es : l.en).length * 5.8 + 16} height="14" rx="7" fill="#fffaf0" stroke={INK} strokeWidth="1" />
-                <text y="2.5" textAnchor="middle" fontSize="8.5" fontWeight="800" fill={INK}>
-                  {course === "es" ? l.es : l.en}
+                <rect x={-tw / 2} y="-8" width={tw} height="14" rx="7" fill={iso ? "#0f172a" : "#fffaf0"} stroke={hot ? "#fbbf24" : iso ? "#64748b" : INK} strokeWidth={hot ? 2 : 1} />
+                <text y="2.5" textAnchor="middle" fontSize="8.5" fontWeight="800" fill={iso ? "#fff" : INK}>
+                  {nm}
                 </text>
               </g>
             )}
@@ -430,6 +440,8 @@ export default function DirectionsGame({ course }: { course: Lang }) {
   const [i, setI] = useState(0);
   const ex = exercise(level, i, course);
   const placeName = course === "es" ? ex.place.es : ex.place.en;
+  const viaMark = ex.via === undefined ? undefined : LANDMARKS[ex.via];
+  const viaName = viaMark ? (course === "es" ? viaMark.es : viaMark.en) : "";
   const [car, setCar] = useState<Pos>({ ...START });
   const [angle, setAngle] = useState(0);
   const [trail, setTrail] = useState<Pos[]>([{ ...START }]);
@@ -723,6 +735,10 @@ export default function DirectionsGame({ course }: { course: Lang }) {
       setNote(run.why === "works" ? t.works : t.cant);
       return;
     }
+    if (reached(run, ex) && !passes(run.path, ex.via)) {
+      setNote(t.viaMissed(viaName));
+      return;
+    }
     if (reached(run, ex)) {
       if (next.flat().some((x) => x.k === "arrive")) {
         setWon(true);
@@ -828,7 +844,9 @@ export default function DirectionsGame({ course }: { course: Lang }) {
     ctl.current = c;
     await animate(run.path, c.signal);
     if (c.signal.aborted) return;
-    if (reached(run, ex)) {
+    if (reached(run, ex) && !passes(run.path, ex.via)) {
+      setNote(t.viaMissed(viaName));
+    } else if (reached(run, ex)) {
       setWon(true);
       setNote(t.madeIt(placeName));
       ding();
@@ -896,7 +914,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
           <button className="dg-flat" onClick={() => setFlat((v) => !v)}>
             {flat ? t.tilt : t.flat}
           </button>
-          <TownMap flat={flat} level={level} works={ex.works} blink={blink} car={car} angle={angle} trail={trail} target={{ e: ex.target, side: ex.side }} show={mode !== "follow" || won || shown} place={{ icon: ex.place.icon, label: placeName }} lost={lost} ghost={mode === "spot" && spotStyle === "read" ? ex.path : ghost} exits={level === "advanced" ? exits : undefined} course={course} />
+          <TownMap via={mode === "give" ? ex.via : undefined} flat={flat} level={level} works={ex.works} blink={blink} car={car} angle={angle} trail={trail} target={{ e: ex.target, side: ex.side }} show={mode !== "follow" || won || shown} place={{ icon: ex.place.icon, label: placeName }} lost={lost} ghost={mode === "spot" && spotStyle === "read" ? ex.path : ghost} exits={level === "advanced" ? exits : undefined} course={course} />
           <span className="dg-count">
             {i + 1} {t.of} {PER_LEVEL} · {t.done(doneHere)}
           </span>
@@ -989,7 +1007,14 @@ export default function DirectionsGame({ course }: { course: Lang }) {
             </>
           ) : mode === "follow" ? (
             <>
-              <p className="note">{t.followTip}</p>
+              <p className="note">{level === "advanced" && rec ? t.followTipAdv : t.followTip}</p>
+              {level === "advanced" && rec && (
+                <div className="row">
+                  <button className="btn dg-voice-first" onClick={() => void voiceMove()} disabled={won || busy || listening}>
+                    {listening ? t.listening : t.sayMove}
+                  </button>
+                </div>
+              )}
               <div className="row">
                 <button className="btn" onClick={() => void say()}>
                   {t.hear}
@@ -1023,7 +1048,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
                 </button>
               </div>
               <div className="row">
-                {rec && (
+                {rec && level !== "advanced" && (
                   <button className="btn" onClick={() => void voiceMove()} disabled={won || busy || listening}>
                     {listening ? t.listening : t.sayMove}
                   </button>
@@ -1049,6 +1074,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
           ) : (
             <>
               <p className="dg-task">{t.task(ex.place.icon, placeName)}</p>
+              {viaMark && <p className="dg-errand" lang={course}>{t.errand(`${viaMark.icon} ${viaName}`, placeName)}</p>}
               <div className="dg-chips dg-style" role="radiogroup">
                 {(["all", "step"] as const).map((g) => (
                   <button key={g} role="radio" aria-checked={giveStyle === g} className={giveStyle === g ? "on" : ""} onClick={() => setGiveStyle(g)}>

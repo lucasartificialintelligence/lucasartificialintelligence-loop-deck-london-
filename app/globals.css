@@ -2140,3 +2140,8 @@ main:has(.border-page){max-width:1100px}
 .dg-mapwrap.dg-adv:not(.flat) .dg-map { transform: none; }
 .dg-mapwrap.dg-adv:not(.flat) .dg-street { font-size: 12px; }
 .dg-mapwrap.dg-adv { background: #1e293b; }
+/* Directions 3D (19 Dec, the review: "washed out… hard to read"): street names light on a dark edge; errands; voice first */
+.dg-mapwrap.dg-adv:not(.flat) .dg-map .dg-street { fill: #fff; stroke: #0f172a; stroke-width: 3.2px; paint-order: stroke; }
+.dg-map .dg-hot { animation: dgexit 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.dgame .dg-errand { margin: 6px 0 10px; padding: 8px 12px; border-radius: 12px; background: rgba(251, 191, 36, .14); border: 1px solid rgba(251, 191, 36, .5); font-weight: 800; }
+.dgame .dg-voice-first { font-size: 1.05rem; padding: 12px 22px; box-shadow: 0 0 0 3px rgba(167, 139, 250, .35); }

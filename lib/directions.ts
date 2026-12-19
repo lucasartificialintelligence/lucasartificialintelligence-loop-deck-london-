@@ -32,7 +32,7 @@ export const blocked = (x1: number, y1: number, x2: number, y2: number) => {
 };
 
 /** Landmarks on corners (18 Dec, the review: "landmark kit + street labels"): "when you get to the church, turn right". */
-export type Landmark = { at: string; icon: string; es: string; en: string };
+export type Landmark = { at: string; icon: string; es: string; en: string; adv?: boolean };
 export const LANDMARKS: Landmark[] = [
   { at: "1,2", icon: "⛪", es: "la iglesia", en: "the church" },
   { at: "3,2", icon: "⛽", es: "la gasolinera", en: "the petrol station" },
@@ -40,7 +40,18 @@ export const LANDMARKS: Landmark[] = [
   { at: "3,0", icon: "📮", es: "correos", en: "the post office" },
   { at: "0,1", icon: "⛲", es: "la fuente", en: "the fountain" },
   { at: "4,1", icon: "🛍️", es: "el supermercado", en: "the supermarket" },
+  // Advanced only (19 Dec, the review: "the big city has only six names"): the old town's big buildings are corners
+  // you can steer by too. Names kept apart from PLACES, so a tag never shares a name with the place you're going to.
+  { at: "2,2", icon: "⛪", es: "la catedral", en: "the cathedral", adv: true },
+  { at: "4,0", icon: "🏛", es: "el ayuntamiento", en: "the town hall", adv: true },
+  { at: "2,0", icon: "🌳", es: "la plaza", en: "the square", adv: true },
+  { at: "0,2", icon: "🏊", es: "la piscina", en: "the swimming pool", adv: true },
+  { at: "4,3", icon: "🌉", es: "el puente", en: "the bridge", adv: true },
 ];
+/** How many landmarks a level steers by: the first six everywhere, all of them in Advanced. */
+export const marksFor = (level: DLevel) => (level === "advanced" ? LANDMARKS.length : LANDMARKS.filter((l) => !l.adv).length);
+/** An errand (Advanced): the route has to go past this landmark on the way. */
+export const passes = (path: { x: number; y: number }[], via?: number) => via === undefined || path.some((p) => `${p.x},${p.y}` === LANDMARKS[via]?.at);
 /** Street names: r0–r3 run across, c0–c4 run up and down. */
 export const STREETS: Record<Lang, Record<string, string>> = {
   es: { r0: "la calle Mayor", r1: "la calle del Sol", r2: "la calle Real", r3: "la avenida del Mar", c0: "la calle Goya", c1: "la calle del Prado", c2: "la calle Toledo", c3: "la calle Alcalá", c4: "la calle Atocha" },
@@ -162,7 +173,7 @@ export const PLACES: Place[] = [
   { icon: "🏥", es: "el hospital", en: "the hospital" },
 ];
 
-export type Exercise = { id: string; cmds: Cmd[]; place: Place; target: Edge; side: Dir; path: Pos[]; works: boolean };
+export type Exercise = { id: string; cmds: Cmd[]; place: Place; target: Edge; side: Dir; path: Pos[]; works: boolean; via?: number };
 
 export const PER_LEVEL = 8;
 
@@ -183,7 +194,7 @@ export function exercise(level: DLevel, i: number, lang: Lang): Exercise {
       if (k === "turn") cmds.push({ k, n: 1 + Math.floor(r() * (level === "beginner" ? 2 : 3)), d });
       else if (k === "lights") cmds.push({ k, n: 1 + Math.floor(r() * 2), d });
       else if (k === "end") cmds.push({ k, d });
-      else if (k === "mark") cmds.push({ k, m: Math.floor(r() * LANDMARKS.length), d });
+      else if (k === "mark") cmds.push({ k, m: Math.floor(r() * marksFor(level)), d });
       else if (k === "street") cmds.push({ k, s: pick(Object.keys(STREETS.es)), d });
       else cmds.push({ k: "round", exit: 1 + Math.floor(r() * 3) });
     }
@@ -201,7 +212,15 @@ export function exercise(level: DLevel, i: number, lang: Lang): Exercise {
     if (new Set(corners).size !== corners.length) continue;
     // Nobody drives through the roundabout unless the directions say so.
     if (!usedRound && run.path.some((p) => key(p.x, p.y) === ROUNDABOUT)) continue;
-    return { id: `${level}-${i}`, cmds, place: PLACES[(i + (level === "beginner" ? 0 : level === "intermediate" ? 3 : 6)) % PLACES.length]!, target: t, side, path: run.path, works };
+    // Advanced errands: "go past the cathedral on the way" — a landmark the route really passes, not one it turns at.
+    let via: number | undefined;
+    if (level === "advanced") {
+      const inner = run.path.slice(1, -1).map((p) => key(p.x, p.y));
+      const said = new Set(cmds.flatMap((c) => (c.k === "mark" ? [c.m] : [])));
+      const cand = LANDMARKS.map((l, m) => ({ l, m })).filter(({ l, m }) => inner.includes(l.at) && !said.has(m));
+      if (cand.length) via = cand[Math.floor(r() * cand.length)]!.m;
+    }
+    return { via, id: `${level}-${i}`, cmds, place: PLACES[(i + (level === "beginner" ? 0 : level === "intermediate" ? 3 : 6)) % PLACES.length]!, target: t, side, path: run.path, works };
   }
   throw new Error(`no route for ${level} ${i}`);
 }
@@ -240,7 +259,7 @@ export function describe(ex: Exercise, lang: Lang): string[] {
     if (c.k === "round") return `Go straight on to the roundabout and take the ${ORD_EN[c.exit]} exit.`;
     if (c.k === "mark") return `When you get to ${LANDMARKS[c.m]!.en}, turn ${d(c.d)}.`;
     if (c.k === "street") return `Turn ${d(c.d)} into ${STREETS.en[c.s]}.`;
-    return `${cap(ex.place.en)}'s on your ${d(c.side)}.`;
+    return `${cap(ex.place.en)}${ex.place.en.endsWith("'s") ? " is" : "'s"} on your ${d(c.side)}.`; // not "the chemist's's"
   });
 }
 

@@ -43,7 +43,7 @@ const pt = ([x, y, z]: P3) => `${f(x + z * UX)},${f(y + z * UY)}`;
 const poly = (ps: P3[]) => ps.map(pt).join(" ");
 
 const ROOFS = ["#c8553d", "#b5482f", "#d9734e", "#a94a33", "#e08e5a", "#c96442", "#bd5a3c"];
-const WALLS = ["#f3e3c3", "#ead7b0", "#f6ead2", "#e9d2a8", "#f1dcc0", "#e4cfae"];
+const WALLS = ["#e2cca4", "#d8bf95", "#e6d3b0", "#d6bb8e", "#dec6a2", "#d3bd99"]; // 19 Dec: a shade deeper, so pins and labels stand out
 const shade = (hex: string, k: number) => {
   const n = parseInt(hex.slice(1), 16);
   const c = (v: number) => Math.max(0, Math.min(255, Math.round(v * k)));
