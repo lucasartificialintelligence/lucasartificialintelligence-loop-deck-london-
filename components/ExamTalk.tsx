@@ -67,6 +67,10 @@ export default function ExamTalk({ c }: { c: "en" | "es" }) {
       if (ac.signal.aborted) return;
       if (h.error && ["not-allowed", "service-not-allowed", "audio-capture", "network"].includes(h.error)) setErr(micReason(h.error, ui));
       text = (h.text || "").trim();
+    } catch {
+      // Mic refused or missing: say so, and the typed answer is right there (never stuck on "Listening…").
+      if (ac.signal.aborted) return;
+      setErr(micReason("not-allowed", ui));
     } finally {
       releaseMic();
     }
@@ -155,6 +159,8 @@ export default function ExamTalk({ c }: { c: "en" | "es" }) {
     try {
       const h = await listen({ ms: 20000, signal: ac.signal, lang, expect: tp.one[i]!.split(" ").length, onWords: (w) => setSaid(w) });
       if (!ac.signal.aborted) setSaid((h.text || "").trim());
+    } catch {
+      setErr(micReason("not-allowed", ui));
     } finally {
       releaseMic();
       setState("");
