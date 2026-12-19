@@ -27,7 +27,8 @@ export type Episode = {
   speakers: Record<string, "a" | "b">;
   key_phrases: { phrase: string; meaning: string }[];
   transcript: Line[];
-  checks: { q: string; o: string[]; a: number }[];
+  /** Each question points at the line that answers it (evidence_seconds = that line's start), so a learner can hear it again. */
+  checks: { q: string; o: string[]; a: number; evidence_seconds: number; evidence_quote: string }[];
   hot_seat_prompts: HotPrompt[];
 };
 
@@ -61,7 +62,7 @@ export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s)
 
 // Progress on this device only (the spec's POST /complete, without a server: nothing about the listener is sent).
 const KEY = "loopdeck.podcasts";
-export type Progress = Record<string, { listened?: string; hotSeat?: string }>;
+export type Progress = Record<string, { listened?: string; hotSeat?: string; quiz?: string }>;
 export function loadProgress(): Progress {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Progress;
@@ -70,9 +71,9 @@ export function loadProgress(): Progress {
     return {};
   }
 }
-export function markDone(id: string, what: "listened" | "hotSeat"): Progress {
+export function markDone(id: string, what: "listened" | "hotSeat" | "quiz", value?: string): Progress {
   const p = loadProgress();
-  p[id] = { ...p[id], [what]: new Date().toISOString() };
+  p[id] = { ...p[id], [what]: value ?? new Date().toISOString() };
   try {
     localStorage.setItem(KEY, JSON.stringify(p));
   } catch {

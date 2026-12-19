@@ -124,7 +124,9 @@
         "Ella se acordaba de todo y lo planificaba",
         "No tenían tiempo para limpiar"
       ],
-      "a": 1
+      "a": 1,
+      "evidence_seconds": 15.1,
+      "evidence_quote": "He did help. But I was the one who remembered everything."
     },
     {
       "q": "¿De qué se encarga ahora su pareja?",
@@ -133,7 +135,9 @@
         "De la compra y la ropa",
         "De todo"
       ],
-      "a": 1
+      "a": 1,
+      "evidence_seconds": 38.8,
+      "evidence_quote": "We made a list and shared out the jobs. He's in charge of the shopping and the washing, and I do the bills and the cleaning."
     },
     {
       "q": "¿Qué es lo más difícil, según Tom?",
@@ -142,7 +146,9 @@
         "No llevar la cuenta",
         "Trabajar hasta tarde"
       ],
-      "a": 1
+      "a": 1,
+      "evidence_seconds": 66.4,
+      "evidence_quote": "That's the hardest bit, isn't it? Not keeping score."
     }
   ],
   "hot_seat_prompts": [

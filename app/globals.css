@@ -2023,3 +2023,8 @@ main:has(.border-page){max-width:1100px}
 .pod-hot { margin: 0.9rem 0 0.2rem; padding-top: 0.8rem; border-top: 1px solid rgba(255, 255, 255, 0.1); }
 .pod-hot .note { margin: 0 0 0.5rem; }
 .pod-toggles .rp-chip { padding: 0.3rem 0.55rem; font-size: 0.8rem; }
+/* Podcast questions: the line that answers it (19 Dec) */
+.pod-proof { margin: 0.2rem 0 0.4rem; font-size: 0.92rem; }
+.pod-proof q { font-style: italic; opacity: 0.9; }
+.pod-proof .btn { margin-top: 0.35rem; }
+.pod-score { font-weight: 700; font-size: 1.1rem; margin: 0.4rem 0 0; }

@@ -131,7 +131,9 @@
         "In proportion to their pay",
         "She paid everything"
       ],
-      "a": 0
+      "a": 0,
+      "evidence_seconds": 6.8,
+      "evidence_quote": "Pues al principio lo pagábamos todo a medias, mitad y mitad, sin pensarlo mucho."
     },
     {
       "q": "What percentage does Dani pay now?",
@@ -140,7 +142,9 @@
         "Forty",
         "Sixty"
       ],
-      "a": 1
+      "a": 1,
+      "evidence_seconds": 28.8,
+      "evidence_quote": "Exacto. Ahora pagamos en proporción a lo que gana cada uno. Ella pone el sesenta por ciento y yo el cuarenta."
     },
     {
       "q": "What does Lucía's shared pot pay for?",
@@ -149,7 +153,9 @@
         "Everything for the house",
         "Each person's own things"
       ],
-      "a": 1
+      "a": 1,
+      "evidence_seconds": 50.1,
+      "evidence_quote": "Nosotros tenemos un fondo común. Cada mes ponemos una cantidad y de ahí sale todo lo de casa."
     }
   ],
   "hot_seat_prompts": [

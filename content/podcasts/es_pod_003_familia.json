@@ -124,7 +124,9 @@
         "At eight",
         "At nine"
       ],
-      "a": 2
+      "a": 2,
+      "evidence_seconds": 6.4,
+      "evidence_quote": "Pues nos levantamos a las siete, desayunamos juntos y los llevo al colegio a las nueve."
     },
     {
       "q": "How much screen time do the children get?",
@@ -133,7 +135,9 @@
         "Three hours a day",
         "None"
       ],
-      "a": 0
+      "a": 0,
+      "evidence_seconds": 29.7,
+      "evidence_quote": "Una hora al día, más o menos, y nunca en la mesa ni antes de dormir."
     },
     {
       "q": "What does the family do on Sundays?",
@@ -142,7 +146,9 @@
         "Put their phones away and go to the park",
         "Visit their grandparents"
       ],
-      "a": 1
+      "a": 1,
+      "evidence_seconds": 53.2,
+      "evidence_quote": "Tienes razón. Por eso los domingos, toda la familia deja el móvil y salimos al parque."
     }
   ],
   "hot_seat_prompts": [

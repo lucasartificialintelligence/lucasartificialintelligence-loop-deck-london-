@@ -42,6 +42,7 @@ export default function PodcastList({ c, school }: { c: "es" | "en"; school: boo
             <span className="pod-card-foot">
               <span className="pod-go">{t.play}</span>
               {prog[e.episode_id]?.listened && <span className="pod-badge ok">{t.listened}</span>}
+              {prog[e.episode_id]?.quiz && <span className="pod-badge ok">❓ {prog[e.episode_id]!.quiz}</span>}
               {prog[e.episode_id]?.hotSeat && <span className="pod-badge ok">{t.hot}</span>}
             </span>
           </a>

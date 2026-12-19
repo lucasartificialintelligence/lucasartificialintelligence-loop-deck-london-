@@ -69,3 +69,19 @@ describe("podcast studio and tidier player (19 Dec)", () => {
     expect(css).toContain(".pod-toggles { display: flex; flex-wrap: nowrap;");
   });
 });
+
+describe("each question points at the line that answers it (19 Dec)", () => {
+  it("evidence is a real line's start and its exact words; the player plays from it; the score stays on the device", async () => {
+    const { EPISODES: eps, lineAt: at } = await import("../lib/podcasts");
+    for (const e of eps)
+      for (const c of e.checks) {
+        const l = e.transcript[at(e, c.evidence_seconds)]!;
+        expect(l.start, `${e.episode_id}: ${c.q}`).toBe(c.evidence_seconds);
+        expect(l.text).toBe(c.evidence_quote);
+      }
+    const p = readFileSync("components/PodcastPlayer.tsx", "utf8");
+    expect(p).toContain("playFrom(lineAt(e, c.evidence_seconds))");
+    expect(p).toContain('markDone(e.episode_id, "quiz"');
+    expect(readFileSync("components/PodcastList.tsx", "utf8")).toContain("prog[e.episode_id]!.quiz");
+  });
+});

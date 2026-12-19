@@ -124,7 +124,9 @@
         "She remembered and planned everything",
         "They had no time to clean"
       ],
-      "a": 1
+      "a": 1,
+      "evidence_seconds": 16.8,
+      "evidence_quote": "Ayudaba, sí, echaba una mano. Pero yo era la que se acordaba de todo."
     },
     {
       "q": "What is her partner in charge of now?",
@@ -133,7 +135,9 @@
         "The shopping and laundry",
         "Everything"
       ],
-      "a": 1
+      "a": 1,
+      "evidence_seconds": 40.9,
+      "evidence_quote": "Hicimos una lista y nos repartimos las tareas: él se encarga de la compra y de la ropa, y yo de las facturas y de la limpieza."
     },
     {
       "q": "What does Dani say is the hardest part?",
@@ -142,7 +146,9 @@
         "Not keeping score",
         "Working long hours"
       ],
-      "a": 1
+      "a": 1,
+      "evidence_seconds": 68.1,
+      "evidence_quote": "Eso es lo más difícil: no llevar la cuenta."
     }
   ],
   "hot_seat_prompts": [

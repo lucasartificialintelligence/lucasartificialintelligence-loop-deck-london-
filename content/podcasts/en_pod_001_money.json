@@ -131,7 +131,9 @@
         "Según lo que ganaba cada uno",
         "Ella lo pagaba todo"
       ],
-      "a": 0
+      "a": 0,
+      "evidence_seconds": 8.9,
+      "evidence_quote": "Well, at first we did everything fifty-fifty. It seemed the obvious thing to do."
     },
     {
       "q": "¿Qué porcentaje paga Tom ahora?",
@@ -140,7 +142,9 @@
         "El cuarenta",
         "El sesenta"
       ],
-      "a": 1
+      "a": 1,
+      "evidence_seconds": 31.8,
+      "evidence_quote": "Exactly. So now we pay in proportion to what we earn. She puts in sixty percent and I put in forty."
     },
     {
       "q": "¿Para qué usa Priya la cuenta conjunta?",
@@ -149,7 +153,9 @@
         "Para todo lo de casa",
         "Para las cosas de cada uno"
       ],
-      "a": 1
+      "a": 1,
+      "evidence_seconds": 52.3,
+      "evidence_quote": "We've got a joint account. We each pay in every month, and all the household stuff comes out of that."
     }
   ],
   "hot_seat_prompts": [

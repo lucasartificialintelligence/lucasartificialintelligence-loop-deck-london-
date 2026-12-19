@@ -12,8 +12,8 @@ import { speak, ding, chime } from "@/lib/audio";
 import { lineAt, markDone, mmss, skipTo, loadProgress, type Episode, type Progress } from "@/lib/podcasts";
 
 const T = {
-  en: { before: "Before you listen: four phrases to listen out for", tap: "Tap to see and hear", play: "▶ Play", pause: "⏸ Pause", back: "−15 s", fwd: "+15 s", learner: "🐢 0.85×", natural: "🗣️ 1.0×", learnerL: "Learner speed", naturalL: "Natural speed", trans: "📜 Text", trs: "🌐 English", device: "🔊 Device voices", studio: "🎙️ Studio audio", deviceWhy: "Read by your device's own voices until the episode is recorded.", checks: "Did you catch it?", right: "✓ Right.", wrong: "✗ Listen again to that part.", hot: "🔥 60-second hot seat", hotWhy: "Now talk about it yourself: a topic from the episode, ten seconds to think, a minute to talk.", listened: "✓ Listened", hotDone: "🔥 Hot seat done", summary: "What it's about" },
-  es: { before: "Antes de escuchar: cuatro frases en las que fijarte", tap: "Toca para verla y oírla", play: "▶ Escuchar", pause: "⏸ Pausa", back: "−15 s", fwd: "+15 s", learner: "🐢 0,85×", natural: "🗣️ 1,0×", learnerL: "Velocidad de aprendiz", naturalL: "Velocidad natural", trans: "📜 Texto", trs: "🌐 Español", device: "🔊 Voces del dispositivo", studio: "🎙️ Audio de estudio", deviceWhy: "Lo leen las voces de tu dispositivo hasta que se grabe el episodio.", checks: "¿Lo has pillado?", right: "✓ Correcto.", wrong: "✗ Vuelve a escuchar esa parte.", hot: "🔥 Reto de 60 segundos", hotWhy: "Ahora habla tú: un tema del episodio, diez segundos para pensar y un minuto hablando.", listened: "✓ Escuchado", hotDone: "🔥 Reto hecho", summary: "De qué va" },
+  en: { before: "Before you listen: four phrases to listen out for", tap: "Tap to see and hear", play: "▶ Play", pause: "⏸ Pause", back: "−15 s", fwd: "+15 s", learner: "🐢 0.85×", natural: "🗣️ 1.0×", learnerL: "Learner speed", naturalL: "Natural speed", trans: "📜 Text", trs: "🌐 English", device: "🔊 Device voices", studio: "🎙️ Studio audio", deviceWhy: "Read by your device's own voices until the episode is recorded.", checks: "Did you catch it?", right: "✓ Right.", wrong: "✗ Not quite.", proof: "You hear it here:", hearIt: (s: string) => `▶ Play from ${s}`, score: (r: number, n: number) => `${r} of ${n} right.`, hot: "🔥 60-second hot seat", hotWhy: "Now talk about it yourself: a topic from the episode, ten seconds to think, a minute to talk.", listened: "✓ Listened", hotDone: "🔥 Hot seat done", summary: "What it's about" },
+  es: { before: "Antes de escuchar: cuatro frases en las que fijarte", tap: "Toca para verla y oírla", play: "▶ Escuchar", pause: "⏸ Pausa", back: "−15 s", fwd: "+15 s", learner: "🐢 0,85×", natural: "🗣️ 1,0×", learnerL: "Velocidad de aprendiz", naturalL: "Velocidad natural", trans: "📜 Texto", trs: "🌐 Español", device: "🔊 Voces del dispositivo", studio: "🎙️ Audio de estudio", deviceWhy: "Lo leen las voces de tu dispositivo hasta que se grabe el episodio.", checks: "¿Lo has pillado?", right: "✓ Correcto.", wrong: "✗ No exactamente.", proof: "Se oye aquí:", hearIt: (s: string) => `▶ Escuchar desde ${s}`, score: (r: number, n: number) => `${r} de ${n} bien.`, hot: "🔥 Reto de 60 segundos", hotWhy: "Ahora habla tú: un tema del episodio, diez segundos para pensar y un minuto hablando.", listened: "✓ Escuchado", hotDone: "🔥 Reto hecho", summary: "De qué va" },
 };
 
 export default function PodcastPlayer({ e }: { e: Episode }) {
@@ -77,6 +77,25 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
       return;
     }
     if (playing) void readFrom(n);
+  };
+  /** Play from a line: the evidence buttons under the questions bring you back to the player. */
+  const playFrom = (n: number) => {
+    setI(n);
+    document.querySelector(".pod-player")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (file && audio.current) {
+      audio.current.currentTime = e.transcript[n]!.start;
+      void audio.current.play();
+    } else void readFrom(n);
+  };
+  const answer = (n: number, j: number) => {
+    const next = { ...ans, [n]: j };
+    setAns(next);
+    if (j === e.checks[n]!.a) ding();
+    // All answered: the score is kept on this device (the list card shows it).
+    if (Object.keys(next).length === e.checks.length) {
+      const right = e.checks.filter((c, k) => next[k] === c.a).length;
+      setProg(markDone(e.episode_id, "quiz", `${right}/${e.checks.length}`));
+    }
   };
   const toggle = () => {
     if (file && audio.current) {
@@ -224,17 +243,28 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
                   key={j}
                   className={`civ-opt ${ans[n] !== undefined && j === c.a ? "good" : ""} ${ans[n] === j && j !== c.a ? "bad" : ""}`}
                   disabled={ans[n] !== undefined}
-                  onClick={() => (setAns((a) => ({ ...a, [n]: j })), j === c.a && ding())}
+                  onClick={() => answer(n, j)}
                 >
                   {o}
                 </button>
               ))}
             </div>
-            {ans[n] !== undefined && <p className="note">{ans[n] === c.a ? t.right : t.wrong}</p>}
+            {ans[n] !== undefined && (
+              <div className="pod-proof">
+                <b>{ans[n] === c.a ? t.right : t.wrong}</b> {t.proof} <q lang={e.lang}>{c.evidence_quote}</q>{" "}
+                <button className="btn ghost small" onClick={() => playFrom(lineAt(e, c.evidence_seconds))}>
+                  {t.hearIt(mmss(c.evidence_seconds))}
+                </button>
+              </div>
+            )}
           </div>
         ))}
+        {Object.keys(ans).length === e.checks.length && (
+          <p className="pod-score" role="status">
+            {t.score(e.checks.filter((c, k) => ans[k] === c.a).length, e.checks.length)}
+          </p>
+        )}
       </section>
-
     </div>
   );
 }
