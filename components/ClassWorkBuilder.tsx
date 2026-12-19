@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { DIRECTION_KEY } from "@/lib/spanish";
-import { encodeWork, MAX_CALLS, parseResult, SET_KEY, tidyLabel, today, workId, type Parsed, type SetWork } from "@/lib/class-work";
+import { encodeWork, MAX_CALLS, MAX_NUMBER, missingNumbers, ranges, readPasted, SET_KEY, tidyLabel, today, workId, type Parsed, type SetWork, type Why } from "@/lib/class-work";
 import type { CallItem } from "@/lib/class-calls";
 
 const T = {
@@ -26,8 +26,24 @@ const T = {
     results: "Results",
     paste: "Paste the codes your pupils sent (one per line, or all together)",
     num: "No.",
-    bad: (n: number) => `${n} code(s) couldn't be read: check for typos.`,
+    bad: (n: number) => `${n} code(s) couldn't be read:`,
+    why: { cut: "looks cut off or mistyped", check: "the check at the end doesn't match (a typo, or the code was changed)", number: "the class number isn't between 1 and 60" } as Record<Why, string>,
     unknown: "Work set on another device",
+    size: "Class size",
+    missing: "Haven't sent a code yet:",
+    allIn: "Everyone has sent a code.",
+    copyMissing: "Copy missing numbers",
+    csv: "Copy as CSV",
+    copiedShort: "Copied",
+    complete: (p: number, n: number, of: number) => `${p}% of codes show every call done (${n} of ${of}).`,
+    help: "Some lines with help:",
+    twice: (ns: string) => `More than one code from No. ${ns}: showing the last one pasted.`,
+    filter: "Class",
+    all: "All classes",
+    archive: "Archive",
+    restore: "Restore",
+    del: "Delete",
+    showArch: "Show archived",
     done: (d: number, of: number) => `${d} of ${of} done`,
     key: "✅ every line from memory · 🟡 some lines with help · — not done yet",
     set: "Work you've set",
@@ -48,8 +64,24 @@ const T = {
     results: "Resultados",
     paste: "Pega los códigos que te han mandado (uno por línea, o todos juntos)",
     num: "Nº",
-    bad: (n: number) => `No se pudo leer ${n} código(s): revisa si hay erratas.`,
+    bad: (n: number) => `No se pudo leer ${n} código(s):`,
+    why: { cut: "parece cortado o mal copiado", check: "la comprobación del final no cuadra (una errata, o se ha cambiado el código)", number: "el número de lista no está entre 1 y 60" } as Record<Why, string>,
     unknown: "Tarea creada en otro dispositivo",
+    size: "Alumnos en la clase",
+    missing: "Aún no han mandado código:",
+    allIn: "Todos han mandado su código.",
+    copyMissing: "Copiar números que faltan",
+    csv: "Copiar como CSV",
+    copiedShort: "Copiado",
+    complete: (p: number, n: number, of: number) => `El ${p}% de los códigos tiene todas las llamadas hechas (${n} de ${of}).`,
+    help: "Alguna frase con ayuda:",
+    twice: (ns: string) => `Más de un código del nº ${ns}: se muestra el último pegado.`,
+    filter: "Clase",
+    all: "Todas las clases",
+    archive: "Archivar",
+    restore: "Recuperar",
+    del: "Borrar",
+    showArch: "Ver archivadas",
     done: (d: number, of: number) => `${d} de ${of} hechas`,
     key: "✅ todas las frases de memoria · 🟡 alguna con ayuda · — sin hacer",
     set: "Tareas que has puesto",
@@ -73,6 +105,9 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
   const [copied, setCopied] = useState(false);
   const [codes, setCodes] = useState("");
   const [sets, setSets] = useState<SetWork[]>([]);
+  const [klass, setKlass] = useState("");
+  const [showArch, setShowArch] = useState(false);
+  const [flash, setFlash] = useState("");
   const ui = course === "en" ? "es" : "en";
   const t = T[ui];
 
@@ -112,23 +147,39 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
     }
   };
 
-  // Results: every code found in the pasted text, the latest per work and pupil number.
-  const { byWork, bad } = useMemo(() => {
-    const found = codes.toUpperCase().match(/LD\.[0-9A-Z]{4}\.\d{1,2}\.[0-9A-Z-]+\.[0-9A-Z]{2}/g) ?? [];
-    const rough = codes.toUpperCase().match(/LD\.\S+/g) ?? [];
+  // Results: every code in the pasted text (chat around it is ignored), the last per work and class number.
+  const { byWork, bad, twice } = useMemo(() => {
+    const { good, bad } = readPasted(codes);
     const by = new Map<string, Map<number, Parsed>>();
-    let badN = rough.length - found.length;
-    for (const c of found) {
-      const p = parseResult(c);
-      if (!p) {
-        badN++;
-        continue;
-      }
+    const seen = new Map<string, number[]>();
+    for (const p of good) {
       if (!by.has(p.id)) by.set(p.id, new Map());
+      if (by.get(p.id)!.has(p.num)) seen.set(p.id, [...(seen.get(p.id) ?? []), p.num]);
       by.get(p.id)!.set(p.num, p);
     }
-    return { byWork: by, bad: badN };
+    return { byWork: by, bad, twice: seen };
   }, [codes]);
+
+  const saveSets = (next: SetWork[]) => {
+    setSets(next);
+    try {
+      localStorage.setItem(SET_KEY, JSON.stringify(next));
+    } catch {
+      /* private mode */
+    }
+  };
+  const setSize = (id: string, v: string) => saveSets(sets.map((x) => (x.id === id ? { ...x, size: Math.min(MAX_NUMBER, Number(v.replace(/\D/g, "")) || 0) || undefined } : x)));
+  const copyText = async (text: string, what: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setFlash(what);
+      setTimeout(() => setFlash(""), 1500);
+    } catch {
+      /* nothing to do */
+    }
+  };
+  const labels = [...new Set(sets.map((x) => x.w.l).filter(Boolean))];
+  const shown = sets.filter((x) => (showArch || !x.archived) && (!klass || x.w.l === klass));
 
   return (
     <div className="classwork" lang={ui}>
@@ -179,16 +230,39 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
           {t.paste}
           <textarea rows={5} value={codes} onChange={(e) => setCodes(e.target.value)} placeholder="LD.K3X9.7.33-23-X.Q2" spellCheck={false} />
         </label>
-        {bad > 0 && <p className="flag">{t.bad(bad)}</p>}
+        {bad.length > 0 && (
+          <div className="flag">
+            {t.bad(bad.length)}
+            <ul>
+              {bad.map((b) => (
+                <li key={b.code}>
+                  <code>{b.code}</code>: {t.why[b.why]}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {[...byWork.entries()].map(([id, pupils]) => {
           const set = sets.find((x) => x.id === id);
           const cols = set ? set.w.s : (pupils.values().next().value as Parsed).items.map((_, i) => `#${i + 1}`);
           const rows = [...pupils.values()].sort((a, b) => a.num - b.num);
+          const full = rows.filter((p) => cols.every((_, i) => p.items[i]));
+          const helped = rows.filter((p) => p.items.some((x) => x && x.m < x.o)).map((p) => p.num);
+          const missing = set?.size ? missingNumbers(rows.map((p) => p.num), set.size) : [];
+          const csv = [["No.", ...cols.map((c) => (set ? titleOf(c) : c))].join(","), ...rows.map((p) => [p.num, ...cols.map((_, i) => (p.items[i] ? `${p.items[i]!.m}/${p.items[i]!.o}` : ""))].join(","))].join("\n");
           return (
             <div key={id} className="cw-table">
-              <h3>
-                {set ? `${set.w.l ? `${set.w.l} · ` : ""}${id}` : `${t.unknown} · ${id}`}
-              </h3>
+              <h3>{set ? `${set.w.l ? `${set.w.l} · ` : ""}${id}` : `${t.unknown} · ${id}`}</h3>
+              <p className="cw-summary">
+                {t.complete(Math.round((100 * full.length) / Math.max(1, rows.length)), full.length, rows.length)}
+                {helped.length > 0 && (
+                  <>
+                    {" "}
+                    {t.help} <b>{ranges(helped)}</b>
+                  </>
+                )}
+              </p>
+              {twice.get(id) && <p className="note">{t.twice(ranges([...new Set(twice.get(id))].sort((a, b) => a - b)))}</p>}
               <table>
                 <thead>
                   <tr>
@@ -218,6 +292,23 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
                   </tr>
                 </tfoot>
               </table>
+              <div className="row cw-tools">
+                {set && (
+                  <label className="cw-size">
+                    {t.size}
+                    <input inputMode="numeric" value={set.size ?? ""} onChange={(e) => setSize(id, e.target.value)} placeholder="30" />
+                  </label>
+                )}
+                <button className="btn ghost small" onClick={() => void copyText(csv, `csv-${id}`)}>
+                  {flash === `csv-${id}` ? t.copiedShort : t.csv}
+                </button>
+                {missing.length > 0 && (
+                  <button className="btn ghost small" onClick={() => void copyText(ranges(missing), `miss-${id}`)}>
+                    {flash === `miss-${id}` ? t.copiedShort : t.copyMissing}
+                  </button>
+                )}
+              </div>
+              {set?.size ? <p className="note">{missing.length ? <>{t.missing} <b>{ranges(missing)}</b></> : t.allIn}</p> : null}
             </div>
           );
         })}
@@ -227,12 +318,38 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
       {sets.length > 0 && (
         <section className="card">
           <h3>{t.set}</h3>
-          <ul>
-            {sets.map((x) => (
-              <li key={x.code}>
+          <div className="row cw-setfilter">
+            {labels.length > 1 && (
+              <label>
+                {t.filter}{" "}
+                <select value={klass} onChange={(e) => setKlass(e.target.value)}>
+                  <option value="">{t.all}</option>
+                  {labels.map((l) => (
+                    <option key={l} value={l}>
+                      {l}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {sets.some((x) => x.archived) && (
+              <label>
+                <input type="checkbox" checked={showArch} onChange={(e) => setShowArch(e.target.checked)} /> {t.showArch}
+              </label>
+            )}
+          </div>
+          <ul className="cw-sets">
+            {shown.map((x) => (
+              <li key={x.code} className={x.archived ? "arch" : ""}>
                 <b>{x.w.l || "—"}</b> · {x.id} · {x.w.s.map(titleOf).join(", ")}{" "}
-                <button className="btn ghost small" onClick={() => (setLink(`${location.origin}/clase?w=${x.code}`), setCopied(false))}>
+                <button className="btn ghost small" title={t.link} onClick={() => (setLink(`${location.origin}/clase?w=${x.code}`), setCopied(false))}>
                   🔗
+                </button>
+                <button className="btn ghost small" onClick={() => saveSets(sets.map((y) => (y.code === x.code ? { ...y, archived: !y.archived } : y)))}>
+                  {x.archived ? t.restore : t.archive}
+                </button>
+                <button className="btn ghost small" onClick={() => saveSets(sets.filter((y) => y.code !== x.code))}>
+                  {t.del}
                 </button>
               </li>
             ))}

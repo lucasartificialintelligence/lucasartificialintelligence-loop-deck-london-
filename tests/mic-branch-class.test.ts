@@ -93,3 +93,24 @@ describe("teacher mode (19 Dec): class work with numbers, no names, no server", 
     expect(readFileSync("components/ClassWorkBuilder.tsx", "utf8")).not.toMatch(/fetch\(/);
   });
 });
+
+describe("teacher mode, round 2 (19 Dec)", () => {
+  it("reads codes out of chat, says why a code failed, and finds who hasn't sent one", async () => {
+    const { readPasted, missingNumbers, ranges, whyBad, resultCode, workId } = await import("../lib/class-work");
+    const w = { v: 1 as const, c: "es" as const, s: ["esh46"], l: "9B", t: 1 };
+    const good = resultCode(w, 7, [{ m: 3, o: 3 }]);
+    const r = readPasted(`hi miss here is mine ${good}.\nand ${good.slice(0, -2)}ZZ\nLD.AB`);
+    expect(r.good.map((p) => p.num)).toEqual([7]);
+    expect(r.good[0]!.id).toBe(workId(w));
+    expect(r.bad.map((b) => b.why)).toEqual(["check", "cut"]);
+    expect(whyBad(resultCode(w, 70, [null]))).toBe("number");
+    expect(missingNumbers([2, 7, 3], 8)).toEqual([1, 4, 5, 6, 8]);
+    expect(ranges([1, 4, 5, 6, 8])).toBe("1, 4–6, 8");
+  });
+  it("names stay out: the teacher sees numbers, the pupil's message carries only class, number and code", () => {
+    const b = readFileSync("components/ClassWorkBuilder.tsx", "utf8");
+    expect(b).not.toMatch(/pupilName|studentName|classList|roster|names?Key|\.names/i);
+    expect(readFileSync("lib/class-work.ts", "utf8")).toContain("the class label and size, never names");
+    expect(readFileSync("components/ClassWork.tsx", "utf8")).toContain("msg: (label: string, n: number, code: string) =>");
+  });
+});

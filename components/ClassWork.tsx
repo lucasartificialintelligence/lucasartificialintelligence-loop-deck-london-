@@ -21,6 +21,8 @@ const T = {
     code: "Your code for your teacher",
     codeNote: "Send it to your teacher the way your class usually does (your teacher will say how). It only says your number and how the calls went.",
     copy: "Copy code",
+    copyMsg: "Copy message for my teacher",
+    msg: (label: string, n: number, code: string) => `Loop Deck${label ? ` · ${label}` : ""} · No. ${n} · ${code}`,
     copied: "Copied",
     share: "Share",
     needNum: "Type your number to get your code.",
@@ -37,6 +39,8 @@ const T = {
     code: "Tu código para el profesor",
     codeNote: "Mándaselo a tu profesor como se haga en tu clase (te dirá cómo). Solo dice tu número y cómo te fueron las llamadas.",
     copy: "Copiar código",
+    copyMsg: "Copiar mensaje para el profesor",
+    msg: (label: string, n: number, code: string) => `Loop Deck${label ? ` · ${label}` : ""} · nº ${n} · ${code}`,
     copied: "Copiado",
     share: "Compartir",
     needNum: "Escribe tu número para ver tu código.",
@@ -47,7 +51,7 @@ export default function ClassWork({ calls }: { calls: CallItem[] }) {
   const [w, setW] = useState<Work | null | undefined>(undefined);
   const [num, setNum] = useState("");
   const [tick, setTick] = useState(0);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState("");
 
   useEffect(() => {
     const code = new URLSearchParams(location.search).get("w") ?? "";
@@ -119,11 +123,14 @@ export default function ClassWork({ calls }: { calls: CallItem[] }) {
           <>
             <code>{code}</code>
             <div className="row">
-              <button className="btn small" onClick={() => void navigator.clipboard?.writeText(code).then(() => (setCopied(true), setTimeout(() => setCopied(false), 1500)))}>
-                {copied ? t.copied : t.copy}
+              <button className="btn small" onClick={() => void navigator.clipboard?.writeText(t.msg(w.l, n, code)).then(() => (setCopied("msg"), setTimeout(() => setCopied(""), 1500)))}>
+                {copied === "msg" ? t.copied : t.copyMsg}
+              </button>
+              <button className="btn ghost small" onClick={() => void navigator.clipboard?.writeText(code).then(() => (setCopied("code"), setTimeout(() => setCopied(""), 1500)))}>
+                {copied === "code" ? t.copied : t.copy}
               </button>
               {typeof navigator !== "undefined" && "share" in navigator && (
-                <button className="btn ghost small" onClick={() => void navigator.share({ text: code }).catch(() => null)}>
+                <button className="btn ghost small" onClick={() => void navigator.share({ text: t.msg(w.l, n, code) }).catch(() => null)}>
                   {t.share}
                 </button>
               )}

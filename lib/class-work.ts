@@ -70,6 +70,49 @@ export function parseResult(code: string): Parsed | null {
   return { id: m[1]!, num, items };
 }
 
-/** The teacher's own record of the work they set, on their device only. */
+/** Why a pasted code couldn't be read (19 Dec, Gemini: "say which code failed and why"). */
+export type Why = "cut" | "check" | "number";
+export function whyBad(code: string): Why | null {
+  const c = code.trim().toUpperCase();
+  if (parseResult(c)) return null;
+  const m = c.match(/^LD\.([0-9A-Z]{4})\.(\d{1,2})\.((?:[0-9A-Z]{2}|X)(?:-(?:[0-9A-Z]{2}|X)){0,7})\.([0-9A-Z]{2})$/);
+  if (!m) return "cut";
+  const n = Number(m[2]);
+  return n < 1 || n > MAX_NUMBER ? "number" : "check";
+}
+
+/** Every LD.… code in pasted text (chat around them is ignored), read or with the reason it wasn't. */
+export function readPasted(text: string): { good: Parsed[]; bad: { code: string; why: Why }[] } {
+  const tokens = text.toUpperCase().match(/LD\.[0-9A-Z.\-]+/g) ?? [];
+  const good: Parsed[] = [];
+  const bad: { code: string; why: Why }[] = [];
+  for (const raw of tokens) {
+    const code = raw.replace(/[.\-]+$/, "");
+    const p = parseResult(code);
+    if (p) good.push(p);
+    else bad.push({ code, why: whyBad(code) ?? "cut" });
+  }
+  return { good, bad };
+}
+
+/** Class numbers that haven't sent a code (needs the class size). */
+export function missingNumbers(sent: number[], size: number): number[] {
+  const have = new Set(sent);
+  return Array.from({ length: Math.max(0, Math.min(MAX_NUMBER, size)) }, (_, i) => i + 1).filter((n) => !have.has(n));
+}
+
+/** "1–6, 8, 10–12": numbers as short ranges, for chasing who hasn't sent a code. */
+export function ranges(ns: number[]): string {
+  const out: string[] = [];
+  for (let i = 0; i < ns.length; i++) {
+    let j = i;
+    while (j + 1 < ns.length && ns[j + 1] === ns[j]! + 1) j++;
+    out.push(j > i ? `${ns[i]}–${ns[j]}` : `${ns[i]}`);
+    i = j;
+  }
+  return out.join(", ");
+}
+
+/** The teacher's own record of the work they set, on their device only: the class label and size, never names. */
 export const SET_KEY = "loopdeck.classwork.set";
-export type SetWork = { id: string; code: string; w: Work };
+export type SetWork = { id: string; code: string; w: Work; size?: number; archived?: boolean };
