@@ -1894,3 +1894,19 @@ main:has(.street){max-width:1300px}
 .street-x{position:absolute;top:12px;right:12px}
 @media (prefers-reduced-motion:reduce){.street .bubble,.street .walker.walking .walker-bob{animation:none}.street .walker{transition:none}}
 .cw-street{display:block;margin:8px 0;font-size:15px;font-weight:700}
+
+/* Passport control (19 Dec). */
+main:has(.border-page){max-width:1100px}
+.trips{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.trip{display:grid;gap:4px;justify-items:start;text-align:left;padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer;font:inherit;position:relative}
+.trip:hover{border-color:#a78bfa}
+.trip-flag{font-size:34px}
+.trip b{font-size:20px}
+.trip.done{border-color:#22c55e88}
+.trip-stamp{position:absolute;top:12px;right:12px;transform:rotate(-8deg);border:2px solid #22c55e;color:#86efac;border-radius:8px;padding:2px 8px;font-weight:800;font-size:13px}
+.border-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:8px 0 14px}
+.travel-card{padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#fef3c7,#fde68a);color:#1f2937;border:2px dashed #b45309;box-shadow:0 8px 20px #0004}
+.travel-card p{margin:4px 0;font-weight:700}
+.travel-card small{display:inline-block;min-width:8.5em;font-weight:600;color:#92400e}
+.border-side{display:grid;gap:8px;align-content:start}
+@media (max-width:700px){.border-top{grid-template-columns:1fr}}

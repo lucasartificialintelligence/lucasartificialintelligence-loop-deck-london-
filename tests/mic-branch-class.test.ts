@@ -293,3 +293,29 @@ describe("marking in one module (19 Dec spec)", () => {
     expect(readFileSync("components/Dictation.tsx", "utf8")).toContain('from "@/lib/marking"');
   });
 });
+
+describe("passport control (19 Dec)", () => {
+  it("three trips per course, five questions each, answered from the travel card", async () => {
+    const { BORDER } = await import("../content/border");
+    for (const c of ["es", "en"] as const) {
+      expect(BORDER[c].trips.length).toBe(3);
+      for (const tr of BORDER[c].trips) {
+        expect(tr.play.lang).toBe(c);
+        expect(tr.play.turns.length).toBe(5);
+        for (const tu of tr.play.turns) {
+          expect(tu.answers.length).toBe(3);
+          expect(tu.reacts?.length).toBe(3);
+        }
+      }
+    }
+    // Regional words: Colombia "tiquete", Mexico "boleto".
+    expect(BORDER.es.trips.find((t) => t.id === "bogota")!.play.turns[3]!.say).toContain("tiquete");
+    expect(BORDER.es.trips.find((t) => t.id === "cdmx")!.play.turns[3]!.say).toContain("boleto");
+  });
+  it("says it's practice, not entry rules; officer speed is a choice; nothing recorded", () => {
+    const b = readFileSync("components/Border.tsx", "utf8");
+    expect(b).toContain("check the official rules for your own trip");
+    expect(b).toContain("rate: hurry ? 1.15 : 0.9");
+    expect(b).not.toMatch(/fetch\(|MediaRecorder|getUserMedia/);
+  });
+});
