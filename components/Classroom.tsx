@@ -59,6 +59,13 @@ const T = {
     type: "…or type your question",
     send: "Ask",
     heard: "Heard:",
+    sayAgainBtn: "🎤 Try again",
+    slowly: "🐢 Slowly",
+    moreQ: (n: number) => `More questions (${n})`,
+    takeCheck: "✅ Take the quick check →",
+    pinTalk: "talking",
+    pinListen: "listening to you",
+    pinThink: "thinking",
     orTap: "Or tap a question:",
     sayIt: (x: string) => `🎤 Try it aloud: ${x}`,
     sayNow: "Your turn: say it now…",
@@ -106,6 +113,13 @@ const T = {
     type: "…o escribe tu pregunta",
     send: "Preguntar",
     heard: "Oyó:",
+    sayAgainBtn: "🎤 Otra vez",
+    slowly: "🐢 Despacio",
+    moreQ: (n: number) => `Más preguntas (${n})`,
+    takeCheck: "✅ Hacer la comprobación →",
+    pinTalk: "hablando",
+    pinListen: "te escucha",
+    pinThink: "pensando",
     orTap: "O toca una pregunta:",
     sayIt: (x: string) => `🎤 Dilo en voz alta: ${x}`,
     sayNow: "Te toca: dilo ahora…",
@@ -167,6 +181,9 @@ export default function Classroom({ l }: { l: Lesson }) {
   const [mine, setMine] = useState<{ t: string; heard: string } | null>(null);
   const [tryingIt, setTryingIt] = useState(false);
   const [hideTr, setHideTr] = useState(false);
+  const [allQs, setAllQs] = useState(false);
+  const [offStage, setOffStage] = useState(false);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const [myTake, setMyTake] = useState<string | null>(null);
   const takeUrl = useRef<string | null>(null);
   const [mayKeep, setMayKeep] = useState(false);
@@ -187,6 +204,15 @@ export default function Classroom({ l }: { l: Lesson }) {
       if (takeUrl.current) URL.revokeObjectURL(takeUrl.current);
     };
   }, [l.id]);
+
+  // When Marta and the board scroll out of view, a slim bar keeps them in sight: her state and the line that's lit.
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setOffStage(!e!.isIntersecting), { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const fresh = () => {
     ctl.current?.abort();
@@ -247,6 +273,8 @@ export default function Classroom({ l }: { l: Lesson }) {
     setFaq(null);
     setMiss(false);
     setErr("");
+    setAllQs(false);
+    if (rec) setTimeout(() => void askOutLoud(), 0);
   };
 
   const answer = async (f: Faq | null, ac = fresh()) => {
@@ -374,6 +402,7 @@ export default function Classroom({ l }: { l: Lesson }) {
 
   return (
     <div className="cls">
+      <div ref={stageRef}>
       <ClassScene
         lang={l.lang}
         pose={pose}
@@ -407,7 +436,30 @@ export default function Classroom({ l }: { l: Lesson }) {
           </div>
         }
       />
+      </div>
       {/* where we are in the lesson: tap a step to go there */}
+      {offStage && phase !== "ready" && (
+        <div className="cls-pin" aria-hidden>
+          <span className="cls-pin-face" style={{ background: teacher.jacket }}>
+            {teacher.name[0]}
+          </span>
+          <span className="cls-pin-who">
+            <b>{teacher.name}</b>
+            <small>{state === "speaking" ? t.pinTalk : state === "listening" || hearing ? t.pinListen : phase === "asking" ? t.pinThink : ""}</small>
+          </span>
+          <span className="cls-pin-rows" lang={l.lang}>
+            {hl.slice(0, 2).map((id) => {
+              const col = l.board.find((c) => c.rows.some((r) => r.id === id));
+              const r = col?.rows.find((x) => x.id === id);
+              return r ? (
+                <span key={id} className="cls-pin-row">
+                  <i>{col!.label.split(":")[0]!.trim().toUpperCase()}</i> {r.t}
+                </span>
+              ) : null;
+            })}
+          </span>
+        </div>
+      )}
       <div className="cls-progress" aria-label={`${Math.min(b + 1, l.beats.length)}/${l.beats.length}`}>
         <span className="cls-who">
           <b>{teacher.name}</b> · {ui === "en" ? "your teacher" : "tu profe"}
@@ -473,7 +525,7 @@ export default function Classroom({ l }: { l: Lesson }) {
           </form>
           {heard && (
             <p className="note">
-              <small>{t.heard}</small> «{heard}»
+              <small>{t.heard}</small> “{heard}”
             </p>
           )}
           {phase === "answered" && faq && (
@@ -484,19 +536,30 @@ export default function Classroom({ l }: { l: Lesson }) {
                 </button>
               )}
               <button className="btn ghost" onClick={() => toChecks()}>
-                {t.check}
+                {t.takeCheck}
               </button>
             </div>
           )}
           <div className="dg-chiprow dg-help">
             <small>{t.orTap}</small>
-            {l.faqs
-              .filter((f) => (miss ? true : f.id !== faq?.id))
-              .map((f) => (
-                <button key={f.id} className="dg-chip" onClick={() => (setHeard(f.ask), void answer(f))}>
-                  {f.ask}
-                </button>
-              ))}
+            {(() => {
+              const qs = l.faqs.filter((f) => (miss ? true : f.id !== faq?.id));
+              const shown = allQs ? qs : qs.slice(0, 4);
+              return (
+                <>
+                  {shown.map((f) => (
+                    <button key={f.id} className="dg-chip" onClick={() => (setHeard(f.ask), void answer(f))}>
+                      {f.ask}
+                    </button>
+                  ))}
+                  {qs.length > shown.length && (
+                    <button className="dg-chip ghost" onClick={() => setAllQs(true)}>
+                      {t.moreQ(qs.length - shown.length)}
+                    </button>
+                  )}
+                </>
+              );
+            })()}
           </div>
         </section>
       )}
@@ -544,6 +607,9 @@ export default function Classroom({ l }: { l: Lesson }) {
                 <button className="btn ghost" onClick={() => hearRow(mine.t)} lang={l.lang}>
                   {t.hearT(teacher.name)}
                 </button>
+                <button className="btn ghost" onClick={() => void speak(mine.t, { lang: l.lang, voice: "a", flavour: l.lang === "es" ? "spain" : "neutral", rate: 0.7, signal: fresh().signal }).catch(() => {})} lang={l.lang}>
+                  {t.slowly}
+                </button>
                 {myTake && (
                   <button className="btn ghost" onClick={() => void new Audio(myTake).play().catch(() => {})}>
                     {t.hearMe}
@@ -567,10 +633,10 @@ export default function Classroom({ l }: { l: Lesson }) {
         )}
         {rec && target && phase !== "ready" && state !== "speaking" && !tryingIt && (
           <button className="btn cls-tryit" lang={l.lang} onClick={() => void tryIt(target)}>
-            {t.sayIt(target)}
+            {mine?.t === target ? t.sayAgainBtn : t.sayIt(target)}
           </button>
         )}
-        {phase !== "ready" && phase !== "asking" && (
+        {phase !== "ready" && phase !== "asking" && phase !== "answered" && (
           <button className="btn cls-hand" onClick={raise}>
             {t.hand}
           </button>

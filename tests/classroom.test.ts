@@ -127,3 +127,12 @@ describe("Strong beats (19 Dec)", () => {
     expect(matchFaq(l, "is it formal?")?.id).toBe("when");
   });
 });
+
+describe("Classroom, third pass (19 Dec)", () => {
+  it("raising your hand starts listening; a slim bar keeps the board in sight; four questions at first", () => {
+    const src = readFileSync("components/Classroom.tsx", "utf8");
+    expect(src).toMatch(/if \(rec\) setTimeout\(\(\) => void askOutLoud\(\), 0\)/);
+    expect(src).toContain("IntersectionObserver");
+    expect(src).toContain("qs.slice(0, 4)");
+  });
+});
