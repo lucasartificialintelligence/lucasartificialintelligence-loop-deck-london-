@@ -192,10 +192,12 @@ export const IsoCity = memo(function IsoCity() {
       }
       if (kind === "cathedral") {
         const stone = "#d8c7a3";
-        items.push(house("nave", x0 + 6, y0 + 22, x1 - 6, y1 - 22, 26, stone, "#5b6b7a", 14, false));
-        items.push(house("transept", x0 + w / 2 - 12, y0 + 4, x0 + w / 2 + 12, y1 - 4, 24, stone, "#56677a", 12, false));
-        items.push(tower("tw1", x0 + 10, y0 + 14, 14, 44, 30, "#cdb88f"));
-        items.push(tower("tw2", x0 + 10, y1 - 14, 14, 44, 30, "#cdb88f"));
+        items.push(house("nave", x0 + 2, y0 + 20, x1 - 14, y1 - 20, 34, stone, "#5b6b7a", 18, false));
+        items.push(house("transept", x0 + w / 2 - 16, y0 + 2, x0 + w / 2 + 4, y1 - 2, 30, stone, "#56677a", 14, false));
+        items.push(tower("crossing", x0 + w / 2 - 6, y0 + d / 2, 10, 50, 26, "#cdb88f"));
+        items.push(tower("tw1", x1 - 9, y0 + 15, 16, 60, 40, "#d4bf95"));
+        items.push(tower("tw2", x1 - 9, y1 - 15, 16, 60, 40, "#d4bf95"));
+        items.push({ depth: x1 + y1 + 2, el: <circle key="rose" cx={f(x1 - 1 + 44 * UX)} cy={f(y0 + d / 2 + 44 * UY)} r="5" fill="#9cc3e6" stroke="#7a6a50" strokeWidth="1.5" /> });
         continue;
       }
       if (kind === "museum") {
@@ -228,7 +230,7 @@ export const IsoCity = memo(function IsoCity() {
           const s = seed + k * 3 + side * 11;
           const hx0 = x0 + k * hw + 0.5, hx1 = x0 + (k + 1) * hw - 0.5;
           const hy0 = side ? y1 - depth : y0, hy1 = side ? y1 : y0 + depth;
-          const hgt = 14 + (s % 4) * 4 + (i >= 0 && i <= 5 && j >= 0 && j <= 4 ? 0 : 2);
+          const hgt = 15 + (s % 5) * 4 + (i >= 0 && i <= 5 && j >= 0 && j <= 4 ? 0 : 2);
           items.push(house(`h${i},${j},${side},${k}`, hx0, hy0, hx1, hy1, hgt, WALLS[s % WALLS.length]!, ROOFS[(s * 5) % ROOFS.length]!, 7));
         }
       if (seed % 3 === 0) items.push(tree(`ct${i},${j}`, x0 + w / 2, y0 + d / 2, 0.8));
