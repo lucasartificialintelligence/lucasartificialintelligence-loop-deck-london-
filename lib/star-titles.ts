@@ -1,6 +1,6 @@
 /** Names and links for the stars in the achievements library (only loaded on the stars page: it pulls in content). */
 import { ALL_LESSONS } from "./lessons-list";
-import { ES_LESSONS } from "@/content/spanish";
+import { esLesson } from "@/content/spanish";
 import { episode } from "./podcasts";
 import { film } from "@/content/films";
 import { lesson as classLesson } from "@/content/classroom";
@@ -16,7 +16,7 @@ export function starInfo(s: Star): { title: string; href: string } {
   const es = s.c === "es";
   switch (s.kind) {
     case "lesson": {
-      const e = ES_LESSONS.find((x) => x.id === s.id);
+      const e = esLesson(s.id);
       if (e) return { title: e.title, href: `/spanish/${s.id}` };
       const l = ALL_LESSONS.find((x) => x.id === s.id);
       return { title: l ? (es ? l.title : (l.titleEs ?? l.title)) : s.id, href: `/lesson/${s.id}` };
