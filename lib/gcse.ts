@@ -41,8 +41,11 @@ const firstOf = (text: string, words: string[]) => {
   const at = plain(text).trim().split(" ").findIndex((_, k, all) => all.slice(k, k + n).join(" ") === plain(hit.w).trim());
   return at >= 0 ? words2.slice(at, at + n).join(" ").replace(/[¿?¡!.,;:]+/g, "") : hit.w;
 };
+/** «¿Y tú?» is asking back, not joining two ideas: take it out before looking for joining words. */
+const accents = (w: string) => w.replace(/a/g, "[aá]").replace(/e/g, "[eé]").replace(/i/g, "[ií]").replace(/o/g, "[oó]").replace(/u/g, "[uú]");
+const withoutAskBack = (text: string) => ASKBACK.reduce((t, a) => t.replace(new RegExp(`(?<!\\p{L})${accents(a).replace(/ /g, "\\s+")}(?!\\p{L})`, "giu"), " "), text);
 export function proof(text: string) {
-  return { past: firstOf(text, PAST), future: firstOf(text, FUTURE), opinion: firstOf(text, OPINION), why: firstOf(text, WHY_W), join: firstOf(text, JOIN_W), askBack: firstOf(text, ASKBACK) };
+  return { past: firstOf(text, PAST), future: firstOf(text, FUTURE), opinion: firstOf(text, OPINION), why: firstOf(text, WHY_W), join: firstOf(withoutAskBack(text), JOIN_W), askBack: firstOf(text, ASKBACK) };
 }
 
 /** Describing a picture: who, where, doing what, what you think (ticked as you go). */
@@ -57,7 +60,7 @@ export function photoChecklist(text: string) {
 
 export function features(text: string) {
   const c = checkTalk(text, "es", 0);
-  return { words: c.words, why: c.why, join: c.join, past: hasAny(text, PAST), future: hasAny(text, FUTURE), opinion: hasAny(text, OPINION), repair: hasAny(text, REPAIR), askBack: hasAny(text, ASKBACK) };
+  return { words: c.words, why: c.why, join: checkTalk(withoutAskBack(text), "es", 0).join, past: hasAny(text, PAST), future: hasAny(text, FUTURE), opinion: hasAny(text, OPINION), repair: hasAny(text, REPAIR), askBack: hasAny(text, ASKBACK) };
 }
 
 /** The reading aloud: the share of words the phone caught (an estimate, not how they sounded). */

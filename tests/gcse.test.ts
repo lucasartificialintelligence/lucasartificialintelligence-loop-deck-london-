@@ -75,4 +75,11 @@ describe("GCSE Spanish practice (19 Dec)", () => {
     expect(photoChecklist("hay dos personas")).toEqual({ who: true, where: false, doing: false, think: false });
     expect(readFileSync("components/GcsePractice.tsx", "utf8")).not.toMatch(/MediaRecorder|keepAudio|Hear my take/);
   });
+
+  it("«¿y tú?» is asking back, not joining ideas", async () => {
+    const { features, proof } = await import("../lib/gcse");
+    expect(features("Sí, me gusta mucho comer fuera, ¿y tú?").join).toBe(false);
+    expect(features("Sí, me gusta mucho comer fuera, ¿y tú?").askBack).toBe(true);
+    expect(proof("me gusta el cine y el teatro").join).toBe("y");
+  });
 });
