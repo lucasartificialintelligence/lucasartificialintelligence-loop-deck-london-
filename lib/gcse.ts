@@ -16,6 +16,7 @@ const hasAny = (text: string, words: string[]) => {
 const PAST = ["ayer", "pasado", "pasada", "fui", "fuimos", "fue", "hice", "hicimos", "tuve", "tuvimos", "comi", "comimos", "vi", "vimos", "visite", "visitamos", "jugue", "jugamos", "estuve", "estuvimos", "era", "habia", "estaba", "iba"];
 const FUTURE = ["voy a", "vamos a", "va a", "ire", "iremos", "hare", "haremos", "sere", "manana", "que viene", "proximo", "proxima", "en el futuro", "me gustaria", "quiero", "cuando sea", "cuando termine"];
 const OPINION = ["creo que", "pienso que", "en mi opinion", "me gusta", "me encanta", "no me gusta", "prefiero", "me parece", "para mi", "odio"];
+const ASKBACK = ["y tu", "y usted", "y a ti", "y a usted", "tu que piensas", "que opinas tu", "y vosotros"];
 const REPAIR = ["puede repetir", "puedes repetir", "repite", "repita", "mas despacio", "no entiendo", "a ver", "pues", "es una buena pregunta", "no estoy seguro", "no estoy segura", "como se dice"];
 
 /** One role-play task: an answer of a few words with the right kind of word in it (or, for "ask", a question). */
@@ -29,7 +30,7 @@ export function roleOk(task: RoleTask, heard: string): boolean {
 /** What one spoken answer shows. */
 export function features(text: string) {
   const c = checkTalk(text, "es", 0);
-  return { words: c.words, why: c.why, join: c.join, past: hasAny(text, PAST), future: hasAny(text, FUTURE), opinion: hasAny(text, OPINION), repair: hasAny(text, REPAIR) };
+  return { words: c.words, why: c.why, join: c.join, past: hasAny(text, PAST), future: hasAny(text, FUTURE), opinion: hasAny(text, OPINION), repair: hasAny(text, REPAIR), askBack: hasAny(text, ASKBACK) };
 }
 
 /** The reading aloud: the share of words the phone caught (an estimate, not how they sounded). */
@@ -76,7 +77,7 @@ export function report(r: Result): Criterion[] {
   const message = roleShare === null && answeredShare === null ? null : roleShare === null ? answeredShare : answeredShare === null ? roleShare : (roleShare + answeredShare) / 2;
   // Range: of when (before), when (later), opinion, why, joining ideas: how many showed up at least once.
   const range = f.length ? [f.some((x) => x.past), f.some((x) => x.future), f.some((x) => x.opinion), f.some((x) => x.why), f.some((x) => x.join)].filter(Boolean).length / 5 : null;
-  const going = f.length ? Math.min(1, f.reduce((n, x) => n + Math.min(1, x.words / target), 0) / f.length + (f.some((x) => x.repair) ? 0.1 : 0)) : null;
+  const going = f.length ? Math.min(1, f.reduce((n, x) => n + Math.min(1, x.words / target), 0) / f.length + (f.some((x) => x.repair) ? 0.1 : 0) + (f.some((x) => x.askBack) ? 0.1 : 0)) : null;
   const reading = r.read ? r.read.caught : null;
   const listening = r.listen ? (r.listen.dict / Math.max(1, r.listen.dictOf) + r.listen.qs / Math.max(1, r.listen.qsOf)) / 2 : null;
   return [

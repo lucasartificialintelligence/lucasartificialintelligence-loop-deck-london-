@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { THEMES, theme as themeOf, type Tier } from "@/content/gcse";
-import { GCSE_KEY, band, missing, readCaught, report, roleOk, soundsIn, weakest, type Criterion, type Part, type Result } from "@/lib/gcse";
+import { GCSE_KEY, band, features, missing, readCaught, report, roleOk, soundsIn, weakest, type Criterion, type Part, type Result } from "@/lib/gcse";
 import { modelHits } from "@/lib/talk";
 import { markDictation } from "@/lib/dictation";
 import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
@@ -36,6 +36,14 @@ const FIX: Record<"past" | "future" | "opinion" | "why" | "join", string> = {
   opinion: "Say what you think: «creo que…», «para mí…», «me encanta… / no me gusta nada…».",
   why: "Give a reason every time: «…porque es divertido», «…ya que…».",
   join: "Join your ideas: «y», «pero», «también», «además», «luego».",
+};
+/** A three-minute drill for the area to fix (Gemini's "next session" idea, in plain words). */
+const DRILL: Record<Criterion["id"], string[]> = {
+  message: ["Read each task twice, then answer in one full sentence.", "For each answer: who, where, doing what, and one opinion.", "Redo the role-play with a new theme and aim for every task ✓."],
+  range: ["Past: «Ayer fui a… y comí…». Now: «Normalmente prefiero… porque…». Next: «El fin de semana que viene voy a…».", "Put one «porque…» in every answer.", "Join two ideas with «y», «pero» or «además»."],
+  going: ["Answer for 30 seconds without stopping for more than two.", "Buy thinking time: «A ver…», «Es una buena pregunta…».", "Ask back: «¿Y tú?» or «¿Y usted?»: it keeps the conversation alive."],
+  reading: ["Hear the text read, then read it straight after, one sentence at a time.", "Practise the sounds in the list until each feels easy.", "Read it again and watch more words light up."],
+  listening: ["Play the recording once just for the gist; then once for numbers, times and «no».", "Do the dictation at 🐢 slower, then at normal speed.", "Check the little marks on every word you write."],
 };
 const REPAIR = ["¿Puede repetir la pregunta, por favor?", "A ver… es una buena pregunta.", "Pues… no estoy seguro, pero creo que…", "¿Cómo se dice… en español?"];
 
@@ -116,6 +124,21 @@ function Answer({ q, onDone, rec }: { q: Ask; onDone: (text: string) => void; re
           <small>Heard:</small> “{heard}”
         </p>
       )}
+      {state === "done" && heard && (() => {
+        const f = features(heard);
+        return (
+          <p className="gc-chips">
+            <span className={f.words >= q.target ? "on" : ""}>
+              {f.words} words{f.words >= q.target ? " ✓" : ` · aim for ${q.target}+`}
+            </span>
+            {(f.past || f.future) && <span className="on">🕒 when ✓</span>}
+            {f.why && <span className="on">💬 why ✓</span>}
+            {f.opinion && <span className="on">🙋 what you think ✓</span>}
+            {f.join && <span className="on">🔗 joined up ✓</span>}
+            {f.askBack && <span className="on">↩️ asked back ✓</span>}
+          </p>
+        );
+      })()}
       {ok === false && q.model && (
         <p className="note">
           One way to do it: <b lang="es">{q.model}</b>
@@ -609,6 +632,12 @@ function Report({ res, onNext, onPart }: { res: Result; onNext: () => void; onPa
           )}
           {w === "listening" && <p>Listen for numbers, times and «no»: they're where the marks hide.</p>}
           {w === "message" && <p>Answer exactly what each task asks: one clear sentence per task is enough.</p>}
+          <p className="gc-drill-h">⏱️ A three-minute drill:</p>
+          <ol className="gc-drill" lang="es">
+            {DRILL[w].map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ol>
         </div>
       )}
       <div className="row">

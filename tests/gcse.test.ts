@@ -50,4 +50,11 @@ describe("GCSE Spanish practice (19 Dec)", () => {
     expect(missing({ tier: "F", theme: "x", photo: { answers: ["me gusta el cine porque es divertido y barato"] } })).toEqual(["past", "future"]);
     expect(readCaught("Me llamo Lucía", "me llamo lucia")).toBe(1);
   });
+
+  it("asking back counts, and every area has a short drill", async () => {
+    const { features } = await import("../lib/gcse");
+    expect(features("me gusta mucho, ¿y tú?").askBack).toBe(true);
+    const src = readFileSync("components/GcsePractice.tsx", "utf8");
+    for (const id of ["message", "range", "going", "reading", "listening"]) expect(src).toMatch(new RegExp(`\\b${id}: \\["`));
+  });
 });
