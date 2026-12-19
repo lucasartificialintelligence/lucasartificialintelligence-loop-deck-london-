@@ -105,7 +105,7 @@ export default function PlanMatcher({ scenes }: { scenes: SceneIndex[] }) {
           ) : (
             <p className="note">{t.none}</p>
           )}
-          <button className="btn small" disabled={!(pick[i] ?? []).length} onClick={() => setUnit(i, r.unit)}>
+          <button className="btn small" disabled={!(pick[i] ?? []).length} onClick={() => setUnit(i, r.text)}>
             {t.go}
           </button>
         </section>
