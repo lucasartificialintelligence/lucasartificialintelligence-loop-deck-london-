@@ -254,7 +254,7 @@ export default function Revision({ c, calls, podcasts, kind0 }: { c: "es" | "en"
   }
 
   const sessionCard = (p: (typeof plan)[number], big = false) => (
-    <div className={`rev-session ${big ? "big" : ""} ${p.mock ? "mock" : ""} ${p.light ? "light" : ""}`} id={`d-${p.date}`}>
+    <div className={`rev-session ${big ? "rev-big" : ""} ${p.mock ? "rev-mock" : ""} ${p.light ? "rev-light" : ""}`} id={`d-${p.date}`}>
       <p className="rev-day">
         <b>{fmt(p.date, big)}</b> · {t.total(p.blocks.reduce((a, b) => a + b.mins, 0))}
         {p.mock && <span className="rev-tag">{t.mock}</span>}

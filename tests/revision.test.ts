@@ -79,3 +79,11 @@ describe("revision timetable: learn, hear, say (19 Dec)", () => {
     expect(readFileSync("components/Revision.tsx", "utf8")).not.toMatch(/setF\(\{ \.\.\.f/);
   });
 });
+
+describe("revision timetable: no clash with the app's global classes (19 Dec)", () => {
+  it("session cards use rev- names (the global .big is a 132px circle)", () => {
+    const r = readFileSync("components/Revision.tsx", "utf8");
+    expect(r).not.toMatch(/"big"|"mock"|"light"/);
+    expect(r).toContain('big ? "rev-big" : ""');
+  });
+});

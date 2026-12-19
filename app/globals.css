@@ -2077,9 +2077,9 @@ main:has(.border-page){max-width:1100px}
 .rev-head .row { flex-wrap: wrap; gap: 0.4rem; }
 .rev-today h2 { margin: 1.2rem 0 0.4rem; }
 .rev-session { padding: 0.7rem 0.9rem; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); }
-.rev-session.big { background: rgba(167, 139, 250, 0.1); border-color: #a78bfa80; }
-.rev-session.mock { border-color: #ffd16680; }
-.rev-session.light { border-color: #7ee2a880; }
+.rev-session.rev-big { background: rgba(167, 139, 250, 0.1); border-color: #a78bfa80; }
+.rev-session.rev-mock { border-color: #ffd16680; }
+.rev-session.rev-light { border-color: #7ee2a880; }
 .rev-day { margin: 0 0 0.4rem; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
 .rev-tag { font-size: 0.75rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px; background: rgba(255, 255, 255, 0.1); }
 .rev-session ul { list-style: none; margin: 0; padding: 0; }
