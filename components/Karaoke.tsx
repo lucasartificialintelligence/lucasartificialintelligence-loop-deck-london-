@@ -20,6 +20,7 @@ const T = {
     stop: "■ Stop",
     sing: "🎤 Sing along",
     singing: "Singing… the phone is listening",
+    singOnly: "Sing along with the lyrics",
     loop: "🔁 Chorus ×3",
     slow: "🐢 0.85×",
     normal: "🎵 1.0×",
@@ -43,6 +44,7 @@ const T = {
     stop: "■ Parar",
     sing: "🎤 Cantar",
     singing: "Cantando… el teléfono te escucha",
+    singOnly: "Canta siguiendo la letra",
     loop: "🔁 Estribillo ×3",
     slow: "🐢 0,85×",
     normal: "🎵 1,0×",
@@ -239,7 +241,7 @@ export default function Karaoke({ s, school = false }: { s: Song; school?: boole
             <i />
             <i />
           </span>
-          <b>{counting ? t.count : t.singing}</b>
+          <b>{counting ? t.count : err ? t.singOnly : t.singing}</b>
         </div>
       )}
       {playing && playing !== "sing" && counting && <p className="note">{t.count}</p>}
