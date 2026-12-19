@@ -2526,7 +2526,7 @@ main:has(.gc-page) { max-width: 1060px; }
 .gc-sound b { display: inline-block; min-width: 4.5em; color: #fbbf24; }
 .gc-models { padding-left: 4px; list-style: none; }
 .gc-models li { margin: 4px 0; }
-.gc-scene { display: block; width: 100%; height: auto; border-radius: 14px; border: 6px solid #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); max-height: 46vh; background: #fff; }
+.gc-scene { display: block; width: 100%; height: auto; aspect-ratio: 800 / 420; border-radius: 14px; border: 6px solid #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); max-height: 46vh; background: #fff; overflow: hidden; }
 .gc-mcq { margin: 10px 0; }
 .gc-mcq p { margin: 0 0 6px; font-weight: 700; }
 .gc-mcq .btn.right { background: #10b981; color: #04251a; border-color: #10b981; }

@@ -29,6 +29,7 @@ const CRIT: Record<Criterion["id"], string> = {
   listening: "Listening and dictation",
 };
 const BAND = { start: "Getting going", solid: "Solid", strong: "Strong" };
+const SHORT: Record<Criterion["id"], string> = { message: "getting your message across", range: "saying when, why and what you think", going: "keeping going on new questions", reading: "reading aloud", listening: "listening and dictation" };
 const FIX: Record<"past" | "future" | "opinion" | "why" | "join", string> = {
   past: "Say what happened: «ayer fui…», «el fin de semana pasado vimos…», «el año pasado visité…».",
   future: "Say what's coming: «voy a…», «el año que viene me gustaría…», «cuando termine el insti…».",
@@ -576,12 +577,12 @@ function Report({ res, onNext, onPart }: { res: Result; onNext: () => void; onPa
       </div>
       {best.length > 0 && (
         <p>
-          <b>Keep doing:</b> {best.map((c) => CRIT[c.id].toLowerCase()).join(" and ")}.
+          <b>Keep doing:</b> {best.map((c) => SHORT[c.id]).join(" and ")}.
         </p>
       )}
       {w && (
         <div className="gc-fix">
-          <b>Fix next: {CRIT[w].toLowerCase()}.</b>
+          <b>Fix next: {SHORT[w]}.</b>
           {(w === "range" || w === "going") && miss.length > 0 && (
             <ul>
               {miss.slice(0, 3).map((m) => (

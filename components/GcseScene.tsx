@@ -91,7 +91,7 @@ function Classroom() {
 
 function GcseScene({ scene, label }: { scene: "picnic" | "station" | "classroom"; label: string }) {
   return (
-    <svg viewBox="0 0 800 420" className="gc-scene" role="img" aria-label={label}>
+    <svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" className="gc-scene" role="img" aria-label={label}>
       {scene === "picnic" ? <Picnic /> : scene === "station" ? <Station /> : <Classroom />}
     </svg>
   );
