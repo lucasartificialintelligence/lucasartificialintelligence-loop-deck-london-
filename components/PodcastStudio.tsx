@@ -17,6 +17,7 @@ const LOOKS: Record<string, Look> = {
   Tom: { skin: "#f0c7a8", hair: "#b5562b", style: "short", top: "#38507a", colour: "#8b9cff" },
 };
 const BARS = 23;
+const REST: number[] = Array(BARS).fill(0.08);
 
 function Host({ x, flip, name, look, on, open, bob }: { x: number; flip: boolean; name: string; look: Look; on: boolean; open: number; bob: number }) {
   const s = flip ? -1 : 1;
@@ -79,12 +80,10 @@ export default function PodcastStudio({ speakers, active, playing }: { speakers:
   const [left, right] = [speakers[0] ?? "A", speakers[1] ?? "B"];
   const lookOf = (n: string, k: number): Look => LOOKS[n] ?? (k === 0 ? LOOKS.Lucía! : LOOKS.Dani!);
   const [level, setLevel] = useState(0);
-  const [bars, setBars] = useState<number[]>(() => Array(BARS).fill(0.08));
+  const [bars, setBars] = useState<number[]>(REST);
   const [bob, setBob] = useState(0);
   const lastVoice = useRef(0);
   const live = useRef(0);
-  const playingRef = useRef(playing);
-  playingRef.current = playing;
 
   // The device voice's own level when it reports one; a gentle stand-in while a recording plays.
   useEffect(
@@ -95,21 +94,41 @@ export default function PodcastStudio({ speakers, active, playing }: { speakers:
       }),
     [],
   );
+  // 19 Dec (Safari's spinning wheel on the owner's Mac): animate only while the episode plays, the studio is on
+  // screen and the tab is visible, at ~24 fps. Paused, it settles once and stops: no loop, no redraws.
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(true);
   useEffect(() => {
+    const el = boxRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setVisible(!!e?.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!playing || !visible) {
+      setLevel(0);
+      setBob(0);
+      setBars(REST);
+      return;
+    }
     let raf = 0;
     let lv = 0;
+    let last = 0;
     const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (document.hidden || now - last < 41) return;
+      last = now;
       const fresh = now - lastVoice.current < 600;
-      const want = !playingRef.current ? 0 : fresh ? live.current * (0.55 + Math.random() * 0.45) : 0.35 + Math.random() * 0.4;
+      const want = fresh ? live.current * (0.55 + Math.random() * 0.45) : 0.35 + Math.random() * 0.4;
       lv += (want - lv) * 0.35;
       setLevel(lv);
       setBob(Math.sin(now / 260) * 2.2 * Math.min(1, lv * 1.6));
-      setBars((b) => b.map((_, i) => Math.max(0.06, lv * (0.35 + Math.random() * 0.65) * (1 - Math.abs(i - (BARS - 1) / 2) / (BARS * 0.62)))));
-      raf = requestAnimationFrame(tick);
+      setBars(REST.map((_, i) => Math.max(0.06, lv * (0.35 + Math.random() * 0.65) * (1 - Math.abs(i - (BARS - 1) / 2) / (BARS * 0.62)))));
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [playing, visible]);
 
   const onL = playing && active === left;
   const onR = playing && active === right;
@@ -117,7 +136,7 @@ export default function PodcastStudio({ speakers, active, playing }: { speakers:
   const shift = onL ? -14 : onR ? 14 : 0;
 
   return (
-    <div className="pod-studio" aria-label={active ? `${active}` : undefined}>
+    <div className="pod-studio" ref={boxRef} aria-label={active ? `${active}` : undefined}>
       <svg viewBox="0 0 640 270" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="ps-wall" x1="0" y1="0" x2="0" y2="1">

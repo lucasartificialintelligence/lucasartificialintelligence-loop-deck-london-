@@ -6,7 +6,7 @@
  * it. The mouth follows the voice's word shapes (lib/visemes via onVoice). No camera, no photo, nothing recorded:
  * everything is drawn and moved on the phone.
  */
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { onMic, onVoice } from "@/lib/audio";
 import type { Viseme } from "@/lib/visemes";
 import type { Caller } from "@/lib/callers";
@@ -26,6 +26,7 @@ export default function CallCharacter({ caller, state, heard = "" }: { caller: C
   const tiltNow = useRef(0);
   const [tilt, setTilt] = useState(0);
   const stateRef = useRef<CallState>(state);
+  const svgRef = useRef<SVGSVGElement | null>(null);
   stateRef.current = state;
   // Nods are single, and only for something real (18 Dec, "it bounces"): new words heard, a loud real mic level, or
   // the moment you get it right. Never a constant bob while you're meant to be talking.
@@ -62,9 +63,21 @@ export default function CallCharacter({ caller, state, heard = "" }: { caller: C
     let nextLook = performance.now() + 1500;
     let lastFrame = 0;
     const reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // 19 Dec, the owner's Mac (Safari's spinning wheel): only draw while the character is on screen and the tab is
+    // visible, and at ~12 fps when nothing is happening (just breathing), ~24 fps while someone is talking.
+    let onScreen = true;
+    const io =
+      typeof IntersectionObserver !== "undefined" && svgRef.current
+        ? new IntersectionObserver(([e]) => {
+            onScreen = !!e?.isIntersecting;
+          })
+        : null;
+    if (io && svgRef.current) io.observe(svgRef.current);
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      if (now - lastFrame < 33) return; // ~30 fps is plenty for a drawing
+      if (!onScreen || (typeof document !== "undefined" && document.hidden)) return;
+      const busy = target.current > 0.02 || queue.current.length > 0 || stateRef.current === "listening";
+      if (now - lastFrame < (busy ? 41 : 83)) return;
       lastFrame = now;
       cur += (target.current - cur) * (target.current > cur ? 0.5 : 0.2);
       target.current *= 0.9;
@@ -95,7 +108,7 @@ export default function CallCharacter({ caller, state, heard = "" }: { caller: C
       setT(now / 1000);
     };
     raf = requestAnimationFrame(tick);
-    return () => (offV(), offM(), cancelAnimationFrame(raf));
+    return () => (offV(), offM(), cancelAnimationFrame(raf), io?.disconnect());
   }, []);
 
   const c = caller;
@@ -112,38 +125,16 @@ export default function CallCharacter({ caller, state, heard = "" }: { caller: C
   const jaw = vis === "open" ? 0.5 + open * 0.5 : vis === "wide" ? 0.3 : vis === "round" ? 0.45 : vis === "rest" ? open * 0.4 : 0.2;
 
   return (
-    <svg viewBox="-80 0 640 400" className={`callchar is-${state || "idle"}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <>
+      {/* The room is its own layer, drawn once: its blur is never redone while the person moves (Safari froze). */}
+      <Room />
+      <svg ref={svgRef} viewBox="-80 0 640 400" className={`callchar callchar-fg is-${state || "idle"}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
-        <radialGradient id="cc-lamp" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#ffd9a0" stopOpacity="0.95" />
-          <stop offset="1" stopColor="#ffd9a0" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="cc-wall" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#5a3d2b" />
-          <stop offset="1" stopColor="#2a1c16" />
-        </linearGradient>
-        <filter id="cc-blur" x="-10%" y="-10%" width="120%" height="120%">
-          <feGaussianBlur stdDeviation="5" />
-        </filter>
         <linearGradient id="cc-rim" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0.6" stopColor="#ffe3b5" stopOpacity="0" />
           <stop offset="1" stopColor="#ffe3b5" stopOpacity="0.55" />
         </linearGradient>
       </defs>
-      {/* The room, out of focus: a warm wall, a window, a lamp, shelves, a plant, drifting bokeh. */}
-      <rect x="-80" width="640" height="400" fill="#3d2a1f" />
-      <g filter="url(#cc-blur)">
-        <rect x="-100" y="-20" width="680" height="440" fill="url(#cc-wall)" />
-        <rect x="330" y="40" width="120" height="150" rx="6" fill="#7aa6c9" opacity=".45" />
-        <path d="M330 115 h120 M390 40 v150" stroke="#2a1c16" strokeWidth="6" opacity=".5" />
-        <rect x="20" y="150" width="120" height="10" fill="#3b2619" />
-        <rect x="30" y="118" width="18" height="32" fill="#c2410c" opacity=".7" />
-        <rect x="52" y="124" width="14" height="26" fill="#0e7490" opacity=".7" />
-        <rect x="70" y="112" width="20" height="38" fill="#a16207" opacity=".7" />
-        <path d="M410 400 q-10 -80 20 -120 q20 50 -5 120 z M395 400 q-30 -60 -10 -110 q25 40 15 110 z" fill="#2f5d3a" opacity=".8" />
-        <circle cx="96" cy="58" r="70" fill="url(#cc-lamp)" />
-        <path d="M96 0 v30 M70 30 h52 l-10 22 h-32 z" fill="#3b2619" stroke="#3b2619" strokeWidth="3" />
-      </g>
       {[
         [60, 300, 16, 0],
         [140, 60, 10, 1.5],
@@ -221,6 +212,7 @@ export default function CallCharacter({ caller, state, heard = "" }: { caller: C
         </g>
       </g>
     </svg>
+    </>
   );
 }
 
@@ -262,3 +254,38 @@ function Mouth({ v, jaw, happy, worried, skin }: { v: Viseme; jaw: number; happy
     </g>
   );
 }
+
+/** The out-of-focus room behind the person: it never changes, so React never redraws it (and Safari never redoes its blur). */
+const Room = memo(function Room() {
+  return (
+    <svg viewBox="-80 0 640 400" className="callchar callchar-room" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="cc-lamp" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#ffd9a0" stopOpacity="0.95" />
+          <stop offset="1" stopColor="#ffd9a0" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="cc-wall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5a3d2b" />
+          <stop offset="1" stopColor="#2a1c16" />
+        </linearGradient>
+        <filter id="cc-blur" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="5" />
+        </filter>
+      </defs>
+      {/* The room, out of focus: a warm wall, a window, a lamp, shelves, a plant, drifting bokeh. */}
+      <rect x="-80" width="640" height="400" fill="#3d2a1f" />
+      <g filter="url(#cc-blur)">
+        <rect x="-100" y="-20" width="680" height="440" fill="url(#cc-wall)" />
+        <rect x="330" y="40" width="120" height="150" rx="6" fill="#7aa6c9" opacity=".45" />
+        <path d="M330 115 h120 M390 40 v150" stroke="#2a1c16" strokeWidth="6" opacity=".5" />
+        <rect x="20" y="150" width="120" height="10" fill="#3b2619" />
+        <rect x="30" y="118" width="18" height="32" fill="#c2410c" opacity=".7" />
+        <rect x="52" y="124" width="14" height="26" fill="#0e7490" opacity=".7" />
+        <rect x="70" y="112" width="20" height="38" fill="#a16207" opacity=".7" />
+        <path d="M410 400 q-10 -80 20 -120 q20 50 -5 120 z M395 400 q-30 -60 -10 -110 q25 40 15 110 z" fill="#2f5d3a" opacity=".8" />
+        <circle cx="96" cy="58" r="70" fill="url(#cc-lamp)" />
+        <path d="M96 0 v30 M70 30 h52 l-10 22 h-32 z" fill="#3b2619" stroke="#3b2619" strokeWidth="3" />
+      </g>
+    </svg>
+  );
+});
