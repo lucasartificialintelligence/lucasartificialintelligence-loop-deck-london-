@@ -100,9 +100,11 @@ function tower(key: string, x: number, y: number, s: number, h: number, spire: n
         <polygon points={poly([[x0, y1, 0], [x1, y1, 0], [x1, y1, h], [x0, y1, h]])} fill={stone} />
         <polygon points={poly([[x1, y0, 0], [x1, y1, 0], [x1, y1, h], [x1, y0, h]])} fill={shade(stone, 0.8)} />
         <polyline points={poly([[x, y1, h * 0.55], [x, y1, h * 0.8]])} stroke="#5b4a35" strokeWidth="3" />
-        <polygon points={poly([[x0, y0, h], [x1, y0, h], apex])} fill="#3e4a56" />
-        <polygon points={poly([[x0, y1, h], [x1, y1, h], apex])} fill="#5b6b7a" />
-        <polygon points={poly([[x1, y0, h], [x1, y1, h], apex])} fill="#4a5866" />
+        <polygon points={poly([[x0, y0, h], [x1, y0, h], apex])} fill="#6f8296" />
+        <polygon points={poly([[x0, y1, h], [x1, y1, h], apex])} fill="#a9bccd" stroke="#e8eef4" strokeWidth=".6" />
+        <polygon points={poly([[x1, y0, h], [x1, y1, h], apex])} fill="#8599ad" stroke="#e8eef4" strokeWidth=".6" />
+        <polyline points={poly([[x, y, h + spire], [x, y, h + spire + 7]])} stroke="#e9c46a" strokeWidth="2" />
+        <g transform={`translate(${pt([x, y, h + spire + 5]).replace(",", " ")}) ${UPRIGHT}`}><rect x="-3" y="-1" width="6" height="1.8" fill="#e9c46a" /></g>
       </g>
     ),
   };
