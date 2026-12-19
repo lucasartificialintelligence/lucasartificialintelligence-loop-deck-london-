@@ -12,7 +12,7 @@ export type Cmd =
   | { k: "lights"; n: number; d: Dir }
   | { k: "end"; d: Dir }
   | { k: "round"; exit: number }
-  | { k: "mark"; m: number; d: Dir }
+  | { k: "mark"; m: number; d: Dir | "S" }
   | { k: "street"; s: string; d: Dir }
   | { k: "arrive"; side: Dir };
 
@@ -47,6 +47,14 @@ export const LANDMARKS: Landmark[] = [
   { at: "2,0", icon: "🌳", es: "la plaza", en: "the square", adv: true },
   { at: "0,2", icon: "🏊", es: "la piscina", en: "the swimming pool", adv: true },
   { at: "4,3", icon: "🌉", es: "el puente", en: "the bridge", adv: true },
+  // 19 Dec (the owner's spec: "16+ destinations, no unmarked dead zones"): every free corner has a name now.
+  { at: "0,0", icon: "🚓", es: "la comisaría", en: "the police station", adv: true },
+  { at: "1,1", icon: "🎭", es: "el teatro", en: "the theatre", adv: true },
+  { at: "3,1", icon: "☕", es: "la cafetería", en: "the café", adv: true },
+  { at: "4,2", icon: "🏟️", es: "el polideportivo", en: "the sports centre", adv: true },
+  { at: "0,3", icon: "🌁", es: "el puente viejo", en: "the old bridge", adv: true },
+  { at: "1,3", icon: "🕰️", es: "la torre del reloj", en: "the clock tower", adv: true },
+  { at: "3,3", icon: "🍦", es: "la heladería", en: "the ice-cream shop", adv: true },
 ];
 /** How many landmarks a level steers by: the first six everywhere, all of them in Advanced. */
 export const marksFor = (level: DLevel) => (level === "advanced" ? LANDMARKS.length : LANDMARKS.filter((l) => !l.adv).length);
@@ -72,8 +80,8 @@ export type Run = { ok: boolean; path: Pos[]; last?: Edge; side?: Dir; why?: str
  * direction ("it's on your right") drives one more block: the place is on that block. Spain drives on the right, so a
  * roundabout's 1st exit is the right; the UK drives on the left, so its 1st exit is the left.
  */
-export function drive(cmds: Cmd[], lang: Lang, works = false): Run {
-  let p: Pos = { ...START };
+export function drive(cmds: Cmd[], lang: Lang, works = false, o: { from?: Pos; errand?: boolean } = {}): Run {
+  let p: Pos = { ...(o.from ?? START) };
   const path: Pos[] = [{ ...p }];
   let last: Edge | undefined;
   const step = (): string | null => {
@@ -89,8 +97,18 @@ export function drive(cmds: Cmd[], lang: Lang, works = false): Run {
   const fail = (why: string): Run => ({ ok: false, path, why });
   let side: Dir | undefined;
   let arrived = false;
-  for (const c of cmds) {
+  for (const [ci, c] of cmds.entries()) {
     if (arrived) break;
+    // Errands (19 Dec): the car is stopped at a junction, so the first "turn right" turns right here.
+    if (o.errand && ci === 0 && key(p.x, p.y) !== ROUNDABOUT) {
+      const hereTurn = c.k === "turn" && c.n === 1;
+      const hereStreet = c.k === "street" && (c.s.startsWith("r") ? p.y === Number(c.s.slice(1)) && (p.h === 0 || p.h === 2) : p.x === Number(c.s.slice(1)) && (p.h === 1 || p.h === 3));
+      if ((hereTurn || hereStreet) && "d" in c) {
+        p.h = turnH(p.h, c.d);
+        path[path.length - 1] = { ...p };
+        continue;
+      }
+    }
     // Only "take the nth exit" turns at the roundabout; any other direction that would turn there doesn't fit it.
     const atRound = () => key(p.x, p.y) === ROUNDABOUT;
     if (c.k === "turn") {
@@ -146,7 +164,7 @@ export function drive(cmds: Cmd[], lang: Lang, works = false): Run {
       arrived = true;
     }
   }
-  if (!arrived) {
+  if (!arrived && !o.errand) {
     const w = step();
     if (w) return fail(w);
   }
@@ -248,7 +266,7 @@ export function describe(ex: Exercise, lang: Lang): string[] {
       if (c.k === "lights") return `En el ${ORD_ES_M[c.n]} semáforo, gira a la ${d(c.d)}.`;
       if (c.k === "end") return `Sigue todo recto hasta el final de la calle y gira a la ${d(c.d)}.`;
       if (c.k === "round") return `Sigue recto hasta la rotonda y coge la ${ORD_ES_F[c.exit]} salida.`;
-      if (c.k === "mark") return `Al llegar ${aEs(LANDMARKS[c.m]!.es)}, gira a la ${d(c.d)}.`;
+      if (c.k === "mark") return c.d === "S" ? `Sigue recto hasta ${LANDMARKS[c.m]!.es}.` : `Al llegar ${aEs(LANDMARKS[c.m]!.es)}, gira a la ${d(c.d)}.`;
       if (c.k === "street") return `Gira a la ${d(c.d)} en ${STREETS.es[c.s]}.`;
       return `${cap(ex.place.es)} está a la ${d(c.side)}.`;
     }
@@ -257,7 +275,7 @@ export function describe(ex: Exercise, lang: Lang): string[] {
     if (c.k === "lights") return `At the ${ORD_EN[c.n]} set of traffic lights, turn ${d(c.d)}.`;
     if (c.k === "end") return `Go straight on to the end of the road and turn ${d(c.d)}.`;
     if (c.k === "round") return `Go straight on to the roundabout and take the ${ORD_EN[c.exit]} exit.`;
-    if (c.k === "mark") return `When you get to ${LANDMARKS[c.m]!.en}, turn ${d(c.d)}.`;
+    if (c.k === "mark") return c.d === "S" ? `Go straight on to ${LANDMARKS[c.m]!.en}.` : `When you get to ${LANDMARKS[c.m]!.en}, turn ${d(c.d)}.`;
     if (c.k === "street") return `Turn ${d(c.d)} into ${STREETS.en[c.s]}.`;
     return `${cap(ex.place.en)}${ex.place.en.endsWith("'s") ? " is" : "'s"} on your ${d(c.side)}.`; // not "the chemist's's"
   });
@@ -332,7 +350,16 @@ export function parse(text: string, lang: Lang): Cmd[] {
       else pendingEnd = true;
       continue;
     }
-    const mark = LANDMARKS.findIndex((l) => p.includes(norm(lang === "es" ? l.es : l.en).replace(/^(el|la|the) /, "")));
+    // The longest name that fits: "el puente viejo" is not "el puente".
+    let mark = -1;
+    let markLen = 0;
+    LANDMARKS.forEach((l, m) => {
+      const nm = norm(lang === "es" ? l.es : l.en).replace(/^(el|la|the) /, "");
+      if (p.includes(nm) && nm.length > markLen) {
+        mark = m;
+        markLen = nm.length;
+      }
+    });
     const street = Object.entries(STREETS[lang]).find(([, nm]) => p.includes(norm(nm).replace(/^(la|the) /, "").replace(/^(calle|avenida) (del |de la |de )?/, "")))?.[0];
     // A street name first: "Church Road" is a street, not the church.
     if (street && d && !isArrive) {
@@ -372,6 +399,8 @@ export function parse(text: string, lang: Lang): Cmd[] {
     }
     out.push({ k: "turn", n: n ?? 1, d });
   }
+  // "Sigue recto hasta correos" / "Pasa por la catedral": a landmark with no turn after it means drive there.
+  if (pendingMark >= 0) out.push({ k: "mark", m: pendingMark, d: "S" });
   return out;
 }
 
@@ -383,7 +412,7 @@ export function chip(c: Cmd, lang: Lang): string {
   if (c.k === "lights") return es ? `${c.n}º semáforo, ${d(c.d)}` : `${ORD_EN[c.n] ?? c.n} lights, ${d(c.d)}`;
   if (c.k === "end") return es ? `final de la calle, ${d(c.d)}` : `end of the road, ${d(c.d)}`;
   if (c.k === "round") return es ? `rotonda, ${c.exit}ª salida` : `roundabout, ${ORD_EN[c.exit] ?? c.exit} exit`;
-  if (c.k === "mark") return `${LANDMARKS[c.m]?.icon ?? ""} ${d(c.d)}`;
+  if (c.k === "mark") return `${LANDMARKS[c.m]?.icon ?? ""} ${c.d === "S" ? (es ? "recto" : "straight on") : d(c.d)}`;
   if (c.k === "street") return es ? `${STREETS.es[c.s]?.replace(/^la /, "")}, ${d(c.d)}` : `${STREETS.en[c.s]}, ${d(c.d)}`;
   return es ? `a la ${d(c.side)}` : `on your ${d(c.side)}`;
 }
@@ -411,7 +440,8 @@ export function mistake(ex: Exercise, lang: Lang, seed = 0, moving = false): { a
   const variants = (c: Cmd): Cmd[] => {
     if (c.k === "turn") return [{ ...c, d: flip(c.d) }, { ...c, n: c.n + 1 }, ...(c.n > 1 ? [{ ...c, n: c.n - 1 }] : [])];
     if (c.k === "lights") return [{ ...c, d: flip(c.d) }, { ...c, n: c.n === 1 ? 2 : 1 }];
-    if (c.k === "end" || c.k === "mark" || c.k === "street") return [{ ...c, d: flip(c.d) } as Cmd];
+    if (c.k === "mark" && c.d === "S") return [c];
+    if (c.k === "end" || c.k === "mark" || c.k === "street") return [{ ...c, d: flip(c.d as Dir) } as Cmd];
     if (c.k === "round") return [1, 2, 3].filter((e) => e !== c.exit).map((e) => ({ k: "round", exit: e }) as Cmd);
     return [{ k: "arrive", side: flip(c.side) }];
   };
@@ -478,4 +508,101 @@ export function divergeAt(right: Pos[], wrong: Pos[]): number {
     if (!a || a.x !== b.x || a.y !== b.y) return k;
   }
   return -1;
+}
+
+/*
+ * Errands (19 Dec, the owner's spec: "multi-stop errands, detours"): Advanced only. Start → 1 → 2 → 3, each stop a
+ * named corner. The learner talks the driver from stop to stop; roadworks close a street, so some legs need a detour.
+ * The model phrase for each leg comes from a small route planner: fewest blocks, then fewest turns, never through the
+ * roundabout, never through the roadworks.
+ */
+export function planLeg(from: Pos, m: number, works = true): Cmd[] | null {
+  const goal = LANDMARKS[m]?.at;
+  if (!goal) return null;
+  type St = { x: number; y: number; h: number; hs: number[]; cost: number };
+  const seen = new Map<string, number>();
+  const q: St[] = [{ x: from.x, y: from.y, h: from.h, hs: [], cost: 0 }];
+  let best: St | null = null;
+  while (q.length) {
+    q.sort((a, b) => a.cost - b.cost);
+    const s = q.shift()!;
+    if (key(s.x, s.y) === goal && s.hs.length) {
+      best = s;
+      break;
+    }
+    const sk = `${s.x},${s.y},${s.h}`;
+    if ((seen.get(sk) ?? Infinity) <= s.cost) continue;
+    seen.set(sk, s.cost);
+    if (s.hs.length > 14) continue;
+    for (const d of ["S", "L", "R"] as const) {
+      if (d !== "S" && key(s.x, s.y) === ROUNDABOUT) continue;
+      const nh = turnH(s.h, d);
+      const nx = s.x + DX[nh]!;
+      const ny = s.y + DY[nh]!;
+      if (!inGrid(nx, ny) || key(nx, ny) === ROUNDABOUT) continue;
+      if (works && blocked(s.x, s.y, nx, ny)) continue;
+      q.push({ x: nx, y: ny, h: nh, hs: [...s.hs, nh], cost: s.cost + 10 + (d === "S" ? 0 : 4) });
+    }
+  }
+  if (!best) return null;
+  const cmds: Cmd[] = [];
+  let h = from.h;
+  let x = from.x;
+  let y = from.y;
+  best.hs.forEach((nh, i) => {
+    if (nh !== h) {
+      const d: Dir = nh === (h + 1) % 4 ? "R" : "L";
+      if (i === 0) cmds.push({ k: "turn", n: 1, d });
+      else cmds.push({ k: "street", s: nh === 1 || nh === 3 ? `r${y}` : `c${x}`, d });
+    }
+    h = nh;
+    x += DX[nh]!;
+    y += DY[nh]!;
+  });
+  cmds.push({ k: "mark", m, d: "S" });
+  return cmds;
+}
+
+/** A leg's directions in words. The first "turn" is at the junction where the car is waiting. */
+export function describeLeg(cmds: Cmd[], lang: Lang): string[] {
+  return cmds.map((c, i) => {
+    const es = lang === "es";
+    const d = (x: Dir) => (es ? (x === "R" ? "derecha" : "izquierda") : x === "R" ? "right" : "left");
+    if (c.k === "turn" && i === 0 && c.n === 1) return es ? `Gira a la ${d(c.d)}.` : `Turn ${d(c.d)}.`;
+    if (c.k === "street") return es ? `Gira a la ${d(c.d)} en ${STREETS.es[c.s]}.` : `Turn ${d(c.d)} into ${STREETS.en[c.s]}.`;
+    if (c.k === "mark" && c.d === "S") return es ? `Sigue recto hasta ${LANDMARKS[c.m]!.es}.` : `Go straight on to ${LANDMARKS[c.m]!.en}.`;
+    return chip(c, lang);
+  });
+}
+
+/** Where the car ends after a leg. */
+export const endOf = (run: Run): Pos => run.path[run.path.length - 1]!;
+
+/** Errand i: three stops in order, each reachable from the last with the roadworks in place. */
+export function errand(i: number, works = true): number[] {
+  const r = rng(i * 13 + 977);
+  const pool = LANDMARKS.map((l, m) => ({ l, m })).filter(({ l }) => l.at !== key(START.x, START.y) && l.at !== ROUNDABOUT);
+  for (let tries = 0; tries < 300; tries++) {
+    const stops: number[] = [];
+    let at: Pos = { ...START };
+    let ok = true;
+    while (stops.length < 3) {
+      const c = pool[Math.floor(r() * pool.length)]!;
+      if (stops.includes(c.m) || c.l.at === key(at.x, at.y)) continue;
+      const leg = planLeg(at, c.m, works);
+      if (!leg || leg.length < 2) {
+        ok = false;
+        break;
+      }
+      const run = drive(leg, "es", works, { from: at, errand: true });
+      if (!run.ok || key(endOf(run).x, endOf(run).y) !== c.l.at) {
+        ok = false;
+        break;
+      }
+      stops.push(c.m);
+      at = endOf(run);
+    }
+    if (ok) return stops;
+  }
+  return [0, 3, 5];
 }

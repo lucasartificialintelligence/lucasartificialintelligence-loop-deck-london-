@@ -188,7 +188,7 @@ describe("directions, a bigger Advanced town (19 Dec)", () => {
   it("Advanced steers by the old town's big buildings; the other levels never do", async () => {
     const { LANDMARKS: L, parse: p } = await import("../lib/directions");
     const adv = L.map((l, m) => (l.adv ? m : -1)).filter((m) => m >= 0);
-    expect(adv.length).toBe(5);
+    expect(adv.length).toBe(12);
     expect(p("Al llegar a la catedral, gira a la izquierda", "es")).toEqual([{ k: "mark", m: adv[0], d: "L" }]);
     expect(p("when you get to the bridge, turn right", "en")).toEqual([{ k: "mark", m: adv[4], d: "R" }]);
     expect(p("turn right into Bridge Street", "en")).toEqual([{ k: "street", s: "c3", d: "R" }]);
@@ -213,5 +213,37 @@ describe("directions, a bigger Advanced town (19 Dec)", () => {
 describe("directions, English wording (19 Dec)", () => {
   it("never says «the chemist's's»", () => {
     for (const lv of LEVELS) for (let i = 0; i < PER_LEVEL; i++) expect(words(exercise(lv, i, "en"), "en").join(" ")).not.toContain("'s's");
+  });
+});
+
+describe("directions, errands (19 Dec)", () => {
+  it("every errand has three different stops, and each leg's model directions really drive there round the roadworks", async () => {
+    const { errand, planLeg, drive: dr, endOf, LANDMARKS: L, START: S } = await import("../lib/directions");
+    for (let i = 0; i < PER_LEVEL; i++) {
+      const stops = errand(i);
+      expect(new Set(stops).size).toBe(3);
+      let at = { ...S };
+      for (const m of stops) {
+        const leg = planLeg(at, m, true)!;
+        const run = dr(leg, "es", true, { from: at, errand: true });
+        expect(run.ok).toBe(true);
+        const e = endOf(run);
+        expect(`${e.x},${e.y}`).toBe(L[m]!.at);
+        at = e;
+      }
+    }
+  });
+  it("hears «sigue recto hasta…», «pasa por…» and the longest landmark name", async () => {
+    const { parse: p, LANDMARKS: L } = await import("../lib/directions");
+    const viejo = L.findIndex((l) => l.es === "el puente viejo");
+    expect(p("Sigue recto hasta el puente viejo", "es")).toEqual([{ k: "mark", m: viejo, d: "S" }]);
+    expect(p("Pasa por correos", "es")).toEqual([{ k: "mark", m: 3, d: "S" }]);
+    expect(p("go straight on to the old bridge", "en")).toEqual([{ k: "mark", m: viejo, d: "S" }]);
+    expect(p("Al llegar a la fuente, gira a la derecha", "es")).toEqual([{ k: "mark", m: 4, d: "R" }]);
+  });
+  it("stopped at a junction, «gira a la derecha» turns right there", async () => {
+    const { drive: dr } = await import("../lib/directions");
+    const run = dr([{ k: "turn", n: 1, d: "R" }], "es", false, { from: { x: 1, y: 1, h: 0 }, errand: true });
+    expect(run.path[run.path.length - 1]).toEqual({ x: 1, y: 1, h: 1 });
   });
 });
