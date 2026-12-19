@@ -2103,3 +2103,18 @@ main:has(.border-page){max-width:1100px}
 .whereami.lv-all { border-color: #c4b5fd80; }
 .whereami.up { border-color: #ffb86b; background: rgba(255, 184, 107, 0.12); }
 .whereami .wa-up { font-weight: 700; color: #ffcf99; }
+
+/* Word switch (19 Dec) */
+.wswitch { max-width: 860px; margin: 0 auto; }
+.ws-rules { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin: 0.6rem 0; }
+.ws-rule .ws-from { font-size: 1.25rem; margin: 0 0 0.4rem; }
+.ws-eg { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; }
+.ws-chip { font: inherit; font-size: 0.85rem; color: inherit; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 999px; padding: 0.2rem 0.6rem; cursor: pointer; }
+.ws-card { margin: 1rem 0; text-align: center; }
+.ws-count { opacity: 0.7; font-size: 0.85rem; margin: 0; }
+.ws-cue { font-size: clamp(1.8rem, 6vw, 2.8rem); font-weight: 800; margin: 0.4rem 0; }
+.ws-card .row { justify-content: center; flex-wrap: wrap; }
+.ws-card input { font: inherit; padding: 0.5rem 0.7rem; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.06); color: inherit; }
+.ws-res.ok b:first-child { color: #7ee2a8; }
+.ws-res.no b:first-child { color: #ffcf99; }
+.ws-trap { color: #ffcf99; font-weight: 600; }
