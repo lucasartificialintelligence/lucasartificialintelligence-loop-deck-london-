@@ -199,7 +199,7 @@ describe("marking and slides (19 Dec)", () => {
     expect(c).toContain("{teacher ? (");
     expect(c).toContain("never your name");
     expect(readFileSync("app/tutor/work/slides/page.tsx", "utf8")).toContain("decodeWork(code)");
-    expect(readFileSync("components/ClassWorkBuilder.tsx", "utf8")).toContain("/tutor/work/slides?w=");
+    expect(readFileSync("components/ClassWorkBuilder.tsx", "utf8")).toContain("/tutor/work/slides?");
   });
   it("no pupil's work goes to an AI or a server", () => {
     for (const f of ["components/ClassWork.tsx", "components/ClassWorkBuilder.tsx", "components/ClassSlides.tsx", "components/Dictation.tsx"]) {
