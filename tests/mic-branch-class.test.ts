@@ -374,3 +374,10 @@ describe("repeats, full sentences, asking, pair sheet, prep (19 Dec)", () => {
     expect(readFileSync("components/ClassWorkBuilder.tsx", "utf8")).toContain("/tutor/sheet?s=");
   });
 });
+
+describe("a third 'sorry?' isn't taken as an answer (19 Dec)", () => {
+  it("no acknowledgement when the learner asks again with no repeats left", () => {
+    expect(readFileSync("components/CallFinale.tsx", "utf8")).toContain("ownWords(heard[0]) && !asksAgain(heard[0])");
+    expect(readFileSync("components/Border.tsx", "utf8")).toContain("Math.floor(prep / 60)");
+  });
+});

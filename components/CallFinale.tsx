@@ -340,7 +340,8 @@ export default function CallFinale({ play, backHref, plans, means = {}, embedded
                 continue;
               }
               // Your own words: the caller acknowledges them first, never straight to the model line.
-              const own = !!heard[0] && ownWords(heard[0]);
+              // Asking again with both repeats used isn't an answer: no "uh-huh", straight to one way of saying it.
+              const own = !!heard[0] && ownWords(heard[0]) && !asksAgain(heard[0]);
               if (own) {
                 const ack = ACK[play.lang][(i + go) % ACK[play.lang].length]!;
                 const topic = echoTopic(play.lang, heard[0]!, tuSay);

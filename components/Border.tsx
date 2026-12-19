@@ -104,7 +104,7 @@ export default function Border({ c, trips }: { c: "es" | "en"; title: string; tr
               <b>{t.readFirst}</b>
             </p>
             <p className="border-clock" aria-live="off">
-              {t.readTime(`0:${String(prep).padStart(2, "0")}`)}
+              {t.readTime(`${Math.floor(prep / 60)}:${String(prep % 60).padStart(2, "0")}`)}
             </p>
             <button className="btn" onClick={() => setPrep(0)}>
               {t.ready}
