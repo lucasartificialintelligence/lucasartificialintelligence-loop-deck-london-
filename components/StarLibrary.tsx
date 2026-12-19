@@ -55,7 +55,7 @@ const ORDER: Kind[] = ["lesson", "class", "podcast", "film", "song", "lab", "rou
 
 function StarShape({ n, on, big, fresh }: { n: number; on: boolean; big: boolean; fresh: boolean }) {
   return (
-    <span className={`sm-star ${on ? "on" : ""} ${big ? "big" : ""} ${fresh ? "fresh" : ""}`} aria-label={`${n}${on ? " ⭐" : ""}`}>
+    <span className={`sm-star ${on ? "on" : ""} ${big ? "sm-ten" : ""} ${fresh ? "fresh" : ""}`} aria-label={`${n}${on ? " ⭐" : ""}`}>
       <svg viewBox="-50 -50 100 100" aria-hidden>
         <path d="M0 -42 L12 -14 L42 -13 L18 6 L26 36 L0 19 L-26 36 L-18 6 L-42 -13 L-12 -14 Z" strokeWidth="4" strokeLinejoin="round" />
       </svg>
