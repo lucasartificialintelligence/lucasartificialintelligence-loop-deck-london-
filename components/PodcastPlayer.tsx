@@ -7,12 +7,13 @@
  */
 import { useEffect, useRef, useState } from "react";
 import HotSeat from "./HotSeat";
+import PodcastStudio from "./PodcastStudio";
 import { speak, ding, chime } from "@/lib/audio";
 import { lineAt, markDone, mmss, skipTo, loadProgress, type Episode, type Progress } from "@/lib/podcasts";
 
 const T = {
-  en: { before: "Before you listen: four phrases to listen out for", tap: "Tap to see and hear", play: "▶ Play", pause: "⏸ Pause", back: "−15 s", fwd: "+15 s", learner: "🐢 0.85× Learner", natural: "🗣️ 1.0× Natural", showT: "📜 Show transcript", hideT: "Hide transcript", showTr: "Show translations", hideTr: "Hide translations", voices: "Read by your device's voices for now.", checks: "Did you catch it?", right: "✓ Right.", wrong: "✗ Listen again to that part.", hot: "🔥 60-second hot seat", hotWhy: "Now talk about it yourself: a topic from the episode, ten seconds to think, a minute to talk.", listened: "✓ Listened", hotDone: "🔥 Hot seat done", summary: "What it's about" },
-  es: { before: "Antes de escuchar: cuatro frases en las que fijarte", tap: "Toca para verla y oírla", play: "▶ Escuchar", pause: "⏸ Pausa", back: "−15 s", fwd: "+15 s", learner: "🐢 0,85× Aprendiz", natural: "🗣️ 1,0× Natural", showT: "📜 Ver transcripción", hideT: "Ocultar transcripción", showTr: "Ver traducciones", hideTr: "Ocultar traducciones", voices: "Por ahora lo leen las voces de tu dispositivo.", checks: "¿Lo has pillado?", right: "✓ Correcto.", wrong: "✗ Vuelve a escuchar esa parte.", hot: "🔥 Reto de 60 segundos", hotWhy: "Ahora habla tú: un tema del episodio, diez segundos para pensar y un minuto hablando.", listened: "✓ Escuchado", hotDone: "🔥 Reto hecho", summary: "De qué va" },
+  en: { before: "Before you listen: four phrases to listen out for", tap: "Tap to see and hear", play: "▶ Play", pause: "⏸ Pause", back: "−15 s", fwd: "+15 s", learner: "🐢 0.85×", natural: "🗣️ 1.0×", learnerL: "Learner speed", naturalL: "Natural speed", trans: "📜 Transcript", trs: "🌐 Translation", device: "🔊 Device voices", studio: "🎙️ Studio audio", deviceWhy: "Read by your device's own voices until the episode is recorded.", checks: "Did you catch it?", right: "✓ Right.", wrong: "✗ Listen again to that part.", hot: "🔥 60-second hot seat", hotWhy: "Now talk about it yourself: a topic from the episode, ten seconds to think, a minute to talk.", listened: "✓ Listened", hotDone: "🔥 Hot seat done", summary: "What it's about" },
+  es: { before: "Antes de escuchar: cuatro frases en las que fijarte", tap: "Toca para verla y oírla", play: "▶ Escuchar", pause: "⏸ Pausa", back: "−15 s", fwd: "+15 s", learner: "🐢 0,85×", natural: "🗣️ 1,0×", learnerL: "Velocidad de aprendiz", naturalL: "Velocidad natural", trans: "📜 Texto", trs: "🌐 Traducción", device: "🔊 Voces del dispositivo", studio: "🎙️ Audio de estudio", deviceWhy: "Lo leen las voces de tu dispositivo hasta que se grabe el episodio.", checks: "¿Lo has pillado?", right: "✓ Correcto.", wrong: "✗ Vuelve a escuchar esa parte.", hot: "🔥 Reto de 60 segundos", hotWhy: "Ahora habla tú: un tema del episodio, diez segundos para pensar y un minuto hablando.", listened: "✓ Escuchado", hotDone: "🔥 Reto hecho", summary: "De qué va" },
 };
 
 export default function PodcastPlayer({ e }: { e: Episode }) {
@@ -145,6 +146,12 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
             onTimeUpdate={(ev) => setI(lineAt(e, (ev.target as HTMLAudioElement).currentTime))}
           />
         )}
+        <PodcastStudio speakers={Object.keys(e.speakers)} active={l.speaker} playing={playing} />
+        <p className="pod-mode-row">
+          <span className={`pod-mode ${file ? "studio" : ""}`} title={file ? undefined : t.deviceWhy}>
+            {file ? t.studio : t.device}
+          </span>
+        </p>
         <p className="pod-now" lang={e.lang}>
           <small>{l.speaker}</small> {l.text}
         </p>
@@ -165,23 +172,20 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
             {t.fwd} ⏩
           </button>
         </div>
-        <div className="pod-ctl">
-          <button className={`rp-chip small ${rate === 0.85 ? "on" : ""}`} aria-pressed={rate === 0.85} onClick={() => setSpeed(0.85)}>
+        <div className="pod-toggles">
+          <button className={`rp-chip small ${rate === 0.85 ? "on" : ""}`} aria-pressed={rate === 0.85} aria-label={t.learnerL} title={t.learnerL} onClick={() => setSpeed(0.85)}>
             {t.learner}
           </button>
-          <button className={`rp-chip small ${rate === 1 ? "on" : ""}`} aria-pressed={rate === 1} onClick={() => setSpeed(1)}>
+          <button className={`rp-chip small ${rate === 1 ? "on" : ""}`} aria-pressed={rate === 1} aria-label={t.naturalL} title={t.naturalL} onClick={() => setSpeed(1)}>
             {t.natural}
           </button>
-          <button className="rp-chip small" onClick={() => setShowT((v) => !v)}>
-            {showT ? t.hideT : t.showT}
+          <button className={`rp-chip small ${showT ? "on" : ""}`} aria-pressed={showT} onClick={() => setShowT((v) => !v)}>
+            {t.trans}
           </button>
-          {showT && (
-            <button className="rp-chip small" onClick={() => setShowTr((v) => !v)}>
-              {showTr ? t.hideTr : t.showTr}
-            </button>
-          )}
+          <button className={`rp-chip small ${showTr ? "on" : ""}`} aria-pressed={showTr} disabled={!showT} onClick={() => setShowTr((v) => !v)}>
+            {t.trs}
+          </button>
         </div>
-        {!file && <p className="note">{t.voices}</p>}
         {showT && (
           <ol className="pod-lines" ref={list}>
             {e.transcript.map((x, n) => (
@@ -195,6 +199,16 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
             ))}
           </ol>
         )}
+        <div className="pod-hot">
+          <p className="note">{t.hotWhy}</p>
+          {!hot ? (
+            <button className="btn wide" onClick={() => (ctl.current?.abort(), run.current++, setPlaying(false), audio.current?.pause(), setHot(true))}>
+              {t.hot}
+            </button>
+          ) : (
+            <HotSeat course={e.lang} prompts={e.hot_seat_prompts} keyPrefix={`pod:${e.episode_id}`} onDone={() => setProg(markDone(e.episode_id, "hotSeat"))} />
+          )}
+        </div>
       </section>
 
       <section className="pod-checks card">
@@ -221,16 +235,6 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
         ))}
       </section>
 
-      <section className="pod-hot">
-        <p className="note">{t.hotWhy}</p>
-        {!hot ? (
-          <button className="btn wide" onClick={() => (ctl.current?.abort(), run.current++, setPlaying(false), audio.current?.pause(), setHot(true))}>
-            {t.hot}
-          </button>
-        ) : (
-          <HotSeat course={e.lang} prompts={e.hot_seat_prompts} keyPrefix={`pod:${e.episode_id}`} onDone={() => setProg(markDone(e.episode_id, "hotSeat"))} />
-        )}
-      </section>
     </div>
   );
 }

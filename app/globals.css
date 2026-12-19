@@ -2009,3 +2009,17 @@ main:has(.border-page){max-width:1100px}
 .pod-hot { margin: 1.2rem 0; }
 .pod-transport { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 0.4rem; }
 .pod-transport .btn { min-width: 0; padding-left: 0.4rem; padding-right: 0.4rem; white-space: nowrap; }
+/* Podcast studio and tidier player (19 Dec, the owner's mock-up) */
+.pod-phrases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 760px) { .pod-phrases { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pod-studio { margin: -0.2rem -0.2rem 0.6rem; border-radius: 14px; overflow: hidden; line-height: 0; }
+.pod-studio svg { display: block; width: 100%; height: auto; aspect-ratio: 640 / 270; max-height: 38vh; }
+@media (max-width: 520px) { .pod-studio svg { aspect-ratio: 640 / 300; } }
+.pod-mode-row { margin: 0 0 0.3rem; }
+.pod-mode { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 0.15rem 0.6rem; border-radius: 999px; background: rgba(139, 156, 255, 0.16); color: #c7cfff; }
+.pod-mode.studio { background: rgba(255, 143, 207, 0.16); color: #ffc4e6; }
+.pod-toggles { display: flex; flex-wrap: nowrap; gap: 0.35rem; overflow-x: auto; margin: 0.4rem 0; scrollbar-width: none; }
+.pod-toggles .rp-chip { flex: 0 0 auto; white-space: nowrap; }
+.pod-toggles .rp-chip:disabled { opacity: 0.45; }
+.pod-hot { margin: 0.9rem 0 0.2rem; padding-top: 0.8rem; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.pod-hot .note { margin: 0 0 0.5rem; }

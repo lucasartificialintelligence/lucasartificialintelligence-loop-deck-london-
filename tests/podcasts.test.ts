@@ -51,3 +51,21 @@ describe("podcasts (19 Dec)", () => {
     expect(all).not.toMatch(/flat white|Duolingo|Michel Thomas|Coffee Break|Notes in Spanish/i);
   });
 });
+
+describe("podcast studio and tidier player (19 Dec)", () => {
+  it("drawn studio tied to the speaker; mode badge; one toggle row; hot seat right under the transcript; 2x2 phrases on phones", () => {
+    const p = readFileSync("components/PodcastPlayer.tsx", "utf8");
+    expect(p).toContain("<PodcastStudio speakers={Object.keys(e.speakers)} active={l.speaker} playing={playing} />");
+    expect(p).toContain("{file ? t.studio : t.device}");
+    expect(p).not.toContain("t.voices");
+    expect(p.indexOf('className="pod-hot"')).toBeGreaterThan(p.indexOf('className="pod-lines"'));
+    expect(p.indexOf('className="pod-hot"')).toBeLessThan(p.indexOf('className="pod-checks card"'));
+    const st = readFileSync("components/PodcastStudio.tsx", "utf8");
+    expect(st).toContain("onVoice(");
+    expect(st).not.toMatch(/<image|\.jpg|\.png|\.webp/i);
+    for (const e of EPISODES) for (const n of Object.keys(e.speakers)) expect(st, n).toContain(`${n}: {`);
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toContain(".pod-phrases { grid-template-columns: repeat(2, minmax(0, 1fr)); }");
+    expect(css).toContain(".pod-toggles { display: flex; flex-wrap: nowrap;");
+  });
+});
