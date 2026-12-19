@@ -4,8 +4,11 @@ import HotSeat from "@/components/HotSeat";
 export const metadata: Metadata = { title: "60-second hot seat · Reto de 60 segundos · Loop Deck" };
 
 /** The 60-second hot seat (18 Dec): the C1–C2 path's speaking sprint. ?c=es for the Spanish course. */
-export default async function HotSeatPage({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
-  const course = (await searchParams).c === "es" ? "es" : "en";
+export default async function HotSeatPage({ searchParams }: { searchParams: Promise<{ c?: string; p?: string }> }) {
+  const sp = await searchParams;
+  const course = sp.c === "es" ? "es" : "en";
+  // A topic of your own (19 Dec, the revision timetable): ?p=… becomes the prompt, with no model answer.
+  const own = (sp.p ?? "").replace(/\s+/g, " ").trim().slice(0, 160);
   const es = course === "en";
   return (
     <div lang={es ? "es" : "en"}>
@@ -27,7 +30,7 @@ export default async function HotSeatPage({ searchParams }: { searchParams: Prom
           </div>
         </div>
       </header>
-      <HotSeat course={course} />
+      <HotSeat course={course} prompts={own ? [{ prompt: own, model: "" }] : undefined} keyPrefix={own ? `own:${own.toLowerCase()}` : undefined} />
     </div>
   );
 }

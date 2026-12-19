@@ -2059,3 +2059,43 @@ main:has(.border-page){max-width:1100px}
 .whereami.lv-intermediate { border-color: #8b9cff80; }
 .whereami.lv-advanced { border-color: #ffd16680; }
 @media print { .whereami { display: none; } }
+
+/* Revision timetable (19 Dec) */
+.rev { max-width: 900px; margin: 0 auto; }
+.rev-field { display: flex; flex-direction: column; gap: 0.35rem; margin: 0.8rem 0; border: 0; padding: 0; min-width: 0; }
+.rev-field legend { font-weight: 700; margin-bottom: 0.35rem; }
+.rev-field input:not([type="radio"]):not([type="checkbox"]), .rev-field textarea { font: inherit; padding: 0.55rem 0.7rem; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.05); color: inherit; max-width: 100%; }
+.rev-field .row { flex-wrap: wrap; }
+.rev-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0 1rem; }
+.rev-opt { display: block; padding: 0.55rem 0.7rem; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.15); margin-bottom: 0.35rem; cursor: pointer; }
+.rev-opt.on { border-color: #a78bfa; background: rgba(167, 139, 250, 0.14); }
+.rev-err { color: #ff9b9b; font-weight: 700; }
+.rev-head .rev-exam { font-size: 1.15rem; margin: 0 0 0.2rem; }
+.rev-count { margin: 0 0 0.5rem; opacity: 0.85; }
+.rev-bar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; margin-bottom: 0.6rem; }
+.rev-bar span { display: block; height: 100%; background: #7ee2a8; }
+.rev-head .row { flex-wrap: wrap; gap: 0.4rem; }
+.rev-today h2 { margin: 1.2rem 0 0.4rem; }
+.rev-session { padding: 0.7rem 0.9rem; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); }
+.rev-session.big { background: rgba(167, 139, 250, 0.1); border-color: #a78bfa80; }
+.rev-session.mock { border-color: #ffd16680; }
+.rev-session.light { border-color: #7ee2a880; }
+.rev-day { margin: 0 0 0.4rem; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.rev-tag { font-size: 0.75rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px; background: rgba(255, 255, 255, 0.1); }
+.rev-session ul { list-style: none; margin: 0; padding: 0; }
+.rev-session li { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.rev-session li:first-child { border-top: 0; }
+.rev-session li .rev-b { flex: 1; min-width: 0; }
+.rev-session li.ticked .rev-b { opacity: 0.55; text-decoration: line-through; }
+.rev-session li .btn { flex: 0 0 auto; }
+.rev-tick input { width: 1.15rem; height: 1.15rem; }
+.rev-week h3 { margin: 1.2rem 0 0.4rem; font-size: 1rem; opacity: 0.85; }
+.rev-week details { margin-bottom: 0.35rem; }
+.rev-week details > summary { cursor: pointer; padding: 0.35rem 0.2rem; }
+.rev-week details.past > summary { opacity: 0.6; }
+.rev-examday { margin: 1.2rem 0 0.4rem; font-size: 1.1rem; font-weight: 800; }
+@media print {
+  .rev .noprint, .rev-today { display: none !important; }
+  .rev-week details > summary { list-style: none; }
+  .rev, .rev * { color: #000 !important; }
+}

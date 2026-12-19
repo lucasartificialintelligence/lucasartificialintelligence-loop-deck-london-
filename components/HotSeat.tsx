@@ -527,13 +527,13 @@ export default function HotSeat({ course, prompts, keyPrefix, onDone }: { course
               </button>
             ))}
           </div>
-          <div className="hs-model">
+          {p.model && <div className="hs-model">
             <h3>{t.model}</h3>
             <p lang={learn}>{p.model}</p>
             <button className="btn ghost" onClick={() => hear(p.model)}>
               {t.hear}
             </button>
-          </div>
+          </div>}
         </section>
       )}
 
@@ -623,7 +623,7 @@ export default function HotSeat({ course, prompts, keyPrefix, onDone }: { course
               )}
             </>
           )}
-          <div className="hs-model">
+          {p.model && <div className="hs-model">
             <h3>{t.upgrade}</h3>
             <p className="hs-opener" lang={learn}>
               {opener(p.model)}
@@ -635,7 +635,7 @@ export default function HotSeat({ course, prompts, keyPrefix, onDone }: { course
             <button className="btn ghost" onClick={() => hear(p.model)}>
               {t.hear}
             </button>
-          </div>
+          </div>}
           {!report.lowSample && (
             <div className="hs-actions">
               <button className="btn ghost" onClick={() => void copy()}>
