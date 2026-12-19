@@ -1288,7 +1288,7 @@ function Sea({ x0, x1, y0 }: { x0: number; x1: number; y0: number }) {
 
 /** Advanced (19 Dec, the owner: "the advanced version to look more like this"): an old town. Blocks are packed with
  *  small terracotta-roofed houses; a few blocks are the town's big buildings. All drawn here, nothing from the mock-up. */
-const OLD_SPECIAL: Record<string, "cathedral" | "museum" | "market" | "plaza"> = { "1,1": "cathedral", "4,2": "museum", "1,3": "market", "3,1": "plaza" };
+const OLD_SPECIAL: Record<string, "cathedral" | "museum" | "market" | "plaza"> = { "2,2": "cathedral", "4,1": "museum", "1,2": "market", "3,1": "plaza" };
 const OLD_ROOFS = ["#c8553d", "#b5482f", "#d9734e", "#a94a33", "#e08e5a", "#c96442"];
 const OLD_WALLS = ["#f3e3c3", "#ead7b0", "#f6ead2", "#e9d2a8"];
 
