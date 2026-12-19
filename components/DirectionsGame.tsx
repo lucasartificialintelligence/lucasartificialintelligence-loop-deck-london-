@@ -66,6 +66,8 @@ const T = {
     sayAgain: "Vale. ¿Y ahora?",
     sayDetour: "¡Uy! Está cortado por obras. ¿Por dónde voy?",
     sayDone: "¡Hecho! Ya está todo.",
+    errTipWalk: "Guide the walker to each stop in order. Turns, street names, «sigue recto hasta…» and the shortcuts all work. When they stop, «gira a la derecha» turns right there.",
+    errDoneWalk: "✅ All three stops! You guided the walker round the whole errand.",
     byCar: "🚗 Car",
     onFoot: "🚶 On foot",
     walkTip: "On foot you can cut across the square and through the park («cruza la plaza», «atraviesa el parque») and walk round the roundabout. A street market blocks one street.",
@@ -168,6 +170,8 @@ const T = {
     sayAgain: "OK. Where now?",
     sayDetour: "Oh, it's closed for roadworks. Which way now?",
     sayDone: "Done! That's everything.",
+    errTipWalk: "Guía al peatón a cada parada, en orden. Valen los giros, los nombres de calle, «go straight on to…» y los atajos. Cuando se para, «turn right» gira ahí mismo.",
+    errDoneWalk: "✅ ¡Las tres paradas! Has guiado al peatón por todo el recado.",
     byCar: "🚗 En coche",
     onFoot: "🚶 A pie",
     walkTip: "A pie puedes cruzar la plaza y el parque en diagonal («cut across the square», «cut across the park») y rodear la rotonda andando. Un mercadillo corta una calle.",
@@ -1051,7 +1055,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
     setErrAt(at);
     if (at >= stops.length) {
       setWon(true);
-      setNote(`${t.errDone} ${t.score(moves, bestMoves)}`);
+      setNote(`${walk ? t.errDoneWalk : t.errDone} ${t.score(moves, bestMoves)}`);
       ding();
       markDone();
       void driverSay(t.sayDone);
@@ -1322,7 +1326,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
                       </li>
                     ))}
                   </ol>
-                  <p className="note">{t.errTip}</p>
+                  <p className="note">{walk ? t.errTipWalk : t.errTip}</p>
                   <div className="row">
                     <button className="btn dg-voice-first" onClick={() => void sayLeg()} disabled={!rec || busy || won || listening}>
                       {listening ? t.listening : t.errSay}
