@@ -68,7 +68,7 @@ export default function Street({ c, name, places, plans }: { c: "es" | "en"; nam
       <div className="street-passport" aria-label={t.passport}>
         <b>🛂 {t.passport}</b>
         {places.map((p) => (
-          <span key={p.id} className={`stamp ${stamps[p.id] ? "on" : ""}`} title={p.name}>
+          <span key={p.id} className={`st-stamp ${stamps[p.id] ? "on" : ""}`} title={p.name}>
             {p.play.icon} {p.name} {stamps[p.id] ? "✓" : ""}
           </span>
         ))}

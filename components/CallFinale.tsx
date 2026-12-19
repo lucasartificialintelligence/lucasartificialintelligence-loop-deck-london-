@@ -351,7 +351,14 @@ export default function CallFinale({ play, backHref, plans, means = {}, embedded
         out.push(res);
         setResults([...out]);
         // A line you needed help with joins your trouble spots; a clean one clears it.
-        noteTrouble({ key: `call:${hackId}:${i}`, kind: "phrase", lang: play.lang === "en" ? "en" : "es", label: tu.answers[0]!, href: `/llamada/${hackId}` }, res === "memory" ? 100 : res === "helped" ? 40 : 0);
+        noteTrouble({ key: `call:${hackId}:${i}`, kind: "phrase", lang: play.lang === "en" ? "en" : "es", label: tu.answers[0]!, href: embedded ? `/calle${play.lang === "es" ? "?c=es" : ""}` : `/llamada/${hackId}` }, res === "memory" ? 100 : res === "helped" ? 40 : 0);
+      }
+      // In the street the character says goodbye (the price, "have a good trip"), like the end of a real exchange.
+      if (embedded && play.bye && !s.aborted) {
+        setLine(play.bye);
+        setState("speaking");
+        await say(play.bye, s, 0.9);
+        setState("");
       }
       hangUpClick();
       const rec0 = { memory: out.filter((r) => r === "memory").length, of: out.length, at: new Date().toISOString() };
