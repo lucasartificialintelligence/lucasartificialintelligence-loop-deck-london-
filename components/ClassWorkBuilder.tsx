@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { DIRECTION_KEY } from "@/lib/spanish";
-import { classLink, decodeWork, draftMark, encodeWork, hackOf, isDictation, MAX_CALLS, MAX_NUMBER, tidyNote, missingNumbers, ranges, readPasted, SET_KEY, tidyLabel, today, workId, type Parsed, type SetWork, type Why } from "@/lib/class-work";
+import { classLink, decodeWork, draftMark, encodeWork, hackOf, isDictation, MAX_CALLS, MAX_OWN, tasksOf, tidyLine, MAX_NUMBER, tidyNote, missingNumbers, ranges, readPasted, SET_KEY, tidyLabel, today, workId, type Parsed, type SetWork, type Why } from "@/lib/class-work";
 import type { CallItem } from "@/lib/class-calls";
 
 const T = {
@@ -54,6 +54,9 @@ const T = {
     template: "Share as a template",
     fromTemplate: "Loaded from a shared template: check it, then make your class link.",
     slides: "🖥️ Slides for the board",
+    plan: "📋 Start from your scheme of work",
+    own: (n: number) => `✍️ Your own dictation lines (optional, up to ${n}, one per line, in the language they're learning). Your words: for example sentences from your scheme of work.`,
+    ownTitle: "Your own lines",
     mark: "Draft mark",
     markNote: "Draft mark: lines right out of lines possible, across the work done. A guide for you, not a grade; adjust it as you see fit.",
     avg: (n: number) => `Class average: ${n}%`,
@@ -121,6 +124,9 @@ const T = {
     template: "Compartir como plantilla",
     fromTemplate: "Cargada desde una plantilla compartida: revísala y crea el enlace de tu clase.",
     slides: "🖥️ Diapositivas para la pizarra",
+    plan: "📋 Empezar desde tu programación",
+    own: (n: number) => `✍️ Tus propias frases de dictado (opcional, hasta ${n}, una por línea, en el idioma que aprenden). Tus palabras: por ejemplo, frases de tu programación.`,
+    ownTitle: "Tus frases",
     mark: "Nota orientativa",
     markNote: "Nota orientativa: frases bien sobre frases posibles en lo hecho. Es una guía para ti, no una calificación; ajústala como veas.",
     avg: (n: number) => `Media de la clase: ${n}%`,
@@ -169,6 +175,7 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
   const [mins, setMins] = useState(25);
   const [madeCover, setMadeCover] = useState<{ label: string; m: number } | null>(null);
   const [note, setNote] = useState("");
+  const [own, setOwn] = useState("");
   const [level, setLevel] = useState<"" | "support" | "stretch">("");
   const [fromTpl, setFromTpl] = useState(false);
   const [made, setMade] = useState<{ label: string; m?: number; note: string } | null>(null);
@@ -194,13 +201,15 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
   }, []);
 
   const mine = calls.filter((c) => c.lang === course && (!q.trim() || c.title.toLowerCase().includes(q.trim().toLowerCase())));
-  const titleOf = (h: string) => `${isDictation(h) ? "✍️" : "📞"} ${calls.find((c) => c.hack === hackOf(h))?.title ?? h}`;
+  const titleOf = (h: string) => (h === "own" ? `✍️ ${t.ownTitle}` : `${isDictation(h) ? "✍️" : "📞"} ${calls.find((c) => c.hack === hackOf(h))?.title ?? h}`);
+  const ownLines = own.split("\n").map(tidyLine).filter(Boolean).slice(0, MAX_OWN);
 
   const fill = (w: SetWork["w"]) => {
     setCourse(w.c);
     setPicked(w.s);
     setLabel(w.l);
     setNote(w.n ?? "");
+    setOwn((w.d ?? []).join("\n"));
     setLevel(w.x ?? "");
     setCover(!!w.m);
     if (w.m) setMins(w.m);
@@ -209,7 +218,7 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
   const linkFor = (code: string, c: "en" | "es") => classLink(location.origin, code, c);
   const toggle = (hack: string) => setPicked((p) => (p.includes(hack) ? p.filter((x) => x !== hack) : p.length < MAX_CALLS ? [...p, hack] : p));
   const make = () => {
-    const w = { v: 1 as const, c: course, s: picked, l: tidyLabel(label), t: today(), ...(cover ? { m: mins } : {}), ...(level ? { x: level } : {}), ...(tidyNote(note) ? { n: tidyNote(note) } : {}) };
+    const w = { v: 1 as const, c: course, s: picked, l: tidyLabel(label), t: today(), ...(cover ? { m: mins } : {}), ...(level ? { x: level } : {}), ...(tidyNote(note) ? { n: tidyNote(note) } : {}), ...(ownLines.length ? { d: ownLines } : {}) };
     setMadeCover(cover ? { label: w.l, m: mins } : null);
     setMade({ label: w.l, m: w.m, note: w.n ?? "" });
     const code = encodeWork(w);
@@ -271,6 +280,11 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
     <div className="classwork" lang={ui}>
       <h1>{t.title}</h1>
       <p className="note">{t.intro}</p>
+      <p>
+        <a className="btn ghost small" href={`/tutor/plan${course === "es" ? "?c=es" : ""}`}>
+          {t.plan}
+        </a>
+      </p>
       {fromTpl && <p className="flag">{t.fromTemplate}</p>}
 
       <section className="card">
@@ -324,7 +338,11 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
             </select>
           )}
         </label>
-        <button className="btn wide" disabled={!picked.length} onClick={make}>
+        <label className="cw-label">
+          {t.own(MAX_OWN)}
+          <textarea className="cw-own" rows={3} value={own} onChange={(e) => setOwn(e.target.value)} lang={course} spellCheck={false} />
+        </label>
+        <button className="btn wide" disabled={!picked.length && !ownLines.length} onClick={make}>
           {t.make}
         </button>
         {link && (
@@ -391,7 +409,7 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
         )}
         {[...byWork.entries()].map(([id, pupils]) => {
           const set = sets.find((x) => x.id === id);
-          const cols = set ? set.w.s : (pupils.values().next().value as Parsed).items.map((_, i) => `#${i + 1}`);
+          const cols = set ? tasksOf(set.w) : (pupils.values().next().value as Parsed).items.map((_, i) => `#${i + 1}`);
           const rows = [...pupils.values()].sort((a, b) => a.num - b.num);
           const full = rows.filter((p) => cols.every((_, i) => p.items[i]));
           const helped = rows.filter((p) => p.items.some((x) => x && x.m < x.o)).map((p) => p.num);
@@ -504,7 +522,7 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
           <ul className="cw-sets">
             {shown.map((x) => (
               <li key={x.code} className={x.archived ? "arch" : ""}>
-                <b>{x.w.l || "—"}</b> · {x.id} · {x.w.s.map(titleOf).join(", ")}{" "}
+                <b>{x.w.l || "—"}</b> · {x.id} · {tasksOf(x.w).map(titleOf).join(", ")}{" "}
                 <button className="btn ghost small" title={t.link} onClick={() => (setLink(linkFor(x.code, x.w.c)), setCopied(false))}>
                   🔗
                 </button>

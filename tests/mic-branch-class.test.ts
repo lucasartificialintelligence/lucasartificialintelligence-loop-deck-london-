@@ -167,7 +167,7 @@ describe("schools round 2 (19 Dec): short links, levels, notes, templates, dicta
     expect(readFileSync("components/CallFinale.tsx", "utf8")).toContain('level === "stretch" ? true : level === "support" ? false');
     const d = readFileSync("components/Dictation.tsx", "utf8");
     expect(d).toContain('lvl === "stretch" ? 0 : lvl === "support" ? 3 : 2');
-    expect(readFileSync("components/ClassWork.tsx", "utf8")).toContain("?level=${w.x}");
+    expect(readFileSync("components/ClassWork.tsx", "utf8")).toContain("level=${w.x}");
     expect(readFileSync("components/ClassWorkBuilder.tsx", "utf8")).toContain("/tutor/work?from=");
   });
   it("dictation tips say why a word slipped, in plain words", async () => {
@@ -206,5 +206,33 @@ describe("marking and slides (19 Dec)", () => {
       const s = readFileSync(f, "utf8");
       expect(s, f).not.toMatch(/fetch\(|api\.anthropic|\/api\/spar/);
     }
+  });
+});
+
+describe("scheme of work and the teacher's own lines (19 Dec)", () => {
+  it("the teacher's own dictation lines travel in the link and become a task after the scene tasks", async () => {
+    const { tasksOf, ownKey } = await import("../lib/class-work");
+    const w = { v: 1 as const, c: "es" as const, s: ["esh46"], l: "9B", t: 1, d: ["Me gusta ir al cine con mis amigos.", "¿Dónde está la estación?"] };
+    const back = decodeWork(encodeWork(w));
+    expect(back?.d).toEqual(w.d);
+    expect(tasksOf(back!)).toEqual(["esh46", "own"]);
+    expect(ownKey(back!)).toMatch(/^own\.[0-9A-Z]{4}$/);
+    const onlyOwn = decodeWork(encodeWork({ ...w, s: [] }));
+    expect(onlyOwn?.s).toEqual([]);
+    expect(tasksOf(onlyOwn!)).toEqual(["own"]);
+    const r = parseResult(resultCode(back!, 2, [{ m: 3, o: 3 }, { m: 1, o: 2, s: 1 }]));
+    expect(r?.items.length).toBe(2);
+  });
+  it("matches a plan's units to scenes by topic, on the device, in both courses", async () => {
+    const { readPlan, matchRow, expand } = await import("../lib/sow");
+    const rows = readPlan("Unit 1\tMy family and friends\n\nUnit 2\tFree time: films, music, sport");
+    expect(rows.map((r) => r.unit)).toEqual(["Unit 1", "Unit 2"]);
+    expect(expand("films").has("pelicula")).toBe(true);
+    const scenes = EXTENSIONS.filter((r) => r.hack).map((r) => ({ hack: r.hack!, lang: r.lang, title: r.title, goal: r.goal, body: r.turns.map((t) => `${t.say} ${t.means} ${t.answers.join(" ")}`).join(" ") }));
+    const m = matchRow(rows[1]!.text, scenes, "es");
+    expect(m.length).toBeGreaterThan(0);
+    expect(m.every((x) => x.hack.startsWith("esh") && x.score >= 4)).toBe(true);
+    expect(matchRow("zzz qqq", scenes, "es")).toEqual([]);
+    expect(readFileSync("components/PlanMatcher.tsx", "utf8")).not.toMatch(/fetch\(/);
   });
 });

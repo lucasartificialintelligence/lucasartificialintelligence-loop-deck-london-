@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import { loadCall } from "@/lib/call";
-import { decodeWork, hackOf, isDictation, itemFrom, MAX_NUMBER, resultCode, workId, type Work } from "@/lib/class-work";
+import { classLink, decodeWork, hackOf, isDictation, itemFrom, MAX_NUMBER, ownKey, resultCode, tasksOf, workId, type Work } from "@/lib/class-work";
 import { loadDict } from "@/lib/dictation";
 import type { CallItem } from "@/lib/class-calls";
 
@@ -28,6 +28,7 @@ const T = {
     share: "Share",
     needNum: "Type your number to get your code.",
     goDict: "✍️ Do the dictation",
+    ownTitle: "Your teacher's sentences",
     cover: (m: number) => `Lesson timer: ${m} minutes`,
     startTimer: "▶ Start the timer",
     left: (s: string) => `${s} left`,
@@ -51,6 +52,7 @@ const T = {
     share: "Compartir",
     needNum: "Escribe tu número para ver tu código.",
     goDict: "✍️ Hacer el dictado",
+    ownTitle: "Las frases de tu profesor",
     cover: (m: number) => `Tiempo de la clase: ${m} minutos`,
     startTimer: "▶ Empezar el tiempo",
     left: (s: string) => `Quedan ${s}`,
@@ -60,6 +62,7 @@ const T = {
 
 export default function ClassWork({ calls }: { calls: CallItem[] }) {
   const [w, setW] = useState<Work | null | undefined>(undefined);
+  const [code0, setCode0] = useState("");
   const [num, setNum] = useState("");
   const [tick, setTick] = useState(0);
   const [copied, setCopied] = useState("");
@@ -76,6 +79,7 @@ export default function ClassWork({ calls }: { calls: CallItem[] }) {
     const code = new URLSearchParams(location.search).get("w") ?? "";
     const work = decodeWork(code);
     setW(work);
+    setCode0(code);
     if (work)
       try {
         setNum(localStorage.getItem(`loopdeck.classwork.${workId(work)}.num`) ?? "");
@@ -97,15 +101,21 @@ export default function ClassWork({ calls }: { calls: CallItem[] }) {
   if (!w) return <p className="flag">{T.es.bad} / {T.en.bad}</p>;
 
   void tick;
-  const items = w.s.map((h) => {
-    if (!isDictation(h)) return itemFrom(loadCall(h), w);
-    const d = loadDict(hackOf(h));
+  const tasks = tasksOf(w);
+  const items = tasks.map((h) => {
+    if (h !== "own" && !isDictation(h)) return itemFrom(loadCall(h), w);
+    const d = loadDict(h === "own" ? ownKey(w) : hackOf(h));
     return itemFrom(d ? { memory: d.right, of: d.of, at: d.at, slips: d.slips ?? 0 } : null, w);
   });
   const n = Number(num);
   const okNum = Number.isInteger(n) && n >= 1 && n <= MAX_NUMBER;
   const code = okNum ? resultCode(w, n, items) : "";
-  const titleOf = (h: string) => `${isDictation(h) ? "✍️" : "📞"} ${calls.find((c) => c.hack === hackOf(h))?.title ?? h}`;
+  const titleOf = (h: string) => (h === "own" ? `✍️ ${t.ownTitle}` : `${isDictation(h) ? "✍️" : "📞"} ${calls.find((c) => c.hack === hackOf(h))?.title ?? h}`);
+  const hrefOf = (h: string) => {
+    const lvl = w.x ? `level=${w.x}` : "";
+    if (h === "own") return `/dictado/own?${classLink("", code0, w.c).split("?")[1]}${lvl ? `&${lvl}` : ""}`;
+    return `${isDictation(h) ? `/dictado/${hackOf(h)}` : `/llamada/${h}`}${lvl ? `?${lvl}` : ""}`;
+  };
   const startTimer = () => {
     const e = Date.now() + (w.m ?? 0) * 60_000;
     setEnds(e);
@@ -155,14 +165,14 @@ export default function ClassWork({ calls }: { calls: CallItem[] }) {
       )}
       <h2>{t.calls}</h2>
       <ol className="cw-calls">
-        {w.s.map((h, i) => {
+        {tasks.map((h, i) => {
           const x = items[i];
           return (
             <li key={h}>
               <span className="cw-t">{titleOf(h)}</span>
               <span className="cw-r">{x ? `${x.m === x.o ? "✅" : "🟡"} ${x.m}/${x.o}` : t.notYet}</span>
-              <a className={`btn small ${x ? "ghost" : ""}`} href={`${isDictation(h) ? `/dictado/${hackOf(h)}` : `/llamada/${h}`}${w.x ? `?level=${w.x}` : ""}`}>
-                {x ? t.again : isDictation(h) ? t.goDict : t.go}
+              <a className={`btn small ${x ? "ghost" : ""}`} href={hrefOf(h)}>
+                {x ? t.again : h === "own" || isDictation(h) ? t.goDict : t.go}
               </a>
             </li>
           );

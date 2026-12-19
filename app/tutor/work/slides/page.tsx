@@ -22,5 +22,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
     if (isDictation(h)) return [{ kind: "dictation", title, lines: dictationLines(play.turns) }];
     return [{ kind: "call", title, goal: play.goal, lines: play.turns.slice(0, 4).map((tu) => ({ say: tu.say, means: tu.means, start: starter(tu.answers[0]!), answer: tu.answers[0]! })) }];
   });
+  // The teacher's own dictation lines (19 Dec), after the scene tasks.
+  if (w.d?.length) tasks.push({ kind: "dictation", title: w.c === "es" ? "Your teacher's sentences" : "Las frases de tu profesor", lines: w.d });
   return <ClassSlides work={w} code={code} tasks={tasks} />;
 }
