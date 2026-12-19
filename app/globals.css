@@ -2161,3 +2161,50 @@ main:has(.border-page){max-width:1100px}
 .dg-map .dg-walker { animation: dgwalk .45s ease-in-out infinite alternate; }
 @keyframes dgwalk { to { transform: translateY(-2.5px); } }
 .dgame .dg-travel button.on { background: #22c55e; color: #052e16; }
+/* Cine (19 Dec): short animated films */
+main:has(.cine) { max-width: 1240px; }
+.cine-list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.cine-card { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; }
+.cine-poster { font-size: 2.4rem; }
+.film-phrases .film-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.film-phrases .dg-chip { cursor: pointer; font: inherit; text-align: left; }
+.film-phrases .dg-chip small { display: block; opacity: .75; }
+.film-screen { margin: 14px 0 10px; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); background: #0f172a; }
+.film-stage { display: block; width: 100%; height: auto; }
+.film-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.film-controls .btn.on { outline: 2px solid #fbbf24; }
+.film-sub { margin: 10px 0; min-height: 74px; padding: 12px 16px; border-radius: 14px; background: rgba(15, 23, 42, .85); border: 1px solid rgba(255, 255, 255, .12); }
+.film-line { margin: 0; font-size: 1.25rem; font-weight: 800; line-height: 1.35; }
+.film-who { color: #fbbf24; }
+.film-tr { margin: 6px 0 0; opacity: .8; }
+.film-guess .civ-opts { margin: 8px 0; }
+.film-script ol { margin: 8px 0; padding-left: 22px; }
+.film-script li.now { background: rgba(251, 191, 36, .14); border-radius: 8px; }
+.film-script small { display: block; opacity: .75; margin: 0 0 6px 6px; }
+.film-scriptline { all: unset; cursor: pointer; display: block; padding: 4px 6px; }
+.film-scriptline:hover { text-decoration: underline; }
+/* the characters */
+.film-stage .fm-person .fm-arm, .film-stage .fm-camera { transition: transform .45s ease; }
+.film-stage .fm-camera { transition-duration: .9s; }
+.film-stage .fm-mouth { transform-box: fill-box; transform-origin: center; }
+.film-stage .talking .fm-mouth { animation: fmtalk .17s ease-in-out infinite alternate; }
+@keyframes fmtalk { from { transform: scaleY(1); } to { transform: scaleY(3.2); } }
+.film-stage .fm-eyes { transform-box: fill-box; transform-origin: center; animation: fmblink 4.2s infinite; }
+@keyframes fmblink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.film-stage .fm-leg { transform-box: fill-box; transform-origin: 50% 0; }
+.film-stage .walking .fm-leg.l { animation: fmstep .42s ease-in-out infinite alternate; }
+.film-stage .walking .fm-leg.r { animation: fmstep .42s ease-in-out infinite alternate-reverse; }
+@keyframes fmstep { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+.film-stage .walking .fm-head { animation: fmbob .21s ease-in-out infinite alternate; }
+@keyframes fmbob { to { transform: translateY(-2px); } }
+.film-stage .fm-nod .fm-head, .film-stage .talking.fm-laugh .fm-head { transform-box: fill-box; transform-origin: 50% 100%; animation: fmnod .5s ease-in-out 2; }
+@keyframes fmnod { 50% { transform: rotate(6deg); } }
+.film-stage .fm-wave .fm-arm.front rect, .film-stage .fm-wave .fm-arm.front circle { animation: fmwave .35s ease-in-out infinite alternate; transform-origin: 0 0; }
+@keyframes fmwave { to { transform: rotate(-18deg); } }
+.film-stage .fm-tail { transform-box: fill-box; transform-origin: 50% 0; animation: fmtail 1.6s ease-in-out infinite alternate; }
+@keyframes fmtail { to { transform: rotate(8deg); } }
+.film-stage .fm-cloud { animation: fmcloud 30s linear infinite alternate; }
+@keyframes fmcloud { to { transform: translateX(60px); } }
+.film-stage .fm-bus { animation: fmbus 16s linear infinite; }
+@keyframes fmbus { 0% { transform: translateX(-200px); } 45%, 100% { transform: translateX(960px); } }
+@media (prefers-reduced-motion: reduce) { .film-stage *, .film-stage .fm-camera { animation: none !important; transition: none !important; } }

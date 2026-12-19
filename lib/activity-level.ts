@@ -61,6 +61,7 @@ export function levelOf(href: string): Span | null {
   if (path === "/calle" || path === "/aeropuerto") return span("beginner", "intermediate", "A2–B1");
   if (path === "/sesenta") return span("intermediate");
   if (path === "/terminaciones") return span("beginner");
+  if (path === "/cine" || path.startsWith("/cine/")) return span("beginner", "intermediate", "A2–B1");
   if (path === "/citizenship") return es ? span("beginner", "beginner", "A2") : span("intermediate", "intermediate", "B1");
 
   // 2. A scene's other pages: the level of its lesson.
