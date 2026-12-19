@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import KaraokeStage from "./KaraokeStage";
 import type { Pose } from "@/content/films";
 import { onMic } from "@/lib/audio";
+import { markSong } from "@/lib/stars";
 import { playSong, type Band } from "@/lib/karaoke-audio";
 import { speak, chime } from "@/lib/audio";
 import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
@@ -175,7 +176,11 @@ export default function Karaoke({ s, school = false }: { s: Song; school?: boole
       setPos(k);
     }, 100);
     void b.done.then(() => {
-      if (band.current === b) halt();
+      // Played or sung right through (not stopped, not the chorus loop): that's a star.
+      if (band.current === b) {
+        if (!o.loop && mode !== "back") markSong(s.id);
+        halt();
+      }
     });
     return b;
   };

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import RegisterSW from "@/components/RegisterSW";
 import SiteHeader from "@/components/SiteHeader";
+import StarToast from "@/components/StarToast";
 import WhereAmI from "@/components/WhereAmI";
 import { features } from "@/lib/features";
 import PackGate from "@/components/PackGate";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PackGate>{children}</PackGate>
         </main>
         <RegisterSW />
+        <StarToast />
       </body>
     </html>
   );
