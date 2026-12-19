@@ -1338,13 +1338,6 @@ export default function DirectionsGame({ course }: { course: Lang }) {
               </div>
               {errand_ ? (
                 <>
-                  <div className="dg-chips dg-style" role="radiogroup">
-                    {([false, true] as const).map((w) => (
-                      <button key={String(w)} role="radio" aria-checked={walk === w} className={walk === w ? "on" : ""} onClick={() => setWalk(w)} disabled={busy}>
-                        {w ? t.onFoot : t.byCar}
-                      </button>
-                    ))}
-                  </div>
                   {walk && <p className="note">{t.walkTip}</p>}
                   <ol className="dg-errlist" lang={course}>
                     {stops.map((m, k) => (
