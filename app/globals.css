@@ -1871,3 +1871,4 @@ main:has(.slides){max-width:1200px}
   .slides .s-all .slide .s-start{color:#92400e}
   .slides .s-all .slide .s-ans{color:#166534}
 }
+.slide .s-lines{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4%;row-gap:2.4vh}
