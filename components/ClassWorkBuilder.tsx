@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { DIRECTION_KEY } from "@/lib/spanish";
 import { STREET_TASK, classLink, decodeWork, draftMark, encodeWork, hackOf, isDictation, MAX_CALLS, MAX_OWN, tasksOf, tidyLine, MAX_NUMBER, tidyNote, missingNumbers, ranges, readPasted, SET_KEY, tidyLabel, today, workId, type Parsed, type SetWork, type Why } from "@/lib/class-work";
 import type { CallItem } from "@/lib/class-calls";
+import { bestByPupil } from "@/lib/marking";
 
 const T = {
   en: {
@@ -37,7 +38,7 @@ const T = {
     copiedShort: "Copied",
     complete: (p: number, n: number, of: number) => `${p}% of codes show every call done (${n} of ${of}).`,
     help: "Some lines with help:",
-    twice: (ns: string) => `More than one code from No. ${ns}: showing the last one pasted.`,
+    twice: (ns: string) => `More than one code from No. ${ns}: showing their best.`,
     filter: "Class",
     all: "All classes",
     archive: "Archive",
@@ -108,7 +109,7 @@ const T = {
     copiedShort: "Copiado",
     complete: (p: number, n: number, of: number) => `El ${p}% de los códigos tiene todas las llamadas hechas (${n} de ${of}).`,
     help: "Alguna frase con ayuda:",
-    twice: (ns: string) => `Más de un código del nº ${ns}: se muestra el último pegado.`,
+    twice: (ns: string) => `Más de un código del nº ${ns}: se muestra el mejor.`,
     filter: "Clase",
     all: "Todas las clases",
     archive: "Archivar",
@@ -247,14 +248,8 @@ export default function ClassWorkBuilder({ calls }: { calls: CallItem[] }) {
   // Results: every code in the pasted text (chat around it is ignored), the last per work and class number.
   const { byWork, bad, twice } = useMemo(() => {
     const { good, bad } = readPasted(codes);
-    const by = new Map<string, Map<number, Parsed>>();
-    const seen = new Map<string, number[]>();
-    for (const p of good) {
-      if (!by.has(p.id)) by.set(p.id, new Map());
-      if (by.get(p.id)!.has(p.num)) seen.set(p.id, [...(seen.get(p.id) ?? []), p.num]);
-      by.get(p.id)!.set(p.num, p);
-    }
-    return { byWork: by, bad, twice: seen };
+    const { byWork: by, repeats } = bestByPupil(good);
+    return { byWork: by, bad, twice: repeats };
   }, [codes]);
 
   const saveSets = (next: SetWork[]) => {

@@ -5,7 +5,8 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { speak } from "@/lib/audio";
-import { markDictation, saveDict, tipFor, type Marked } from "@/lib/dictation";
+import { saveDict, type Marked } from "@/lib/dictation";
+import { markDictation, tipFor } from "@/lib/marking";
 
 const T = {
   en: {

@@ -274,3 +274,22 @@ describe("the street as class work (19 Dec)", () => {
     expect(readFileSync("components/SiteHeader.tsx", "utf8")).toContain('href="/calle?c=es"');
   });
 });
+
+describe("marking in one module (19 Dec spec)", () => {
+  it("keeps each pupil's best code, reads messy pastes, and all marking comes from lib/marking", async () => {
+    const { bestByPupil, readPasted, draftMark } = await import("../lib/marking");
+    const w = { v: 1 as const, c: "es" as const, s: ["esh46", "d-esh46"], l: "9B", t: 1 };
+    const low = resultCode(w, 7, [{ m: 1, o: 3 }, null]);
+    const high = resultCode(w, 7, [{ m: 3, o: 3 }, { m: 4, o: 4, s: 1 }]);
+    const mess = `  hi miss!! 7   ${high.toLowerCase()}\n\n\n7 - ${low}  \n  number 9: ${resultCode(w, 9, [null, { m: 2, o: 4 }])}.`;
+    const { good, bad } = readPasted(mess);
+    expect(bad).toEqual([]);
+    const { byWork, repeats } = bestByPupil(good);
+    const kept = byWork.get(good[0]!.id)!;
+    expect(kept.get(7)!.items[0]).toEqual({ m: 3, o: 3 });
+    expect(repeats.get(good[0]!.id)).toEqual([7]);
+    expect(draftMark(kept.get(9)!.items)).toBe(50);
+    expect(readFileSync("components/ClassWorkBuilder.tsx", "utf8")).toContain('from "@/lib/marking"');
+    expect(readFileSync("components/Dictation.tsx", "utf8")).toContain('from "@/lib/marking"');
+  });
+});
