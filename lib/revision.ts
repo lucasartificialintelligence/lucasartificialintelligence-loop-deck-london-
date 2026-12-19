@@ -130,9 +130,12 @@ export function buildPlan(s: Settings, pools: Pools, today: string): Session[] {
       session = { date, blocks: [], mock: true };
     } else {
       // A normal day: one listening, one speaking, then fill the time.
+      // Learn it, hear it, say it: the path step first, then listening and speaking on the same scenes.
+      const l = learn();
+      if (l && s.mins >= 15) raw.push(l);
       raw.push(listen(), speak());
       if (s.kind === "citizenship" && n % 2 === 0) raw.push(civics());
-      const order = [() => learn(), () => speak(), () => listen(), () => speak()];
+      const order = [() => speak(), () => listen(), () => speak(), () => (l ? null : learn())];
       for (let k = 0; raw.reduce((a, b) => a + b.mins, 0) < s.mins - 2 && raw.length < 6 && k < 8; k++) {
         const b = order[k % order.length]!();
         if (b) raw.push(b);

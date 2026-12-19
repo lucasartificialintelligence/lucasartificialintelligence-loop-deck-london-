@@ -162,29 +162,29 @@ export default function Revision({ c, calls, podcasts, kind0 }: { c: "es" | "en"
           <legend>{t.kind}</legend>
           {(["speaking", "citizenship", "other"] as Kind[]).map((k) => (
             <label key={k} className={`rev-opt ${f.kind === k ? "on" : ""}`}>
-              <input type="radio" name="kind" checked={f.kind === k} onChange={() => setF({ ...f, kind: k })} /> {t.kinds[k]}
+              <input type="radio" name="kind" checked={f.kind === k} onChange={() => setF((x) => ({ ...x, kind: k }))} /> {t.kinds[k]}
             </label>
           ))}
         </fieldset>
         <label className="rev-field">
           {t.name}
-          <input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder={t.namePh} maxLength={80} />
+          <input value={f.name} onChange={(e) => setF((x) => ({ ...x, name: e.target.value }))} placeholder={t.namePh} maxLength={80} />
         </label>
         <div className="rev-row">
           <label className="rev-field">
             {t.date}
-            <input type="date" value={f.date} min={ymd(new Date(fromYmd(today).getTime() + 86_400_000))} onChange={(e) => setF({ ...f, date: e.target.value })} />
+            <input type="date" value={f.date} min={ymd(new Date(fromYmd(today).getTime() + 86_400_000))} onChange={(e) => setF((x) => ({ ...x, date: e.target.value }))} />
           </label>
           <label className="rev-field">
             {t.time}
-            <input type="time" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value || "18:00" })} />
+            <input type="time" value={f.time} onChange={(e) => setF((x) => ({ ...x, time: e.target.value || "18:00" }))} />
           </label>
         </div>
         <fieldset className="rev-field">
           <legend>{t.mins}</legend>
           <div className="row">
             {MINUTES.map((m) => (
-              <button key={m} type="button" className={`rp-chip small ${f.mins === m ? "on" : ""}`} aria-pressed={f.mins === m} onClick={() => setF({ ...f, mins: m })}>
+              <button key={m} type="button" className={`rp-chip small ${f.mins === m ? "on" : ""}`} aria-pressed={f.mins === m} onClick={() => setF((x) => ({ ...x, mins: m }))}>
                 {m}
               </button>
             ))}
@@ -196,7 +196,7 @@ export default function Revision({ c, calls, podcasts, kind0 }: { c: "es" | "en"
             {DAY_ORDER.map((d) => {
               const on = f.days.includes(d);
               return (
-                <button key={d} type="button" className={`rp-chip small ${on ? "on" : ""}`} aria-pressed={on} onClick={() => setF({ ...f, days: on ? f.days.filter((x) => x !== d) : [...f.days, d] })}>
+                <button key={d} type="button" className={`rp-chip small ${on ? "on" : ""}`} aria-pressed={on} onClick={() => setF((x) => ({ ...x, days: x.days.includes(d) ? x.days.filter((y) => y !== d) : [...x.days, d] }))}>
                   {t.dayNames[d]}
                 </button>
               );
@@ -207,7 +207,7 @@ export default function Revision({ c, calls, podcasts, kind0 }: { c: "es" | "en"
           <legend>{t.level}</legend>
           <div className="row">
             {LEVEL_ORDER.map((l: Level) => (
-              <button key={l} type="button" className={`rp-chip small ${f.level === l ? "on" : ""}`} aria-pressed={f.level === l} onClick={() => setF({ ...f, level: l })}>
+              <button key={l} type="button" className={`rp-chip small ${f.level === l ? "on" : ""}`} aria-pressed={f.level === l} onClick={() => setF((x) => ({ ...x, level: l }))}>
                 {LEVEL_ICON[l]} {ui === "es" ? LEVELS[l].es : LEVELS[l].en} · {LEVELS[l].cefr}
               </button>
             ))}

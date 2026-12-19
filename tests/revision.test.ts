@@ -70,3 +70,12 @@ describe("revision timetable (19 Dec)", () => {
     expect(readFileSync("app/hotseat/page.tsx", "utf8")).toContain("prompts={own ? [{ prompt: own, model: \"\" }]");
   });
 });
+
+describe("revision timetable: learn, hear, say (19 Dec)", () => {
+  it("a normal day starts with the path step, then listening and speaking on the same scene", () => {
+    const s = base({ mins: 20 });
+    const plan = buildPlan(s, poolsFor(s, calls, pods), "2026-12-19");
+    expect(plan[0]!.blocks.map((b) => b.type).slice(0, 3)).toEqual(["learn", "listen", "speak"]);
+    expect(readFileSync("components/Revision.tsx", "utf8")).not.toMatch(/setF\(\{ \.\.\.f/);
+  });
+});
