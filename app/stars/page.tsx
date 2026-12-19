@@ -7,8 +7,8 @@ export const metadata: Metadata = { title: "My stars · Loop Deck" };
 export default async function StarsPage({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
   const course = (await searchParams).c === "es" ? "es" : "en";
   return (
-    <main className="wrap stars-page">
+    <div className="stars-page">
       <StarLibrary course={course} />
-    </main>
+    </div>
   );
 }

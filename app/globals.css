@@ -2373,7 +2373,7 @@ main:has(.kar-page) { max-width: 1100px; }
 }
 /* Stars (19 Dec): the star map, rewards shelf, achievements library, and the "new star" note */
 .stars-page { max-width: 1100px; }
-main.wrap.stars-page { width: min(1100px, 100% - 32px); max-width: 1100px; }
+main:has(.stars-page) { max-width: 1140px; }
 .stars-total { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
 .stars-total b { font-size: 1.5rem; color: #fbbf24; }
 .stars-total span { opacity: .85; }
