@@ -2347,3 +2347,4 @@ main:has(.kar-page) { max-width: 1100px; }
 @media (max-width: 600px) { .ks-meter { display: none; } .ks-strip { grid-template-columns: 1fr; } }
 @media (min-width: 1100px) { main:has(.ks-frame) { max-width: 1080px; } }
 @media (prefers-reduced-motion: reduce) { .ks-svg.on * { animation-play-state: paused; } }
+.ks-flip, .ks-sway-soft { transform-box: fill-box; transform-origin: 50% 0; }
