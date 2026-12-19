@@ -2577,3 +2577,10 @@ main:has(.gc-page) { max-width: 1060px; }
 .gc-folded .gc-open { margin-left: auto; opacity: .6; font-size: .85rem; }
 .gc-turn { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; opacity: .7; margin-bottom: 6px; }
 .gc-answer .btn[aria-pressed="true"] { border-color: #fbbf24; color: #fbbf24; }
+@media (max-width: 640px) {
+  .gc-photo-pin .gc-scene { max-height: 19vh; border-width: 3px; }
+  .gc-photo-pin .gc-check span { font-size: .7rem; padding: 1px 7px; }
+  .gc-answer .row { gap: 6px; }
+  .gc-answer .row .btn { font-size: .82rem; padding: .45em .8em; }
+  .gc-answer .row .btn.gc-go { font-size: .95rem; padding: .6em 1em; }
+}
