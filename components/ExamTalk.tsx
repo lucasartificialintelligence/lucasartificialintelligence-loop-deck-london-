@@ -1,0 +1,243 @@
+"use client";
+/**
+ * Speaking practice for the language part (19 Dec): B1 English (English course) or DELE A2-style Spanish (Spanish
+ * course). A drawn examiner asks three open questions; you answer in your own words; plain checks on what the phone
+ * heard (did you keep going, say why, say when, join your ideas) and one way to say it. Two repeats per question,
+ * by the button or by asking. No camera, nothing recorded or sent. Practice, not a grade.
+ */
+import { useEffect, useRef, useState } from "react";
+import CallCharacter, { type CallState } from "./CallCharacter";
+import { callerFor } from "@/lib/callers";
+import { speak, chime } from "@/lib/audio";
+import { canRecognise, listen, releaseMic } from "@/lib/listen";
+import { asksAgain } from "@/lib/roleplay";
+import { checkTalk, type TalkCheck } from "@/lib/talk";
+import { TALK } from "@/content/citizenship";
+
+const T = {
+  es: { h: (l: string) => `🗣️ Practica la parte oral (${l})`, intro: "El examinador te hace tres preguntas. Contesta con tus palabras, sin prisa. Si no entiendes, pide que lo repita: eso también es hablar bien.", start: "▶ Empezar", repeat: (n: number) => `🔁 Repetir (quedan ${n})`, done: "✓ He terminado", listening: "Te escucho… habla con calma.", heard: "Oyó:", nothing: "No oyó nada. Toca «Repetir» o prueba otra vez.", again: "🎙️ Contestar otra vez", next: "Siguiente pregunta →", end: "Ver el resumen", words: (n: number) => `Unas ${n} palabras (la estimación del teléfono).`, enough: "✓ Seguiste hablando", short: "Intenta decir un poco más: dos o tres frases.", why: "✓ Dijiste por qué", noWhy: "Añade por qué: «…because…»", when: "✓ Dijiste cuándo", noWhen: "Añade cuándo: «usually…», «last weekend…»", join: "✓ Uniste ideas", noJoin: "Une ideas: «…and…», «…but…»", one: "Una forma de decirlo", hear: "🔊 Escúchala", rescue: "Si no entiendes, di:", summary: "Resumen", sum: (a: number, n: number) => `Contestaste ${a} de ${n} preguntas.`, asked: (n: number) => `Pediste repetir ${n} ${n === 1 ? "vez" : "veces"}: bien hecho.`, honest: "Práctica, no una nota: el examen de verdad lo hace una persona. No se graba nada.", noRec: "Este navegador no puede oírte: contesta en voz alta y toca «He terminado».", pace: "Velocidad:", exam: "🐢 Examen", natural: "🗣️ Natural", topic: "Tema:" },
+  en: { h: (l: string) => `🗣️ Practise the speaking part (${l})`, intro: "The examiner asks you three questions. Answer in your own words, no rush. If you don't catch it, ask them to repeat: that's good speaking too.", start: "▶ Start", repeat: (n: number) => `🔁 Repeat (${n} left)`, done: "✓ I've finished", listening: "Listening… take your time.", heard: "Heard:", nothing: "It heard nothing. Tap Repeat, or try again.", again: "🎙️ Answer again", next: "Next question →", end: "See the summary", words: (n: number) => `About ${n} words (the phone's estimate).`, enough: "✓ You kept going", short: "Try to say a bit more: two or three sentences.", why: "✓ You said why", noWhy: "Add why: «…porque…»", when: "✓ You said when", noWhen: "Add when: «normalmente…», «el fin de semana pasado…»", join: "✓ You joined your ideas", noJoin: "Join ideas: «…y…», «…pero…»", one: "One way to say it", hear: "🔊 Hear it", rescue: "If you don't catch it, say:", summary: "Summary", sum: (a: number, n: number) => `You answered ${a} of ${n} questions.`, asked: (n: number) => `You asked for a repeat ${n === 1 ? "once" : `${n} times`}: well done.`, honest: "Practice, not a grade: the real test is with a person. Nothing is recorded.", noRec: "This browser can't hear you: answer out loud, then tap «I've finished».", pace: "Speed:", exam: "🐢 Exam", natural: "🗣️ Natural", topic: "Topic:" },
+};
+
+export default function ExamTalk({ c }: { c: "en" | "es" }) {
+  const ui = c === "en" ? "es" : "en";
+  const t = T[ui];
+  const set = TALK[c];
+  const caller = callerFor(`exam-${c}`, c);
+  const lang = c === "en" ? "en-GB" : "es-ES";
+  const [topic, setTopic] = useState(set.topics[0]!.id);
+  const tp = set.topics.find((x) => x.id === topic)!;
+  const [i, setI] = useState(-1);
+  const [state, setState] = useState<CallState>("");
+  const [heard, setHeard] = useState("");
+  const [check, setCheck] = useState<TalkCheck | null>(null);
+  const [reps, setReps] = useState(2);
+  const [asked, setAsked] = useState(0);
+  const [answered, setAnswered] = useState(0);
+  const [showOne, setShowOne] = useState(false);
+  const [fast, setFast] = useState(false);
+  const [rec, setRec] = useState(true);
+  const ctl = useRef<AbortController | null>(null);
+  const done = useRef<AbortController | null>(null);
+  const repsRef = useRef(2);
+  useEffect(() => setRec(canRecognise()), []);
+  useEffect(() => () => ctl.current?.abort(), []);
+
+  const say = (text: string, s: AbortSignal, rate = fast ? 1.05 : 0.85) => speak(text, { lang: c, voice: "b", flavour: "spain", rate, signal: s }).catch(() => {});
+
+  const ask = async (n: number, again = false) => {
+    ctl.current?.abort();
+    const ac = new AbortController();
+    ctl.current = ac;
+    if (!again) {
+      repsRef.current = 2;
+      setReps(2);
+    }
+    setI(n);
+    setHeard("");
+    setCheck(null);
+    setShowOne(false);
+    setState("speaking");
+    await say(tp.asks[n]!, ac.signal, again ? 0.75 : undefined);
+    if (ac.signal.aborted) return;
+    setState("listening");
+    if (!canRecognise()) return;
+    const d = new AbortController();
+    done.current = d;
+    try {
+      const h = await listen({ ms: 45000, signal: ac.signal, lang, expect: set.words, done: d.signal, onWords: setHeard });
+      if (ac.signal.aborted) return;
+      const text = (h.text || "").trim();
+      setHeard(text);
+      // "Sorry, could you repeat that?" is asking, not answering: the question again, slower, while repeats last.
+      if (text && asksAgain(text) && repsRef.current > 0) {
+        repsRef.current--;
+        setReps(repsRef.current);
+        setAsked((x) => x + 1);
+        return void ask(n, true);
+      }
+      setState("");
+      if (text) {
+        setCheck(checkTalk(text, c, set.words));
+        setAnswered((x) => x + 1);
+        chime();
+      }
+    } finally {
+      releaseMic();
+    }
+  };
+  const repeat = () => {
+    if (repsRef.current <= 0) return;
+    repsRef.current--;
+    setReps(repsRef.current);
+    void ask(i, true);
+  };
+  const finish = () => {
+    if (!rec) {
+      setState("");
+      setAnswered((x) => x + 1);
+    }
+    done.current?.abort();
+  };
+  const hearOne = () => {
+    ctl.current?.abort();
+    const ac = new AbortController();
+    ctl.current = ac;
+    void say(tp.one[i]!, ac.signal, 0.85);
+  };
+  const reset = (id: string) => {
+    ctl.current?.abort();
+    setTopic(id);
+    setI(-1);
+    setState("");
+    setAnswered(0);
+    setAsked(0);
+  };
+
+  const tick = (ok: boolean, yes: string, no: string) => <li className={ok ? "ok" : "tip"}>{ok ? yes : no}</li>;
+  const last = i === tp.asks.length - 1;
+
+  return (
+    <section className="exam-talk card" lang={ui}>
+      <h2>{t.h(set.level)}</h2>
+      <p className="note">{t.intro}</p>
+      <div className="row">
+        <span>{t.topic}</span>
+        {set.topics.map((x) => (
+          <button key={x.id} className={`rp-chip small ${topic === x.id ? "on" : ""}`} onClick={() => reset(x.id)}>
+            {x.title}
+          </button>
+        ))}
+      </div>
+      <div className="row" role="radiogroup" aria-label={t.pace}>
+        <span>{t.pace}</span>
+        <button role="radio" aria-checked={!fast} className={`rp-chip small ${!fast ? "on" : ""}`} onClick={() => setFast(false)}>
+          {t.exam}
+        </button>
+        <button role="radio" aria-checked={fast} className={`rp-chip small ${fast ? "on" : ""}`} onClick={() => setFast(true)}>
+          {t.natural}
+        </button>
+      </div>
+      <div className="call-stage call-video exam-stage">
+        <div className="call-view">
+          <CallCharacter caller={caller} state={state} heard={heard} />
+          <span className="call-top">
+            <span className="call-who">
+              <b>{caller.name}</b>
+              <small>{set.who}</small>
+            </span>
+            {i >= 0 && (
+              <i className="call-live">
+                {i + 1}/{tp.asks.length}
+              </i>
+            )}
+          </span>
+          <div className="call-caption">{i >= 0 && <p className="call-line" lang={c}>{tp.asks[i]}</p>}</div>
+        </div>
+      </div>
+      <p className="note" lang={c}>
+        {t.rescue} {set.rescue.map((r) => `«${r}»`).join(" · ")}
+      </p>
+      {!rec && <p className="note">{t.noRec}</p>}
+
+      {i < 0 ? (
+        <button className="btn" onClick={() => void ask(0)}>
+          {t.start}
+        </button>
+      ) : (
+        <>
+          {state === "listening" && (
+            <p className="call-heard has" lang={c} aria-live="polite">
+              {heard ? (
+                <>
+                  <small>{t.heard}</small> {heard}
+                </>
+              ) : (
+                t.listening
+              )}
+            </p>
+          )}
+          <div className="row">
+            <button className="btn ghost" onClick={repeat} disabled={reps <= 0 || state === "speaking"}>
+              {t.repeat(reps)}
+            </button>
+            {state === "listening" && (
+              <button className="btn" onClick={finish}>
+                {t.done}
+              </button>
+            )}
+          </div>
+          {state === "" && !check && rec && heard === "" && <p className="note">{t.nothing}</p>}
+          {check && (
+            <div className="talk-check" role="status">
+              <p lang={c}>
+                <small>{t.heard}</small> «{heard}»
+              </p>
+              <p className="note">{t.words(check.words)}</p>
+              <ul>
+                {tick(check.enough, t.enough, t.short)}
+                {tick(check.why, t.why, t.noWhy)}
+                {tick(check.when, t.when, t.noWhen)}
+                {tick(check.join, t.join, t.noJoin)}
+              </ul>
+            </div>
+          )}
+          {state === "" && (
+            <>
+              {showOne ? (
+                <p lang={c}>
+                  <small>{t.one}:</small> <b>{tp.one[i]}</b>{" "}
+                  <button className="btn ghost small" onClick={hearOne}>
+                    {t.hear}
+                  </button>
+                </p>
+              ) : (
+                <button className="btn ghost small" onClick={() => setShowOne(true)}>
+                  {t.one}
+                </button>
+              )}
+              <div className="row">
+                <button className="btn ghost" onClick={() => void ask(i, true)}>
+                  {t.again}
+                </button>
+                {!last ? (
+                  <button className="btn" onClick={() => void ask(i + 1)}>
+                    {t.next}
+                  </button>
+                ) : null}
+              </div>
+              {last && (check || !rec) && (
+                <div className="talk-sum">
+                  <h3>{t.summary}</h3>
+                  <p>{t.sum(Math.min(answered, tp.asks.length), tp.asks.length)}</p>
+                  {asked > 0 && <p>👂 {t.asked(asked)}</p>}
+                </div>
+              )}
+            </>
+          )}
+        </>
+      )}
+      <p className="note">{t.honest}</p>
+    </section>
+  );
+}

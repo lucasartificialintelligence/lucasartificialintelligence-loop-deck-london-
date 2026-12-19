@@ -87,6 +87,7 @@ export default function SiteHeader() {
               <a href="/direcciones?c=es"><LineIcon name="compass" />Directions</a>
               <a href="/calle?c=es"><LineIcon name="chat" />La Calle (walk and talk)</a>
               <a href="/aeropuerto?c=es"><LineIcon name="globe" />Passport control</a>
+              <a href="/citizenship?c=es"><LineIcon name="globe" />Living in Spain for good (CCSE, A2)</a>
               <a href="/frases?c=es"><LineIcon name="bookmark" />Clutch phrases</a>
               <span className="navgroup">Advanced labs</span>
               <a href="/hotseat?c=es"><LineIcon name="stopwatch" />60-second hot seat</a>
@@ -127,6 +128,7 @@ export default function SiteHeader() {
             <a href="/direcciones"><LineIcon name="compass" />Indicaciones</a>
             <a href="/calle"><LineIcon name="chat" />La calle de Londres (pasea y habla)</a>
             <a href="/aeropuerto"><LineIcon name="globe" />Control de pasaportes</a>
+            <a href="/citizenship"><LineIcon name="globe" />Vivir en el Reino Unido (Life in the UK, B1)</a>
             <a href="/frases"><LineIcon name="bookmark" />Frases clave</a>
             {mate && <a href="/mate"><LineIcon name="chat" />London Mate</a>}
             <span className="navgroup">Laboratorios avanzados</span>
