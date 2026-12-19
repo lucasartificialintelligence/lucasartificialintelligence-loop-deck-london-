@@ -63,8 +63,22 @@ function Answer({ q, onDone, rec }: { q: Ask; onDone: (text: string) => void; re
   const [typed, setTyped] = useState("");
   const [err, setErr] = useState("");
   const [seen, setSeen] = useState(!!q.showPrompt);
+  const [slow, setSlow] = useState(true);
+  const [showModel, setShowModel] = useState(false);
+  const [secs, setSecs] = useState(0);
   const ctl = useRef<AbortController | null>(null);
   useEffect(() => () => ctl.current?.abort(), []);
+  // How long you've been answering: a gentle pace cue, not a limit.
+  useEffect(() => {
+    if (state !== "listening") return;
+    setSecs(0);
+    const iv = setInterval(() => setSecs((x) => x + 1), 1000);
+    return () => clearInterval(iv);
+  }, [state]);
+  const replay = () => {
+    if (state === "listening" || state === "asking") return;
+    void speak(q.prompt, { lang: "es", voice: "b", flavour: "spain", rate: slow ? 0.85 : 1, signal: new AbortController().signal }).catch(() => {});
+  };
 
   const ask = async () => {
     ctl.current?.abort();
@@ -72,8 +86,9 @@ function Answer({ q, onDone, rec }: { q: Ask; onDone: (text: string) => void; re
     ctl.current = ac;
     setErr("");
     setHeard("");
+    setShowModel(false);
     setState("asking");
-    await speak(q.prompt, { lang: "es", voice: "b", flavour: "spain", rate: 0.9, signal: ac.signal }).catch(() => {});
+    await speak(q.prompt, { lang: "es", voice: "b", flavour: "spain", rate: slow ? 0.85 : 1, signal: ac.signal }).catch(() => {});
     if (ac.signal.aborted) return;
     if (!rec) return setState("");
     setState("listening");
@@ -104,8 +119,15 @@ function Answer({ q, onDone, rec }: { q: Ask; onDone: (text: string) => void; re
     <div className={`gc-answer ${state}`}>
       <div className="row">
         <button className="btn gc-go" onClick={() => void ask()} disabled={state === "asking" || state === "listening"}>
-          {state === "asking" ? "🔊 Listen…" : state === "listening" ? "🎙️ Your turn…" : state === "done" ? "🔁 Try again" : rec ? "▶ Hear the question and answer" : "▶ Hear the question"}
+          {state === "asking" ? "🔊 Listen…" : state === "listening" ? "🎙️ Your turn…" : state === "done" ? "🔁 Answer again" : rec ? "▶ Hear the question, then answer" : "▶ Hear the question"}
         </button>
+        <button className="btn ghost" onClick={replay} disabled={state === "asking" || state === "listening"}>
+          🔁 Replay the question
+        </button>
+        <button className="btn ghost" aria-pressed={slow} onClick={() => setSlow((v) => !v)}>
+          {slow ? "🐢 0.85×" : "🗣️ 1.0×"}
+        </button>
+        {state === "listening" && <span className="gc-timer">⏱️ {secs}s</span>}
         {!seen && (
           <button className="btn ghost" onClick={() => setSeen(true)}>
             👀 Show the question
@@ -139,7 +161,12 @@ function Answer({ q, onDone, rec }: { q: Ask; onDone: (text: string) => void; re
           </p>
         );
       })()}
-      {ok === false && q.model && (
+      {state === "done" && q.model && !showModel && (
+        <button className="btn ghost gc-reveal" onClick={() => setShowModel(true)}>
+          💡 Check: show one way to do it
+        </button>
+      )}
+      {showModel && q.model && (
         <p className="note">
           One way to do it: <b lang="es">{q.model}</b>
         </p>
@@ -299,6 +326,7 @@ export default function GcsePractice() {
           <h2>Role-play</h2>
           <div className="gc-rolecard">
             <p className="gc-setting">{role.setting}</p>
+            <p className="gc-who">Your teacher, or the phone, plays the other person. ❓ marks the task where you ask the question.</p>
             <ol>
               {role.tasks.map((x, i) => (
                 <li key={i} className={`${i === k ? "now" : ""} ${roleRes[i] === true ? "ok" : roleRes[i] === false ? "miss" : ""}`}>
@@ -324,8 +352,8 @@ export default function GcsePractice() {
                 }}
               />
               <div className="row">
-                <button className="btn" onClick={() => setK(k + 1)} disabled={roleRes[k] === undefined}>
-                  Next task →
+                <button className={`btn ${roleRes[k] === undefined ? "locked" : ""}`} onClick={() => setK(k + 1)} disabled={roleRes[k] === undefined}>
+                  {roleRes[k] === undefined ? `🔒 Answer task ${k + 1} to unlock the next` : "Next task →"}
                 </button>
               </div>
             </>
@@ -558,11 +586,46 @@ export default function GcsePractice() {
         </section>
       )}
 
-      {part === "report" && <Report res={res} onNext={nextPractice} onPart={(p) => go(p)} />}
+      {part === "report" && (
+        <Report
+          res={res}
+          onNext={nextPractice}
+          onPart={(p) => {
+            go(p);
+            // Straight to the role-play task that didn't land, not back to task 1.
+            const miss = p === "role" && res.role ? res.role.findIndex((x) => !x) : -1;
+            if (miss >= 0) setK(miss);
+          }}
+        />
+      )}
 
       <p className="note gc-foot">Practice in the shape of the GCSE Spanish speaking and listening tests, written for Loop Deck. It's the phone&apos;s estimate of what it heard: only your teacher or the examiner gives marks. Nothing is recorded or sent anywhere.</p>
     </div>
   );
+}
+
+/** One line of evidence under each bar, so a teacher can see why. */
+function evidence(id: Criterion["id"], r: Result): string {
+  const ans = [...(r.read?.answers ?? []), ...(r.photo?.answers ?? [])].filter((a) => a.trim());
+  const f = ans.map(features);
+  const aim = r.tier === "H" ? 14 : 8;
+  const tick = (b: boolean) => (b ? "✓" : "✗");
+  switch (id) {
+    case "message": {
+      const parts: string[] = [];
+      if (r.role) parts.push(`role-play ${r.role.filter(Boolean).length}/${r.role.length} tasks`);
+      if (ans.length) parts.push(`${ans.filter((a) => a.trim().split(/\s+/).length >= 3).length}/${ans.length} answers of 3+ words`);
+      return parts.join(" · ");
+    }
+    case "range":
+      return f.length ? `what happened ${tick(f.some((x) => x.past))} · what's coming ${tick(f.some((x) => x.future))} · what you think ${tick(f.some((x) => x.opinion))} · why ${tick(f.some((x) => x.why))} · joined up ${tick(f.some((x) => x.join))}` : "";
+    case "going":
+      return f.length ? `${Math.round(f.reduce((n, x) => n + x.words, 0) / f.length)} words per answer on average (aim ${aim}+) · asked back ${tick(f.some((x) => x.askBack))} · thinking-time phrase ${tick(f.some((x) => x.repair))}` : "";
+    case "reading":
+      return r.read ? `the phone caught ${Math.round(r.read.caught * 100)}% of the words` : "";
+    case "listening":
+      return r.listen ? `questions ${r.listen.qs}/${r.listen.qsOf} · dictation ${r.listen.dict}/${r.listen.dictOf} sentences exactly right` : "";
+  }
 }
 
 function Report({ res, onNext, onPart }: { res: Result; onNext: () => void; onPart: (p: Part) => void }) {
@@ -582,7 +645,10 @@ function Report({ res, onNext, onPart }: { res: Result; onNext: () => void; onPa
       <div className="gc-crit">
         {cs.map((c) => (
           <div key={c.id} className={`gc-row ${c.score === null ? "off" : band(c.score)}`}>
-            <span>{CRIT[c.id]}</span>
+            <span>
+              {CRIT[c.id]}
+              {c.score !== null && <small className="gc-ev">{evidence(c.id, res)}</small>}
+            </span>
             {c.score === null ? (
               <button className="btn ghost" onClick={() => onPart(partOf[c.id])}>
                 Not tried yet →
@@ -605,7 +671,10 @@ function Report({ res, onNext, onPart }: { res: Result; onNext: () => void; onPa
       )}
       {w && (
         <div className="gc-fix">
-          <b>Fix next: {SHORT[w]}.</b>
+          <b>Fix next: {SHORT[w]}.</b>{" "}
+          <button className="btn ghost gc-now" onClick={() => onPart(partOf[w])}>
+            Practise this now, same theme →
+          </button>
           {(w === "range" || w === "going") && miss.length > 0 && (
             <ul>
               {miss.slice(0, 3).map((m) => (

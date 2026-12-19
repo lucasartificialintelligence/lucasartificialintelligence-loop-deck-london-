@@ -2551,3 +2551,18 @@ main:has(.gc-page) { max-width: 1060px; }
 .gc-chips span.on { background: rgba(52, 211, 153, .14); border-color: rgba(52, 211, 153, .5); color: #6ee7b7; }
 .gc-drill-h { margin: 10px 0 2px; font-weight: 800; }
 .gc-drill { margin: 0; padding-left: 22px; }
+/* GCSE practice, Gemini polish pass (19 Dec) */
+.gc-who { margin: 0 0 6px; font-size: .85rem; color: #475569; }
+.gc-timer { font-weight: 800; color: #34d399; font-variant-numeric: tabular-nums; }
+.btn.locked { opacity: 1; background: rgba(255, 255, 255, .06); color: rgba(255, 255, 255, .75); border: 1px dashed rgba(255, 255, 255, .3); }
+.gc-reveal { margin-top: 4px; font-size: .85rem; }
+.gc-ev { display: block; font-size: .76rem; opacity: .72; margin-top: 2px; }
+.gc-now { margin-left: 6px; font-size: .85rem; padding: .3em .8em; }
+@media (max-width: 640px) {
+  .gc-top { flex-direction: column; align-items: stretch; gap: 8px; }
+  .gc-tier .btn { flex: 1; }
+  .gc-themes { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .gc-themes .dg-chip { flex: none; }
+  .gc-parts { display: flex; overflow-x: auto; }
+  .gc-part { flex: none; padding: 8px 12px; }
+}

@@ -57,4 +57,11 @@ describe("GCSE Spanish practice (19 Dec)", () => {
     const src = readFileSync("components/GcsePractice.tsx", "utf8");
     for (const id of ["message", "range", "going", "reading", "listening"]) expect(src).toMatch(new RegExp(`\\b${id}: \\["`));
   });
+
+  it("the model answer waits until after you've answered; the report shows its evidence", () => {
+    const src = readFileSync("components/GcsePractice.tsx", "utf8");
+    expect(src).toMatch(/state === "done" && q\.model && !showModel/);
+    expect(src).toContain("Replay the question");
+    expect(src).toMatch(/role-play \$\{r\.role\.filter\(Boolean\)\.length\}\/\$\{r\.role\.length\} tasks/);
+  });
 });
