@@ -164,6 +164,15 @@ After deploying: rerun `supabase/schema.sql` (new tables `errors`, `reports`, `l
   subtext radar, claim audit, dialect room (`lib/hotseat.ts`, `lib/advlab.ts`, `lib/friction.ts`, `lib/ear.ts`).
 - **The path**: the profile is remembered, finished labs mark themselves done (`lib/lab-progress.ts`), and `/start`
   offers "Carry on: next →".
+- **Mic test** (`components/MicTest.tsx`, `lib/mic-test.ts`): ten seconds, once per device, before the call, the hot
+  seat and the path (and on `/sound-check`). Shows the words heard, switches to words-only listening when the usual way
+  hears nothing, remembers what worked, and asks about earphones.
+- **Branching scenes** (`content/branches.ts`, `lib/branch.ts`): one reaction per accepted answer, and an answer can
+  change the next line. Written for 26 scenes (the first on each course, and "what a day"); the rest use the general
+  reactions. In calls and in scenes.
+- **Teacher mode** (`/tutor/work`, `/clase`, `lib/class-work.ts`): a teacher sets up to 8 calls as class work and
+  shares a link; pupils type only their class number, do the calls, and send back a short checked code; the teacher
+  pastes the codes and sees a table by number. No names, nothing on a server.
 
 ## Before sharing a lesson publicly: the phone test
 
