@@ -167,7 +167,7 @@ function lamp(key: string, x: number, y: number): Item {
 const SPECIALS: Record<Theme, Record<string, string>> = {
   old: { "2,2": "cathedral", "4,1": "museum", "1,2": "market", "3,1": "plaza", "2,3": "park" },
   // Intermediate (19 Dec, the owner's second picture): a modern town — a park with a fountain, a bank, a station.
-  modern: { "3,1": "plaza", "2,3": "park", "4,1": "museum", "5,-1": "station", "-1,1": "park", "6,3": "park" },
+  modern: { "3,1": "plaza", "2,3": "park", "4,1": "museum", "5,0": "station", "-1,1": "park", "6,3": "park" },
 };
 let SPECIAL = SPECIALS.old;
 const RIVER_ROW = 4; // the band below avenida del Mar / Park Lane
@@ -377,14 +377,14 @@ function ModernCity() {
             : [[x0 + 3, y0 + 3, x0 + w / 2 - 3, y0 + d / 2 - 3], [x0 + w / 2 + 3, y0 + 3, x1 - 3, y0 + d / 2 - 3], [x0 + 3, y0 + d / 2 + 3, x0 + w / 2 - 3, y1 - 3], [x0 + w / 2 + 3, y0 + d / 2 + 3, x1 - 3, y1 - 3]];
       parts.forEach(([a, b, c, e], k) => {
         const s2 = seed + k * 5;
-        items.push(tower3d(`m${i},${j},${k}`, a, b, c, e, 20 + (s2 % 5) * 7, MOD[s2 % MOD.length]!, MOD[(s2 + 4) % MOD.length]!));
+        items.push(tower3d(`m${i},${j},${k}`, a, b, c, e, 13 + (s2 % 4) * 5, MOD[s2 % MOD.length]!, MOD[(s2 + 4) % MOD.length]!));
       });
       items.push(tree(`mt${i},${j}`, x0 - 2, y1 + 1, 0.7));
     }
   // A train at the platform.
   const ty = Y(RAIL_ROW - 1) + 34;
   [0, 1, 2].forEach((k) => {
-    const a = X(3) + 10 + k * 44;
+    const a = X(4) + 20 + k * 44;
     items.push({
       depth: a + 40 + ty + 6,
       el: (
