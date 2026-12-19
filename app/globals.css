@@ -2160,3 +2160,4 @@ main:has(.border-page){max-width:1100px}
 /* Directions on foot (19 Dec) */
 .dg-map .dg-walker { animation: dgwalk .45s ease-in-out infinite alternate; }
 @keyframes dgwalk { to { transform: translateY(-2.5px); } }
+.dgame .dg-travel button.on { background: #22c55e; color: #052e16; }

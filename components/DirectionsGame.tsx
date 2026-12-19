@@ -673,6 +673,10 @@ export default function DirectionsGame({ course }: { course: Lang }) {
   useEffect(() => {
     if (level !== "advanced" && giveStyle === "errand") setGiveStyle("all");
   }, [level, giveStyle]);
+  // Walking only exists in errands: leave them and you're back in the car.
+  useEffect(() => {
+    if (walk && !(mode === "give" && giveStyle === "errand" && level === "advanced")) setWalk(false);
+  }, [walk, mode, giveStyle, level]);
   // The calm, flat map for Beginner; the 3D town from Intermediate (19 Dec, the owner's mock-ups). The switch stays.
   useEffect(() => setFlat(level === "beginner"), [level]);
 
@@ -1134,6 +1138,29 @@ export default function DirectionsGame({ course }: { course: Lang }) {
             </button>
           ))}
         </div>
+        {/* Advanced (19 Dec, the owner: "no Car | Walk toggle"): walking is one tap away, not inside Give → Errand run */}
+        {level === "advanced" && (
+          <div className="dg-chips dg-travel" role="radiogroup">
+            {([false, true] as const).map((w) => (
+              <button
+                key={String(w)}
+                role="radio"
+                aria-checked={(walk && errand_) === w}
+                className={(walk && errand_) === w ? "on" : ""}
+                disabled={busy}
+                onClick={() => {
+                  if (w) {
+                    setMode("give");
+                    setGiveStyle("errand");
+                  }
+                  setWalk(w);
+                }}
+              >
+                {w ? t.onFoot : t.byCar}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="dg-layout">
