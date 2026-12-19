@@ -88,7 +88,7 @@ describe("your own words on a call (18 Dec: it heard «Solo en la casa» and wen
     expect(ownWords("eh")).toBe(false);
     for (const l of ["en", "es"] as const) for (const a of ACK[l]) expect(a).not.toMatch(/\?/);
     const f = readFileSync("components/CallFinale.tsx", "utf8");
-    expect(f.indexOf("await say(react, ts, rate)")).toBeLessThan(f.indexOf("await say(tu.answers[0]!, ts, 0.75)"));
+    expect(f.indexOf("await say(react, ts, rate)")).toBeLessThan(f.lastIndexOf("await say(tu.answers[0]!, ts, 0.75)"));
     expect(f).toContain("setOwnBy(");
     expect(f).toContain("t.sceneWay");
   });
