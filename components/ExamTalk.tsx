@@ -9,13 +9,13 @@ import { useEffect, useRef, useState } from "react";
 import CallCharacter, { type CallState } from "./CallCharacter";
 import { callerFor } from "@/lib/callers";
 import { speak, chime } from "@/lib/audio";
-import { canRecognise, listen, releaseMic } from "@/lib/listen";
-import { checkTalk, repeatAsk, type TalkCheck } from "@/lib/talk";
+import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
+import { checkTalk, modelHits, repeatAsk, type TalkCheck } from "@/lib/talk";
 import { TALK } from "@/content/citizenship";
 
 const T = {
-  es: { h: (l: string) => `🗣️ Practica la parte oral (${l})`, intro: "El examinador te hace tres preguntas. Contesta con tus palabras, sin prisa. Si no entiendes, pide que lo repita: eso también es hablar bien.", start: "▶ Empezar", repeat: (n: number) => `🔁 Repetir (quedan ${n})`, done: "✓ He terminado", listening: "Te escucho… habla con calma.", heard: "Oyó:", nothing: "No oyó nada. Toca «Repetir» o prueba otra vez.", again: "🎙️ Contestar otra vez", next: "Siguiente pregunta →", end: "Ver el resumen", words: (n: number) => `Unas ${n} palabras (la estimación del teléfono).`, enough: "✓ Seguiste hablando", short: "Intenta decir un poco más: dos o tres frases.", why: "✓ Dijiste por qué", noWhy: "Añade por qué: «…because…»", when: "✓ Dijiste cuándo", noWhen: "Añade cuándo: «usually…», «last weekend…»", join: "✓ Uniste ideas", noJoin: "Une ideas: «…and…», «…but…»", one: "Una forma de decirlo", hear: "🔊 Escúchala", rescue: "Si no entiendes, di:", summary: "Resumen", sum: (a: number, n: number) => `Contestaste ${a} de ${n} preguntas.`, asked: (n: number) => `Pediste repetir ${n} ${n === 1 ? "vez" : "veces"}: bien hecho.`, honest: "Práctica, no una nota: el examen de verdad lo hace una persona. No se graba nada.", noRec: "Este navegador no puede oírte: contesta en voz alta y toca «He terminado».", pace: "Velocidad:", exam: "🐢 Examen", natural: "🗣️ Natural", topic: "Tema:" },
-  en: { h: (l: string) => `🗣️ Practise the speaking part (${l})`, intro: "The examiner asks you three questions. Answer in your own words, no rush. If you don't catch it, ask them to repeat: that's good speaking too.", start: "▶ Start", repeat: (n: number) => `🔁 Repeat (${n} left)`, done: "✓ I've finished", listening: "Listening… take your time.", heard: "Heard:", nothing: "It heard nothing. Tap Repeat, or try again.", again: "🎙️ Answer again", next: "Next question →", end: "See the summary", words: (n: number) => `About ${n} words (the phone's estimate).`, enough: "✓ You kept going", short: "Try to say a bit more: two or three sentences.", why: "✓ You said why", noWhy: "Add why: «…porque…»", when: "✓ You said when", noWhen: "Add when: «normalmente…», «el fin de semana pasado…»", join: "✓ You joined your ideas", noJoin: "Join ideas: «…y…», «…pero…»", one: "One way to say it", hear: "🔊 Hear it", rescue: "If you don't catch it, say:", summary: "Summary", sum: (a: number, n: number) => `You answered ${a} of ${n} questions.`, asked: (n: number) => `You asked for a repeat ${n === 1 ? "once" : `${n} times`}: well done.`, honest: "Practice, not a grade: the real test is with a person. Nothing is recorded.", noRec: "This browser can't hear you: answer out loud, then tap «I've finished».", pace: "Speed:", exam: "🐢 Exam", natural: "🗣️ Natural", topic: "Topic:" },
+  es: { h: (l: string) => `🗣️ Practica la parte oral (${l})`, intro: "El examinador te hace tres preguntas. Contesta con tus palabras, sin prisa. Si no entiendes, pide que lo repita: eso también es hablar bien.", start: "▶ Empezar", repeat: (n: number) => `🔁 Repetir (quedan ${n})`, done: "✓ He terminado", listening: "Te escucho… habla con calma.", heard: "Oyó:", nothing: "No oyó nada. Toca «Repetir» o prueba otra vez.", again: "🎙️ Contestar otra vez", next: "Siguiente pregunta →", end: "Ver el resumen", words: (n: number) => `Unas ${n} palabras (la estimación del teléfono).`, enough: "✓ Seguiste hablando", short: "Intenta decir un poco más: dos o tres frases.", why: "✓ Dijiste por qué", noWhy: "Añade por qué: «…because…»", when: "✓ Dijiste cuándo", noWhen: "Añade cuándo: «usually…», «last weekend…»", join: "✓ Uniste ideas", noJoin: "Une ideas: «…and…», «…but…»", one: "Una forma de decirlo", hear: "🔊 Escúchala", rescue: "Si no entiendes, di:", summary: "Resumen", sum: (a: number, n: number) => `Contestaste ${a} de ${n} preguntas.`, asked: (n: number) => `Pediste repetir ${n} ${n === 1 ? "vez" : "veces"}: bien hecho.`, honest: "Práctica, no una nota: el examen de verdad lo hace una persona. No se graba nada.", noRec: "Este navegador no puede oírte: contesta en voz alta y toca «He terminado».", pace: "Velocidad:", exam: "🐢 Examen", natural: "🗣️ Natural", topic: "Tema:", answerNow: "🎙️ Contestar ahora", type: "…o escribe tu respuesta", send: "Enviar", follow: "El examinador te pregunta algo más:", shadow: "🎙️ Dilo tú después", shadowL: "Te escucho: lee la respuesta en voz alta.", slow: "🐢 0,85×", hits: "En verde: las palabras que dijiste (la estimación del teléfono).", mic: "Escuchando" },
+  en: { h: (l: string) => `🗣️ Practise the speaking part (${l})`, intro: "The examiner asks you three questions. Answer in your own words, no rush. If you don't catch it, ask them to repeat: that's good speaking too.", start: "▶ Start", repeat: (n: number) => `🔁 Repeat (${n} left)`, done: "✓ I've finished", listening: "Listening… take your time.", heard: "Heard:", nothing: "It heard nothing. Tap Repeat, or try again.", again: "🎙️ Answer again", next: "Next question →", end: "See the summary", words: (n: number) => `About ${n} words (the phone's estimate).`, enough: "✓ You kept going", short: "Try to say a bit more: two or three sentences.", why: "✓ You said why", noWhy: "Add why: «…porque…»", when: "✓ You said when", noWhen: "Add when: «normalmente…», «el fin de semana pasado…»", join: "✓ You joined your ideas", noJoin: "Join ideas: «…y…», «…pero…»", one: "One way to say it", hear: "🔊 Hear it", rescue: "If you don't catch it, say:", summary: "Summary", sum: (a: number, n: number) => `You answered ${a} of ${n} questions.`, asked: (n: number) => `You asked for a repeat ${n === 1 ? "once" : `${n} times`}: well done.`, honest: "Practice, not a grade: the real test is with a person. Nothing is recorded.", noRec: "This browser can't hear you: answer out loud, then tap «I've finished».", pace: "Speed:", exam: "🐢 Exam", natural: "🗣️ Natural", topic: "Topic:", answerNow: "🎙️ Answer now", type: "…or type your answer", send: "Send", follow: "The examiner asks you a little more:", shadow: "🎙️ Say it after me", shadowL: "Listening: read the answer out loud.", slow: "🐢 0.85×", hits: "In green: the words you said (the phone's estimate).", mic: "Listening" },
 };
 
 export default function ExamTalk({ c }: { c: "en" | "es" }) {
@@ -36,6 +36,11 @@ export default function ExamTalk({ c }: { c: "en" | "es" }) {
   const [showOne, setShowOne] = useState(false);
   const [fast, setFast] = useState(false);
   const [rec, setRec] = useState(true);
+  const [err, setErr] = useState("");
+  const [typed, setTyped] = useState("");
+  const [cap, setCap] = useState("");
+  const [said, setSaid] = useState("");
+  const followed = useRef(false);
   const ctl = useRef<AbortController | null>(null);
   const done = useRef<AbortController | null>(null);
   const repsRef = useRef(2);
@@ -43,6 +48,62 @@ export default function ExamTalk({ c }: { c: "en" | "es" }) {
   useEffect(() => () => ctl.current?.abort(), []);
 
   const say = (text: string, s: AbortSignal, rate = fast ? 1.05 : 0.85) => speak(text, { lang: c, voice: "b", flavour: "spain", rate, signal: s }).catch(() => {});
+
+  // A real examiner's follow-up (19 Dec, the owner's review: "actual follow-up feedback"): once per question, if the
+  // answer didn't say why (or when), they ask for it and listen again.
+  const FOLLOW = c === "es" ? { why: "¿Y por qué?", when: "¿Y eso cuándo suele ser?" } : { why: "Why's that?", when: "And when do you usually do that?" };
+
+  /** Listen for an answer (or a request to repeat). `base`: the answer so far, when this is the follow-up. */
+  const hearAnswer = async (n: number, ac: AbortController, base = "") => {
+    setState("listening");
+    setErr("");
+    if (!canRecognise()) return;
+    void primeMic();
+    const d = new AbortController();
+    done.current = d;
+    let text = "";
+    try {
+      const h = await listen({ ms: 45000, signal: ac.signal, lang, expect: set.words, done: d.signal, onWords: (w) => (setHeard([base, w].filter(Boolean).join(" ")), repeatAsk(w) && d.abort()) });
+      if (ac.signal.aborted) return;
+      if (h.error && ["not-allowed", "service-not-allowed", "audio-capture", "network"].includes(h.error)) setErr(micReason(h.error, ui));
+      text = (h.text || "").trim();
+    } finally {
+      releaseMic();
+    }
+    // "Sorry, could you repeat that?" is asking, not answering: the question again, slower, while repeats last.
+    if (text && repeatAsk(text) && repsRef.current > 0) {
+      repsRef.current--;
+      setReps(repsRef.current);
+      setAsked((x) => x + 1);
+      return void ask(n, true);
+    }
+    await gotAnswer(n, text, ac, base);
+  };
+
+  const gotAnswer = async (n: number, text: string, ac: AbortController, base = "") => {
+    setState("");
+    if (!text) {
+      if (base) setHeard(base);
+      return;
+    }
+    const full = [base, text].filter(Boolean).join(" ");
+    const ck = checkTalk(full, c, set.words);
+    setHeard(full);
+    setCheck(ck);
+    if (!base) {
+      setAnswered((x) => x + 1);
+      chime();
+    }
+    const q = !base && !followed.current ? (!ck.why ? FOLLOW.why : !ck.when ? FOLLOW.when : null) : null;
+    if (q && canRecognise()) {
+      followed.current = true;
+      setCap(q);
+      setState("speaking");
+      await say(q, ac.signal);
+      if (ac.signal.aborted) return;
+      await hearAnswer(n, ac, full);
+    }
+  };
 
   const ask = async (n: number, again = false) => {
     ctl.current?.abort();
@@ -52,37 +113,51 @@ export default function ExamTalk({ c }: { c: "en" | "es" }) {
       repsRef.current = 2;
       setReps(2);
     }
+    followed.current = false;
     setI(n);
+    setCap(tp.asks[n]!);
     setHeard("");
+    setSaid("");
     setCheck(null);
     setShowOne(false);
+    setErr("");
     setState("speaking");
     await say(tp.asks[n]!, ac.signal, again ? 0.75 : undefined);
     if (ac.signal.aborted) return;
+    await hearAnswer(n, ac);
+  };
+  /** Answer now: listen again for this question, without the examiner repeating it. */
+  const answerNow = () => {
+    ctl.current?.abort();
+    const ac = new AbortController();
+    ctl.current = ac;
+    setHeard("");
+    void hearAnswer(i, ac);
+  };
+  const sendTyped = () => {
+    const text = typed.trim();
+    if (!text || i < 0) return;
+    ctl.current?.abort();
+    const ac = new AbortController();
+    ctl.current = ac;
+    followed.current = true; // typed answers get the written feedback, not a spoken follow-up
+    setTyped("");
+    void gotAnswer(i, text, ac);
+  };
+  /** Say the model answer after the examiner: which of its words the phone heard. */
+  const shadow = async () => {
+    ctl.current?.abort();
+    const ac = new AbortController();
+    ctl.current = ac;
     setState("listening");
-    if (!canRecognise()) return;
-    const d = new AbortController();
-    done.current = d;
+    setCap(tp.one[i]!);
+    void primeMic();
     try {
-      const h = await listen({ ms: 45000, signal: ac.signal, lang, expect: set.words, done: d.signal, onWords: (w) => (setHeard(w), repeatAsk(w) && d.abort()) });
-      if (ac.signal.aborted) return;
-      const text = (h.text || "").trim();
-      setHeard(text);
-      // "Sorry, could you repeat that?" is asking, not answering: the question again, slower, while repeats last.
-      if (text && repeatAsk(text) && repsRef.current > 0) {
-        repsRef.current--;
-        setReps(repsRef.current);
-        setAsked((x) => x + 1);
-        return void ask(n, true);
-      }
-      setState("");
-      if (text) {
-        setCheck(checkTalk(text, c, set.words));
-        setAnswered((x) => x + 1);
-        chime();
-      }
+      const h = await listen({ ms: 20000, signal: ac.signal, lang, expect: tp.one[i]!.split(" ").length, onWords: (w) => setSaid(w) });
+      if (!ac.signal.aborted) setSaid((h.text || "").trim());
     } finally {
       releaseMic();
+      setState("");
     }
   };
   const repeat = () => {
@@ -98,11 +173,11 @@ export default function ExamTalk({ c }: { c: "en" | "es" }) {
     }
     done.current?.abort();
   };
-  const hearOne = () => {
+  const hearOneAt = (rate: number) => {
     ctl.current?.abort();
     const ac = new AbortController();
     ctl.current = ac;
-    void say(tp.one[i]!, ac.signal, 0.85);
+    void say(tp.one[i]!, ac.signal, rate);
   };
   const reset = (id: string) => {
     ctl.current?.abort();
@@ -151,7 +226,7 @@ export default function ExamTalk({ c }: { c: "en" | "es" }) {
               </i>
             )}
           </span>
-          <div className="call-caption">{i >= 0 && <p className="call-line" lang={c}>{tp.asks[i]}</p>}</div>
+          <div className="call-caption">{i >= 0 && <p className="call-line" lang={c}>{cap || tp.asks[i]}</p>}</div>
         </div>
       </div>
       <p className="note" lang={c}>
@@ -165,6 +240,19 @@ export default function ExamTalk({ c }: { c: "en" | "es" }) {
         </button>
       ) : (
         <>
+          {state === "listening" && (
+            <div className="talk-mic" aria-hidden>
+              <span className="talk-mic-dot">🎙️</span>
+              <span className="talk-bars">
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+              <b>{t.mic}</b>
+            </div>
+          )}
           {state === "listening" && (
             <p className="call-heard has" lang={c} aria-live="polite">
               {heard ? (
@@ -186,7 +274,28 @@ export default function ExamTalk({ c }: { c: "en" | "es" }) {
               </button>
             )}
           </div>
-          {state === "" && !check && rec && heard === "" && <p className="note">{t.nothing}</p>}
+          {state === "" && !check && rec && heard === "" && (
+            <div className="talk-nothing">
+              <p className="note">{err || t.nothing}</p>
+              <button className="btn" onClick={answerNow}>
+                {t.answerNow}
+              </button>
+            </div>
+          )}
+          {state !== "speaking" && !check && (
+            <form
+              className="dg-type"
+              onSubmit={(e) => {
+                e.preventDefault();
+                sendTyped();
+              }}
+            >
+              <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t.type} lang={c} aria-label={t.type} />
+              <button className="btn ghost" disabled={!typed.trim()}>
+                {t.send}
+              </button>
+            </form>
+          )}
           {check && (
             <div className="talk-check" role="status">
               <p lang={c}>
@@ -204,12 +313,35 @@ export default function ExamTalk({ c }: { c: "en" | "es" }) {
           {state === "" && (
             <>
               {showOne ? (
-                <p lang={c}>
-                  <small>{t.one}:</small> <b>{tp.one[i]}</b>{" "}
-                  <button className="btn ghost small" onClick={hearOne}>
-                    {t.hear}
-                  </button>
-                </p>
+                <div className="talk-one">
+                  <p lang={c}>
+                    <small>{t.one}:</small>{" "}
+                    {modelHits(tp.one[i]!, [heard, said].join(" ")).map((w, k) => (
+                      <span key={k} className={w.hit ? "hit" : ""}>
+                        {w.word}{" "}
+                      </span>
+                    ))}
+                  </p>
+                  <div className="row">
+                    <button className="btn ghost small" onClick={() => hearOneAt(1)}>
+                      {t.hear}
+                    </button>
+                    <button className="btn ghost small" onClick={() => hearOneAt(0.85)}>
+                      {t.slow}
+                    </button>
+                    {rec && (
+                      <button className="btn ghost small" onClick={() => void shadow()}>
+                        {t.shadow}
+                      </button>
+                    )}
+                  </div>
+                  {said && (
+                    <p className="note" lang={c}>
+                      <small>{t.heard}</small> «{said}»
+                    </p>
+                  )}
+                  {(heard || said) && <p className="note">{t.hits}</p>}
+                </div>
               ) : (
                 <button className="btn ghost small" onClick={() => setShowOne(true)}>
                   {t.one}

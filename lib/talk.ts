@@ -27,3 +27,12 @@ export const repeatAsk = (heard: string) => {
   const t = plain(heard).replace(/[^a-z'\s]/g, " ").replace(/\s+/g, " ").trim();
   return t.split(" ").length <= 8 && /\b(puede repetir|podria repetir|repita|repitalo|mas despacio|say that again|could you repeat|can you repeat|repeat that|repeat the question|pardon|slow down|more slowly|sorry what)\b/.test(t);
 };
+
+/** The model answer word by word, marking the ones the phone heard you say (accents and capitals ignored). */
+export function modelHits(model: string, heard: string): { word: string; hit: boolean }[] {
+  const said = new Set(plain(heard).replace(/[^a-z'\s]/g, " ").split(/\s+/).filter(Boolean));
+  return model.split(/\s+/).map((word) => {
+    const w = plain(word).replace(/[^a-z']/g, "");
+    return { word, hit: !!w && said.has(w) };
+  });
+}

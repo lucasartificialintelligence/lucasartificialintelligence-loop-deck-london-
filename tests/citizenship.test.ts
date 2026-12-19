@@ -64,3 +64,17 @@ describe("asking the examiner to repeat (19 Dec)", () => {
     expect(readFileSync("components/ExamTalk.tsx", "utf8")).toContain("repeatAsk(w) && d.abort()");
   });
 });
+
+describe("speaking practice, made interactive (19 Dec)", () => {
+  it("marks the model answer's words you said, ignoring accents and capitals", async () => {
+    const { modelHits } = await import("../lib/talk");
+    const hits = modelHits("Soy de Leeds y trabajo en un hospital.", "soy de leeds y trabajo en una tienda");
+    expect(hits.filter((h) => h.hit).map((h) => h.word)).toEqual(["Soy", "de", "Leeds", "y", "trabajo", "en"]);
+    expect(modelHits("Normalmente me levanto a las siete.", "normalmente")[0]!.hit).toBe(true);
+  });
+  it("has a mic you can see, a typed answer, a follow-up and say-it-after-me", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("components/ExamTalk.tsx", "utf8");
+    for (const s of ["talk-mic", "answerNow", "sendTyped", "FOLLOW", "shadow", "micReason"]) expect(src).toContain(s);
+  });
+});

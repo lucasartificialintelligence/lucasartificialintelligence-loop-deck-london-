@@ -2208,3 +2208,15 @@ main:has(.cine) { max-width: 1240px; }
 .film-stage .fm-bus { animation: fmbus 16s linear infinite; }
 @keyframes fmbus { 0% { transform: translateX(-200px); } 45%, 100% { transform: translateX(960px); } }
 @media (prefers-reduced-motion: reduce) { .film-stage *, .film-stage .fm-camera { animation: none !important; transition: none !important; } }
+/* Speaking practice (19 Dec, the owner's review): a clear mic while listening, the model answer lit up */
+.talk-mic { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-weight: 800; color: #22c55e; }
+.talk-mic-dot { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(34, 197, 94, .18); animation: talkpulse 1.2s ease-in-out infinite; }
+@keyframes talkpulse { 50% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); background: rgba(34, 197, 94, .32); } }
+.talk-bars { display: inline-flex; gap: 3px; align-items: center; height: 22px; }
+.talk-bars i { width: 4px; height: 8px; border-radius: 2px; background: #22c55e; animation: talkbar .9s ease-in-out infinite; }
+.talk-bars i:nth-child(2) { animation-delay: -.2s; } .talk-bars i:nth-child(3) { animation-delay: -.45s; } .talk-bars i:nth-child(4) { animation-delay: -.1s; } .talk-bars i:nth-child(5) { animation-delay: -.6s; }
+@keyframes talkbar { 50% { height: 22px; } }
+.talk-nothing { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 6px 0; }
+.talk-one .hit { color: #22c55e; font-weight: 800; }
+.talk-one p { line-height: 1.6; }
+@media (prefers-reduced-motion: reduce) { .talk-mic-dot, .talk-bars i { animation: none; } }
