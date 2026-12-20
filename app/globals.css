@@ -1953,7 +1953,8 @@ main:has(.border-page){max-width:1100px}
 .cw-pair { font-size: 0.85rem; margin: 0 0.6rem; white-space: nowrap; }
 
 /* Living there for good (19 Dec): citizenship practice */
-.citizen { max-width: 1100px; margin: 0 auto; }
+.citizen { max-width: none; margin: 0 auto; }
+main:has(.citizen) { max-width: 1400px; }
 .civ-fact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; }
 .civ-fact-grid h3 { margin: 0.2rem 0; }
 .civics .civ-topics { flex-wrap: wrap; margin: 0.6rem 0; }
@@ -2764,3 +2765,13 @@ button.st-stamp{background:transparent;color:var(--ink);font:inherit;font-weight
 .voice-tip{margin:10px 0;padding:10px 14px;border-radius:14px;border:1px solid #fcd34d66;background:#fcd34d14}
 .voice-tip summary{cursor:pointer;font-weight:800}
 .voice-tip ol{margin:6px 0 8px;padding-left:1.3rem;display:grid;gap:4px}
+
+/* Living there for good (20 Dec): tabs for the test and the speaking; the examiner beside the controls on a computer */
+.civ-tabs { display: flex; gap: 8px; margin: 1.4rem 0 0.8rem; border-bottom: 1px solid var(--line); }
+.civ-tabs button { font: inherit; font-weight: 800; font-size: 17px; padding: 10px 18px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--soft); cursor: pointer; }
+.civ-tabs button.on { color: var(--ink); border-bottom-color: var(--acc); }
+@media (min-width: 1024px) {
+  .exam-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .exam-left { position: sticky; top: 12px; }
+  .exam-left .exam-stage { margin-top: 0; }
+}

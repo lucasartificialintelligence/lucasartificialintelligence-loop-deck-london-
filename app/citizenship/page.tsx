@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import CivicsQuiz from "@/components/CivicsQuiz";
 import ExamTalk from "@/components/ExamTalk";
+import CitizenTabs from "@/components/CitizenTabs";
 import { FACTS } from "@/content/citizenship";
 
 export const metadata: Metadata = { title: "Living there for good · Loop Deck" };
@@ -48,10 +49,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       <p className="note">
         <a href={c === "es" ? "/revision?c=es&kind=citizenship" : "/revision?kind=citizenship"}>{ui === "es" ? "📅 Haz un plan de repaso hasta tu examen" : "📅 Make a revision timetable up to your test"}</a>
       </p>
-      <h2 id="test">{t.civics}</h2>
-      <CivicsQuiz c={c} />
-      <h2 id="talk">{t.talk}</h2>
-      <ExamTalk c={c} />
+      <CitizenTabs labels={[t.civics, t.talk]} test={<CivicsQuiz c={c} />} talk={<ExamTalk c={c} />} />
       <p className="note">{t.honest}</p>
     </div>
   );

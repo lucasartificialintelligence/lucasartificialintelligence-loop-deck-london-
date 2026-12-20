@@ -7,6 +7,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import CallCharacter, { type CallState } from "./CallCharacter";
+import MicWave from "./MicWave";
 import { callerFor } from "@/lib/callers";
 import { speak, chime } from "@/lib/audio";
 import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
@@ -14,8 +15,8 @@ import { checkTalk, modelHits, repeatAsk, type TalkCheck } from "@/lib/talk";
 import { TALK } from "@/content/citizenship";
 
 const T = {
-  es: { h: (l: string) => `🗣️ Practica la parte oral (${l})`, intro: "El examinador te hace tres preguntas. Contesta con tus palabras, sin prisa. Si no entiendes, pide que lo repita: eso también es hablar bien.", start: "▶ Empezar", repeat: (n: number) => `🔁 Repetir (quedan ${n})`, done: "✓ He terminado", listening: "Te escucho… habla con calma.", heard: "Oyó:", nothing: "No oyó nada. Toca «Repetir» o prueba otra vez.", again: "🎙️ Contestar otra vez", next: "Siguiente pregunta →", end: "Ver el resumen", words: (n: number) => `Unas ${n} palabras (la estimación del teléfono).`, enough: "✓ Seguiste hablando", short: "Intenta decir un poco más: dos o tres frases.", why: "✓ Dijiste por qué", noWhy: "Añade por qué: «…because…»", when: "✓ Dijiste cuándo", noWhen: "Añade cuándo: «usually…», «last weekend…»", join: "✓ Uniste ideas", noJoin: "Une ideas: «…and…», «…but…»", one: "Una forma de decirlo", hear: "🔊 Escúchala", rescue: "Si no entiendes, di:", summary: "Resumen", sum: (a: number, n: number) => `Contestaste ${a} de ${n} preguntas.`, asked: (n: number) => `Pediste repetir ${n} ${n === 1 ? "vez" : "veces"}: bien hecho.`, honest: "Práctica, no una nota: el examen de verdad lo hace una persona. No se graba nada.", noRec: "Este navegador no puede oírte: contesta en voz alta y toca «He terminado».", pace: "Velocidad:", exam: "🐢 Examen", natural: "🗣️ Natural", topic: "Tema:", answerNow: "🎙️ Contestar ahora", type: "…o escribe tu respuesta", send: "Enviar", follow: "El examinador te pregunta algo más:", shadow: "🎙️ Dilo tú después", shadowL: "Te escucho: lee la respuesta en voz alta.", slow: "🐢 0,85×", hits: "En verde: las palabras que dijiste (la estimación del teléfono).", mic: "Escuchando" },
-  en: { h: (l: string) => `🗣️ Practise the speaking part (${l})`, intro: "The examiner asks you three questions. Answer in your own words, no rush. If you don't catch it, ask them to repeat: that's good speaking too.", start: "▶ Start", repeat: (n: number) => `🔁 Repeat (${n} left)`, done: "✓ I've finished", listening: "Listening… take your time.", heard: "Heard:", nothing: "It heard nothing. Tap Repeat, or try again.", again: "🎙️ Answer again", next: "Next question →", end: "See the summary", words: (n: number) => `About ${n} words (the phone's estimate).`, enough: "✓ You kept going", short: "Try to say a bit more: two or three sentences.", why: "✓ You said why", noWhy: "Add why: «…porque…»", when: "✓ You said when", noWhen: "Add when: «normalmente…», «el fin de semana pasado…»", join: "✓ You joined your ideas", noJoin: "Join ideas: «…y…», «…pero…»", one: "One way to say it", hear: "🔊 Hear it", rescue: "If you don't catch it, say:", summary: "Summary", sum: (a: number, n: number) => `You answered ${a} of ${n} questions.`, asked: (n: number) => `You asked for a repeat ${n === 1 ? "once" : `${n} times`}: well done.`, honest: "Practice, not a grade: the real test is with a person. Nothing is recorded.", noRec: "This browser can't hear you: answer out loud, then tap «I've finished».", pace: "Speed:", exam: "🐢 Exam", natural: "🗣️ Natural", topic: "Topic:", answerNow: "🎙️ Answer now", type: "…or type your answer", send: "Send", follow: "The examiner asks you a little more:", shadow: "🎙️ Say it after me", shadowL: "Listening: read the answer out loud.", slow: "🐢 0.85×", hits: "In green: the words you said (the phone's estimate).", mic: "Listening" },
+  es: { h: (l: string) => `🗣️ Practica la parte oral (${l})`, intro: "El examinador te hace tres preguntas. Contesta con tus palabras, sin prisa. Si no entiendes, pide que lo repita: eso también es hablar bien.", start: "▶ Empezar", repeat: (n: number) => `🔁 Repetir (quedan ${n})`, done: "✓ He terminado", listening: "Te escucho… habla con calma.", heard: "Oyó:", nothing: "No me ha llegado nada. Si hablaste, mira las barras del micrófono la próxima vez: se mueven cuando te oye. Puedes pedir que repita o contestar ahora.", again: "🎙️ Contestar otra vez", next: "Siguiente pregunta →", end: "Ver el resumen", words: (n: number) => `Unas ${n} palabras (la estimación del teléfono).`, enough: "✓ Seguiste hablando", short: "Intenta decir un poco más: dos o tres frases.", why: "✓ Dijiste por qué", noWhy: "Añade por qué: «…because…»", when: "✓ Dijiste cuándo", noWhen: "Añade cuándo: «usually…», «last weekend…»", join: "✓ Uniste ideas", noJoin: "Une ideas: «…and…», «…but…»", one: "Una forma de decirlo", hear: "🔊 Escúchala", rescue: "Si no entiendes, di:", summary: "Resumen", sum: (a: number, n: number) => `Contestaste ${a} de ${n} preguntas.`, asked: (n: number) => `Pediste repetir ${n} ${n === 1 ? "vez" : "veces"}: bien hecho.`, honest: "Práctica, no una nota: el examen de verdad lo hace una persona. No se graba nada.", noRec: "Este navegador no puede oírte: contesta en voz alta y toca «He terminado».", pace: "Velocidad:", exam: "🐢 Examen", natural: "🗣️ Natural", topic: "Tema:", answerNow: "🎙️ Contestar ahora", type: "…o escribe tu respuesta", send: "Enviar", follow: "El examinador te pregunta algo más:", shadow: "🎙️ Dilo tú después", shadowL: "Te escucho: lee la respuesta en voz alta.", slow: "🐢 0,85×", hits: "En verde: las palabras que dijiste (la estimación del teléfono).", mic: "Escuchando" },
+  en: { h: (l: string) => `🗣️ Practise the speaking part (${l})`, intro: "The examiner asks you three questions. Answer in your own words, no rush. If you don't catch it, ask them to repeat: that's good speaking too.", start: "▶ Start", repeat: (n: number) => `🔁 Repeat (${n} left)`, done: "✓ I've finished", listening: "Listening… take your time.", heard: "Heard:", nothing: "Nothing came through. If you did speak, watch the mic bars next time: they move when it hears you. You can ask for a repeat, or answer now.", again: "🎙️ Answer again", next: "Next question →", end: "See the summary", words: (n: number) => `About ${n} words (the phone's estimate).`, enough: "✓ You kept going", short: "Try to say a bit more: two or three sentences.", why: "✓ You said why", noWhy: "Add why: «…porque…»", when: "✓ You said when", noWhen: "Add when: «normalmente…», «el fin de semana pasado…»", join: "✓ You joined your ideas", noJoin: "Join ideas: «…y…», «…pero…»", one: "One way to say it", hear: "🔊 Hear it", rescue: "If you don't catch it, say:", summary: "Summary", sum: (a: number, n: number) => `You answered ${a} of ${n} questions.`, asked: (n: number) => `You asked for a repeat ${n === 1 ? "once" : `${n} times`}: well done.`, honest: "Practice, not a grade: the real test is with a person. Nothing is recorded.", noRec: "This browser can't hear you: answer out loud, then tap «I've finished».", pace: "Speed:", exam: "🐢 Exam", natural: "🗣️ Natural", topic: "Topic:", answerNow: "🎙️ Answer now", type: "…or type your answer", send: "Send", follow: "The examiner asks you a little more:", shadow: "🎙️ Say it after me", shadowL: "Listening: read the answer out loud.", slow: "🐢 0.85×", hits: "In green: the words you said (the phone's estimate).", mic: "Listening" },
 };
 
 export default function ExamTalk({ c }: { c: "en" | "es" }) {
@@ -201,23 +202,10 @@ export default function ExamTalk({ c }: { c: "en" | "es" }) {
     <section className="exam-talk card" lang={ui}>
       <h2>{t.h(set.level)}</h2>
       <p className="note">{t.intro}</p>
-      <div className="row">
-        <span>{t.topic}</span>
-        {set.topics.map((x) => (
-          <button key={x.id} className={`rp-chip small ${topic === x.id ? "on" : ""}`} onClick={() => reset(x.id)}>
-            {x.title}
-          </button>
-        ))}
-      </div>
-      <div className="row" role="radiogroup" aria-label={t.pace}>
-        <span>{t.pace}</span>
-        <button role="radio" aria-checked={!fast} className={`rp-chip small ${!fast ? "on" : ""}`} onClick={() => setFast(false)}>
-          {t.exam}
-        </button>
-        <button role="radio" aria-checked={fast} className={`rp-chip small ${fast ? "on" : ""}`} onClick={() => setFast(true)}>
-          {t.natural}
-        </button>
-      </div>
+      {/* Wide on a computer (20 Dec, the owner: "it needs to fill the whole screen"): the examiner on the left, the
+          topic, controls and feedback on the right. One column on a phone. */}
+      <div className="exam-grid">
+      <div className="exam-left">
       <div className="call-stage call-video exam-stage">
         <div className="call-view">
           <CallCharacter caller={caller} state={state} heard={heard} />
@@ -235,6 +223,25 @@ export default function ExamTalk({ c }: { c: "en" | "es" }) {
           <div className="call-caption">{i >= 0 && <p className="call-line" lang={c}>{cap || tp.asks[i]}</p>}</div>
         </div>
       </div>
+      </div>
+      <div className="exam-right">
+      <div className="row">
+        <span>{t.topic}</span>
+        {set.topics.map((x) => (
+          <button key={x.id} className={`rp-chip small ${topic === x.id ? "on" : ""}`} onClick={() => reset(x.id)}>
+            {x.title}
+          </button>
+        ))}
+      </div>
+      <div className="row" role="radiogroup" aria-label={t.pace}>
+        <span>{t.pace}</span>
+        <button role="radio" aria-checked={!fast} className={`rp-chip small ${!fast ? "on" : ""}`} onClick={() => setFast(false)}>
+          {t.exam}
+        </button>
+        <button role="radio" aria-checked={fast} className={`rp-chip small ${fast ? "on" : ""}`} onClick={() => setFast(true)}>
+          {t.natural}
+        </button>
+      </div>
       <p className="note" lang={c}>
         {t.rescue} {set.rescue.map((r) => `«${r}»`).join(" · ")}
       </p>
@@ -247,17 +254,7 @@ export default function ExamTalk({ c }: { c: "en" | "es" }) {
       ) : (
         <>
           {state === "listening" && (
-            <div className="talk-mic" aria-hidden>
-              <span className="talk-mic-dot">🎙️</span>
-              <span className="talk-bars">
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
-              <b>{t.mic}</b>
-            </div>
+            <MicWave label={t.mic} words={heard} />
           )}
           {state === "listening" && (
             <p className="call-heard has" lang={c} aria-live="polite">
@@ -374,6 +371,8 @@ export default function ExamTalk({ c }: { c: "en" | "es" }) {
           )}
         </>
       )}
+      </div>
+      </div>
       <p className="note">{t.honest}</p>
     </section>
   );

@@ -75,6 +75,6 @@ describe("speaking practice, made interactive (19 Dec)", () => {
   it("has a mic you can see, a typed answer, a follow-up and say-it-after-me", async () => {
     const { readFileSync } = await import("node:fs");
     const src = readFileSync("components/ExamTalk.tsx", "utf8");
-    for (const s of ["talk-mic", "answerNow", "sendTyped", "FOLLOW", "shadow", "micReason"]) expect(src).toContain(s);
+    for (const s of ["<MicWave", "answerNow", "sendTyped", "FOLLOW", "shadow", "micReason"]) expect(src).toContain(s);
   });
 });
