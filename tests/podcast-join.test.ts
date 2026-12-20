@@ -48,4 +48,18 @@ describe("join the podcast (20 Dec)", () => {
     expect(h).toContain("<MicWave");
     expect(REACT.es.quiet && REACT.en.quiet).toBeTruthy();
   });
+  it("20 Dec, round two: the debate question brings back your side, a breath before your line, the episode's phrases in the debrief, the quiz in a drawer", () => {
+    for (const e of EPISODES) expect(JOIN[e.episode_id]!.asks.filter((a) => a.withSide).length, e.episode_id).toBeLessThanOrEqual(1);
+    expect(JOIN.es_pod_001_finanzas!.asks[0]!.withSide).toBe(true);
+    const p = readFileSync("components/PodcastPlayer.tsx", "utf8");
+    expect(p).toContain("Tú elegiste «");
+    expect(p).toContain("ready: true");
+    expect(p).toContain('<details className="pod-checks card"');
+    expect(p).toContain("phrases={e.key_phrases");
+    const h = readFileSync("components/HotSeat.tsx", "utf8");
+    expect(h).toContain("catchable([{ text }], x)");
+    // the debrief's matching: «echaba una mano» counts for «echar una mano»
+    expect(catchable([{ text: "yo antes echaba una mano en casa" }], "echar una mano")).toBe(true);
+    expect(catchable([{ text: "no sé" }], "echar una mano")).toBe(false);
+  });
 });

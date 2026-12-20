@@ -5,14 +5,14 @@
  * Nothing is scored or kept: the hosts react and the episode carries on.
  */
 export type Side = { q: string; tr: string; options: { say: string; tr: string }[]; /** the hot seat prompt it leads to */ prompt: number };
-export type Ask = { /** the transcript line it comes after */ after: number; by: string; q: string; tr: string; model: string };
+export type Ask = { /** the transcript line it comes after */ after: number; by: string; q: string; tr: string; model: string; /** at the heart of the debate: brings back the side you took */ withSide?: boolean };
 export type Join = { side: Side; asks: Ask[] };
 
 export const JOIN: Record<string, Join> = {
   es_pod_001_finanzas: {
     side: { q: "¿A medias o según lo que gana cada uno?", tr: "Half each, or by what each person earns?", options: [{ say: "A medias", tr: "Half each" }, { say: "Según lo que gana cada uno", tr: "By what each person earns" }], prompt: 0 },
     asks: [
-      { after: 3, by: "Lucía", q: "Oye, ¿y tú qué opinas? ¿Te parece justo pagar a medias?", tr: "Hey, what do you think? Does paying half each seem fair to you?", model: "No, no me parece justo, porque él gana menos." },
+      { after: 3, by: "Lucía", q: "Oye, ¿y tú qué opinas? ¿Te parece justo pagar a medias?", tr: "Hey, what do you think? Does paying half each seem fair to you?", model: "No, no me parece justo, porque él gana menos.", withSide: true },
       { after: 8, by: "Dani", q: "¿Y tú? ¿Tendrías un fondo común con tu pareja?", tr: "And you? Would you have a shared pot with your partner?", model: "Sí, para los gastos fijos." },
     ],
   },
@@ -20,7 +20,7 @@ export const JOIN: Record<string, Join> = {
     side: { q: "¿Una lista de tareas, o cada uno lo que pueda?", tr: "A list of jobs, or everyone does what they can?", options: [{ say: "Una lista de tareas", tr: "A list of jobs" }, { say: "Cada uno lo que pueda", tr: "Everyone does what they can" }], prompt: 0 },
     asks: [
       { after: 5, by: "Dani", q: "Y tú, ¿quién se acuerda de todo en tu casa?", tr: "And you, who remembers everything in your house?", model: "En mi casa, me acuerdo yo de todo." },
-      { after: 9, by: "Lucía", q: "¿Tú llevas la cuenta de quién hace qué?", tr: "Do you keep score of who does what?", model: "Un poco, la verdad." },
+      { after: 9, by: "Lucía", q: "¿Tú llevas la cuenta de quién hace qué?", tr: "Do you keep score of who does what?", model: "Un poco, la verdad.", withSide: true },
     ],
   },
   es_pod_003_familia: {
@@ -33,7 +33,7 @@ export const JOIN: Record<string, Join> = {
   en_pod_001_money: {
     side: { q: "Fifty-fifty, or by what you earn?", tr: "¿A medias, o según lo que gana cada uno?", options: [{ say: "Fifty-fifty", tr: "A medias" }, { say: "By what you earn", tr: "Según lo que gana cada uno" }], prompt: 0 },
     asks: [
-      { after: 3, by: "Priya", q: "What do you reckon? Is fifty-fifty fair?", tr: "¿Tú qué crees? ¿Es justo pagar a medias?", model: "Not really, because he earns less." },
+      { after: 3, by: "Priya", q: "What do you reckon? Is fifty-fifty fair?", tr: "¿Tú qué crees? ¿Es justo pagar a medias?", model: "Not really, because he earns less.", withSide: true },
       { after: 8, by: "Tom", q: "What about you? Would you have a joint account?", tr: "¿Y tú? ¿Tendrías una cuenta conjunta?", model: "Yes, for the bills." },
     ],
   },
@@ -41,7 +41,7 @@ export const JOIN: Record<string, Join> = {
     side: { q: "A list of jobs, or just help when you can?", tr: "¿Una lista de tareas, o ayudar cuando puedas?", options: [{ say: "A list of jobs", tr: "Una lista de tareas" }, { say: "Help when you can", tr: "Ayudar cuando puedas" }], prompt: 0 },
     asks: [
       { after: 5, by: "Tom", q: "And at yours, who remembers everything?", tr: "¿Y en tu casa, quién se acuerda de todo?", model: "At mine, it's me." },
-      { after: 9, by: "Priya", q: "Do you keep score?", tr: "¿Tú llevas la cuenta?", model: "A bit, to be honest." },
+      { after: 9, by: "Priya", q: "Do you keep score?", tr: "¿Tú llevas la cuenta?", model: "A bit, to be honest.", withSide: true },
     ],
   },
   en_pod_003_family: {

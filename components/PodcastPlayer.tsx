@@ -21,12 +21,12 @@ import { speak, ding, chime } from "@/lib/audio";
 import { lineAt, markDone, mmss, skipTo, loadProgress, type Episode, type Progress } from "@/lib/podcasts";
 
 const T = {
-  en: { before: "Before you listen: four phrases to listen out for", tap: "Tap to see and hear", play: "▶ Play", pause: "⏸ Pause", back: "−15 s", fwd: "+15 s", learner: "🐢 0.85×", natural: "🗣️ 1.0×", learnerL: "Learner speed", naturalL: "Natural speed", trans: "📜 Text", trs: "🌐 English", device: "🔊 Device voices", studio: "🎙️ Studio audio", deviceWhy: "Read by your device's own voices until the episode is recorded.", checks: "Did you catch it?", right: "✓ Right.", wrong: "✗ Not quite.", proof: "You hear it here:", hearIt: (s: string) => `▶ Play from ${s}`, score: (r: number, n: number) => `${r} of ${n} right.`, hot: "🔥 60-second hot seat", ready: "Ready for 60 seconds?", hotWhy: "Now talk about it yourself: a topic from the episode, ten seconds to think, a minute to talk.", listened: "✓ Listened", hotDone: "🔥 Hot seat done", summary: "What it's about", modes: "How do you want to listen?", just: "🎧 Just listen", join: "🙋 Join in", be: (s: string) => `🎭 Be ${s}`, joinWhy: "The hosts stop twice and ask you.", beWhy: (s: string) => `${s}'s lines are yours: read them aloud when it's your turn.`, noMic: "This browser can't listen, so it's listen-only here. Chrome, or Safari on a Mac or iPhone, can.", yourTurn: "Your turn", yourLine: "Your line: say it", sample: "For example:", listening: "Listening…", heardYou: "We heard:", saidFor: "We'll say it for you this time.", side: "Take a side first", sideWhy: "You'll argue it in the hot seat at the end.", picked: (x: string) => `You picked «${x}». You'll argue it at the end.`, change: "Change", lead: (x: string) => `You picked «${x}». Argue your side.`, catchOn: "Tap a phrase the moment you hear it.", caught: (n: number, of: number) => `👂 Caught ${n} of ${of}`, notYet: "Not yet: keep listening", gotIt: "✓ Caught it" },
-  es: { before: "Antes de escuchar: cuatro frases en las que fijarte", tap: "Toca para verla y oírla", play: "▶ Escuchar", pause: "⏸ Pausa", back: "−15 s", fwd: "+15 s", learner: "🐢 0,85×", natural: "🗣️ 1,0×", learnerL: "Velocidad de aprendiz", naturalL: "Velocidad natural", trans: "📜 Texto", trs: "🌐 Español", device: "🔊 Voces del dispositivo", studio: "🎙️ Audio de estudio", deviceWhy: "Lo leen las voces de tu dispositivo hasta que se grabe el episodio.", checks: "¿Lo has pillado?", right: "✓ Correcto.", wrong: "✗ No exactamente.", proof: "Se oye aquí:", hearIt: (s: string) => `▶ Escuchar desde ${s}`, score: (r: number, n: number) => `${r} de ${n} bien.`, hot: "🔥 Reto de 60 segundos", ready: "¿Listo para 60 segundos?", hotWhy: "Ahora habla tú: un tema del episodio, diez segundos para pensar y un minuto hablando.", listened: "✓ Escuchado", hotDone: "🔥 Reto hecho", summary: "De qué va", modes: "¿Cómo quieres escucharlo?", just: "🎧 Solo escuchar", join: "🙋 Participar", be: (s: string) => `🎭 Ser ${s}`, joinWhy: "Los presentadores paran dos veces y te preguntan.", beWhy: (s: string) => `Las frases de ${s} son tuyas: léelas en voz alta cuando te toque.`, noMic: "Este navegador no puede escuchar, así que aquí solo se escucha. Chrome, o Safari en Mac o iPhone, sí pueden.", yourTurn: "Te toca", yourLine: "Tu frase: dila", sample: "Por ejemplo:", listening: "Escuchando…", heardYou: "Hemos oído:", saidFor: "Esta vez la decimos nosotros.", side: "Primero, elige un lado", sideWhy: "Lo defenderás en el reto del final.", picked: (x: string) => `Has elegido «${x}». Lo defenderás al final.`, change: "Cambiar", lead: (x: string) => `Has elegido «${x}». Defiende tu postura.`, catchOn: "Toca una frase en cuanto la oigas.", caught: (n: number, of: number) => `👂 Pillaste ${n} de ${of}`, notYet: "Todavía no: sigue escuchando", gotIt: "✓ ¡Pillada!" },
+  en: { before: "Before you listen: four phrases to listen out for", tap: "Tap to see and hear", play: "▶ Play", pause: "⏸ Pause", back: "−15 s", fwd: "+15 s", learner: "🐢 0.85×", natural: "🗣️ 1.0×", learnerL: "Learner speed", naturalL: "Natural speed", trans: "📜 Text", trs: "🌐 English", device: "🔊 Device voices", studio: "🎙️ Studio audio", deviceWhy: "Read by your device's own voices until the episode is recorded.", checks: "Did you catch it?", right: "✓ Right.", wrong: "✗ Not quite.", proof: "You hear it here:", hearIt: (s: string) => `▶ Play from ${s}`, score: (r: number, n: number) => `${r} of ${n} right.`, hot: "🔥 60-second hot seat", ready: "Ready for 60 seconds?", hotWhy: "Now talk about it yourself: a topic from the episode, ten seconds to think, a minute to talk.", listened: "✓ Listened", hotDone: "🔥 Hot seat done", summary: "What it's about", modes: "How do you want to listen?", just: "🎧 Just listen", join: "🙋 Join in", be: (s: string) => `🎭 Be ${s}`, joinWhy: "The hosts stop twice and ask you.", beWhy: (s: string) => `${s}'s lines are yours: read them aloud when it's your turn.`, noMic: "This browser can't listen, so it's listen-only here. Chrome, or Safari on a Mac or iPhone, can.", yourTurn: "Your turn", yourLine: "Your line: say it", sample: "For example:", listening: "Listening…", heardYou: "We heard:", saidFor: "We'll say it for you this time.", side: "Take a side first", sideWhy: "You'll argue it in the hot seat at the end.", picked: (x: string) => `You picked «${x}». You'll argue it at the end.`, change: "Change", lead: (x: string) => `You picked «${x}». Argue your side.`, catchOn: "Tap a phrase the moment you hear it.", caught: (n: number, of: number) => `👂 Caught ${n} of ${of}`, notYet: "Not yet: keep listening", gotIt: "✓ Caught it", getReady: "Get ready: you're on next…", checksOpen: (n: number) => `${n} questions: test your memory` },
+  es: { before: "Antes de escuchar: cuatro frases en las que fijarte", tap: "Toca para verla y oírla", play: "▶ Escuchar", pause: "⏸ Pausa", back: "−15 s", fwd: "+15 s", learner: "🐢 0,85×", natural: "🗣️ 1,0×", learnerL: "Velocidad de aprendiz", naturalL: "Velocidad natural", trans: "📜 Texto", trs: "🌐 Español", device: "🔊 Voces del dispositivo", studio: "🎙️ Audio de estudio", deviceWhy: "Lo leen las voces de tu dispositivo hasta que se grabe el episodio.", checks: "¿Lo has pillado?", right: "✓ Correcto.", wrong: "✗ No exactamente.", proof: "Se oye aquí:", hearIt: (s: string) => `▶ Escuchar desde ${s}`, score: (r: number, n: number) => `${r} de ${n} bien.`, hot: "🔥 Reto de 60 segundos", ready: "¿Listo para 60 segundos?", hotWhy: "Ahora habla tú: un tema del episodio, diez segundos para pensar y un minuto hablando.", listened: "✓ Escuchado", hotDone: "🔥 Reto hecho", summary: "De qué va", modes: "¿Cómo quieres escucharlo?", just: "🎧 Solo escuchar", join: "🙋 Participar", be: (s: string) => `🎭 Ser ${s}`, joinWhy: "Los presentadores paran dos veces y te preguntan.", beWhy: (s: string) => `Las frases de ${s} son tuyas: léelas en voz alta cuando te toque.`, noMic: "Este navegador no puede escuchar, así que aquí solo se escucha. Chrome, o Safari en Mac o iPhone, sí pueden.", yourTurn: "Te toca", yourLine: "Tu frase: dila", sample: "Por ejemplo:", listening: "Escuchando…", heardYou: "Hemos oído:", saidFor: "Esta vez la decimos nosotros.", side: "Primero, elige un lado", sideWhy: "Lo defenderás en el reto del final.", picked: (x: string) => `Has elegido «${x}». Lo defenderás al final.`, change: "Cambiar", lead: (x: string) => `Has elegido «${x}». Defiende tu postura.`, catchOn: "Toca una frase en cuanto la oigas.", caught: (n: number, of: number) => `👂 Pillaste ${n} de ${of}`, notYet: "Todavía no: sigue escuchando", gotIt: "✓ ¡Pillada!", getReady: "Prepárate: te toca…", checksOpen: (n: number) => `${n} preguntas: pon a prueba tu memoria` },
 };
 
 const SIDE_KEY = "loopdeck.pod.side";
-type Turn = { kind: "ask"; ask: Ask; words: string; heard?: string } | { kind: "role"; text: string; words: string; heard?: string; done?: boolean } | null;
+type Turn = { kind: "ask"; ask: Ask; words: string; heard?: string } | { kind: "role"; text: string; words: string; heard?: string; done?: boolean; ready?: boolean } | null;
 
 export default function PodcastPlayer({ e }: { e: Episode }) {
   const ui = e.lang === "es" ? "en" : "es";
@@ -103,7 +103,10 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
     return h?.text.trim() || "";
   };
   /** A host pauses and asks you; whatever you say, they react and the episode carries on. */
-  const askMe = async (a: Ask, signal: AbortSignal) => {
+  const askMe = async (a0: Ask, signal: AbortSignal) => {
+    // The question at the heart of the debate brings back the side you took (20 Dec): «Tú elegiste "a medias". …»
+    const pick = a0.withSide && join && side !== null ? join.side.options[side]!.say : null;
+    const a = pick ? { ...a0, q: `${e.lang === "es" ? `Tú elegiste «${pick.toLowerCase()}».` : `You went for "${pick.toLowerCase()}".`} ${a0.q}` } : a0;
     setTurn({ kind: "ask", ask: a, words: "" });
     await speak(a.q, { lang: e.lang, voice: voiceOf(a.by), flavour, rate: rateRef.current, signal }).catch(() => {});
     if (signal.aborted) return;
@@ -117,6 +120,10 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
   };
   /** Your host's line: you say it; the words heard are shown, and if nothing was heard the line is read for you. */
   const myLine = async (text: string, who: string, signal: AbortSignal) => {
+    // A breath before your line (20 Dec): the card comes up first, then the chime and the mic.
+    setTurn({ kind: "role", text, words: "", ready: true });
+    await new Promise((r) => setTimeout(r, 1200));
+    if (signal.aborted) return;
     setTurn({ kind: "role", text, words: "" });
     const n = text.split(/\s+/).length;
     const heard = await hearMe(Math.max(4500, n * 650 + 2500), n, signal, (w) => setTurn((x) => (x?.kind === "role" ? { ...x, words: w } : x)));
@@ -326,7 +333,7 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
                 {turn.done && turn.heard ? modelHits(turn.text, turn.heard).map((w, k) => <span key={k} className={w.hit ? "hit" : "miss"}>{w.word} </span>) : turn.text}
               </p>
             )}
-            {turn.heard === undefined ? <MicWave label={t.listening} words={turn.words} /> : turn.heard ? <p className="note">{t.heardYou} «{turn.heard}»</p> : turn.kind === "role" ? <p className="note">{t.saidFor}</p> : null}
+            {turn.kind === "role" && turn.ready ? <p className="note">{t.getReady}</p> : turn.heard === undefined ? <MicWave label={t.listening} words={turn.words} /> : turn.heard ? <p className="note">{t.heardYou} «{turn.heard}»</p> : turn.kind === "role" ? <p className="note">{t.saidFor}</p> : null}
           </div>
         )}
         {playing && !turn && (
@@ -394,13 +401,16 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
               {t.hot}
             </button>
           ) : (
-            <HotSeat course={e.lang} prompts={e.hot_seat_prompts} keyPrefix={`pod:${e.episode_id}`} startAt={join && side !== null ? join.side.prompt : undefined} lead={join && side !== null ? t.lead(join.side.options[side]!.say) : undefined} onDone={() => setProg(markDone(e.episode_id, "hotSeat"))} />
+            <HotSeat course={e.lang} prompts={e.hot_seat_prompts} keyPrefix={`pod:${e.episode_id}`} startAt={join && side !== null ? join.side.prompt : undefined} lead={join && side !== null ? t.lead(join.side.options[side]!.say) : undefined} phrases={e.key_phrases.slice(0, 4).map((k) => k.phrase)} onDone={() => setProg(markDone(e.episode_id, "hotSeat"))} />
           )}
         </div>
       </section>
 
-      <section className="pod-checks card">
-        <h2>{t.checks}</h2>
+      {/* The quiz in a drawer (20 Dec): the payoff is the speaking; the memory check is there when you want it. */}
+      <details className="pod-checks card" open={Object.keys(ans).length > 0}>
+        <summary>
+          <h2>{t.checks}</h2> <small>{t.checksOpen(e.checks.length)}</small>
+        </summary>
         {e.checks.map((c, n) => (
           <div key={n} className="pod-check">
             <p>
@@ -433,7 +443,7 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
             {t.score(e.checks.filter((c, k) => ans[k] === c.a).length, e.checks.length)}
           </p>
         )}
-      </section>
+      </details>
     </div>
   );
 }

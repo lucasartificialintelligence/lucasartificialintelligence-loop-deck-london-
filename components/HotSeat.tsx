@@ -8,6 +8,7 @@ import { chime, ding, speak } from "@/lib/audio";
 import MicTest from "./MicTest";
 import MicWave from "./MicWave";
 import { emitMic } from "@/lib/audio";
+import { catchable } from "@/content/podcast-join";
 
 type Alt = { transcript: string };
 type SR = {
@@ -66,6 +67,7 @@ const T = {
     pace: "words a minute",
     target: (a: number, b: number) => `Rough guide: ${a}–${b}`,
     links: "joining phrases",
+    yourPhrases: "The episode's phrases you used",
     leaks: "English fillers",
     natural: "Spanish fillers",
     heardH: "Connectors heard",
@@ -118,6 +120,7 @@ const T = {
     pace: "palabras por minuto",
     target: (a: number, b: number) => `Orientativo: ${a}–${b}`,
     links: "conectores",
+    yourPhrases: "Frases del episodio que usaste",
     leaks: "muletillas en español",
     natural: "muletillas en inglés",
     heardH: "Conectores oídos",
@@ -145,7 +148,7 @@ type Mic = "on" | "hearing" | "off" | "denied";
  * startAt / lead (20 Dec): a podcast can open on the prompt the learner took a side on, with a line saying which side.
  * The length is a choice (20 Dec): a 20-second quick take for beginners, or the full minute. Bests are kept apart.
  */
-export default function HotSeat({ course, prompts, keyPrefix, onDone, startAt, lead }: { course: Course; prompts?: HotPrompt[]; keyPrefix?: string; onDone?: () => void; startAt?: number; lead?: string }) {
+export default function HotSeat({ course, prompts, keyPrefix, onDone, startAt, lead, phrases }: { course: Course; prompts?: HotPrompt[]; keyPrefix?: string; onDone?: () => void; startAt?: number; lead?: string; /** a podcast's key phrases: the debrief lights up the ones you said (20 Dec) */ phrases?: string[] }) {
   const learn = course === "es" ? "es" : "en";
   const t = T[course === "es" ? "en" : "es"];
   // A podcast episode (19 Dec) brings its own three prompts, with its own best scores.
@@ -594,6 +597,19 @@ export default function HotSeat({ course, prompts, keyPrefix, onDone, startAt, l
                 )}
               </div>
             </div>
+          )}
+          {phrases && phrases.length > 0 && text && (
+            <p className="hs-phrases">
+              <b>{t.yourPhrases}:</b>{" "}
+              {phrases.map((x) => {
+                const on = catchable([{ text }], x);
+                return (
+                  <span key={x} lang={learn} className={on ? "on" : ""}>
+                    {on ? "✓" : "○"} {x}
+                  </span>
+                );
+              })}
+            </p>
           )}
           {text && (
             <details className="hs-heardline">

@@ -2718,3 +2718,12 @@ span.pr-buy { opacity: 0.6; cursor: default; }
 .rev-runup li.rev-ru-exam{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .rev-ideas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 12px}
 .rev-ideas small{color:var(--soft)}
+.hs-phrases{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.hs-phrases span{padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--soft);font-size:14px}
+.hs-phrases span.on{border-color:#22c55e;color:#86efac;background:rgba(34,197,94,.1)}
+details.pod-checks > summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+details.pod-checks > summary::-webkit-details-marker{display:none}
+details.pod-checks > summary h2{margin:0}
+details.pod-checks > summary small{color:var(--soft)}
+details.pod-checks > summary::after{content:"▾";margin-left:auto;color:var(--soft)}
+details.pod-checks[open] > summary::after{content:"▴"}
