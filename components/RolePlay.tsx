@@ -15,6 +15,9 @@ import { review } from "@/lib/recall";
 import type { RolePlay as Play } from "@/content/roleplays";
 import { rpKey, type RpKept } from "@/lib/deck";
 import DinnerScene, { type Mood } from "./DinnerScene";
+import MicWave from "./MicWave";
+import { modelHits } from "@/lib/talk";
+import { beatsOf } from "@/lib/syllables";
 import { MEANS } from "@/content/scene-meanings";
 import { isPinned, loadClutch, toggleClutch, type Clutch } from "@/lib/clutch";
 
@@ -138,6 +141,7 @@ export default function RolePlay({ play: base }: { play: Play }) {
   const ctl = useRef<AbortController | null>(null);
   // Branching (19 Dec): lines your earlier answers changed, keyed by the scene line they replace.
   const thenFor = useRef(new Map<string, string>());
+  const [liveWords, setLiveWords] = useState("");
   useEffect(() => setRec(canRecognise()), []);
 
   const voice = (text: string, rate = 0.9, who: "waiter" | "companion" = "waiter") => {
@@ -203,20 +207,32 @@ export default function RolePlay({ play: base }: { play: Play }) {
   };
   const hear = async () => {
     if (!turn) return;
+    // The app stops talking first: Safari cuts the listening off ("aborted") when its own voice is still going.
+    ctl.current?.abort();
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {
+      /* no speech engine */
+    }
+    setLiveWords("");
     setState("listening");
     // While you speak, they lean an ear in.
     setCompMood("listen");
     if (turn.by !== "companion") setWaiterMood("listen");
     chime();
+    // A breath after the chime, so its sound isn't still playing when the mic opens.
+    await new Promise((r) => setTimeout(r, 350));
     const t0 = Date.now();
-    let h = await listen({ ms: 8000, signal: new AbortController().signal, lang: play.lang === "en" ? "en-GB" : "es-ES", expect: turn.answers[0]!.split(/\s+/).length }).catch(() => null);
+    const opts = () => ({ ms: 8000, signal: new AbortController().signal, lang: play.lang === "en" ? "en-GB" : "es-ES", expect: turn.answers[0]!.split(/\s+/).length, onWords: (w: string) => setLiveWords(w) });
+    let h = await listen(opts()).catch(() => null);
     // The very first answer of a visit, gone in a flash (the browser was still asking for the mic): the mic is ready
     // now, so it listens again by itself instead of saying "I didn't hear you".
-    if (!warmed.current && !h?.text.trim() && Date.now() - t0 < 4000) {
+    if ((!warmed.current && !h?.text.trim() && Date.now() - t0 < 4000) || (!h?.text.trim() && h?.error === "aborted")) {
       warmed.current = true;
       say(play.ui === "es" ? "🎙️ Micrófono listo: ¡dilo ahora!" : "🎙️ Mic ready: say it now!");
       chime();
-      h = await listen({ ms: 8000, signal: new AbortController().signal, lang: play.lang === "en" ? "en-GB" : "es-ES", expect: turn.answers[0]!.split(/\s+/).length }).catch(() => null);
+      await new Promise((r) => setTimeout(r, 300));
+      h = await listen(opts()).catch(() => null);
     }
     warmed.current = true;
     const heard = h?.text.trim() || "";
@@ -261,8 +277,9 @@ export default function RolePlay({ play: base }: { play: Play }) {
       if (turn.by === "companion") setCompMood("puzzled");
       else {
         setWaiterMood("puzzled");
-        setCompMood("lean");
+        setCompMood("happy");
       }
+      if (turn.by === "companion") setCompMood("happy");
       say(t.encourage);
     }
     // One result per turn, at the turn's index; "first" only counts the first try.
@@ -505,6 +522,38 @@ export default function RolePlay({ play: base }: { play: Play }) {
                   {t.heardLbl} «{last.heard}»
                 </p>
               )}
+              {last.heard && (() => {
+                // What it caught, word by word, against the closest natural answer (an estimate, not a mark).
+                const target = judge(turn, last.heard).best;
+                return (
+                  <p className="rp-caught" lang={play.lang}>
+                    {modelHits(target, last.heard).map((w, i) => (
+                      <span key={i} className={w.hit ? "hit" : "miss"}>
+                        {w.word}{" "}
+                      </span>
+                    ))}
+                  </p>
+                );
+              })()}
+              {play.lang === "es" && (() => {
+                const target = last.heard ? judge(turn, last.heard).best : turn.answers[0]!;
+                const words = beatsOf(target).filter((w) => w.parts.length > 1);
+                if (!words.length) return null;
+                return (
+                  <p className="rp-beats" lang="es">
+                    <small>{play.ui === "es" ? "La fuerza va en:" : "The strong beat:"}</small>{" "}
+                    {words.map((w) => (
+                      <span key={w.word} className="cls-beat-word">
+                        {w.parts.map((x, k) => (
+                          <i key={k} className={k === w.strong ? "strong" : ""}>
+                            {k === w.strong ? x.toUpperCase() : x}
+                          </i>
+                        ))}
+                      </span>
+                    ))}
+                  </p>
+                );
+              })()}
               {last.score >= OK ? (
                 <strong>{t.ok}</strong>
               ) : (
@@ -515,6 +564,7 @@ export default function RolePlay({ play: base }: { play: Play }) {
               )}
             </div>
           )}
+          {state === "listening" && <MicWave label={play.ui === "es" ? "Te escucho… habla ahora" : "Listening… speak now"} words={liveWords} />}
           <div className="rp-actions">
             {state !== "result" && (
               <button className="btn big-step" onClick={() => void hear()} disabled={state === "listening" || !rec}>

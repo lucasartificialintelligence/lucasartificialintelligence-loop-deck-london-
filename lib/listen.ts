@@ -216,8 +216,15 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
   const timer = setTimeout(end, o.ms);
   o.signal.addEventListener("abort", end, { once: true });
   o.done?.addEventListener("abort", end, { once: true });
-  // A gentle pulse on the mic meter, so the learner can see it's listening.
-  const pulse = setInterval(() => emitMic(0.04 + Math.random() * 0.03), 120);
+  // The meter, from what the recogniser reports (20 Dec, the owner: "a wave line showing your voice is being heard"):
+  // there's no sound level on this path, so it's honest events instead. Quiet and low while it waits; up when the
+  // recogniser hears speech; a jump each time new words arrive; back down when the speech stops.
+  let speaking = false;
+  let wordAt = 0;
+  const pulse = setInterval(() => {
+    const fresh = performance.now() - wordAt < 350;
+    emitMic(fresh ? 0.22 + Math.random() * 0.18 : speaking ? 0.1 + Math.random() * 0.12 : 0.02 + Math.random() * 0.015);
+  }, 90);
   try {
     for (;;) {
       // Cut short? A pause mid-sentence ends the recogniser on Android: listen once more for the rest (at most twice).
@@ -247,8 +254,11 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
       let more = false;
       rec.onspeechstart = () => {
         more = true;
+        speaking = true;
         if (spokeAt === null) spokeAt = performance.now();
       };
+      (rec as unknown as { onsoundstart: (() => void) | null }).onsoundstart = () => (speaking = true);
+      (rec as unknown as { onspeechend: (() => void) | null }).onspeechend = () => (speaking = false);
       const cap = before
         ? setTimeout(() => {
             if (!more)
@@ -267,6 +277,8 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
           const said = all.map((r) => r[0]!.transcript).join(" ").trim();
           if (said) {
             more = true;
+            speaking = true;
+            if (said !== interim) wordAt = performance.now();
             interim = [before, said].filter(Boolean).join(" ");
             // The words so far, as you say them (18 Dec, the call: "show what it heard").
             o.onWords?.(interim);
@@ -459,7 +471,7 @@ export function micReason(error: string, ui: "en" | "es"): string {
     "not-allowed": "The microphone is blocked for this site: allow it in the browser's site settings.",
     "service-not-allowed": "The microphone is blocked for this site: allow it in the browser's site settings.",
     "audio-capture": "No microphone found, or another app is using it.",
-    aborted: "Another app took the microphone.",
+    aborted: "The listening was cut off before it heard you: often the app's own sound playing at the same moment, or another tab using the mic.",
     hidden: "Stopped while you were away from the app.",
   };
   const es: Record<string, string> = {
@@ -469,7 +481,7 @@ export function micReason(error: string, ui: "en" | "es"): string {
     "not-allowed": "El micrófono está bloqueado para esta web: permítelo en los ajustes del navegador.",
     "service-not-allowed": "El micrófono está bloqueado para esta web: permítelo en los ajustes del navegador.",
     "audio-capture": "No hay micrófono, u otra app lo está usando.",
-    aborted: "Otra app ha cogido el micrófono.",
+    aborted: "Se cortó la escucha antes de oírte: a menudo por un sonido de la propia app a la vez, u otra pestaña usando el micro.",
     hidden: "Se paró mientras estabas fuera de la app.",
   };
   const d = ui === "es" ? es : en;

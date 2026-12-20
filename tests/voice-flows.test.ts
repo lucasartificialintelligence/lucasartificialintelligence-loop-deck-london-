@@ -181,3 +181,31 @@ describe("just this bit (20 Dec): retry only the words that didn't come out", ()
     expect(es.slice(es.indexOf("missedBit(result.words)"), es.indexOf("if (result) saveAttempt")).includes("saveAttempt")).toBe(false);
   });
 });
+
+describe("the wave line (20 Dec)", () => {
+  it("on the words-only path the level rises when speech is heard and words arrive, and stays low otherwise", async () => {
+    installSpeech([{ text: "fui al cine", interim: ["fui", "fui al", "fui al cine"], delay: 400, gap: 300 }], "android");
+    const { onMic } = await import("../lib/audio");
+    const levels: number[] = [];
+    const off = onMic((l) => levels.push(l));
+    const { listen } = await import("../lib/listen");
+    const h = await listen({ ms: 4000, signal: new AbortController().signal, lang: "es-ES" });
+    off();
+    expect(h.text).toBe("fui al cine");
+    const waiting = levels.slice(0, 3);
+    expect(Math.max(...waiting)).toBeLessThan(0.05);
+    expect(Math.max(...levels)).toBeGreaterThan(0.2);
+  });
+  it("an 'aborted' listen is explained truthfully, not blamed on another app", async () => {
+    const { micReason } = await import("../lib/listen");
+    expect(micReason("aborted", "en")).not.toMatch(/another app/i);
+    expect(micReason("aborted", "en")).toMatch(/cut off/);
+  });
+  it("the role-play stops its own voice before listening, retries once after a cut-off, and shows the wave", () => {
+    const { readFileSync } = require("node:fs") as typeof import("node:fs");
+    const src = readFileSync("components/RolePlay.tsx", "utf8");
+    expect(src).toContain("speechSynthesis?.cancel()");
+    expect(src).toMatch(/h\?\.error === "aborted"/);
+    expect(src).toContain("<MicWave");
+  });
+});

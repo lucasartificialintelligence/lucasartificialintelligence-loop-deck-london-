@@ -2615,3 +2615,16 @@ main:has(.gc-page) { max-width: 1060px; }
   body.gc-print-guide .gc-guide { position: absolute; left: 0; top: 0; width: 100%; border: 0; background: #fff; }
   body.gc-print-guide .gc-guide button { display: none; }
 }
+/* The wave line while you speak (20 Dec) */
+.mw { display: flex; align-items: center; gap: 12px; margin: 10px 0; padding: 10px 14px; border-radius: 14px; background: rgba(52, 211, 153, .08); border: 1px solid rgba(52, 211, 153, .45); }
+.mw-dot { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: rgba(52, 211, 153, .18); animation: talkpulse 1.2s ease-in-out infinite; }
+.mw-bars { display: inline-flex; align-items: center; gap: 3px; height: 36px; flex: none; }
+.mw-bars i { display: block; width: 4px; height: 100%; border-radius: 2px; background: linear-gradient(#6ee7b7, #10b981); transform: scaleY(.08); transition: transform 90ms linear; }
+.mw-text { display: flex; flex-direction: column; min-width: 0; }
+.mw-text b { color: #6ee7b7; }
+.mw-text small { opacity: .85; overflow-wrap: anywhere; }
+.rp-caught { margin: 4px 0; font-size: 1.05rem; }
+.rp-caught .hit { color: #34d399; font-weight: 700; }
+.rp-caught .miss { opacity: .6; text-decoration: underline dotted; }
+.rp-beats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0; }
+.rp-beats .cls-beat-word i { font-size: 1rem; }

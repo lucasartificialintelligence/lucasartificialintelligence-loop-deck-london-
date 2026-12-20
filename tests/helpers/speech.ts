@@ -8,7 +8,7 @@
  * No audio anywhere: it's words only, like the phone path itself.
  */
 export type Step =
-  | { text: string; alts?: string[]; confidence?: number; interim?: string[]; delay?: number }
+  | { text: string; alts?: string[]; confidence?: number; interim?: string[]; delay?: number; gap?: number }
   | { silence: true; delay?: number }
   | { error: string; delay?: number };
 
@@ -40,10 +40,21 @@ export function installSpeech(script: Step[], device: keyof typeof UA = "android
         if (this.ended) return;
         if ("text" in step) {
           this.onspeechstart?.();
-          // Words appearing as you speak, then the final reading with its alternatives.
-          for (const w of step.interim ?? []) this.onresult?.({ results: [Object.assign([{ transcript: w, confidence: 0 }], { isFinal: false })] });
-          const readings = [step.text, ...(step.alts ?? [])].map((t, i) => ({ transcript: t, confidence: i ? 0.4 : (step.confidence ?? 0.9) }));
-          this.onresult?.({ results: [Object.assign(readings, { isFinal: true })] });
+          // Words appearing as you speak (spaced `gap` ms apart, like a real voice), then the final reading.
+          const interim = step.interim ?? [];
+          const finish = () => {
+            if (this.ended) return;
+            const readings = [step.text, ...(step.alts ?? [])].map((t, i) => ({ transcript: t, confidence: i ? 0.4 : (step.confidence ?? 0.9) }));
+            this.onresult?.({ results: [Object.assign(readings, { isFinal: true })] });
+            this.end();
+          };
+          if (!step.gap) {
+            for (const w of interim) this.onresult?.({ results: [Object.assign([{ transcript: w, confidence: 0 }], { isFinal: false })] });
+            return finish();
+          }
+          interim.forEach((w, i) => setTimeout(() => !this.ended && this.onresult?.({ results: [Object.assign([{ transcript: w, confidence: 0 }], { isFinal: false })] }), i * step.gap!));
+          setTimeout(finish, interim.length * step.gap);
+          return;
         } else if ("error" in step) this.onerror?.({ error: step.error });
         else this.onerror?.({ error: "no-speech" });
         this.end();
