@@ -30,6 +30,8 @@ const T = {
     readTime: (s: string) => `The officer is ready in ${s}`,
     ready: "I'm ready",
     sheet: "🖨️ Pair sheet (print)",
+    all: "All",
+    count: (n: number, of: number) => `🛂 ${n} of ${of} stamped`,
   },
   es: {
     h: "🛂 Control de pasaportes",
@@ -48,6 +50,8 @@ const T = {
     readTime: (s: string) => `El agente estará listo en ${s}`,
     ready: "Ya estoy listo",
     sheet: "🖨️ Hoja para parejas (imprimir)",
+    all: "Todos",
+    count: (n: number, of: number) => `🛂 ${n} de ${of} sellados`,
   },
 };
 
@@ -57,6 +61,11 @@ export default function Border({ c, trips }: { c: "es" | "en"; title: string; tr
   const [pick, setPick] = useState<Trip | null>(null);
   const [hurry, setHurry] = useState(false);
   const [done, setDone] = useState<Record<string, boolean>>({});
+  // Filter by region (20 Dec: ten trips on the Spanish course, seven on the English one).
+  const [region, setRegion] = useState<string | null>(null);
+  const regions = [...new Set(trips.map((x) => x.region))];
+  const shown = region ? trips.filter((x) => x.region === region) : trips;
+  const stamped = trips.filter((x) => done[x.id]).length;
   // Read the card aloud first (19 Dec): a minute to say your own details before the officer speaks. Skippable.
   const [prep, setPrep] = useState(0);
   useEffect(() => {
@@ -130,11 +139,24 @@ export default function Border({ c, trips }: { c: "es" | "en"; title: string; tr
     <div className="border-page" lang={ui}>
       <h1>{t.h}</h1>
       <p className="note">{t.intro}</p>
+      <div className="trip-bar">
+        {regions.length > 1 && (
+          <div className="row" role="radiogroup" aria-label={t.h}>
+            {[null, ...regions].map((r) => (
+              <button key={r ?? "all"} role="radio" aria-checked={region === r} className={`rp-chip small ${region === r ? "on" : ""}`} onClick={() => setRegion(r)}>
+                {r ?? t.all} <small>({r ? trips.filter((x) => x.region === r).length : trips.length})</small>
+              </button>
+            ))}
+          </div>
+        )}
+        <span className="trip-count">{t.count(stamped, trips.length)}</span>
+      </div>
       <div className="trips">
-        {trips.map((x) => (
+        {shown.map((x) => (
           <button key={x.id} className={`trip ${done[x.id] ? "done" : ""}`} onClick={() => choose(x)}>
             <span className="trip-flag">{x.flag}</span>
             <b>{x.city}</b>
+            {x.country !== x.city && x.country !== "UK" && <span className="trip-country">{x.country}</span>}
             <small lang={c}>{x.card.purpose}</small>
             {done[x.id] && <span className="trip-stamp">🛂 {t.stamped}</span>}
           </button>

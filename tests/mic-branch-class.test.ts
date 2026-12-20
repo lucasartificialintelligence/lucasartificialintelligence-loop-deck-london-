@@ -295,10 +295,13 @@ describe("marking in one module (19 Dec spec)", () => {
 });
 
 describe("passport control (19 Dec)", () => {
-  it("three trips per course, five questions each, answered from the travel card", async () => {
+  it("ten trips on the Spanish course, seven on the English, five questions each, answered from the travel card", async () => {
     const { BORDER } = await import("../content/border");
+    expect(BORDER.es.trips.length).toBe(10);
+    expect(BORDER.en.trips.length).toBe(7);
     for (const c of ["es", "en"] as const) {
-      expect(BORDER[c].trips.length).toBe(3);
+      expect(new Set(BORDER[c].trips.map((t) => t.id)).size).toBe(BORDER[c].trips.length);
+      expect(new Set(BORDER[c].trips.map((t) => t.region)).size).toBe(2);
       for (const tr of BORDER[c].trips) {
         expect(tr.play.lang).toBe(c);
         expect(tr.play.turns.length).toBe(5);
@@ -311,6 +314,16 @@ describe("passport control (19 Dec)", () => {
     // Regional words: Colombia "tiquete", Mexico "boleto".
     expect(BORDER.es.trips.find((t) => t.id === "bogota")!.play.turns[3]!.say).toContain("tiquete");
     expect(BORDER.es.trips.find((t) => t.id === "cdmx")!.play.turns[3]!.say).toContain("boleto");
+    // 20 Dec: Spain says "billete de vuelta" and "alojar"; Argentina, Chile and Peru "pasaje"; Costa Rica "tiquete".
+    const say = (id: string, n: number) => BORDER.es.trips.find((t) => t.id === id)!.play.turns[n]!.say;
+    expect(say("madrid", 3)).toContain("billete de vuelta");
+    expect(say("madrid", 2)).toContain("alojar");
+    expect(say("bogota", 2)).toContain("hospedar");
+    for (const id of ["buenosaires", "santiago", "lima"]) expect(say(id, 3)).toContain("pasaje de regreso");
+    expect(say("sanjose", 3)).toContain("tiquete");
+    // Each card's details are in its answers, so reading the card aloud is the right answer.
+    for (const c of ["es", "en"] as const)
+      for (const t of BORDER[c].trips) for (const tu of t.play.turns) expect(tu.keys.length, `${t.id}: ${tu.say}`).toBeGreaterThan(0);
   });
   it("says it's practice, not entry rules; officer speed is a choice; nothing recorded", () => {
     const b = readFileSync("components/Border.tsx", "utf8");
