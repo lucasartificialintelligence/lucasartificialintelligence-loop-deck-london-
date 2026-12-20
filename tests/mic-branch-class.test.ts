@@ -323,7 +323,7 @@ describe("passport control (19 Dec)", () => {
     expect(say("sanjose", 3)).toContain("tiquete");
     // Each card's details are in its answers, so reading the card aloud is the right answer.
     for (const c of ["es", "en"] as const)
-      for (const t of BORDER[c].trips) for (const tu of t.play.turns) expect(tu.keys.length, `${t.id}: ${tu.say}`).toBeGreaterThan(0);
+      for (const t of BORDER[c].trips) for (const tu of t.play.turns) expect(tu.keys?.length ?? 0, `${t.id}: ${tu.say}`).toBeGreaterThan(0);
   });
   it("says it's practice, not entry rules; officer speed is a choice; nothing recorded", () => {
     const b = readFileSync("components/Border.tsx", "utf8");
