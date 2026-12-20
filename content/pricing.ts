@@ -1,0 +1,203 @@
+/**
+ * Prices (20 Dec, the owner: "create a pricing page on the website with all of this information"). The one place the
+ * planned prices live, for /pricing (English course, page in Spanish) and /pricing?c=es (Spanish course, page in
+ * English). Only what a buyer needs: what's free, what each plan costs and what it includes. Costs and margins stay in
+ * the owner's pricing sheet, never here.
+ *
+ * Planned, not on sale: payments and paid services are off (PAID_SERVICES), and nothing here unlocks or charges
+ * anything. When the owner switches on, the real prices come from Stripe on /unlock; keep these the same as Stripe's.
+ */
+export type Text = { en: string; es: string };
+export type Course = "en" | "es";
+
+export type Plan = {
+  id: string;
+  icon: string;
+  name: Text;
+  /** Pounds. null: priced later. */
+  price: number | null;
+  per: Text;
+  who: Text;
+  includes: Text[];
+  /** Which course's page shows it; omitted: both. */
+  course?: Course;
+  /** Price is before VAT (schools). */
+  exVat?: boolean;
+  /** Highlighted as the pick of its group. */
+  pick?: boolean;
+};
+
+export type Group = { id: string; title: Text; intro: Text; plans: Plan[] };
+
+const t = (en: string, es: string): Text => ({ en, es });
+
+const YEAR = t("a year", "al año");
+const MONTH = t("a month", "al mes");
+const ONCE = t("once, for 12 months", "un pago, para 12 meses");
+
+/** What stays free, by course: the page shows the learner's own course. */
+export const FREE: Record<Course, Text[]> = {
+  en: [
+    t("Every core lesson and street scene", "Todas las lecciones y las escenas de la calle"),
+    t("Podcasts, short films and karaoke", "Pódcasts, cortos y karaoke"),
+    t("The classroom, directions and the London street", "La clase, las indicaciones y la calle de Londres"),
+    t("Role-plays, read-along stories and dictation", "Juegos de rol, lecturas y dictados"),
+    t("Weekly tests, revision and your progress", "Tests semanales, repaso y tu progreso"),
+    t("Stars and your achievements library", "Las estrellas y tu biblioteca de logros"),
+    t("A taster of every exam practice", "Una muestra de cada práctica de examen"),
+  ],
+  es: [
+    t("Every core lesson and street scene", "Todas las lecciones y las escenas de la calle"),
+    t("Podcasts, short films and karaoke", "Pódcasts, cortos y karaoke"),
+    t("The classroom, directions and La Calle", "La clase, las indicaciones y La Calle"),
+    t("Role-plays, read-along stories and dictation", "Juegos de rol, lecturas y dictados"),
+    t("Weekly tests, revision and your progress", "Tests semanales, repaso y tu progreso"),
+    t("Stars and your achievements library", "Las estrellas y tu biblioteca de logros"),
+    t("A taster of the GCSE and Spain exam practice", "Una muestra del GCSE y de los exámenes de España"),
+  ],
+};
+
+export const GROUPS: Group[] = [
+  {
+    id: "learners",
+    title: t("For learners", "Para quien aprende"),
+    intro: t("More to learn, for adults (18+). Cancel any time.", "Más para aprender, para adultos (18+). Cancelas cuando quieras."),
+    plans: [
+      {
+        id: "plus-year", icon: "⭐", name: t("Plus", "Plus"), price: 39, per: YEAR, pick: true,
+        who: t("Learners who want more", "Para quien quiere más"),
+        includes: [
+          t("Everything free, plus the C1–C2 labs", "Todo lo gratis, y además los laboratorios C1–C2"),
+          t("The UK life packs: arrival, housing, work, shops, the office, an emergency call", "Los packs de la vida en el Reino Unido: la llegada, la vivienda, el trabajo, las tiendas, la oficina, una llamada de emergencia"),
+          t("60 London Mate replies a month, once it's switched on", "60 respuestas de London Mate al mes, cuando se active"),
+          t("New packs as they land", "Los packs nuevos según salen"),
+        ],
+        course: "en",
+      },
+      {
+        id: "plus-year", icon: "⭐", name: t("Plus", "Plus"), price: 39, per: YEAR, pick: true,
+        who: t("Learners who want more", "Para quien quiere más"),
+        includes: [
+          t("Everything free, plus the C1–C2 labs", "Todo lo gratis, y además los laboratorios C1–C2"),
+          t("New packs as they land", "Los packs nuevos según salen"),
+        ],
+        course: "es",
+      },
+      {
+        id: "plus-month", icon: "🗓️", name: t("Plus, monthly", "Plus, mensual"), price: 4.99, per: MONTH,
+        who: t("Try Plus a month at a time", "Prueba Plus mes a mes"),
+        includes: [t("Everything in Plus", "Todo lo de Plus")],
+      },
+      {
+        id: "bundle", icon: "🎁", name: t("Complete", "Completo"), price: 59, per: YEAR,
+        who: t("Plus and the exam practice together", "Plus y la práctica de exámenes juntos"),
+        includes: [t("Everything in Plus", "Todo lo de Plus"), t("Every exam pass for your course", "Todos los pases de examen de tu curso")],
+      },
+    ],
+  },
+  {
+    id: "exams",
+    title: t("Exam practice", "Práctica de exámenes"),
+    intro: t(
+      "Pay once for the time up to your test. Independent practice: every question is our own.",
+      "Pagas una vez para el tiempo hasta tu examen. Práctica independiente: todas las preguntas son nuestras.",
+    ),
+    plans: [
+      {
+        id: "uk-pass", icon: "🇬🇧", name: t("UK settlement pass", "Pase Reino Unido"), price: 19.99, per: ONCE, course: "en", pick: true,
+        who: t("Moving to the UK for good", "Para quedarte en el Reino Unido"),
+        includes: [
+          t("Every Life in the UK practice question", "Todas las preguntas de práctica de «Life in the UK»"),
+          t("Timed practice tests", "Tests de práctica con tiempo"),
+          t("B1 speaking and listening practice", "Práctica de inglés B1 para hablar y escuchar"),
+          t("A revision timetable up to your test", "Un plan de repaso hasta tu examen"),
+        ],
+      },
+      {
+        id: "spain-pass", icon: "🇪🇸", name: t("Spain nationality pass", "Pase España"), price: 29.99, per: ONCE, course: "es", pick: true,
+        who: t("Applying for Spanish nationality", "Para la nacionalidad española"),
+        includes: [
+          t("Every CCSE practice question", "Todas las preguntas de práctica del CCSE"),
+          t("Timed practice tests", "Tests de práctica con tiempo"),
+          t("Spanish A2 speaking practice, DELE A2 style", "Práctica oral de español A2, al estilo del DELE A2"),
+          t("A revision timetable up to your test", "Un plan de repaso hasta tu examen"),
+        ],
+      },
+      {
+        id: "gcse-pass", icon: "🎓", name: t("GCSE Spanish year pass", "Pase GCSE de español"), price: 19.99, per: ONCE, course: "es",
+        who: t("Bought by a parent for a teenager", "Lo compra un padre o una madre para su hijo"),
+        includes: [
+          t("The full GCSE Spanish speaking and listening practice", "Toda la práctica oral y de comprensión del GCSE de español"),
+          t("A report of what to practise next", "Un informe de qué practicar después"),
+          t("Helping at home, for parents who don't speak Spanish", "Ayuda en casa, para padres que no hablan español"),
+          t("No AI, and nothing your child says is recorded", "Sin IA, y no se graba nada de lo que dice"),
+        ],
+      },
+    ],
+  },
+  {
+    id: "credits",
+    title: t("AI credits", "Créditos de IA"),
+    intro: t(
+      "London Mate is a conversation with an AI Londoner. Each reply uses one credit, and you only pay for what you buy: no surprise bills.",
+      "London Mate es una conversación con un londinense de IA. Cada respuesta gasta un crédito, y solo pagas lo que compras: sin sorpresas.",
+    ),
+    plans: [
+      {
+        id: "credits-150", icon: "💬", name: t("150 credits", "150 créditos"), price: 4.99, per: t("once", "un pago"), course: "en",
+        who: t("About 18 full conversations", "Unas 18 conversaciones completas"),
+        includes: [t("A credit comes back if a reply fails", "Si una respuesta falla, recuperas el crédito"), t("They don't run out at the end of the month", "No caducan a final de mes")],
+      },
+      {
+        id: "credits-400", icon: "💬", name: t("400 credits", "400 créditos"), price: 9.99, per: t("once", "un pago"), course: "en", pick: true,
+        who: t("Better value for regular talkers", "Mejor precio si hablas a menudo"),
+        includes: [t("A credit comes back if a reply fails", "Si una respuesta falla, recuperas el crédito"), t("They don't run out at the end of the month", "No caducan a final de mes")],
+      },
+    ],
+  },
+  {
+    id: "teachers",
+    title: t("Tutors and schools", "Profesores y colegios"),
+    intro: t(
+      "Pupils join with a numbered seat code: no names, no accounts, no AI and no recordings.",
+      "Los alumnos entran con un código numerado: sin nombres, sin cuentas, sin IA y sin grabaciones.",
+    ),
+    plans: [
+      {
+        id: "tutor", icon: "🧑‍🏫", name: t("Tutor plan", "Plan de profesor"), price: 59, per: YEAR,
+        who: t("Private tutors and small classes (18+)", "Profesores particulares y grupos pequeños (18+)"),
+        includes: [
+          t("Lesson plans, prep, worksheets and results decks", "Planes de clase, preparación, fichas y resultados"),
+          t("One class of 25 seat codes", "Un grupo de 25 códigos de alumno"),
+          t("Extra classes of 25 for £29 a year", "Grupos extra de 25 por 29 £ al año"),
+        ],
+      },
+      {
+        id: "school-s", icon: "🏫", name: t("Small school", "Colegio pequeño"), price: 295, per: YEAR, exVat: true,
+        who: t("Up to 300 pupils", "Hasta 300 alumnos"),
+        includes: [t("Unlimited teachers and pupils", "Profesores y alumnos ilimitados"), t("Teacher mode: school-safe content only", "Modo profesor: solo contenido apto para el colegio"), t("Paid by invoice", "Se paga por factura")],
+      },
+      {
+        id: "school-m", icon: "🏫", name: t("Medium school", "Colegio mediano"), price: 495, per: YEAR, exVat: true, pick: true,
+        who: t("301 to 900 pupils", "De 301 a 900 alumnos"),
+        includes: [t("Everything in a small school", "Todo lo del colegio pequeño"), t("GCSE Spanish practice for every class", "Práctica del GCSE de español para todas las clases")],
+      },
+      {
+        id: "school-l", icon: "🏫", name: t("Large school", "Colegio grande"), price: 795, per: YEAR, exVat: true,
+        who: t("Over 900 pupils", "Más de 900 alumnos"),
+        includes: [t("Everything in a medium school", "Todo lo del colegio mediano"), t("Groups of schools: 15% off each school", "Grupos de colegios: un 15 % menos por colegio")],
+      },
+    ],
+  },
+];
+
+/** The plans a course's page shows, group by group (empty groups dropped). */
+export function plansFor(course: Course): Group[] {
+  return GROUPS.map((g) => ({ ...g, plans: g.plans.filter((p) => !p.course || p.course === course) })).filter((g) => g.plans.length);
+}
+
+export function money(p: number | null, lang: "en" | "es"): string {
+  if (p === null) return lang === "es" ? "Precio próximamente" : "Price to come";
+  const n = Number.isInteger(p) ? String(p) : p.toFixed(2);
+  return lang === "es" ? `${n.replace(".", ",")} £` : `£${n}`;
+}

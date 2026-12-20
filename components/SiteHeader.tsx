@@ -94,6 +94,7 @@ export default function SiteHeader() {
               <a href="/karaoke?c=es"><LineIcon name="ear" />Karaoke</a>
               <a href="/gcse"><LineIcon name="path" />GCSE Spanish speaking &amp; listening</a>
               <a href="/stars?c=es"><LineIcon name="path" />⭐ My stars</a>
+              <a href="/pricing?c=es"><LineIcon name="path" />💷 Prices</a>
               <a href="/revision?c=es"><LineIcon name="path" />Revision timetable</a>
               <a href="/terminaciones?c=es"><LineIcon name="relay" />Word switch (-tion → -ción)</a>
               <a href="/frases?c=es"><LineIcon name="bookmark" />Clutch phrases</a>
@@ -142,6 +143,7 @@ export default function SiteHeader() {
             <a href="/classroom"><LineIcon name="ear" />Clase</a>
             <a href="/karaoke"><LineIcon name="ear" />Karaoke</a>
             <a href="/stars"><LineIcon name="path" />⭐ Mis estrellas</a>
+            <a href="/pricing"><LineIcon name="path" />💷 Precios</a>
             <a href="/revision"><LineIcon name="path" />Plan de repaso</a>
             <a href="/terminaciones"><LineIcon name="relay" />Cambia la palabra (-ción → -tion)</a>
             <a href="/frases"><LineIcon name="bookmark" />Frases clave</a>

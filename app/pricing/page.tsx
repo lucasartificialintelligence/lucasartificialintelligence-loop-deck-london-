@@ -1,0 +1,91 @@
+import type { Metadata } from "next";
+import { FREE, money, plansFor } from "@/content/pricing";
+import { paidOn } from "@/lib/paid";
+
+export const metadata: Metadata = { title: "Prices · Loop Deck" };
+
+const T = {
+  es: {
+    h: "Precios",
+    lead: "Casi todo Loop Deck es gratis, y lo seguirá siendo. Pagas solo si quieres más.",
+    planned: "Estos son los precios previstos. Todavía no se vende nada: ahora mismo todo es gratis.",
+    buy: "Comprar en Desbloquear",
+    free: "Gratis, para siempre",
+    freeSub: "Sin cuenta y sin tarjeta. Funciona en tu móvil.",
+    start: "Empieza gratis",
+    exVat: "+ IVA",
+    pick: "El más elegido",
+    honest:
+      "La práctica de exámenes es independiente: no tiene relación con el Home Office ni con ningún organismo oficial, y no promete un aprobado. Tu nivel de preparación es una estimación de Loop Deck, no un certificado. Las compras son para mayores de 18 años, y el pago lo gestiona Stripe.",
+  },
+  en: {
+    h: "Prices",
+    lead: "Almost all of Loop Deck is free, and it stays that way. You only pay if you want more.",
+    planned: "These are the planned prices. Nothing is on sale yet: right now everything is free.",
+    buy: "Buy on the Unlock page",
+    free: "Free, for good",
+    freeSub: "No account and no card. It works on your phone.",
+    start: "Start free",
+    exVat: "+ VAT",
+    pick: "Most popular",
+    honest:
+      "The exam practice is independent: it isn't connected to the Instituto Cervantes, the Spanish government or any exam board, and it doesn't promise a pass. Your readiness is Loop Deck's estimate, not a certificate. Purchases are for adults (18+), and payment is handled by Stripe.",
+  },
+};
+
+/** /pricing: English course (page in Spanish). ?c=es: Spanish course (page in English). Planned prices: see content/pricing.ts. */
+export default async function Page({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
+  const c = (await searchParams).c === "es" ? "es" : "en";
+  const ui = c === "en" ? "es" : "en";
+  const tx = T[ui];
+  const onSale = paidOn();
+  return (
+    <div className="pricing" lang={ui}>
+      <header className="pr-hero">
+        <h1>{tx.h}</h1>
+        <p className="pr-lead">{tx.lead}</p>
+        <p className={onSale ? "pr-status on" : "pr-status"}>{onSale ? <a href="/unlock">{tx.buy} →</a> : tx.planned}</p>
+      </header>
+
+      <section className="pr-free card">
+        <div>
+          <h2>🎉 {tx.free}</h2>
+          <p className="note">{tx.freeSub}</p>
+          <a className="btn" href={c === "es" ? "/spanish" : "/"}>{tx.start}</a>
+        </div>
+        <ul>
+          {FREE[c].map((f) => (
+            <li key={f.en}>✓ {f[ui]}</li>
+          ))}
+        </ul>
+      </section>
+
+      {plansFor(c).map((g) => (
+        <section key={g.id} className="pr-group">
+          <h2>{g.title[ui]}</h2>
+          <p className="note">{g.intro[ui]}</p>
+          <div className="pr-grid">
+            {g.plans.map((p) => (
+              <article key={p.id} className={p.pick ? "pr-plan pick" : "pr-plan"}>
+                {p.pick && <span className="pr-badge">{tx.pick}</span>}
+                <div className="pr-icon" aria-hidden="true">{p.icon}</div>
+                <h3>{p.name[ui]}</h3>
+                <p className="pr-who">{p.who[ui]}</p>
+                <p className="pr-price">
+                  <b>{money(p.price, ui)}</b> <span>{p.exVat ? `${tx.exVat} · ` : ""}{p.per[ui]}</span>
+                </p>
+                <ul>
+                  {p.includes.map((i) => (
+                    <li key={i.en}>{i[ui]}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <p className="note pr-honest">{tx.honest}</p>
+    </div>
+  );
+}
