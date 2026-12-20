@@ -2738,3 +2738,8 @@ details.pod-checks[open] > summary::after{content:"▴"}
   .pod > .pod-player { grid-column: 2; grid-row: 3 / span 4; margin: 0; }
   .pod > .pod-strip .pod-phrases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* Every page wide on a computer (20 Dec, the owner: "it should fill out the whole screen"). Pages with their own
+   wider rule keep it; phones and tablets are unchanged. */
+@media (min-width: 1024px) {
+  main:not(:has(.hmap, .hotseat, .advlab, .call-video, .slides, .street, .border-page, .podcasts)) { max-width: 1180px; }
+}
