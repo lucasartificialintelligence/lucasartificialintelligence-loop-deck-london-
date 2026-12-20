@@ -5,9 +5,16 @@ import { levelOf } from "../lib/activity-level";
 import { spanishTrack } from "../lib/track";
 
 describe("Cine (19 Dec)", () => {
-  it("one film per course to start, mirroring each other", () => {
-    expect(films("es").length).toBeGreaterThan(0);
-    expect(films("en").length).toBeGreaterThan(0);
+  it("six films per course (20 Dec), each Spanish film mirrored by an English one, every cast two different voices", () => {
+    expect(films("es").length).toBe(6);
+    expect(films("en").length).toBe(6);
+    const story = (id: string) => id.replace(/^(es|en)_cine_/, "").slice(0, 3);
+    expect(films("es").map((f) => story(f.id))).toEqual(films("en").map((f) => story(f.id)));
+    for (const f of FILMS) {
+      expect(f.cast.local.voice, f.id).not.toBe(f.cast.visitor.voice);
+      expect(f.cast.local.name, f.id).not.toBe(f.cast.visitor.name);
+      expect(f.beats.filter((b) => b.guess).length, f.id).toBeGreaterThanOrEqual(2);
+    }
   });
   it("every line has a translation; guesses and checks point at real lines with the right answer among the options", () => {
     for (const f of FILMS) {

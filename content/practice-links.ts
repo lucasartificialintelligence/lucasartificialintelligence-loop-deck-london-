@@ -28,6 +28,26 @@ export const PRACTICE: Record<string, PracticeLink[]> = {
     { href: "/lesson/esh38", label: "Requests and favours: ¿te importaría…?", why: "Tom opens with «Perdone, ¿me puede ayudar?»." },
     { href: "/direcciones?c=es", label: "Directions: give and follow them by voice", why: "Now find your own way round a Spanish town." },
   ],
+  es_cine_002_cafe: [
+    { href: "/lesson/esh31", label: "Order like a local, not «yo quiero»", why: "Ben orders with «Para mí, un café con leche, por favor»." },
+    { href: "/lesson/esh35", label: "Politely fix a mix-up: the wrong dish, the wrong bill", why: "«Creo que hay un error»: the bill was another table's." },
+  ],
+  es_cine_003_foto: [
+    { href: "/lesson/esh38", label: "Requests and favours: ¿te importaría…?", why: "Sam opens with «¿me puede hacer una foto?»." },
+    { href: "/lesson/esh43", label: "Keep the chat going: ¿y tú?", why: "Paco keeps it going: «¿De dónde es usted?»." },
+  ],
+  es_cine_004_planes: [
+    { href: "/lesson/esh37", label: "When plans change: ¿lo dejamos para…?", why: "Ben can't do Saturday: «es que no puedo»." },
+    { href: "/lesson/esh29", label: "4 simple phrases: acabo de, iba a, estoy, voy a", why: "Say what you're doing at the weekend, like «va a hacer buen tiempo»." },
+  ],
+  es_cine_005_movil: [
+    { href: "/lesson/esh51", label: "Level up se: se me ha olvidado, se me ha caído", why: "Things that get lost or left: «lo dejé en la mesa»." },
+    { href: "/lesson/esh57", label: "Level up the street words: ¡menos mal!", why: "Tom's relief at the end: «¡Menos mal!»." },
+  ],
+  es_cine_006_mercado: [
+    { href: "/lesson/esh56", label: "Level up ordering: ¿qué me recomienda?", why: "Emma asks for «Medio kilo de fresas, por favor»." },
+    { href: "/lesson/esh31", label: "Order like a local, not «yo quiero»", why: "Paco's «¿Algo más?» and her «nada más, gracias»." },
+  ],
   es_kar_vacaciones: [
     { href: "/lesson/esh14", label: "Two ways to say «you are»: eres or estás", why: "The song's soy de… / estoy en…: where you're from vs where you are." },
     { href: "/lesson/esh29", label: "4 simple phrases: acabo de, iba a, estoy, voy a", why: "Say what you're doing on holiday, not just where you are." },
@@ -61,6 +81,26 @@ export const PRACTICE: Record<string, PracticeLink[]> = {
     { href: "/lesson/enh35", label: "Commands in 30 seconds", why: "Las indicaciones de Priya: «Go straight down this road…»." },
     { href: "/lesson/enh44", label: "Requests and favours: would you mind…?", why: "Diego empieza con «Excuse me, could you help me?»." },
     { href: "/direcciones", label: "Directions: da y sigue indicaciones con la voz", why: "Ahora encuentra tú el camino en Londres." },
+  ],
+  en_cine_002_cafe: [
+    { href: "/lesson/enh37", label: "Ordering like a native: can I get…?", why: "Sofía pide con «Could I have a latte, please?»." },
+    { href: "/lesson/enh41", label: "Fix a mix-up politely: sorry, I think there's a mistake", why: "«I think there's a mistake»: era la cuenta de otra mesa." },
+  ],
+  en_cine_003_photo: [
+    { href: "/lesson/enh44", label: "Requests and favours: would you mind…?", why: "Mateo empieza con «could you take a photo of me?»." },
+    { href: "/lesson/enh49", label: "Keep the chat going: what about you?", why: "Priya sigue la charla: «Where are you from?»." },
+  ],
+  en_cine_004_plans: [
+    { href: "/lesson/enh43", label: "When plans change: something's come up", why: "Sofía no puede el sábado: «I can't, sorry»." },
+    { href: "/lesson/enh32", label: "4 simple phrases: I've just, I'm going to…", why: "Di qué vas a hacer el finde, como «It's meant to be sunny»." },
+  ],
+  en_cine_005_phone: [
+    { href: "/lesson/enh57", label: "Level up 'drop myself': I dropped it, I forgot", why: "Cosas que se pierden o se olvidan: «I left it on the table»." },
+    { href: "/lesson/enh63", label: "Level up street words: thank goodness!", why: "El alivio de Diego al final: «Thank goodness!»." },
+  ],
+  en_cine_006_market: [
+    { href: "/lesson/enh62", label: "Level up ordering: what would you recommend?", why: "Marta pide «Half a kilo of strawberries, please»." },
+    { href: "/lesson/enh37", label: "Ordering like a native: can I get…?", why: "El «Anything else?» de Ollie y su «that's everything, thanks»." },
   ],
   en_kar_weekend: [
     { href: "/lesson/enh29", label: "Was, am, will be + -ing", why: "Lo que haces el finde, con -ing." },
