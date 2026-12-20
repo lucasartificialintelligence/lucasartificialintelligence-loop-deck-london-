@@ -9,7 +9,7 @@
  */
 export type Tier = "F" | "H";
 export type RoleTask = { en: string; say: string; keys: string[]; ask?: boolean; model: string };
-export type RolePlay = { setting: string; tasks: RoleTask[] };
+export type RolePlay = { setting: string; other: string; tasks: RoleTask[] };
 export type ListenQ = { q: string; o: string[]; a: number };
 export type Theme = {
   id: string;
@@ -35,7 +35,7 @@ export const THEMES: Theme[] = [
     scene: "picnic",
     role: {
       F: {
-        setting: "You're chatting to your Spanish friend about your family and friends.",
+        setting: "You're chatting to your Spanish friend about your family and friends.", other: "your friend",
         tasks: [
           { en: "Say how many people there are in your family.", say: "¿Cuántas personas hay en tu familia?", keys: ["somos", "hay", "personas", "familia", ...NUMBERS], model: "Somos cuatro: mi madre, mi padre, mi hermana y yo." },
           { en: "Describe one person in your family (one detail).", say: "¿Cómo es alguien de tu familia?", keys: ["es", "alto", "alta", "bajo", "baja", "simpatico", "simpatica", "divertido", "divertida", "pelo", "ojos", "madre", "padre", "hermano", "hermana"], model: "Mi hermana es alta y muy divertida." },
@@ -45,7 +45,7 @@ export const THEMES: Theme[] = [
         ],
       },
       H: {
-        setting: "You're chatting to your Spanish friend about family and friendship.",
+        setting: "You're chatting to your Spanish friend about family and friendship.", other: "your friend",
         tasks: [
           { en: "Say what you did with your family last weekend.", say: "¿Qué hiciste con tu familia el fin de semana pasado?", keys: ["fuimos", "fui", "comimos", "visitamos", "vimos", "hicimos", "jugamos", "pasamos", "estuvimos"], model: "El sábado pasado fuimos a casa de mis abuelos y comimos juntos." },
           { en: "Describe your best friend's personality and why you get on.", say: "¿Cómo es tu mejor amigo o amiga?", keys: ["porque", "nos llevamos", "me llevo", "es", "simpatico", "simpatica", "leal", "gracioso", "graciosa"], model: "Es leal y muy graciosa; nos llevamos bien porque nos gustan las mismas cosas." },
@@ -104,7 +104,7 @@ export const THEMES: Theme[] = [
     scene: "station",
     role: {
       F: {
-        setting: "You're at the reception of a hotel in Spain. The receptionist will speak first.",
+        setting: "You're at the reception of a hotel in Spain. The receptionist will speak first.", other: "the receptionist",
         tasks: [
           { en: "Say you have a room booked, and for how many nights.", say: "Buenas tardes. ¿En qué puedo ayudarle?", keys: ["habitacion", "reserva", "reservado", "reservada", "noche", "noches"], model: "Tengo una habitación reservada para tres noches." },
           { en: "Say who you are travelling with.", say: "¿Con quién viaja?", keys: ["con", "familia", "padres", "madre", "padre", "amigo", "amiga", "amigos", "solo", "sola"], model: "Viajo con mis padres." },
@@ -114,7 +114,7 @@ export const THEMES: Theme[] = [
         ],
       },
       H: {
-        setting: "You're talking to the owner of a small hotel in Spain about travel. The owner will speak first.",
+        setting: "You're talking to the owner of a small hotel in Spain about travel. The owner will speak first.", other: "the hotel owner",
         tasks: [
           { en: "Say where you went on holiday last year and how you travelled.", say: "¿Adónde fue de vacaciones el año pasado?", keys: ["fui", "fuimos", "viaje", "viajamos", "ano pasado", "avion", "tren", "coche", "autobus", "barco"], model: "El año pasado fuimos a Francia en tren." },
           { en: "Describe a problem you had during the trip.", say: "¿Tuvo algún problema?", keys: ["problema", "perdi", "perdimos", "retraso", "se rompio", "no funcionaba", "llovio", "estaba", "olvide"], model: "Sí, el tren llegó con retraso y perdimos el autobús." },
@@ -174,7 +174,7 @@ export const THEMES: Theme[] = [
     scene: "classroom",
     role: {
       F: {
-        setting: "You're talking to your Spanish exchange partner about school.",
+        setting: "You're talking to your Spanish exchange partner about school.", other: "your exchange partner",
         tasks: [
           { en: "Say what your favourite subject is.", say: "¿Cuál es tu asignatura favorita?", keys: ["favorita", "me gusta", "prefiero", "ingles", "matematicas", "historia", "ciencias", "arte", "dibujo", "musica", "educacion fisica", "geografia", "espanol"], model: "Mi asignatura favorita es el inglés." },
           { en: "Say what time school starts.", say: "¿A qué hora empiezan las clases?", keys: ["empieza", "empiezan", "a las", "ocho", "nueve", "media", "cuarto"], model: "Las clases empiezan a las ocho y media." },
@@ -184,7 +184,7 @@ export const THEMES: Theme[] = [
         ],
       },
       H: {
-        setting: "You're talking to your Spanish exchange partner about school and the future.",
+        setting: "You're talking to your Spanish exchange partner about school and the future.", other: "your exchange partner",
         tasks: [
           { en: "Say what you did at school yesterday.", say: "¿Qué hiciste ayer en el insti?", keys: ["ayer", "hice", "tuve", "estudie", "aprendi", "fui", "jugue", "hicimos", "tuvimos"], model: "Ayer tuve un examen de ciencias y después jugué al baloncesto." },
           { en: "Say one rule at your school and what you think of it.", say: "¿Hay alguna norma que no te guste?", keys: ["prohibido", "no se puede", "hay que", "tenemos que", "norma", "regla", "porque"], model: "Está prohibido usar el móvil, y creo que es justo porque así nos concentramos." },

@@ -230,7 +230,10 @@ function Answer({ q, onDone, rec, compact = false, n, of, onNext, parentEn, tick
       )}
       {showModel && q.model && (
         <p className="note">
-          One way to do it: <b lang="es">{q.model}</b>
+          One way to do it: <b lang="es">{q.model}</b>{" "}
+          <button className="btn ghost gc-hearmodel" onClick={() => void speak(q.model!, { lang: "es", voice: "b", flavour: "spain", rate: slow ? 0.85 : 1, signal: new AbortController().signal }).catch(() => {})}>
+            🔊 Hear it
+          </button>
         </p>
       )}
       {err && <p className="note">{err}</p>}
@@ -467,7 +470,7 @@ export default function GcsePractice() {
           <h2>Role-play</h2>
           <div className="gc-rolecard">
             <p className="gc-setting">{role.setting}</p>
-            <p className="gc-who">Your teacher, or the phone, plays the other person. ❓ marks the task where you ask the question.</p>
+            <p className="gc-who">Your teacher (or the phone) plays {role.other}. ❓ marks the task where you ask the question.</p>
             <ol>
               {role.tasks.map((x, i) => (
                 <li key={i} className={`${i === k ? "now" : ""} ${roleRes[i] === true ? "ok" : roleRes[i] === false ? "miss" : ""}`}>
