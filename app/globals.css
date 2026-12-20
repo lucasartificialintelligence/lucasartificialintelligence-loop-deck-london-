@@ -2674,3 +2674,22 @@ main:has(.pricing) { max-width: 1180px; }
 .trip-country{font-size:13px;opacity:.7;margin-top:-2px}
 .trips{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 @media (min-width:900px){.trips{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Join the podcast (20 Dec): modes, your turn, take a side, phrase catcher */
+.pod-modes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.pod-modes > span{font-weight:700;margin-right:4px}
+.pod-modes small{flex-basis:100%;margin:0}
+.pod-turn{margin:10px 0;padding:12px 14px;border-radius:14px;background:rgba(167,139,250,.12);border:1px solid #a78bfa;animation:pr-in .3s ease both}
+.pod-turn-q{font-size:1.15rem;margin:.3rem 0}
+.pod-turn-q small{display:block;font-size:.85rem;opacity:.75}
+.pod-turn .hit{color:#86efac;font-weight:700}
+.pod-turn .miss{opacity:.6}
+.pod-side{margin:1rem 0}
+.pod-side small{opacity:.75}
+.pod-side-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:.5rem 0}
+.pod-side-opts .btn{display:grid;gap:2px;text-align:left;padding:12px 14px}
+.pod-phrase.caught{border-style:solid;border-color:#22c55e;background:rgba(34,197,94,.1)}
+.pod-phrase.miss,.pod-catch .miss{animation:pod-shake .3s ease}
+.pod-catch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+@keyframes pod-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.hs-lead{margin:0 0 .4rem;font-weight:700;color:#fcd34d}
+.hs-len{display:inline-flex;gap:6px;flex-wrap:wrap}

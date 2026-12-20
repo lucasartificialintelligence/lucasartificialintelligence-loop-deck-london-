@@ -6,6 +6,8 @@ import { HOT_PROMPTS, LINKS, PACE_BAND, opener, score, takeaway, type Course, ty
 import { canRecognise, releaseMic } from "@/lib/listen";
 import { chime, ding, speak } from "@/lib/audio";
 import MicTest from "./MicTest";
+import MicWave from "./MicWave";
+import { emitMic } from "@/lib/audio";
 
 type Alt = { transcript: string };
 type SR = {
@@ -32,12 +34,15 @@ const T = {
   en: {
     tag: "Your topic",
     intro: "10 seconds to think, then talk for a full minute. Don't stop, even if it's messy.",
+    introQuick: "10 seconds to think, then 20 seconds of talking. Two or three sentences is plenty.",
     go: "🎤 Start",
     speakNow: "Speak now →",
     phases: ["Prep", "Speaking", "Debrief"],
     stop: "■ Stop early",
     another: "↻ Another topic",
-    twistT: "Twist at 30s",
+    twistT: "Twist halfway",
+    quick: "⚡ 20-second quick take",
+    full: "⏱ Full minute",
     twistHelp: "a curveball halfway through",
     twist: "⚡ Twist!",
     stuck: "💡 Stuck?",
@@ -81,12 +86,15 @@ const T = {
   es: {
     tag: "Tu tema",
     intro: "10 segundos para pensar y luego un minuto entero hablando. No pares, aunque salga desordenado.",
+    introQuick: "10 segundos para pensar y luego 20 segundos hablando. Con dos o tres frases basta.",
     go: "🎤 Empezar",
     speakNow: "Hablar ya →",
     phases: ["Pensar", "Hablando", "Resultado"],
     stop: "■ Parar ya",
     another: "↻ Otro tema",
-    twistT: "Giro a los 30 s",
+    twistT: "Giro a mitad",
+    quick: "⚡ Versión rápida: 20 s",
+    full: "⏱ Un minuto entero",
     twistHelp: "un imprevisto a mitad",
     twist: "⚡ ¡Giro!",
     stuck: "💡 ¿Atascado?",
@@ -133,13 +141,19 @@ type Phase = "ready" | "prep" | "talk" | "done";
 type Mic = "on" | "hearing" | "off" | "denied";
 
 /** The 60-second hot seat (18 Dec): prep, a minute of talking with the words appearing live, then the debrief. */
-export default function HotSeat({ course, prompts, keyPrefix, onDone }: { course: Course; prompts?: HotPrompt[]; keyPrefix?: string; onDone?: () => void }) {
+/**
+ * startAt / lead (20 Dec): a podcast can open on the prompt the learner took a side on, with a line saying which side.
+ * The length is a choice (20 Dec): a 20-second quick take for beginners, or the full minute. Bests are kept apart.
+ */
+export default function HotSeat({ course, prompts, keyPrefix, onDone, startAt, lead }: { course: Course; prompts?: HotPrompt[]; keyPrefix?: string; onDone?: () => void; startAt?: number; lead?: string }) {
   const learn = course === "es" ? "es" : "en";
   const t = T[course === "es" ? "en" : "es"];
   // A podcast episode (19 Dec) brings its own three prompts, with its own best scores.
   const list = prompts?.length ? prompts : HOT_PROMPTS[course];
   const [n, setN] = useState(0);
   const [phase, setPhase] = useState<Phase>("ready");
+  const [len, setLen] = useState(SECONDS);
+  const SECS = len;
   const [left, setLeft] = useState(SECONDS);
   const [text, setText] = useState("");
   const [report, setReport] = useState<HotReport | null>(null);
@@ -156,7 +170,7 @@ export default function HotSeat({ course, prompts, keyPrefix, onDone }: { course
   const cancelRef = useRef<() => void>(() => {});
   const speakCtl = useRef<AbortController | null>(null);
 
-  const bestKey = (i: number) => (keyPrefix ? `${keyPrefix}:${i}` : `${course}:${i}`);
+  const bestKey = (i: number) => (keyPrefix ? `${keyPrefix}:${i}` : `${course}:${i}`) + (SECS === SECONDS ? "" : `:${SECS}`);
   const readBest = (i: number) => {
     try {
       const b = JSON.parse(localStorage.getItem(BEST) || "{}") as Record<string, number>;
@@ -167,7 +181,7 @@ export default function HotSeat({ course, prompts, keyPrefix, onDone }: { course
   };
 
   useEffect(() => {
-    const i = Math.floor(Math.random() * list.length);
+    const i = startAt !== undefined && startAt >= 0 && startAt < list.length ? startAt : Math.floor(Math.random() * list.length);
     setN(i);
     readBest(i);
     return () => {
@@ -175,7 +189,8 @@ export default function HotSeat({ course, prompts, keyPrefix, onDone }: { course
       speakCtl.current?.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [course, list.length]);
+  }, [course, list.length, startAt]);
+  useEffect(() => readBest(n), [len]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const p = list[n]!;
 
@@ -216,7 +231,7 @@ export default function HotSeat({ course, prompts, keyPrefix, onDone }: { course
     cancelRef.current();
     chime();
     setPhase("talk");
-    setLeft(SECONDS);
+    setLeft(SECS);
     const began = performance.now();
     let over = false;
     let kept = ""; // everything finished in earlier rounds
@@ -316,12 +331,15 @@ export default function HotSeat({ course, prompts, keyPrefix, onDone }: { course
     };
 
     const tick = setInterval(() => {
-      const secs = Math.max(0, SECONDS - Math.floor((performance.now() - began) / 1000));
+      const secs = Math.max(0, SECS - Math.floor((performance.now() - began) / 1000));
       setLeft(secs);
       // Dead air: a gentle nudge after 3 seconds without new words.
       if (usable && performance.now() - began > 5000 && performance.now() - lastWords > 3000) setQuiet(true);
-      if (secs <= SECONDS / 2) setTwistShown(true);
-      if (secs <= 0) void finish();
+      if (secs <= SECS / 2) setTwistShown(true);
+      // The wave line (20 Dec): up as new words arrive, lower while speech is heard, low while waiting.
+      const fresh = performance.now() - lastWords < 450;
+      emitMic(!usable ? 0 : fresh ? 0.22 + Math.random() * 0.18 : 0.03 + Math.random() * 0.05);
+      if (secs <= 0) (emitMic(0), void finish());
     }, 250);
 
     const finish = async () => {
@@ -344,7 +362,7 @@ export default function HotSeat({ course, prompts, keyPrefix, onDone }: { course
       if (round) kept = `${kept} ${round}`.trim();
       round = "";
       const said = kept.trim();
-      const secs = Math.min(SECONDS, Math.max(1, (performance.now() - began) / 1000));
+      const secs = Math.min(SECS, Math.max(1, (performance.now() - began) / 1000));
       setText(said);
       setMic("off");
       setQuiet(false);
@@ -415,7 +433,7 @@ export default function HotSeat({ course, prompts, keyPrefix, onDone }: { course
     }
   };
 
-  const total = phase === "prep" ? PREP : SECONDS;
+  const total = phase === "prep" ? PREP : SECS;
   const ring = phase === "prep" || phase === "talk" ? left / total : 1;
   const step = phase === "prep" ? 0 : phase === "talk" ? 1 : phase === "done" ? 2 : -1;
   const lastWords = text.split(/\s+/).filter(Boolean).slice(-15).join(" ");
@@ -438,25 +456,19 @@ export default function HotSeat({ course, prompts, keyPrefix, onDone }: { course
             <circle cx="60" cy="60" r="52" className="hs-track" />
             <circle cx="60" cy="60" r="52" className="hs-ring" style={{ strokeDashoffset: `${(1 - ring) * 327}` }} />
           </svg>
-          <b>{phase === "prep" || phase === "talk" ? left : SECONDS}</b>
+          <b>{phase === "prep" || phase === "talk" ? left : SECS}</b>
           <small>{phase === "prep" ? t.phases[0] : phase === "talk" ? t.phases[1] : "s"}</small>
         </div>
         <div className="hs-topic">
+          {lead && <p className="hs-lead">{lead}</p>}
           <span className="hs-tag">{t.tag}</span>
           <h2>{p.prompt}</h2>
-          {phase === "ready" && <p className="hs-help">{t.intro}</p>}
+          {phase === "ready" && <p className="hs-help">{len === SECONDS ? t.intro : t.introQuick}</p>}
           {phase === "ready" && <MicTest first ui={course === "es" ? "en" : "es"} learn={learn} />}
 
           {phase === "talk" && (
             <div className="hs-livebar">
-              <span className={`hs-mic ${mic}`}>{mic === "hearing" ? t.hearing : mic === "on" ? t.live : t.timerOnly}</span>
-              <span className={`hs-vu ${mic === "hearing" ? "on" : ""}`} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
+              {mic === "on" || mic === "hearing" ? <MicWave label={mic === "hearing" ? t.hearing : t.live} /> : <span className={`hs-mic ${mic}`}>{t.timerOnly}</span>}
             </div>
           )}
           {phase === "talk" && twistOn && twistShown && p.twist && (
@@ -505,6 +517,15 @@ export default function HotSeat({ course, prompts, keyPrefix, onDone }: { course
               <button className="btn ghost" onClick={next}>
                 {t.another}
               </button>
+            )}
+            {phase === "ready" && (
+              <span className="hs-len" role="radiogroup">
+                {[20, SECONDS].map((x) => (
+                  <button key={x} role="radio" aria-checked={len === x} className={`rp-chip small ${len === x ? "on" : ""}`} onClick={() => setLen(x)}>
+                    {x === 20 ? t.quick : t.full}
+                  </button>
+                ))}
+              </span>
             )}
             {phase === "ready" && p.twist && (
               <label className="hs-toggle">

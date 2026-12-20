@@ -4,17 +4,29 @@
  * forward 15 s, learner or natural speed, the transcript following along (tap a line to jump there), translations on
  * a tap. Then three quick questions and the 60-second hot seat with the episode's own prompts (the existing hot seat,
  * not a second timer). A recorded file (audio_url) plays when there is one; until then the device's voices read it.
+ *
+ * Being in it (20 Dec): take a side before you listen (it's your topic at the end); "Join in" has the hosts pause twice
+ * and ask you, with the mic's wave line, then react and carry on; "Be Dani" (or any host) leaves that host's lines to
+ * you, showing the words you were heard saying; the four phrases become a catcher while it plays. Device voices only
+ * (a recorded file plays straight through). Nothing is scored, kept or sent.
  */
 import { useEffect, useRef, useState } from "react";
 import HotSeat from "./HotSeat";
+import MicWave from "./MicWave";
+import { JOIN, REACT, catchable, heardNow, type Ask } from "@/content/podcast-join";
+import { canRecognise, listen } from "@/lib/listen";
+import { modelHits } from "@/lib/talk";
 import PodcastStudio from "./PodcastStudio";
 import { speak, ding, chime } from "@/lib/audio";
 import { lineAt, markDone, mmss, skipTo, loadProgress, type Episode, type Progress } from "@/lib/podcasts";
 
 const T = {
-  en: { before: "Before you listen: four phrases to listen out for", tap: "Tap to see and hear", play: "▶ Play", pause: "⏸ Pause", back: "−15 s", fwd: "+15 s", learner: "🐢 0.85×", natural: "🗣️ 1.0×", learnerL: "Learner speed", naturalL: "Natural speed", trans: "📜 Text", trs: "🌐 English", device: "🔊 Device voices", studio: "🎙️ Studio audio", deviceWhy: "Read by your device's own voices until the episode is recorded.", checks: "Did you catch it?", right: "✓ Right.", wrong: "✗ Not quite.", proof: "You hear it here:", hearIt: (s: string) => `▶ Play from ${s}`, score: (r: number, n: number) => `${r} of ${n} right.`, hot: "🔥 60-second hot seat", ready: "Ready for 60 seconds?", hotWhy: "Now talk about it yourself: a topic from the episode, ten seconds to think, a minute to talk.", listened: "✓ Listened", hotDone: "🔥 Hot seat done", summary: "What it's about" },
-  es: { before: "Antes de escuchar: cuatro frases en las que fijarte", tap: "Toca para verla y oírla", play: "▶ Escuchar", pause: "⏸ Pausa", back: "−15 s", fwd: "+15 s", learner: "🐢 0,85×", natural: "🗣️ 1,0×", learnerL: "Velocidad de aprendiz", naturalL: "Velocidad natural", trans: "📜 Texto", trs: "🌐 Español", device: "🔊 Voces del dispositivo", studio: "🎙️ Audio de estudio", deviceWhy: "Lo leen las voces de tu dispositivo hasta que se grabe el episodio.", checks: "¿Lo has pillado?", right: "✓ Correcto.", wrong: "✗ No exactamente.", proof: "Se oye aquí:", hearIt: (s: string) => `▶ Escuchar desde ${s}`, score: (r: number, n: number) => `${r} de ${n} bien.`, hot: "🔥 Reto de 60 segundos", ready: "¿Listo para 60 segundos?", hotWhy: "Ahora habla tú: un tema del episodio, diez segundos para pensar y un minuto hablando.", listened: "✓ Escuchado", hotDone: "🔥 Reto hecho", summary: "De qué va" },
+  en: { before: "Before you listen: four phrases to listen out for", tap: "Tap to see and hear", play: "▶ Play", pause: "⏸ Pause", back: "−15 s", fwd: "+15 s", learner: "🐢 0.85×", natural: "🗣️ 1.0×", learnerL: "Learner speed", naturalL: "Natural speed", trans: "📜 Text", trs: "🌐 English", device: "🔊 Device voices", studio: "🎙️ Studio audio", deviceWhy: "Read by your device's own voices until the episode is recorded.", checks: "Did you catch it?", right: "✓ Right.", wrong: "✗ Not quite.", proof: "You hear it here:", hearIt: (s: string) => `▶ Play from ${s}`, score: (r: number, n: number) => `${r} of ${n} right.`, hot: "🔥 60-second hot seat", ready: "Ready for 60 seconds?", hotWhy: "Now talk about it yourself: a topic from the episode, ten seconds to think, a minute to talk.", listened: "✓ Listened", hotDone: "🔥 Hot seat done", summary: "What it's about", modes: "How do you want to listen?", just: "🎧 Just listen", join: "🙋 Join in", be: (s: string) => `🎭 Be ${s}`, joinWhy: "The hosts stop twice and ask you.", beWhy: (s: string) => `${s}'s lines are yours: read them aloud when it's your turn.`, noMic: "This browser can't listen, so it's listen-only here. Chrome, or Safari on a Mac or iPhone, can.", yourTurn: "Your turn", yourLine: "Your line: say it", sample: "For example:", listening: "Listening…", heardYou: "We heard:", saidFor: "We'll say it for you this time.", side: "Take a side first", sideWhy: "You'll argue it in the hot seat at the end.", picked: (x: string) => `You picked «${x}». You'll argue it at the end.`, change: "Change", lead: (x: string) => `You picked «${x}». Argue your side.`, catchOn: "Tap a phrase the moment you hear it.", caught: (n: number, of: number) => `👂 Caught ${n} of ${of}`, notYet: "Not yet: keep listening", gotIt: "✓ Caught it" },
+  es: { before: "Antes de escuchar: cuatro frases en las que fijarte", tap: "Toca para verla y oírla", play: "▶ Escuchar", pause: "⏸ Pausa", back: "−15 s", fwd: "+15 s", learner: "🐢 0,85×", natural: "🗣️ 1,0×", learnerL: "Velocidad de aprendiz", naturalL: "Velocidad natural", trans: "📜 Texto", trs: "🌐 Español", device: "🔊 Voces del dispositivo", studio: "🎙️ Audio de estudio", deviceWhy: "Lo leen las voces de tu dispositivo hasta que se grabe el episodio.", checks: "¿Lo has pillado?", right: "✓ Correcto.", wrong: "✗ No exactamente.", proof: "Se oye aquí:", hearIt: (s: string) => `▶ Escuchar desde ${s}`, score: (r: number, n: number) => `${r} de ${n} bien.`, hot: "🔥 Reto de 60 segundos", ready: "¿Listo para 60 segundos?", hotWhy: "Ahora habla tú: un tema del episodio, diez segundos para pensar y un minuto hablando.", listened: "✓ Escuchado", hotDone: "🔥 Reto hecho", summary: "De qué va", modes: "¿Cómo quieres escucharlo?", just: "🎧 Solo escuchar", join: "🙋 Participar", be: (s: string) => `🎭 Ser ${s}`, joinWhy: "Los presentadores paran dos veces y te preguntan.", beWhy: (s: string) => `Las frases de ${s} son tuyas: léelas en voz alta cuando te toque.`, noMic: "Este navegador no puede escuchar, así que aquí solo se escucha. Chrome, o Safari en Mac o iPhone, sí pueden.", yourTurn: "Te toca", yourLine: "Tu frase: dila", sample: "Por ejemplo:", listening: "Escuchando…", heardYou: "Hemos oído:", saidFor: "Esta vez la decimos nosotros.", side: "Primero, elige un lado", sideWhy: "Lo defenderás en el reto del final.", picked: (x: string) => `Has elegido «${x}». Lo defenderás al final.`, change: "Cambiar", lead: (x: string) => `Has elegido «${x}». Defiende tu postura.`, catchOn: "Toca una frase en cuanto la oigas.", caught: (n: number, of: number) => `👂 Pillaste ${n} de ${of}`, notYet: "Todavía no: sigue escuchando", gotIt: "✓ ¡Pillada!" },
 };
+
+const SIDE_KEY = "loopdeck.pod.side";
+type Turn = { kind: "ask"; ask: Ask; words: string; heard?: string } | { kind: "role"; text: string; words: string; heard?: string; done?: boolean } | null;
 
 export default function PodcastPlayer({ e }: { e: Episode }) {
   const ui = e.lang === "es" ? "en" : "es";
@@ -28,6 +40,15 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
   const [ans, setAns] = useState<Record<number, number>>({});
   const [hot, setHot] = useState(false);
   const [prog, setProg] = useState<Progress>({});
+  const join = JOIN[e.episode_id];
+  const [mode, setMode] = useState<string>("join");
+  const modeRef = useRef("join");
+  modeRef.current = mode;
+  const [turn, setTurn] = useState<Turn>(null);
+  const [side, setSide] = useState<number | null>(null);
+  const [caught, setCaught] = useState<Record<string, boolean>>({});
+  const [miss, setMiss] = useState<string | null>(null);
+  const [mic, setMic] = useState(true);
   const ctl = useRef<AbortController | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
   const list = useRef<HTMLOListElement | null>(null);
@@ -40,6 +61,71 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
   const rateRef = useRef(0.85);
 
   useEffect(() => setProg(loadProgress()), []);
+  useEffect(() => {
+    // No recogniser (some browsers): listen-only, and the participation modes are switched off.
+    if (!canRecognise()) (setMic(false), setMode("listen"));
+    try {
+      const v = (JSON.parse(localStorage.getItem(SIDE_KEY) || "{}") as Record<string, number>)[e.episode_id];
+      if (typeof v === "number") setSide(v);
+    } catch {
+      /* nothing kept */
+    }
+  }, [e.episode_id]);
+  const pickSide = (k: number | null) => {
+    setSide(k);
+    try {
+      const all = JSON.parse(localStorage.getItem(SIDE_KEY) || "{}") as Record<string, number>;
+      if (k === null) delete all[e.episode_id];
+      else all[e.episode_id] = k;
+      localStorage.setItem(SIDE_KEY, JSON.stringify(all));
+    } catch {
+      /* private mode */
+    }
+  };
+  /** The phrase catcher: right if the phrase is in the line playing now or the one just before. */
+  const catchIt = (phrase: string) => {
+    if (heardNow(e.transcript, iRef.current, phrase)) (setCaught((c) => ({ ...c, [phrase]: true })), ding());
+    else (setMiss(phrase), setTimeout(() => setMiss((m) => (m === phrase ? null : m)), 1500));
+  };
+  const voiceOf = (who: string) => e.speakers[who] ?? "a";
+  const recLang = e.lang === "es" ? "es-ES" : "en-GB";
+  /** Open the mic for one turn, after the app has stopped talking (Safari cuts listening off otherwise). */
+  const hearMe = async (ms: number, expect: number, signal: AbortSignal, onWords: (w: string) => void) => {
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {
+      /* no speech engine */
+    }
+    chime();
+    await new Promise((r) => setTimeout(r, 350));
+    if (signal.aborted) return "";
+    const h = await listen({ ms, signal, lang: recLang, expect, onWords }).catch(() => null);
+    return h?.text.trim() || "";
+  };
+  /** A host pauses and asks you; whatever you say, they react and the episode carries on. */
+  const askMe = async (a: Ask, signal: AbortSignal) => {
+    setTurn({ kind: "ask", ask: a, words: "" });
+    await speak(a.q, { lang: e.lang, voice: voiceOf(a.by), flavour, rate: rateRef.current, signal }).catch(() => {});
+    if (signal.aborted) return;
+    const heard = await hearMe(9000, a.model.split(/\s+/).length, signal, (w) => setTurn((x) => (x?.kind === "ask" ? { ...x, words: w } : x)));
+    if (signal.aborted) return;
+    setTurn((x) => (x?.kind === "ask" ? { ...x, heard } : x));
+    const r = REACT[e.lang === "es" ? "es" : "en"];
+    await speak(heard ? r.heard[Math.floor(Math.random() * r.heard.length)]! : r.quiet, { lang: e.lang, voice: voiceOf(a.by), flavour, rate: rateRef.current, signal }).catch(() => {});
+    await new Promise((res) => setTimeout(res, 500));
+    if (!signal.aborted) setTurn(null);
+  };
+  /** Your host's line: you say it; the words heard are shown, and if nothing was heard the line is read for you. */
+  const myLine = async (text: string, who: string, signal: AbortSignal) => {
+    setTurn({ kind: "role", text, words: "" });
+    const n = text.split(/\s+/).length;
+    const heard = await hearMe(Math.max(4500, n * 650 + 2500), n, signal, (w) => setTurn((x) => (x?.kind === "role" ? { ...x, words: w } : x)));
+    if (signal.aborted) return;
+    setTurn((x) => (x?.kind === "role" ? { ...x, heard, done: true } : x));
+    if (!heard) await speak(text, { lang: e.lang, voice: voiceOf(who), flavour, rate: rateRef.current, signal }).catch(() => {});
+    await new Promise((res) => setTimeout(res, heard ? 1400 : 400));
+    if (!signal.aborted) setTurn(null);
+  };
   useEffect(() => () => ctl.current?.abort(), []);
   // Keep the playing line in view inside the transcript box (the page itself doesn't jump).
   useEffect(() => {
@@ -65,7 +151,11 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
       if (ac.signal.aborted || me !== run.current) return;
       setI(n);
       const l = e.transcript[n]!;
-      await speak(l.text, { lang: e.lang, voice: e.speakers[l.speaker] ?? "a", flavour, rate: rateRef.current, signal: ac.signal }).catch(() => {});
+      if (modeRef.current === l.speaker) await myLine(l.text, l.speaker, ac.signal);
+      else await speak(l.text, { lang: e.lang, voice: e.speakers[l.speaker] ?? "a", flavour, rate: rateRef.current, signal: ac.signal }).catch(() => {});
+      if (ac.signal.aborted) return;
+      const ask = modeRef.current === "join" ? join?.asks.find((a) => a.after === n) : undefined;
+      if (ask) await askMe(ask, ac.signal);
       if (ac.signal.aborted) return;
       await new Promise((r) => setTimeout(r, 350));
     }
@@ -114,6 +204,7 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
       run.current++;
       ctl.current?.abort();
       setPlaying(false);
+      setTurn(null);
     } else void readFrom(i >= e.transcript.length - 1 ? 0 : i);
   };
   const setSpeed = (r: number) => {
@@ -144,20 +235,50 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
           {e.key_phrases.slice(0, 4).map((k, n) => (
             <button
               key={k.phrase}
-              className={`pod-phrase ${open[k.phrase] ? "open" : ""}`}
+              className={`pod-phrase ${open[k.phrase] ? "open" : ""} ${caught[k.phrase] ? "caught" : ""} ${miss === k.phrase ? "miss" : ""}`}
               title={t.tap}
               onClick={() => {
+                if (playing && !turn && catchable(e.transcript, k.phrase)) return catchIt(k.phrase);
                 setOpen((o) => ({ ...o, [k.phrase]: true }));
                 const ac = new AbortController();
                 void speak(k.phrase, { lang: e.lang, voice: Object.values(e.speakers)[0] ?? "a", flavour, rate: 0.85, signal: ac.signal }).catch(() => {});
               }}
             >
               <b lang={e.lang}>{k.phrase}</b>
-              <small>{open[k.phrase] ? k.meaning : t.tap}</small>
+              <small>{caught[k.phrase] ? t.gotIt : miss === k.phrase ? t.notYet : open[k.phrase] ? k.meaning : t.tap}</small>
             </button>
           ))}
         </div>
+        <p className="note">
+          {t.catchOn} {Object.keys(caught).length > 0 && <b>{t.caught(Object.keys(caught).length, e.key_phrases.slice(0, 4).filter((k) => catchable(e.transcript, k.phrase)).length)}</b>}
+        </p>
       </section>
+
+      {join && (
+        <section className="pod-side card">
+          <h2>{t.side}</h2>
+          <p lang={e.lang}>
+            <b>{join.side.q}</b> <small lang={ui}>{join.side.tr}</small>
+          </p>
+          {side === null ? (
+            <div className="pod-side-opts">
+              {join.side.options.map((o, k) => (
+                <button key={o.say} className="btn ghost" onClick={() => pickSide(k)}>
+                  <b lang={e.lang}>{o.say}</b> <small>{o.tr}</small>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="note">
+              {t.picked(join.side.options[side]!.say)}{" "}
+              <button className="btn ghost small" onClick={() => pickSide(null)}>
+                {t.change}
+              </button>
+            </p>
+          )}
+          <p className="note">{t.sideWhy}</p>
+        </section>
+      )}
 
       <section className="pod-player card">
         {file && (
@@ -177,6 +298,48 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
             {file ? t.studio : t.device}
           </span>
         </p>
+        {!file && join && (
+          <div className="pod-modes" role="radiogroup" aria-label={t.modes}>
+            <span>{t.modes}</span>
+            {[["listen", t.just], ["join", t.join], ...Object.keys(e.speakers).map((s) => [s, t.be(s)])].map(([k, label]) => (
+              <button key={k} role="radio" aria-checked={mode === k} disabled={!mic && k !== "listen"} className={`rp-chip small ${mode === k ? "on" : ""}`} onClick={() => setMode(k!)}>
+                {label}
+              </button>
+            ))}
+            <small className="note">{!mic ? t.noMic : mode === "join" ? t.joinWhy : mode !== "listen" ? t.beWhy(mode) : ""}</small>
+          </div>
+        )}
+        {turn && (
+          <div className={`pod-turn ${turn.kind}`} role="status">
+            <b>🎙️ {turn.kind === "ask" ? `${t.yourTurn}: ${turn.ask.by}` : t.yourLine}</b>
+            {turn.kind === "ask" ? (
+              <>
+                <p lang={e.lang} className="pod-turn-q">
+                  {turn.ask.q} <small lang={ui}>{turn.ask.tr}</small>
+                </p>
+                <p className="note">
+                  {t.sample} <i lang={e.lang}>{turn.ask.model}</i>
+                </p>
+              </>
+            ) : (
+              <p lang={e.lang} className="pod-turn-q">
+                {turn.done && turn.heard ? modelHits(turn.text, turn.heard).map((w, k) => <span key={k} className={w.hit ? "hit" : "miss"}>{w.word} </span>) : turn.text}
+              </p>
+            )}
+            {turn.heard === undefined ? <MicWave label={t.listening} words={turn.words} /> : turn.heard ? <p className="note">{t.heardYou} «{turn.heard}»</p> : turn.kind === "role" ? <p className="note">{t.saidFor}</p> : null}
+          </div>
+        )}
+        {playing && !turn && (
+          <div className="pod-catch" aria-label={t.catchOn}>
+            <small>👂</small>
+            {e.key_phrases.slice(0, 4).filter((k) => catchable(e.transcript, k.phrase)).map((k) => (
+              <button key={k.phrase} lang={e.lang} className={`rp-chip small ${caught[k.phrase] ? "on" : ""} ${miss === k.phrase ? "miss" : ""}`} onClick={() => catchIt(k.phrase)}>
+                {caught[k.phrase] ? "✓ " : ""}
+                {k.phrase}
+              </button>
+            ))}
+          </div>
+        )}
         <p className="pod-now" lang={e.lang}>
           <small>{l.speaker}</small> {l.text}
         </p>
@@ -227,11 +390,11 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
         <div className={`pod-hot ${done?.listened && !hot ? "ready" : ""}`}>
           <p className="note">{done?.listened && !hot ? <b>{t.ready}</b> : null} {t.hotWhy}</p>
           {!hot ? (
-            <button className="btn wide" onClick={() => (ctl.current?.abort(), run.current++, setPlaying(false), audio.current?.pause(), setHot(true))}>
+            <button className="btn wide" onClick={() => (ctl.current?.abort(), run.current++, setPlaying(false), setTurn(null), audio.current?.pause(), setHot(true))}>
               {t.hot}
             </button>
           ) : (
-            <HotSeat course={e.lang} prompts={e.hot_seat_prompts} keyPrefix={`pod:${e.episode_id}`} onDone={() => setProg(markDone(e.episode_id, "hotSeat"))} />
+            <HotSeat course={e.lang} prompts={e.hot_seat_prompts} keyPrefix={`pod:${e.episode_id}`} startAt={join && side !== null ? join.side.prompt : undefined} lead={join && side !== null ? t.lead(join.side.options[side]!.say) : undefined} onDone={() => setProg(markDone(e.episode_id, "hotSeat"))} />
           )}
         </div>
       </section>
