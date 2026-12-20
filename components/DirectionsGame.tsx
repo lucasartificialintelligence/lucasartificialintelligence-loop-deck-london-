@@ -367,43 +367,6 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
           {STREETS[course][`c${x}`]!.replace(/^la /, "")}
         </text>
       ))}
-      {/* landmarks on the corners */}
-      {LANDMARKS.map((l, m) => {
-        if (l.adv && level !== "advanced") return null;
-        const [lx, ly] = l.at.split(",").map(Number) as [number, number];
-        const nm = course === "es" ? l.es : l.en;
-        const st = stops?.find((x) => x.m === m);
-        const hot = m === via || (!!st && !st.done);
-        const muted = !!stops && !st;
-        // Place names a size up (20 Dec): they were hard to read on the 3D map.
-        const tw = nm.length * 6.9 + 18;
-        return (
-          <g key={`${l.at}${m}`} transform={`translate(${X(lx) + (l.tag?.[0] ?? -30)} ${Y(ly) + (l.tag?.[1] ?? 30)})${U}${iso ? " translate(0 -14)" : ""}`} className="dg-mark" opacity={muted ? 0.6 : 1}>
-            <g className={hot ? "dg-hot" : undefined}>
-            <circle r="15" fill={iso ? "#0f172a" : "#fffaf0"} stroke={hot ? "#fbbf24" : iso ? "#e2e8f0" : INK} strokeWidth={hot ? 3 : 2} />
-            <text y="6" textAnchor="middle" fontSize="16">
-              {l.icon}
-            </text>
-            {level !== "beginner" && (
-              <g transform="translate(0 25)">
-                <rect x={-tw / 2} y="-9" width={tw} height="17" rx="8.5" fill={iso ? "#0f172a" : "#fffaf0"} stroke={hot ? "#fbbf24" : iso ? "#64748b" : INK} strokeWidth={hot ? 2 : 1} />
-                <text y="3.5" textAnchor="middle" fontSize="10.5" fontWeight="800" fill={iso ? "#fff" : INK}>
-                  {nm}
-                </text>
-              </g>
-            )}
-            {st && (
-              <g transform="translate(13 -13)">
-                <circle r="8" fill={st.done ? "#16a34a" : "#f59e0b"} stroke="#0f172a" strokeWidth="1.5" />
-                <text y="3.5" textAnchor="middle" fontSize="10" fontWeight="900" fill="#fff">
-                  {st.done ? "✓" : st.n}
-                </text>
-              </g>
-            )}
-            </g>
-          </g>
-        );
-      })}
       {/* roundabout exits, numbered the way you'd count them from where you come in */}
       {exits?.map((e) => (
         <g key={e.n} transform={`translate(${e.x} ${e.y})${U}`}>
@@ -449,6 +412,43 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
           <animateMotion dur={t.dur} repeatCount="indefinite" rotate="auto" path={t.d} />
         </g>
       ))}
+      {/* landmarks on the corners, drawn over the lights and traffic so their names stay readable (20 Dec) */}
+      {LANDMARKS.map((l, m) => {
+        if (l.adv && level !== "advanced") return null;
+        const [lx, ly] = l.at.split(",").map(Number) as [number, number];
+        const nm = course === "es" ? l.es : l.en;
+        const st = stops?.find((x) => x.m === m);
+        const hot = m === via || (!!st && !st.done);
+        const muted = !!stops && !st;
+        // Place names a size up (20 Dec): they were hard to read on the 3D map.
+        const tw = nm.length * 6.9 + 18;
+        return (
+          <g key={`${l.at}${m}`} transform={`translate(${X(lx) + (l.tag?.[0] ?? -30)} ${Y(ly) + (l.tag?.[1] ?? 30)})${U}${iso ? " translate(0 -14)" : ""}`} className="dg-mark" opacity={muted ? 0.6 : 1}>
+            <g className={hot ? "dg-hot" : undefined}>
+            <circle r="15" fill={iso ? "#0f172a" : "#fffaf0"} stroke={hot ? "#fbbf24" : iso ? "#e2e8f0" : INK} strokeWidth={hot ? 3 : 2} />
+            <text y="6" textAnchor="middle" fontSize="16">
+              {l.icon}
+            </text>
+            {level !== "beginner" && (
+              <g transform="translate(0 25)">
+                <rect x={-tw / 2} y="-9" width={tw} height="17" rx="8.5" fill={iso ? "#0f172a" : "#fffaf0"} stroke={hot ? "#fbbf24" : iso ? "#64748b" : INK} strokeWidth={hot ? 2 : 1} />
+                <text y="3.5" textAnchor="middle" fontSize="10.5" fontWeight="800" fill={iso ? "#fff" : INK}>
+                  {nm}
+                </text>
+              </g>
+            )}
+            {st && (
+              <g transform="translate(13 -13)">
+                <circle r="8" fill={st.done ? "#16a34a" : "#f59e0b"} stroke="#0f172a" strokeWidth="1.5" />
+                <text y="3.5" textAnchor="middle" fontSize="10" fontWeight="900" fill="#fff">
+                  {st.done ? "✓" : st.n}
+                </text>
+              </g>
+            )}
+            </g>
+          </g>
+        );
+      })}
       {/* start flag */}
       <g transform={`translate(${X(START.x) - 34} ${Y(START.y) + 4})${U}`}>
         <line x1="0" y1="0" x2="0" y2="-26" stroke={INK} strokeWidth="2" />
