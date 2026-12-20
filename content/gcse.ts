@@ -17,8 +17,8 @@ export type Theme = {
   es: string;
   scene: "picnic" | "station" | "classroom";
   role: Record<Tier, RolePlay>;
-  read: Record<Tier, { text: string; qs: string[] }>;
-  photo: { describe: string; qs: Record<Tier, string[]>; model: string };
+  read: Record<Tier, { text: string; qs: string[]; qsEn: string[] }>;
+  photo: { describe: string; qs: Record<Tier, string[]>; qsEn: Record<Tier, string[]>; model: string };
   dictation: Record<Tier, string[]>;
   clip: Record<Tier, { text: string; qs: ListenQ[] }>;
 };
@@ -59,15 +59,18 @@ export const THEMES: Theme[] = [
       F: {
         text: "Me llamo Lucía y vivo con mi madre y mi hermano pequeño. Mi hermano se llama Jorge y tiene ocho años. Es muy gracioso, pero a veces es un poco pesado. Los sábados vamos juntos al parque con nuestro perro.",
         qs: ["¿Con quién vives?", "¿Cómo es tu mejor amigo o amiga?", "¿Qué te gusta hacer con tu familia?"],
+        qsEn: ["Who do you live with?", "What's your best friend like?", "What do you like doing with your family?"],
       },
       H: {
         text: "Mis abuelos viven en un pueblo cerca de Granada y siempre pasamos el verano con ellos. El año pasado mi abuela me enseñó a cocinar una tortilla de patatas riquísima. Creo que las familias deberían pasar más tiempo juntas, aunque todos estemos muy ocupados. Para mí, comer juntos los domingos es lo más importante.",
         qs: ["¿Qué haces normalmente con tus abuelos?", "¿Qué hiciste el verano pasado?", "¿Crees que es importante pasar tiempo en familia? ¿Por qué?"],
+        qsEn: ["What do you usually do with your grandparents?", "What did you do last summer?", "Do you think it's important to spend time as a family? Why?"],
       },
     },
     photo: {
       describe: "Describe the picture: who is there, where they are, and what they're doing.",
       qs: { F: ["¿Te gusta comer al aire libre? ¿Por qué?", "¿Qué haces con tu familia los domingos?"], H: ["¿Qué hiciste la última vez que saliste con tu familia?", "En el futuro, ¿cómo te gustaría celebrar tu cumpleaños?"] },
+        qsEn: { F: ["Do you like eating outdoors? Why?", "What do you do with your family on Sundays?"], H: ["What did you do the last time you went out with your family?", "In the future, how would you like to celebrate your birthday?"] },
       model: "En la foto hay una familia en un parque. Están comiendo en el césped y hace sol. Parecen contentos.",
     },
     dictation: {
@@ -125,15 +128,18 @@ export const THEMES: Theme[] = [
       F: {
         text: "En verano voy de vacaciones a la playa con mi familia. Normalmente vamos a Málaga en coche. Me encanta nadar en el mar y comer helado de chocolate. Por la noche paseamos por el puerto y miramos los barcos.",
         qs: ["¿Adónde vas de vacaciones normalmente?", "¿Prefieres la playa o la montaña? ¿Por qué?", "¿Qué te gusta comer de vacaciones?"],
+        qsEn: ["Where do you usually go on holiday?", "Do you prefer the beach or the mountains? Why?", "What do you like eating on holiday?"],
       },
       H: {
         text: "El verano pasado hicimos un viaje en tren por el norte de España. Visitamos Bilbao, Santander y Oviedo, y probamos muchos platos típicos. Lo mejor fue el paisaje verde, aunque llovió casi todos los días. El año que viene me gustaría volver con mis amigos y hacer el Camino de Santiago.",
         qs: ["¿Qué tipo de vacaciones prefieres y por qué?", "Háblame de un viaje que hiciste.", "¿Cómo serían tus vacaciones ideales?"],
+        qsEn: ["What kind of holiday do you prefer, and why?", "Tell me about a trip you went on.", "What would your ideal holiday be like?"],
       },
     },
     photo: {
       describe: "Describe the picture: who is there, where they are, and what they're doing.",
       qs: { F: ["¿Te gusta viajar en tren? ¿Por qué?", "¿Adónde fuiste el verano pasado?"], H: ["¿Cuál es el mejor transporte para las vacaciones y por qué?", "¿Qué harás el próximo verano?"] },
+        qsEn: { F: ["Do you like travelling by train? Why?", "Where did you go last summer?"], H: ["What's the best way to travel on holiday, and why?", "What will you do next summer?"] },
       model: "En la foto hay dos personas en una estación de tren. Tienen maletas y están esperando el tren. Creo que se van de vacaciones.",
     },
     dictation: {
@@ -192,15 +198,18 @@ export const THEMES: Theme[] = [
       F: {
         text: "Mi instituto es grande y moderno. Las clases empiezan a las ocho y media y terminan a las tres. Mi asignatura favorita es la historia porque el profesor es muy simpático. No me gusta el uniforme, pero es práctico.",
         qs: ["¿Qué asignaturas estudias?", "¿Qué haces durante el recreo?", "¿Te gustan los deberes? ¿Por qué?"],
+        qsEn: ["What subjects do you study?", "What do you do at break time?", "Do you like homework? Why?"],
       },
       H: {
         text: "Este año tengo mucho estrés por los exámenes, así que intento organizarme bien. Estudio un poco cada tarde y los fines de semana hago deporte para desconectar. Cuando termine el instituto, quiero estudiar idiomas en la universidad, porque me encantaría trabajar en el extranjero. Mi sueño es vivir un año en Sudamérica.",
         qs: ["¿Cómo te preparas para los exámenes?", "¿Qué cambiarías de tu instituto?", "¿Qué planes tienes para el futuro?"],
+        qsEn: ["How do you prepare for exams?", "What would you change about your school?", "What plans do you have for the future?"],
       },
     },
     photo: {
       describe: "Describe the picture: who is there, where they are, and what they're doing.",
       qs: { F: ["¿Te gusta trabajar en grupo? ¿Por qué?", "¿Qué hiciste ayer en clase?"], H: ["¿Es importante aprender idiomas? ¿Por qué?", "¿Cómo será tu vida dentro de diez años?"] },
+        qsEn: { F: ["Do you like working in a group? Why?", "What did you do in class yesterday?"], H: ["Is it important to learn languages? Why?", "What will your life be like in ten years' time?"] },
       model: "En la foto hay unos alumnos en una clase. La profesora está escribiendo en la pizarra y los alumnos están trabajando en grupo.",
     },
     dictation: {

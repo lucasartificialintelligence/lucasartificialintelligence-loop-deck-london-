@@ -89,4 +89,16 @@ describe("GCSE Spanish practice (19 Dec)", () => {
     expect(src).toMatch(/Question \{n\} of \{of\}/);
     expect(src).toMatch(/i <= k \?/);
   });
+
+  it("helping at home: every question has its English meaning; no names, no recordings, the right privacy words", () => {
+    for (const t of THEMES)
+      for (const tier of ["F", "H"] as const) {
+        expect(t.read[tier].qsEn).toHaveLength(t.read[tier].qs.length);
+        expect(t.photo.qsEn[tier]).toHaveLength(t.photo.qs[tier].length);
+      }
+    const src = readFileSync("components/GcsePractice.tsx", "utf8");
+    expect(src).toContain("keeps no recordings");
+    expect(src).not.toMatch(/never leaves (this|the) (device|phone)/i);
+    expect(src).not.toMatch(/child'?s name|pupil name|student name/i);
+  });
 });

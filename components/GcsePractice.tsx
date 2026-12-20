@@ -57,7 +57,10 @@ const order = (n: number, seed: string) => {
 type Ask = { prompt: string; target: number; check?: (t: string) => boolean; model?: string; showPrompt?: boolean };
 
 /** One spoken answer: the examiner says it, the phone listens (or you type), and the answer comes back. */
-function Answer({ q, onDone, rec, compact = false, n, of, onNext }: { q: Ask; onDone: (text: string) => void; rec: boolean; compact?: boolean; n?: number; of?: number; onNext?: () => void }) {
+type Tick = { full: boolean; why: boolean; spanish: boolean };
+const NO_TICK: Tick = { full: false, why: false, spanish: false };
+
+function Answer({ q, onDone, rec, compact = false, n, of, onNext, parentEn, tick, onTick }: { q: Ask; onDone: (text: string) => void; rec: boolean; compact?: boolean; n?: number; of?: number; onNext?: () => void; parentEn?: string; tick?: Tick; onTick?: (t: Tick) => void }) {
   const [state, setState] = useState<"" | "asking" | "listening" | "done">("");
   const [heard, setHeard] = useState("");
   const [typed, setTyped] = useState("");
@@ -135,6 +138,30 @@ function Answer({ q, onDone, rec, compact = false, n, of, onNext }: { q: Ask; on
   return (
     <div className={`gc-answer ${state}`}>
       {n && of && <span className="gc-turn">Question {n} of {of}</span>}
+      {parentEn && (
+        <div className="gc-crib">
+          <span className="gc-crib-en">
+            👪 <b>In English:</b> {parentEn}
+          </span>
+          <span className="gc-crib-ticks" role="group" aria-label="Ticked by the grown-up helping">
+            {(
+              [
+                ["full", "A full sentence"],
+                ["why", "Said «porque»"],
+                ["spanish", "Stayed in Spanish"],
+              ] as const
+            ).map(([k, label]) => {
+              const t = tick ?? NO_TICK;
+              return (
+                <label key={k} className={t[k] ? "on" : ""}>
+                  <input type="checkbox" checked={t[k]} onChange={(e) => onTick?.({ ...t, [k]: e.target.checked })} />
+                  {label}
+                </label>
+              );
+            })}
+          </span>
+        </div>
+      )}
       <div className="row">
         {state === "done" && onNext ? (
           <>
@@ -242,10 +269,45 @@ export default function GcsePractice() {
   const [dTyped, setDTyped] = useState("");
   const [dDone, setDDone] = useState<{ right: boolean; typed: string }[]>([]);
   const [rec, setRec] = useState(true);
+  // Helping at home (20 Dec): a parent who doesn't speak Spanish sits beside their teenager. Remembered on this phone.
+  const [parent, setParent] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(true);
+  const [ticks, setTicks] = useState<Record<string, Tick>>({});
   const [err, setErr] = useState("");
   const ctl = useRef<AbortController | null>(null);
   const th = themeOf(themeId);
-  useEffect(() => setRec(canRecognise()), []);
+  useEffect(() => {
+    setRec(canRecognise());
+    try {
+      setParent(localStorage.getItem("loopdeck.gcse.parent") === "1");
+      setGuideOpen(localStorage.getItem("loopdeck.gcse.guide") !== "closed");
+    } catch {
+      /* private mode */
+    }
+  }, []);
+  const setMode = (on: boolean) => {
+    setParent(on);
+    try {
+      localStorage.setItem("loopdeck.gcse.parent", on ? "1" : "0");
+    } catch {
+      /* private mode */
+    }
+  };
+  const foldGuide = (open: boolean) => {
+    setGuideOpen(open);
+    try {
+      localStorage.setItem("loopdeck.gcse.guide", open ? "open" : "closed");
+    } catch {
+      /* private mode */
+    }
+  };
+  const printGuide = () => {
+    document.body.classList.add("gc-print-guide");
+    window.print();
+    setTimeout(() => document.body.classList.remove("gc-print-guide"), 500);
+  };
+  /** The crib strip for one question, when someone is helping at home. */
+  const crib = (key: string, en: string) => (parent ? { parentEn: en, tick: ticks[key], onTick: (t: Tick) => setTicks((x) => ({ ...x, [key]: t })) } : {});
   useEffect(() => () => ctl.current?.abort(), []);
 
   const go = (p: Part | "report") => {
@@ -268,11 +330,13 @@ export default function GcsePractice() {
     return ac;
   };
   const setLevel = (t: Tier) => {
+    setTicks({});
     setTier(t);
     setRes({ tier: t, theme: themeId });
     go("role");
   };
   const setTheme = (id: string) => {
+    setTicks({});
     setThemeId(id);
     setRes({ tier, theme: id });
     go("role");
@@ -329,6 +393,46 @@ export default function GcsePractice() {
 
   return (
     <div className="gc">
+      <div className="gc-mode" role="group" aria-label="Who's using it">
+        <button className={`btn ghost ${!parent ? "on" : ""}`} aria-pressed={!parent} onClick={() => setMode(false)}>
+          🧑‍🎓 Pupil
+        </button>
+        <button className={`btn ghost ${parent ? "on" : ""}`} aria-pressed={parent} onClick={() => setMode(true)}>
+          👪 Helping at home
+        </button>
+      </div>
+      {parent && (
+        <details className="gc-guide" open={guideOpen} onToggle={(e) => foldGuide((e.target as HTMLDetailsElement).open)}>
+          <summary>👪 Helping with GCSE Spanish, even if you don&apos;t speak it</summary>
+          <p>
+            <b>Ten minutes, a few times a week.</b> Sit beside them. Each question shows its English meaning so you know what was asked. They answer in Spanish; you listen
+            for the <b>shape</b>, not the grammar, and tick what you heard.
+          </p>
+          <div className="gc-guide-cols">
+            <div>
+              <p className="gc-guide-h good">● Good signs</p>
+              <ul>
+                <li>A full sentence, not one word</li>
+                <li>A reason: «porque…»</li>
+                <li>When: «ayer…» (yesterday), «voy a…» (I&apos;m going to)</li>
+                <li>Staying in Spanish when stuck: «¿Puede repetir?», «A ver…»</li>
+              </ul>
+            </div>
+            <div>
+              <p className="gc-guide-h amber">● Don&apos;t worry about</p>
+              <ul>
+                <li>The accent, or rolling the r</li>
+                <li>Small slips: praise the try, then try the next one</li>
+                <li>Getting it perfect: the phone&apos;s checks are estimates too</li>
+              </ul>
+            </div>
+          </div>
+          <p className="note">No account and no names. Loop Deck keeps no recordings of anyone&apos;s voice here, and nothing about your child is sent anywhere.</p>
+          <button className="btn ghost" onClick={printGuide}>
+            🖨️ Print this guide
+          </button>
+        </details>
+      )}
       <div className="gc-top">
         <div className="gc-tier" role="group" aria-label="Tier">
           {(["F", "H"] as const).map((t) => (
@@ -381,6 +485,7 @@ export default function GcsePractice() {
               <Answer
                 key={`${themeId}-${tier}-role-${k}`}
                 rec={rec}
+                {...crib(`role-${k}`, role.tasks[k]!.en)}
                 q={{ prompt: role.tasks[k]!.say, target: 5, check: (t) => roleOk(role.tasks[k]!, t), model: role.tasks[k]!.model }}
                 onDone={(text) => {
                   const ok = roleOk(role.tasks[k]!, text);
@@ -467,7 +572,7 @@ export default function GcsePractice() {
               <h3>Questions you haven't seen</h3>
               {th.read[tier].qs.map((qq, i) =>
                 i <= k ? (
-                  <Answer key={`${themeId}-${tier}-rq-${i}`} n={i + 1} of={th.read[tier].qs.length} compact={i < k} onNext={i === k && i < th.read[tier].qs.length - 1 ? () => setK(k + 1) : undefined} rec={rec} q={{ prompt: qq, target }} onDone={(text) => record(i, text)} />
+                  <Answer key={`${themeId}-${tier}-rq-${i}`} n={i + 1} of={th.read[tier].qs.length} compact={i < k} onNext={i === k && i < th.read[tier].qs.length - 1 ? () => setK(k + 1) : undefined} {...crib(`read-${i}`, th.read[tier].qsEn[i] ?? "")} rec={rec} q={{ prompt: qq, target }} onDone={(text) => record(i, text)} />
                 ) : null,
               )}
               {answers.filter(Boolean).length >= th.read[tier].qs.length && (
@@ -508,7 +613,7 @@ export default function GcsePractice() {
               <p className="note">{th.photo.describe} Then two questions you haven&apos;t seen.</p>
               {[`Describe la foto, por favor.`, ...th.photo.qs[tier]].map((qq, i) =>
                 i <= k ? (
-                  <Answer key={`${themeId}-${tier}-pq-${i}`} n={i + 1} of={th.photo.qs[tier].length + 1} compact={i < k} onNext={i === k && i < th.photo.qs[tier].length ? () => setK(k + 1) : undefined} rec={rec} q={{ prompt: qq, target, showPrompt: i === 0 }} onDone={(text) => record(i, text)} />
+                  <Answer key={`${themeId}-${tier}-pq-${i}`} n={i + 1} of={th.photo.qs[tier].length + 1} compact={i < k} onNext={i === k && i < th.photo.qs[tier].length ? () => setK(k + 1) : undefined} {...crib(`photo-${i}`, i === 0 ? "Describe the picture, please." : (th.photo.qsEn[tier][i - 1] ?? ""))} rec={rec} q={{ prompt: qq, target, showPrompt: i === 0 }} onDone={(text) => record(i, text)} />
                 ) : null,
               )}
           {answers.filter(Boolean).length >= 3 && (
@@ -642,6 +747,7 @@ export default function GcsePractice() {
 
       {part === "report" && (
         <Report
+          ticks={ticks}
           res={res}
           onNext={nextPractice}
           onPart={(p) => {
@@ -682,7 +788,8 @@ function evidence(id: Criterion["id"], r: Result): string {
   }
 }
 
-function Report({ res, onNext, onPart }: { res: Result; onNext: () => void; onPart: (p: Part) => void }) {
+function Report({ res, onNext, onPart, ticks = {} }: { res: Result; onNext: () => void; onPart: (p: Part) => void; ticks?: Record<string, Tick> }) {
+  const tk = Object.values(ticks);
   const cs = report(res);
   const tried = cs.filter((c) => c.score !== null) as { id: Criterion["id"]; score: number }[];
   const best = [...tried].sort((a, b) => b.score - a.score).slice(0, 2).filter((c) => c.score >= 0.4);
@@ -718,6 +825,12 @@ function Report({ res, onNext, onPart }: { res: Result; onNext: () => void; onPa
           </div>
         ))}
       </div>
+      {tk.length > 0 && (
+        <p className="gc-home">
+          👪 <b>Ticked at home:</b> a full sentence {tk.filter((t) => t.full).length}/{tk.length} · «porque» {tk.filter((t) => t.why).length}/{tk.length} · stayed in Spanish{" "}
+          {tk.filter((t) => t.spanish).length}/{tk.length}
+        </p>
+      )}
       {best.length > 0 && (
         <p>
           <b>Keep doing:</b> {best.map((c) => SHORT[c.id]).join(" and ")}.
