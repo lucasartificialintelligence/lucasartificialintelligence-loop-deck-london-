@@ -19,7 +19,7 @@ const LOOKS: Record<string, Look> = {
 const BARS = 23;
 const REST: number[] = Array(BARS).fill(0.08);
 
-function Host({ x, flip, name, look, on, open, bob }: { x: number; flip: boolean; name: string; look: Look; on: boolean; open: number; bob: number }) {
+function Host({ x, flip, name, look, on, open, bob, nod = 0, blink = 0 }: { x: number; flip: boolean; name: string; look: Look; on: boolean; open: number; bob: number; nod?: number; blink?: number }) {
   const s = flip ? -1 : 1;
   const hy = 118 + (on ? bob : 0);
   return (
@@ -31,6 +31,8 @@ function Host({ x, flip, name, look, on, open, bob }: { x: number; flip: boolean
       <path d={`M${x - 52} 270 Q${x - 50} 176 ${x} 172 Q${x + 50} 176 ${x + 52} 270 Z`} fill={look.top} />
       {/* head */}
       <g transform={`translate(${x} ${hy}) rotate(${on ? s * (bob * 0.8) : s * -2})`}>
+       {/* the listener nods when the other host starts a line (20 Dec); the key restarts the nod each time */}
+       <g key={nod} className={nod && !on ? "pod-nod" : undefined}>
         {look.style === "long" && <path d="M-36 -8 Q-44 52 -30 64 L30 64 Q44 52 36 -8 Z" fill={look.hair} />}
         <rect x={-10} y={26} width={20} height={26} rx={8} fill={look.skin} />
         {on && <ellipse cx={0} cy={0} rx={44} ry={49} fill="none" stroke={look.colour} strokeWidth={3} opacity={0.85} />}
@@ -55,9 +57,11 @@ function Host({ x, flip, name, look, on, open, bob }: { x: number; flip: boolean
         <path d="M-35 -2 Q-36 -50 0 -50 Q36 -50 35 -2" fill="none" stroke="#262033" strokeWidth={6} />
         <rect x={-42} y={-10} width={12} height={24} rx={5} fill="#262033" />
         <rect x={30} y={-10} width={12} height={24} rx={5} fill="#262033" />
-        {/* eyes, looking towards the other host */}
-        <circle cx={-11 + s * 2} cy={-2} r={3.4} fill="#221611" />
-        <circle cx={11 + s * 2} cy={-2} r={3.4} fill="#221611" />
+        {/* eyes, looking towards the other host, with a blink now and then */}
+        <g className="pod-blink" style={{ animationDelay: `${blink}s` }}>
+          <circle cx={-11 + s * 2} cy={-2} r={3.4} fill="#221611" />
+          <circle cx={11 + s * 2} cy={-2} r={3.4} fill="#221611" />
+        </g>
         {look.glasses && (
           <g fill="none" stroke="#221611" strokeWidth={2}>
             <circle cx={-11} cy={-2} r={9} />
@@ -70,6 +74,7 @@ function Host({ x, flip, name, look, on, open, bob }: { x: number; flip: boolean
         <ellipse cx={s * 1} cy={17} rx={7 + open * 2} ry={1.5 + open * 6} fill="#7a2f2f" />
         <circle cx={-18} cy={9} r={5} fill="#ff8f8f" opacity={0.25} />
         <circle cx={18} cy={9} r={5} fill="#ff8f8f" opacity={0.25} />
+       </g>
       </g>
       {/* name */}
     </g>
@@ -83,6 +88,14 @@ export default function PodcastStudio({ speakers, active, playing }: { speakers:
   const [bars, setBars] = useState<number[]>(REST);
   const [bob, setBob] = useState(0);
   const lastVoice = useRef(0);
+  // Whoever is listening nods when the other starts talking.
+  const [nods, setNods] = useState<[number, number]>([0, 0]);
+  const prevActive = useRef<string | null>(null);
+  useEffect(() => {
+    if (!playing || !active || active === prevActive.current) return;
+    prevActive.current = active;
+    setNods(([a, b]) => (active === right ? [a + 1, b] : active === left ? [a, b + 1] : [a, b]));
+  }, [active, playing, left, right]);
   const live = useRef(0);
 
   // The device voice's own level when it reports one; a gentle stand-in while a recording plays.
@@ -136,7 +149,7 @@ export default function PodcastStudio({ speakers, active, playing }: { speakers:
   const shift = onL ? -14 : onR ? 14 : 0;
 
   return (
-    <div className="pod-studio" ref={boxRef} aria-label={active ? `${active}` : undefined}>
+    <div className={`pod-studio ${playing && visible ? "on" : ""}`} ref={boxRef} aria-label={active ? `${active}` : undefined}>
       <svg viewBox="0 0 640 270" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="ps-wall" x1="0" y1="0" x2="0" y2="1">
@@ -149,6 +162,8 @@ export default function PodcastStudio({ speakers, active, playing }: { speakers:
           </radialGradient>
         </defs>
         <rect width="640" height="270" fill="url(#ps-wall)" />
+        {/* a slow camera drift while it plays (20 Dec); still when paused */}
+        <g className={`pod-cam ${playing && visible ? "on" : ""}`}>
         {/* foam panels */}
         {[0, 1].map((side) => (
           <g key={side} transform={`translate(${side ? 590 : 0} 20)`}>
@@ -175,8 +190,8 @@ export default function PodcastStudio({ speakers, active, playing }: { speakers:
             return <rect key={i} x={x - 2} y={-y} width={4} height={y * 2} rx={2} fill={col} opacity={0.85} />;
           })}
         </g>
-        <Host x={150} flip={false} name={left} look={lookOf(left, 0)} on={onL} open={onL ? level : 0} bob={bob} />
-        <Host x={490} flip name={right} look={lookOf(right, 1)} on={onR} open={onR ? level : 0} bob={bob} />
+        <Host x={150} flip={false} name={left} look={lookOf(left, 0)} on={onL} open={onL ? level : 0} bob={bob} nod={nods[0]} blink={0} />
+        <Host x={490} flip name={right} look={lookOf(right, 1)} on={onR} open={onR ? level : 0} bob={bob} nod={nods[1]} blink={1.7} />
         {/* desk, mics, mugs */}
         <path d="M60 222 H580 L600 270 H40 Z" fill="#6b4a33" />
         <path d="M60 222 H580" stroke="#8a6346" strokeWidth={3} />
@@ -197,6 +212,7 @@ export default function PodcastStudio({ speakers, active, playing }: { speakers:
         <g fill="#f3efe9">
           <rect x={258} y={204} width={18} height={18} rx={3} />
           <rect x={366} y={204} width={18} height={18} rx={3} />
+        </g>
         </g>
       </svg>
     </div>

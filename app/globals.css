@@ -2628,3 +2628,13 @@ main:has(.gc-page) { max-width: 1060px; }
 .rp-caught .miss { opacity: .6; text-decoration: underline dotted; }
 .rp-beats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0; }
 .rp-beats .cls-beat-word i { font-size: 1rem; }
+/* Podcast studio life (20 Dec): the listener nods, both blink, a slow camera drift while playing */
+.pod-nod { animation: pod-nod .7s ease-in-out 1; transform-box: fill-box; transform-origin: 50% 80%; }
+@keyframes pod-nod { 0%, 100% { transform: translateY(0) rotate(0); } 35% { transform: translateY(3px) rotate(2deg); } 65% { transform: translateY(-1px) rotate(-1deg); } }
+.pod-blink { animation: pod-blink 4.6s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes pod-blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.pod-cam { transform-origin: 320px 150px; }
+.pod-cam.on { animation: pod-cam 18s ease-in-out infinite alternate; }
+@keyframes pod-cam { from { transform: scale(1) translateX(0); } to { transform: scale(1.035) translateX(-6px); } }
+@media (prefers-reduced-motion: reduce) { .pod-cam.on, .pod-nod, .pod-blink { animation: none; } }
+.pod-studio:not(.on) .pod-blink { animation: none; }
