@@ -42,6 +42,11 @@ describe("Classroom (19 Dec)", () => {
     expect(matchFaq(fue, "why is it the same word?")?.id).toBe("why");
     const tell = LESSONS.find((l) => l.id === "en_say_or_tell")!;
     expect(matchFaq(tell, "¿y para contar un chiste?")?.id).toBe("story");
+    // 20 Dec: the «a» before a person, not a place.
+    const know = LESSONS.find((l) => l.id === "es_saber_conocer")!;
+    expect(matchFaq(know, "Conozco a Madrid?")?.id).toBe("trap");
+    expect(matchFaq(know, "why is there an a?")?.id).toBe("trap");
+    expect(know.checks.length).toBe(6);
   });
   it("splits a line into the learner's language and «quoted» words in the language being learned", () => {
     expect(parts("Listen: «Soy profesora». Same.", "es")).toEqual([
