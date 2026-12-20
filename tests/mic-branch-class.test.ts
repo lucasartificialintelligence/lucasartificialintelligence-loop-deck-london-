@@ -298,16 +298,19 @@ describe("marking in one module (19 Dec spec)", () => {
 });
 
 describe("passport control (19 Dec)", () => {
-  it("ten trips on the Spanish course, nine on the English, five questions each, answered from the travel card", async () => {
+  it("nineteen trips on the Spanish course, thirteen on the English, five questions each, answered from the travel card", async () => {
     const { BORDER } = await import("../content/border");
-    expect(BORDER.es.trips.length).toBe(10);
-    expect(BORDER.en.trips.length).toBe(9);
+    // 20 Dec: 19 Spanish-speaking trips; 13 in English (UK, Ireland, and Paris, Berlin, Rome, Lisbon).
+    expect(BORDER.es.trips.length).toBe(19);
+    expect(BORDER.en.trips.length).toBe(13);
+    expect(BORDER.en.trips.find((t) => t.id === "paris")!.play.bye).toContain("Welcome to France");
+    expect(readFileSync("components/Border.tsx", "utf8")).toContain("/aeropuerto?trip=${x.id}");
     const dub = BORDER.en.trips.find((t) => t.id === "dublin")!;
     expect(dub.country).toBe("Irlanda");
     expect(dub.play.bye).toContain("Welcome to Ireland");
     for (const c of ["es", "en"] as const) {
       expect(new Set(BORDER[c].trips.map((t) => t.id)).size).toBe(BORDER[c].trips.length);
-      expect(new Set(BORDER[c].trips.map((t) => t.region)).size).toBe(c === "es" ? 2 : 3);
+      expect(new Set(BORDER[c].trips.map((t) => t.region)).size).toBe(c === "es" ? 3 : 4);
       for (const tr of BORDER[c].trips) {
         expect(tr.play.lang).toBe(c);
         expect(tr.play.turns.length).toBe(5);

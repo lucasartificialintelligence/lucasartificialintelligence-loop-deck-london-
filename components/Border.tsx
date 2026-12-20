@@ -55,7 +55,11 @@ const T = {
   },
 };
 
-export default function Border({ c, trips }: { c: "es" | "en"; title: string; trips: Trip[] }) {
+/**
+ * other / start (20 Dec): the Spanish course also lists the English-speaking trips (UK, Ireland, Europe) under "In
+ * English"; they open on the English course, where the officer speaks English. ?trip=<id> opens a trip directly.
+ */
+export default function Border({ c, trips, other, start }: { c: "es" | "en"; title: string; trips: Trip[]; other?: Trip[]; start?: string }) {
   const ui = c === "es" ? "en" : "es";
   const t = T[ui];
   const [pick, setPick] = useState<Trip | null>(null);
@@ -64,6 +68,11 @@ export default function Border({ c, trips }: { c: "es" | "en"; title: string; tr
   // Filter by region (20 Dec: ten trips on the Spanish course, seven on the English one).
   const [region, setRegion] = useState<string | null>(null);
   const regions = [...new Set(trips.map((x) => x.region))];
+  const IN_EN = "In English";
+  useEffect(() => {
+    const x = start ? trips.find((y) => y.id === start) : undefined;
+    if (x) (setPick(x), setPrep(READ_SECS));
+  }, [start, trips]);
   const shown = region ? trips.filter((x) => x.region === region) : trips;
   const stamped = trips.filter((x) => done[x.id]).length;
   // Read the card aloud first (19 Dec): a minute to say your own details before the officer speaks. Skippable.
@@ -147,11 +156,31 @@ export default function Border({ c, trips }: { c: "es" | "en"; title: string; tr
                 {r ?? t.all} <small>({r ? trips.filter((x) => x.region === r).length : trips.length})</small>
               </button>
             ))}
+            {other && other.length > 0 && (
+              <button role="radio" aria-checked={region === IN_EN} className={`rp-chip small ${region === IN_EN ? "on" : ""}`} onClick={() => setRegion(IN_EN)}>
+                🇬🇧 {IN_EN} <small>({other.length})</small>
+              </button>
+            )}
           </div>
         )}
         <span className="trip-count">{t.count(stamped, trips.length)}</span>
       </div>
-      <div className="trips">
+      {region === IN_EN && other && (
+        <>
+          <p className="note">These trips are on the English course: the officer speaks English, as they would there.</p>
+          <div className="trips">
+            {other.map((x) => (
+              <a key={x.id} className="trip" href={`/aeropuerto?trip=${x.id}`}>
+                <span className="trip-flag">{x.flag}</span>
+                <b>{x.city}</b>
+                <small lang="en">{x.card.purpose}</small>
+                <span className="trip-country">In English →</span>
+              </a>
+            ))}
+          </div>
+        </>
+      )}
+      <div className="trips" hidden={region === IN_EN}>
         {shown.map((x) => (
           <button key={x.id} className={`trip ${done[x.id] ? "done" : ""}`} onClick={() => choose(x)}>
             <span className="trip-flag">{x.flag}</span>
