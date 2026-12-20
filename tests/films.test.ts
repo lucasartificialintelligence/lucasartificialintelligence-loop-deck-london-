@@ -16,6 +16,14 @@ describe("Cine (19 Dec)", () => {
       expect(f.beats.filter((b) => b.guess).length, f.id).toBeGreaterThanOrEqual(2);
     }
   });
+  it("every film in a course happens somewhere different, with its own drawing and staging (20 Dec: 'they all have the same scene')", () => {
+    const stage = readFileSync("components/FilmStage.tsx", "utf8");
+    for (const c of ["es", "en"] as const) {
+      const sets = films(c).map((f) => f.set);
+      expect(new Set(sets).size, sets.join()).toBe(sets.length);
+      for (const s of sets) expect(stage).toMatch(new RegExp(`case "${s}":`));
+    }
+  });
   it("every line has a translation; guesses and checks point at real lines with the right answer among the options", () => {
     for (const f of FILMS) {
       expect(f.phrases.length).toBe(4);

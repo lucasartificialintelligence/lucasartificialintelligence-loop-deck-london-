@@ -7,7 +7,7 @@
  * Nothing is recorded or sent; progress stays on this device.
  */
 import { useEffect, useRef, useState } from "react";
-import FilmStage, { type Actor } from "./FilmStage";
+import FilmStage, { STAGING, type Actor } from "./FilmStage";
 import HotSeat from "./HotSeat";
 import VoiceTip from "./VoiceTip";
 import { speak, chime, ding } from "@/lib/audio";
@@ -66,14 +66,28 @@ const T = {
   },
 };
 
-const START_VISITOR: Actor = { x: -90, facing: 1, pose: "idle", talking: false, walking: false };
-const START_LOCAL: Actor = { x: 500, facing: -1, pose: "idle", talking: false, walking: false };
+/** 20 Dec: where everyone starts depends on the place: in some the visitor walks in from the right. */
+const startOf = (f: Film) => {
+  const st = STAGING[f.set];
+  const dir: 1 | -1 = st.local > st.to ? 1 : -1; // the visitor faces the local
+  return {
+    st,
+    dir,
+    visitor: { x: st.from, facing: dir, pose: "idle", talking: false, walking: false } as Actor,
+    local: { x: st.local, facing: (dir === 1 ? -1 : 1) as 1 | -1, pose: "idle", talking: false, walking: false } as Actor,
+  };
+};
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function FilmPlayer({ f }: { f: Film }) {
   const ui = f.lang === "es" ? "en" : "es";
   const t = T[ui];
   const flavour = f.lang === "es" ? "spain" : "neutral";
+  const S = startOf(f);
+  const START_VISITOR = S.visitor;
+  const START_LOCAL = S.local;
+  const offStage = (x: number) => x < 0 || x > 800;
+  const [flash, setFlash] = useState(false);
   const [visitor, setVisitor] = useState<Actor>(START_VISITOR);
   const [local, setLocal] = useState<Actor>(START_LOCAL);
   const [speaker, setSpeaker] = useState<"local" | "visitor" | null>(null);
@@ -112,6 +126,7 @@ export default function FilmPlayer({ f }: { f: Film }) {
     const other = b.who === "local" ? setVisitor : setLocal;
     other((a) => ({ ...a, pose: "idle", talking: false }));
     me((a) => ({ ...a, pose: b.pose ?? "idle", talking: true }));
+    if (b.fx === "flash") setTimeout(() => !signal.aborted && (setFlash(true), setTimeout(() => setFlash(false), 450)), 1400);
     await speak(b.text, { lang: f.lang, voice: f.cast[b.who].voice, flavour, rate: rateRef.current, signal }).catch(() => {});
     me((a) => ({ ...a, talking: false }));
   };
@@ -119,10 +134,10 @@ export default function FilmPlayer({ f }: { f: Film }) {
   const ending = async (signal: AbortSignal) => {
     still();
     setLocal((a) => ({ ...a, pose: "wave" }));
-    setVisitor((a) => ({ ...a, facing: -1, pose: "idle" }));
+    setVisitor((a) => ({ ...a, facing: (S.dir === 1 ? -1 : 1) as 1 | -1, pose: "idle" }));
     await sleep(350);
     if (signal.aborted) return;
-    setVisitor((a) => ({ ...a, x: -130, walking: true, walkMs: 2600 }));
+    setVisitor((a) => ({ ...a, x: S.st.from < 0 ? -130 : 930, walking: true, walkMs: 2600 }));
     await sleep(2700);
     if (signal.aborted) return;
     setVisitor((a) => ({ ...a, walking: false }));
@@ -139,7 +154,7 @@ export default function FilmPlayer({ f }: { f: Film }) {
     ctl.current = ac;
     setPhase("playing");
     // Back on stage if they'd walked off.
-    setVisitor((a) => (a.x < 0 ? { ...START_VISITOR, x: 320 } : { ...a, facing: 1, walking: false }));
+    setVisitor((a) => (offStage(a.x) ? { ...START_VISITOR, x: S.st.to } : { ...a, facing: S.dir, walking: false }));
     for (let n = k; n < f.beats.length; n++) {
       if (ac.signal.aborted) return;
       if (!o.noGuess && f.beats[n]!.guess && guessedRef.current[n] === undefined) {
@@ -166,7 +181,7 @@ export default function FilmPlayer({ f }: { f: Film }) {
     const ac = new AbortController();
     ctl.current = ac;
     await sleep(60);
-    setVisitor((a) => ({ ...a, x: 320, walking: true, walkMs: 2200 }));
+    setVisitor((a) => ({ ...a, x: S.st.to, walking: true, walkMs: 2200 }));
     await sleep(2300);
     if (ac.signal.aborted) return;
     setVisitor((a) => ({ ...a, walking: false }));
@@ -231,7 +246,7 @@ export default function FilmPlayer({ f }: { f: Film }) {
       </section>
 
       <div className="film-screen">
-        <FilmStage film={f} local={local} visitor={visitor} speaker={speaker} />
+        <FilmStage flash={flash} film={f} local={local} visitor={visitor} speaker={speaker} />
       </div>
 
       <div className="film-controls">

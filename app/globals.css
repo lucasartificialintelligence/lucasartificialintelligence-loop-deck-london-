@@ -2208,6 +2208,25 @@ main:has(.cine) { max-width: 1240px; }
 @keyframes fmcloud { to { transform: translateX(60px); } }
 .film-stage .fm-bus { animation: fmbus 16s linear infinite; }
 @keyframes fmbus { 0% { transform: translateX(-200px); } 45%, 100% { transform: translateX(960px); } }
+/* 20 Dec: a place of its own for every film, each with a little life in it */
+.film-stage .fm-passer { animation: fmpass 9s linear infinite; }
+@keyframes fmpass { 0% { transform: translateX(20px); } 60%, 100% { transform: translateX(240px); } }
+.film-stage .fm-steam { animation: fmsteam 2.4s ease-in-out infinite; }
+@keyframes fmsteam { 0% { opacity: 0; transform: translateY(8px); } 50% { opacity: .7; } 100% { opacity: 0; transform: translateY(-10px); } }
+.film-stage .fm-spray { animation: fmspray 1.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes fmspray { to { transform: scaleY(.9); opacity: .75; } }
+.film-stage .fm-peck { animation: fmpeck 2.2s ease-in-out infinite; }
+@keyframes fmpeck { 40% { transform: translate(6px, 0); } 50% { transform: translate(6px, 3px); } 60% { transform: translate(6px, 0); } }
+.film-stage .fm-boat { animation: fmboat 22s linear infinite; }
+@keyframes fmboat { 0% { transform: translateX(820px); } 100% { transform: translateX(-160px); } }
+.film-stage .fm-bird { animation: fmbird 14s linear infinite; }
+@keyframes fmbird { to { transform: translate(520px, -40px); } }
+.film-stage .fm-duck { animation: fmduck 6s ease-in-out infinite alternate; }
+@keyframes fmduck { to { transform: translateX(40px); } }
+.film-stage .fm-lit { animation: fmlit 7s steps(1) infinite; }
+@keyframes fmlit { 50% { opacity: .15; } }
+.film-stage .fm-flash { animation: fmflash .45s ease-out forwards; pointer-events: none; }
+@keyframes fmflash { from { opacity: .9; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .film-stage *, .film-stage .fm-camera { animation: none !important; transition: none !important; } }
 /* Speaking practice (19 Dec, the owner's review): a clear mic while listening, the model answer lit up */
 .talk-mic { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-weight: 800; color: #22c55e; }

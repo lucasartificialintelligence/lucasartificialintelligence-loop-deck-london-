@@ -8,7 +8,14 @@
 import type { HotPrompt } from "@/lib/hotseat";
 
 export type Pose = "idle" | "wave" | "point-left" | "point-right" | "point-ahead" | "think" | "shrug" | "nod" | "laugh";
-export type Look = { name: string; skin: string; hair: string; hairStyle: "bob" | "short" | "ponytail" | "curly"; jacket: string; trousers: string; beard?: boolean; glasses?: boolean; backpack?: boolean };
+export type Look = { name: string; skin: string; hair: string; hairStyle: "bob" | "short" | "ponytail" | "curly"; jacket: string; trousers: string; beard?: boolean; glasses?: boolean; backpack?: boolean;
+  /** 20 Dec: so the characters don't all look alike. Height is a scale (1 = usual); workers get an apron or uniform. */
+  height?: number;
+  outfit?: "apron" | "uniform" | "coat" | "skirt";
+  apron?: string;
+  hat?: "cap" | "beanie" | "sunhat";
+  hatColour?: string;
+};
 export type Beat = {
   who: "local" | "visitor";
   text: string;
@@ -17,13 +24,16 @@ export type Beat = {
   pose?: Pose;
   /** Stop before this line: "what will they say next?" (options in the language being learned; a = the right one). */
   guess?: { o: string[]; a: number };
+  /** Something happens on screen with this line: a camera flash. */
+  fx?: "flash";
 };
 export type Film = {
   id: string;
   lang: "es" | "en";
   title: string;
   level: string;
-  set: "oldtown" | "london";
+  /** Where it happens: each film has its own place (20 Dec). */
+  set: "oldtown" | "london" | "cafe" | "market" | "plaza" | "riverside" | "park" | "hotel";
   summary: string;
   cast: { local: Look & { voice: "a" | "b" }; visitor: Look & { voice: "a" | "b" } };
   /** Four phrases to listen out for. */
@@ -49,6 +59,7 @@ const EMMA: Look & { voice: "a" | "b" } = { name: "Emma", skin: "#ffdbac", hair:
 const OLLIE: Look & { voice: "a" | "b" } = { name: "Ollie", skin: "#ffdbac", hair: "#e3b860", hairStyle: "short", jacket: "#264653", trousers: "#2b2d42", voice: "a" };
 const SOFIA: Look & { voice: "a" | "b" } = { name: "Sofía", skin: "#e0ac69", hair: "#2b1b12", hairStyle: "curly", jacket: "#f4a261", trousers: "#3d405b", backpack: true, voice: "b" };
 const MATEO: Look & { voice: "a" | "b" } = { name: "Mateo", skin: "#c68a5c", hair: "#120c09", hairStyle: "short", jacket: "#0077b6", trousers: "#344e41", backpack: true, voice: "b" };
+const GRACE: Look & { voice: "a" | "b" } = { name: "Grace", skin: "#6f4e37", hair: "#1b1b1b", hairStyle: "curly", jacket: "#2a9d8f", trousers: "#3d405b", outfit: "apron", apron: "#e9edc9", hat: "cap", hatColour: "#d62828", height: 1.06, voice: "a" };
 const MARTA: Look & { voice: "a" | "b" } = { name: "Marta", skin: "#a1665e", hair: "#3b2416", hairStyle: "curly", jacket: "#f15bb5", trousers: "#3d405b", voice: "b" };
 
 export const FILMS: Film[] = [
@@ -159,9 +170,9 @@ export const FILMS: Film[] = [
     lang: "es",
     title: "Un café, por favor",
     level: "A1–A2",
-    set: "oldtown",
-    summary: "Ben sits down at a terrace café. Carmen takes his order, and there's a small mix-up with the bill.",
-    cast: { local: { ...CARMEN, voice: "a" }, visitor: { ...BEN, voice: "b" } },
+    set: "cafe",
+    summary: "Ben sits down in a busy café one morning. Carmen takes his order, and there's a small mix-up with the bill.",
+    cast: { local: { ...CARMEN, outfit: "apron", apron: "#fefae0", voice: "a" }, visitor: { ...BEN, voice: "b" } },
     phrases: [
       { phrase: "¿Qué le pongo?", meaning: "What can I get you?" },
       { phrase: "Para mí, un café con leche.", meaning: "A white coffee for me." },
@@ -198,9 +209,9 @@ export const FILMS: Film[] = [
     lang: "es",
     title: "¿Me hace una foto?",
     level: "A1–A2",
-    set: "oldtown",
+    set: "plaza",
     summary: "Sam asks Paco to take a photo in the square. They end up chatting about where they're from.",
-    cast: { local: { ...PACO, voice: "a" }, visitor: { ...SAM, voice: "b" } },
+    cast: { local: { ...PACO, hat: "sunhat", height: 0.94, voice: "a" }, visitor: { ...SAM, hat: "cap", hatColour: "#06d6a0", height: 1.08, voice: "b" } },
     phrases: [
       { phrase: "¿Me puede hacer una foto?", meaning: "Could you take a photo of me?" },
       { phrase: "Un poco más a la izquierda.", meaning: "A bit more to the left." },
@@ -211,7 +222,7 @@ export const FILMS: Film[] = [
       { who: "visitor", text: "Perdone, ¿me puede hacer una foto?", tr: "Excuse me, could you take a photo of me?", pose: "wave" },
       { who: "local", text: "¡Claro! ¿Con la catedral detrás?", tr: "Of course! With the cathedral behind you?", pose: "nod" },
       { who: "visitor", text: "Sí, por favor. Hay que pulsar aquí.", tr: "Yes, please. You press here.", pose: "point-right" },
-      { who: "local", text: "Un poco más a la izquierda… ¡Perfecto! Una, dos y… ¡tres!", tr: "A bit more to the left… Perfect! One, two and… three!", pose: "point-left" },
+      { who: "local", text: "Un poco más a la izquierda… ¡Perfecto! Una, dos y… ¡tres!", tr: "A bit more to the left… Perfect! One, two and… three!", pose: "point-left", fx: "flash" },
       { who: "visitor", text: "¡Muchas gracias! ¿Ha salido bien?", tr: "Thanks a lot! Did it come out well?", pose: "think" },
       { who: "local", text: "Sí, ha salido muy bien. ¿De dónde es usted?", tr: "Yes, it came out really well. Where are you from?", pose: "nod", guess: { o: ["Sí, ha salido muy bien.", "No, el museo está cerrado.", "Sí, un café con leche."], a: 0 } },
       { who: "visitor", text: "Soy de Mánchester, en Inglaterra. ¿Y usted es de aquí?", tr: "I'm from Manchester, in England. And are you from here?", pose: "idle" },
@@ -236,9 +247,9 @@ export const FILMS: Film[] = [
     lang: "es",
     title: "¿Quedamos el sábado?",
     level: "A2",
-    set: "oldtown",
-    summary: "Lucía and Ben try to find a time to meet at the weekend. Saturday is tricky.",
-    cast: { local: { ...LUCIA, voice: "a" }, visitor: { ...BEN, voice: "b" } },
+    set: "park",
+    summary: "On an evening walk in the park, Lucía and Ben try to find a time to meet at the weekend. Saturday is tricky.",
+    cast: { local: { ...LUCIA, outfit: "coat", jacket: "#9d4edd", voice: "a" }, visitor: { ...BEN, outfit: "coat", jacket: "#495057", hat: "beanie", voice: "b" } },
     phrases: [
       { phrase: "¿Quedamos el sábado?", meaning: "Shall we meet on Saturday?" },
       { phrase: "Es que no puedo.", meaning: "The thing is, I can't." },
@@ -274,9 +285,9 @@ export const FILMS: Film[] = [
     lang: "es",
     title: "El móvil perdido",
     level: "A2–B1",
-    set: "oldtown",
-    summary: "Tom can't find his phone. Carmen helps him retrace his steps, and they work out where he left it.",
-    cast: { local: { ...CARMEN, voice: "a" }, visitor: { ...TOM, voice: "b" } },
+    set: "hotel",
+    summary: "Back at his hotel late at night, Tom can't find his phone. Carmen on reception helps him retrace his steps, and they work out where he left it.",
+    cast: { local: { ...CARMEN, outfit: "uniform", jacket: "#1d3557", trousers: "#1d3557", voice: "a" }, visitor: { ...TOM, voice: "b" } },
     phrases: [
       { phrase: "No encuentro mi móvil.", meaning: "I can't find my phone." },
       { phrase: "¿Dónde lo vio por última vez?", meaning: "Where did you last see it?" },
@@ -313,9 +324,9 @@ export const FILMS: Film[] = [
     lang: "es",
     title: "En el mercado",
     level: "A1–A2",
-    set: "oldtown",
+    set: "market",
     summary: "Emma buys fruit at a market stall. Paco tells her what's good today, and she learns to ask for half a kilo.",
-    cast: { local: { ...PACO, voice: "a" }, visitor: { ...EMMA, voice: "b" } },
+    cast: { local: { ...PACO, outfit: "apron", apron: "#e9edc9", hat: "cap", hatColour: "#2a9d8f", voice: "a" }, visitor: { ...EMMA, outfit: "skirt", trousers: "#e76f51", height: 0.95, voice: "b" } },
     phrases: [
       { phrase: "Medio kilo de fresas.", meaning: "Half a kilo of strawberries." },
       { phrase: "¿Están maduros?", meaning: "Are they ripe?" },
@@ -352,9 +363,9 @@ export const FILMS: Film[] = [
     lang: "en",
     title: "A coffee, please",
     level: "A1–A2",
-    set: "london",
-    summary: "Sofía se sienta en una cafetería. Ollie le toma nota, y hay un pequeño lío con la cuenta.",
-    cast: { local: { ...OLLIE, voice: "a" }, visitor: { ...SOFIA, voice: "b" } },
+    set: "cafe",
+    summary: "Sofía entra en una cafetería llena una mañana. Ollie le toma nota, y hay un pequeño lío con la cuenta.",
+    cast: { local: { ...OLLIE, outfit: "apron", apron: "#264653", height: 1.07, voice: "a" }, visitor: { ...SOFIA, voice: "b" } },
     phrases: [
       { phrase: "What can I get you?", meaning: "¿Qué te pongo?" },
       { phrase: "Could I have…, please?", meaning: "¿Me pones…, por favor?" },
@@ -391,9 +402,9 @@ export const FILMS: Film[] = [
     lang: "en",
     title: "Could you take a photo?",
     level: "A1–A2",
-    set: "london",
+    set: "riverside",
     summary: "Mateo le pide a Priya que le haga una foto junto al río. Acaban charlando de dónde son.",
-    cast: { local: { ...PRIYA, voice: "a" }, visitor: { ...MATEO, voice: "b" } },
+    cast: { local: { ...PRIYA, outfit: "coat", jacket: "#e9c46a", voice: "a" }, visitor: { ...MATEO, hat: "cap", hatColour: "#0077b6", voice: "b" } },
     phrases: [
       { phrase: "Could you take a photo of me?", meaning: "¿Me puedes hacer una foto?" },
       { phrase: "A bit to the left.", meaning: "Un poco a la izquierda." },
@@ -404,7 +415,7 @@ export const FILMS: Film[] = [
       { who: "visitor", text: "Excuse me, could you take a photo of me?", tr: "Perdona, ¿me puedes hacer una foto?", pose: "wave" },
       { who: "local", text: "Sure! With the bridge behind you?", tr: "¡Claro! ¿Con el puente detrás?", pose: "nod" },
       { who: "visitor", text: "Yes, please. You just press here.", tr: "Sí, por favor. Solo tienes que pulsar aquí.", pose: "point-right" },
-      { who: "local", text: "A bit to the left… perfect! One, two… three!", tr: "Un poco a la izquierda… ¡perfecto! Una, dos… ¡tres!", pose: "point-left" },
+      { who: "local", text: "A bit to the left… perfect! One, two… three!", tr: "Un poco a la izquierda… ¡perfecto! Una, dos… ¡tres!", pose: "point-left", fx: "flash" },
       { who: "visitor", text: "Thanks so much! Did it come out OK?", tr: "¡Muchas gracias! ¿Ha salido bien?", pose: "think" },
       { who: "local", text: "Yeah, it's a great one. Where are you from?", tr: "Sí, ha salido genial. ¿De dónde eres?", pose: "nod", guess: { o: ["Yeah, it's a great one.", "No, the museum's closed.", "Yes, a latte, please."], a: 0 } },
       { who: "visitor", text: "I'm from Valencia, in Spain. Are you from London?", tr: "Soy de Valencia, en España. ¿Tú eres de Londres?", pose: "idle" },
@@ -429,9 +440,9 @@ export const FILMS: Film[] = [
     lang: "en",
     title: "Are you free on Saturday?",
     level: "A2",
-    set: "london",
-    summary: "Ollie y Sofía intentan encontrar un momento para quedar el fin de semana. El sábado es complicado.",
-    cast: { local: { ...OLLIE, voice: "a" }, visitor: { ...SOFIA, voice: "b" } },
+    set: "park",
+    summary: "Dando un paseo por el parque al atardecer, Ollie y Sofía intentan encontrar un momento para quedar el fin de semana. El sábado es complicado.",
+    cast: { local: { ...OLLIE, outfit: "coat", jacket: "#6c584c", hat: "beanie", hatColour: "#2a9d8f", voice: "a" }, visitor: { ...SOFIA, outfit: "coat", jacket: "#bc4749", voice: "b" } },
     phrases: [
       { phrase: "Are you free on Saturday?", meaning: "¿Estás libre el sábado?" },
       { phrase: "I can't, sorry.", meaning: "No puedo, lo siento." },
@@ -467,9 +478,9 @@ export const FILMS: Film[] = [
     lang: "en",
     title: "The lost phone",
     level: "A2–B1",
-    set: "london",
-    summary: "Diego no encuentra su móvil. Emma le ayuda a repasar dónde ha estado, y descubren dónde se lo dejó.",
-    cast: { local: { ...EMMA, voice: "a" }, visitor: { ...DIEGO, voice: "b" } },
+    set: "hotel",
+    summary: "De vuelta en el hotel por la noche, Diego no encuentra su móvil. Emma, en recepción, le ayuda a repasar dónde ha estado, y descubren dónde se lo dejó.",
+    cast: { local: { ...EMMA, outfit: "uniform", jacket: "#1d3557", trousers: "#1d3557", voice: "a" }, visitor: { ...DIEGO, voice: "b" } },
     phrases: [
       { phrase: "I can't find my phone.", meaning: "No encuentro mi móvil." },
       { phrase: "Where did you last have it?", meaning: "¿Dónde lo tuviste por última vez?" },
@@ -506,9 +517,9 @@ export const FILMS: Film[] = [
     lang: "en",
     title: "At the market",
     level: "A1–A2",
-    set: "london",
-    summary: "Marta compra fruta en un puesto del mercado. Ollie le dice qué está bueno hoy, y aprende a pedir medio kilo.",
-    cast: { local: { ...OLLIE, voice: "a" }, visitor: { ...MARTA, voice: "b" } },
+    set: "market",
+    summary: "Marta compra fruta en un puesto del mercado. Grace le dice qué está bueno hoy, y aprende a pedir medio kilo.",
+    cast: { local: { ...GRACE, voice: "a" }, visitor: { ...MARTA, outfit: "skirt", trousers: "#264653", height: 0.94, voice: "b" } },
     phrases: [
       { phrase: "Half a kilo of…, please.", meaning: "Medio kilo de…, por favor." },
       { phrase: "Are they ripe?", meaning: "¿Están maduros?" },

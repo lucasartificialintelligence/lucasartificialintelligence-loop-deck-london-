@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { films } from "@/content/films";
+import { POSTER } from "@/components/FilmStage";
 
 export const metadata: Metadata = { title: "Cine · Loop Deck" };
 
@@ -20,7 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         {films(c).map((f) => (
           <a key={f.id} className="cine-card card" href={`/cine/${f.id}`}>
             <span className="cine-poster" aria-hidden>
-              {f.set === "oldtown" ? "⛪🧭" : "🚌☕"}
+              {POSTER[f.set]}
             </span>
             <b lang={f.lang}>{f.title}</b>
             <small>

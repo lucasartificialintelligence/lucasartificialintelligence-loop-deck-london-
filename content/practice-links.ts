@@ -100,7 +100,7 @@ export const PRACTICE: Record<string, PracticeLink[]> = {
   ],
   en_cine_006_market: [
     { href: "/lesson/enh62", label: "Level up ordering: what would you recommend?", why: "Marta pide «Half a kilo of strawberries, please»." },
-    { href: "/lesson/enh37", label: "Ordering like a native: can I get…?", why: "El «Anything else?» de Ollie y su «that's everything, thanks»." },
+    { href: "/lesson/enh37", label: "Ordering like a native: can I get…?", why: "El «Anything else?» de Grace y su «that's everything, thanks»." },
   ],
   en_kar_weekend: [
     { href: "/lesson/enh29", label: "Was, am, will be + -ing", why: "Lo que haces el finde, con -ing." },
