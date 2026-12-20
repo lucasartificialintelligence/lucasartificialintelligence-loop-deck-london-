@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import PodcastPlayer from "@/components/PodcastPlayer";
 import { EPISODES, episode } from "@/lib/podcasts";
 
+import PracticeLinks from "@/components/PracticeLinks";
 export function generateStaticParams() {
   return EPISODES.map((e) => ({ id: e.episode_id }));
 }
@@ -24,6 +25,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       </a>
       <h1 lang={e.lang}>🎧 {e.title}</h1>
       <PodcastPlayer e={e} />
+      <PracticeLinks id={e.episode_id} />
     </div>
   );
 }

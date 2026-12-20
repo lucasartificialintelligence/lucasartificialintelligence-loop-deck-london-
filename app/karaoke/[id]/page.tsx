@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Karaoke from "@/components/Karaoke";
 import { SONGS, song } from "@/content/karaoke";
 
+import PracticeLinks from "@/components/PracticeLinks";
 export function generateStaticParams() {
   return SONGS.map((s) => ({ id: s.id }));
 }
@@ -24,6 +25,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       </a>
       <h1 lang={s.lang}>🎤 {s.title}</h1>
       <Karaoke s={s} school={school} />
+      <PracticeLinks id={s.id} />
     </div>
   );
 }

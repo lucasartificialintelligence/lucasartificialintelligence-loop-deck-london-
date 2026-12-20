@@ -2584,3 +2584,12 @@ main:has(.gc-page) { max-width: 1060px; }
   .gc-answer .row .btn { font-size: .82rem; padding: .45em .8em; }
   .gc-answer .row .btn.gc-go { font-size: .95rem; padding: .6em 1em; }
 }
+/* Practise what you heard (20 Dec) */
+.pl-box { margin: 22px 0 8px; }
+.pl-box h2 { font-size: 1.2rem; }
+.pl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.pl-card { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; text-decoration: none; color: inherit; background: rgba(124, 108, 242, .1); border: 1px solid rgba(124, 108, 242, .4); }
+.pl-card b { line-height: 1.3; }
+.pl-card small { opacity: .8; }
+.pl-card span { margin-top: auto; color: #fbbf24; font-weight: 800; font-size: .9rem; }
+.pl-card:hover { border-color: #fbbf24; }
