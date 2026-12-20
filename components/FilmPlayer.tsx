@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import FilmStage, { type Actor } from "./FilmStage";
 import HotSeat from "./HotSeat";
+import VoiceTip from "./VoiceTip";
 import { speak, chime, ding } from "@/lib/audio";
 import { loadFilms, markFilm, type Film, type FilmProgress } from "@/content/films";
 
@@ -209,6 +210,7 @@ export default function FilmPlayer({ f }: { f: Film }) {
   return (
     <div className="film">
       <p className="note">{f.summary}</p>
+      <VoiceTip lang={f.lang} ui={ui} />
       <section className="film-phrases card">
         <h2>{t.before}</h2>
         <div className="film-chips">

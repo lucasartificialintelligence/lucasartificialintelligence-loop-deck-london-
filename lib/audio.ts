@@ -95,23 +95,45 @@ export function preferredVoice(lang: Lang | `${Lang}.guide`): string | null {
 /** The natural-sounding voices first: the "Premium", "Enhanced", Siri and neural ones a device may have installed. */
 const NATURAL = /Premium|Enhanced|Siri|Natural|Neural|Online/i;
 
+/** Voices we know to be a woman's or a man's, by name, so two people in a scene don't sound alike (20 Dec). */
+const FEMALE = /M[oó]nica|Marisol|Paulina|Luc[ií]a|Elvira|Helena|Laura|Francisca|Angélica|Angelica|Soledad|Isabela|Carmen|Ximena|Dalia|Elena|Serena|Kate|Martha|Stephanie|Fiona|Moira|Tessa|Karen|Samantha|Libby|Sonia|Maisie|Hazel|Susan|female|mujer/i;
+const MALE = /Jorge|Juan|Diego|Carlos|Pablo|[AÁ]lvaro|Ra[uú]l|Enrique|Gonzalo|Daniel|Oliver|Arthur|Jamie|Rishi|Aaron|Ryan|Thomas|George|male|hombre/i;
+const genderOf = (v: SpeechSynthesisVoice) => (FEMALE.test(v.name) && !/\bmale\b/i.test(v.name) ? "f" : MALE.test(v.name) ? "m" : null);
+/** Two different people get two different voices: b takes a voice of the other sex from a's when the names say so. */
+function castFrom(pool: SpeechSynthesisVoice[], slot: number): SpeechSynthesisVoice | null {
+  if (!pool.length) return null;
+  if (slot === 0 || pool.length === 1) return pool[0]!;
+  const first = pool[0]!;
+  const g = genderOf(first);
+  const rest = pool.slice(1);
+  const other = g ? rest.filter((v) => genderOf(v) && genderOf(v) !== g) : [];
+  const same = rest.filter((v) => !other.includes(v));
+  const order = [...other, ...same];
+  return order[(slot - 1) % order.length] ?? first;
+}
+
 export function pickVoice(lang: Lang, who: Voice, flavour: Flavour): SpeechSynthesisVoice | null {
   const all = typeof speechSynthesis !== "undefined" ? speechSynthesis.getVoices() : [];
-  // The learner's own choices, when made: the model voice for each language, and the guide's voice.
-  const own = who === "guide" ? preferredVoice(`${lang}.guide`) ?? (lang === "es" ? preferredVoice(lang) : null) : lang === "es" || who === "a" ? preferredVoice(lang) : null;
+  // The learner's own choices, when made: the model voice for each language, and the guide's voice. A chosen Spanish
+  // voice is the main speaker's only (20 Dec: before, it went to every character, so they all sounded the same).
+  const own = who === "guide" ? preferredVoice(`${lang}.guide`) ?? (lang === "es" ? preferredVoice(lang) : null) : who === "a" ? preferredVoice(lang) : null;
   if (own) {
     const v = all.find((x) => x.name === own);
     if (v) return v;
   }
   if (lang === "es") {
-    for (const tag of ES_LANG[flavour]) {
-      const here = all.filter((x) => x.lang.toLowerCase().replace("_", "-").startsWith(tag.toLowerCase()));
-      // Clear, full voices first (the owner, 17 Dec: "I can hardly hear the Spanish woman"): the well-known natural
-      // ones by name, never the novelty voices some computers list first (Eddy, Grandma, Rocko…).
-      const good = here.find((x) => NATURAL.test(x.name) && !NOVELTY.test(x.name)) ?? here.find((x) => CLEAR_ES.test(x.name)) ?? here.find((x) => !NOVELTY.test(x.name));
-      if (good) return good;
+    // Clear, full voices first (the owner, 17 Dec: "I can hardly hear the Spanish woman"): the natural ones, then the
+    // well-known clear ones by name, never the novelty voices some computers list first (Eddy, Grandma, Rocko…).
+    // 20 Dec (the owner: "it's only one voice for every character"): every character used to get this same first
+    // voice. Now the accent's voices come first, then any other Spanish voice, and each speaker is cast a different one.
+    const rank = (x: SpeechSynthesisVoice) => (NATURAL.test(x.name) ? 0 : CLEAR_ES.test(x.name) ? 1 : 2);
+    const seen = new Set<SpeechSynthesisVoice>();
+    const pool: SpeechSynthesisVoice[] = [];
+    for (const tag of [...ES_LANG[flavour], "es"]) {
+      const here = all.filter((x) => !seen.has(x) && !NOVELTY.test(x.name) && x.lang.toLowerCase().replace("_", "-").startsWith(tag.toLowerCase()));
+      here.sort((a, b) => rank(a) - rank(b)).forEach((x) => (seen.add(x), pool.push(x)));
     }
-    return null;
+    return castFrom(pool, who === "a" || who === "guide" ? 0 : who === "b" ? 1 : 2);
   }
   // British voices, natural ones first, never the novelty voices (the owner, 17 Dec: the man "sounds so electronic…
   // so uninviting": some computers list Eddy, Rocko or Grandpa first, and the guide was getting one of them).
@@ -121,8 +143,10 @@ export function pickVoice(lang: Lang, who: Voice, flavour: Flavour): SpeechSynth
   // computerised, especially the man") last of all.
   const rank = (x: SpeechSynthesisVoice) => (NATURAL.test(x.name) ? 0 : /Google UK English Male/i.test(x.name) ? 4 : /Google/i.test(x.name) ? 2 : CLEAR_EN.test(x.name) ? 1 : 3);
   const pool = [...pool0].sort((a, b) => rank(a) - rank(b));
-  const i = who === "guide" ? 0 : who === "a" ? 1 : who === "b" ? 2 : 3;
-  return pool[i % Math.max(1, pool.length)] || null;
+  // The guide keeps the best voice; the speakers are cast after it, a and b of different sexes where the names say.
+  if (who === "guide") return pool[0] ?? null;
+  const cast = pool.length > 2 ? pool.slice(1) : pool;
+  return castFrom(cast, who === "a" ? 0 : who === "b" ? 1 : 2);
 }
 
 /*

@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState } from "react";
 import HotSeat from "./HotSeat";
 import MicWave from "./MicWave";
+import VoiceTip from "./VoiceTip";
 import { JOIN, REACT, catchable, heardNow, type Ask } from "@/content/podcast-join";
 import { canRecognise, listen } from "@/lib/listen";
 import { modelHits } from "@/lib/talk";
@@ -300,6 +301,7 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
           />
         )}
         <PodcastStudio speakers={Object.keys(e.speakers)} active={l.speaker} playing={playing} />
+        {!file && <VoiceTip lang={e.lang} ui={ui} />}
         <p className="pod-mode-row">
           <span className={`pod-mode ${file ? "studio" : ""}`} title={file ? undefined : t.deviceWhy}>
             {file ? t.studio : t.device}
