@@ -11,8 +11,8 @@ import type { Place } from "@/content/street";
 import type { RoleTurn } from "@/content/roleplays-types";
 
 const T = {
-  en: { passport: "Your passport", done: "🎉 Street complete! All three stamps.", hint: "Tap a place to walk there and talk. Keyboard: ← → to walk, Enter to talk.", talk: (who: string) => `Talk to ${who}`, back: "← Back to the street", close: "Close", safe: "Just you and the characters: no chat, no other players, nothing to buy." },
-  es: { passport: "Tu pasaporte", done: "🎉 ¡Calle completa! Los tres sellos.", hint: "Toca un sitio para ir y hablar. Teclado: ← → para andar, Enter para hablar.", talk: (who: string) => `Habla con ${who}`, back: "← Volver a la calle", close: "Cerrar", safe: "Solo tú y los personajes: sin chat, sin otros jugadores, sin compras." },
+  en: { passport: "Your passport", done: "🎉 Street complete! All three stamps.", hint: "Tap a place to walk there and talk. Keyboard: ← → to walk, Enter to talk.", talk: (who: string) => `Talk to ${who}`, back: "← Back to the street", close: "Close", safe: "Just you and the characters: no chat, no other players, nothing to buy.", you: "You", walkTo: (n: string) => `Walk to ${n} →`, start: "Start here:", nearTalk: (who: string) => `🗣️ Talk to ${who}`, all: "All three done. Come back any time for another go." },
+  es: { passport: "Tu pasaporte", done: "🎉 ¡Calle completa! Los tres sellos.", hint: "Toca un sitio para ir y hablar. Teclado: ← → para andar, Enter para hablar.", talk: (who: string) => `Habla con ${who}`, back: "← Volver a la calle", close: "Cerrar", safe: "Solo tú y los personajes: sin chat, sin otros jugadores, sin compras.", you: "Tú", walkTo: (n: string) => `Ir a ${n} →`, start: "Empieza aquí:", nearTalk: (who: string) => `🗣️ Habla con ${who}`, all: "Ya están las tres. Vuelve cuando quieras a repetir." },
 };
 
 const W = 1600;
@@ -68,9 +68,9 @@ export default function Street({ c, name, places, plans }: { c: "es" | "en"; nam
       <div className="street-passport" aria-label={t.passport}>
         <b>🛂 {t.passport}</b>
         {places.map((p) => (
-          <span key={p.id} className={`st-stamp ${stamps[p.id] ? "on" : ""}`} title={p.name}>
+          <button key={p.id} className={`st-stamp ${stamps[p.id] ? "on" : ""} ${near?.id === p.id ? "here" : ""}`} title={t.talk(p.who)} onClick={() => goTalk(p)}>
             {p.play.icon} {p.name} {stamps[p.id] ? "✓" : ""}
-          </span>
+          </button>
         ))}
         {all && <span className="street-done">{t.done}</span>}
       </div>
@@ -139,11 +139,15 @@ export default function Street({ c, name, places, plans }: { c: "es" | "en"; nam
           {places.map((p, i) => (
             <g key={p.id} className="npc" onClick={() => goTalk(p)} role="button" aria-label={t.talk(p.who)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && goTalk(p)}>
               <Person cx={p.x} skin={["#c68a5c", "#f1c9a5", "#8d5a3b"][i]!} top={["#2a9d8f", "#e76f51", "#457b9d"][i]!} hair={["#2b1b12", "#e3b860", "#120c09"][i]!} />
-              <g className={`bubble ${stamps[p.id] ? "done" : ""}`} transform={`translate(${p.x + 18} 250)`}>
-                <circle r="22" fill="#fff" stroke={INK} strokeWidth="3" />
-                <text y="9" textAnchor="middle" fontSize="26" fontWeight="900" fill={stamps[p.id] ? "#2a9d8f" : "#e63946"}>
-                  {stamps[p.id] ? "✓" : "!"}
-                </text>
+              {/* The bounce lives on an inner group (20 Dec): a CSS animation on the translated group replaced its
+                  translate, so every bubble sat in the top-left corner. */}
+              <g transform={`translate(${p.x + 18} 236)`}>
+                <g className={`bubble ${stamps[p.id] ? "done" : ""}`}>
+                  <circle r="22" fill="#fff" stroke={INK} strokeWidth="3" />
+                  <text y="9" textAnchor="middle" fontSize="26" fontWeight="900" fill={stamps[p.id] ? "#2a9d8f" : "#e63946"}>
+                    {stamps[p.id] ? "✓" : "!"}
+                  </text>
+                </g>
               </g>
             </g>
           ))}
@@ -151,9 +155,37 @@ export default function Street({ c, name, places, plans }: { c: "es" | "en"; nam
           <g className={`walker ${walking ? "walking" : ""}`} style={{ transform: `translateX(${x}px)`, transitionDuration: `${dur}ms` }}>
             <g className="walker-bob">
               <Person cx={0} skin="#e0ac69" top="#ffd166" hair="#5a3825" you />
+              <g transform="translate(0 232)">
+                <rect x="-26" y="-14" width="52" height="24" rx="12" fill="#7c3aed" stroke={INK} strokeWidth="2" />
+                <text y="4" textAnchor="middle" fontSize="15" fontWeight="900" fill="#fff">
+                  {t.you}
+                </text>
+              </g>
             </g>
           </g>
         </svg>
+      </div>
+      {/* What to do next, right under the street (20 Dec): talk if someone's close, otherwise where to go. */}
+      <div className="street-next" aria-live="polite">
+        {near && !open ? (
+          <button className="btn" onClick={() => setOpen(near)}>
+            {t.nearTalk(near.who)} <small>· Enter</small>
+          </button>
+        ) : all ? (
+          <p>{t.all}</p>
+        ) : (
+          (() => {
+            const nx = places.find((p) => !stamps[p.id])!;
+            return (
+              <>
+                <span>{t.start}</span>
+                <button className="btn" onClick={() => goTalk(nx)}>
+                  {nx.play.icon} {t.walkTo(nx.name)}
+                </button>
+              </>
+            );
+          })()
+        )}
       </div>
       <p className="note street-safe">{t.safe}</p>
       {open && (
