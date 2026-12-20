@@ -295,13 +295,16 @@ describe("marking in one module (19 Dec spec)", () => {
 });
 
 describe("passport control (19 Dec)", () => {
-  it("ten trips on the Spanish course, seven on the English, five questions each, answered from the travel card", async () => {
+  it("ten trips on the Spanish course, nine on the English, five questions each, answered from the travel card", async () => {
     const { BORDER } = await import("../content/border");
     expect(BORDER.es.trips.length).toBe(10);
-    expect(BORDER.en.trips.length).toBe(7);
+    expect(BORDER.en.trips.length).toBe(9);
+    const dub = BORDER.en.trips.find((t) => t.id === "dublin")!;
+    expect(dub.country).toBe("Irlanda");
+    expect(dub.play.bye).toContain("Welcome to Ireland");
     for (const c of ["es", "en"] as const) {
       expect(new Set(BORDER[c].trips.map((t) => t.id)).size).toBe(BORDER[c].trips.length);
-      expect(new Set(BORDER[c].trips.map((t) => t.region)).size).toBe(2);
+      expect(new Set(BORDER[c].trips.map((t) => t.region)).size).toBe(c === "es" ? 2 : 3);
       for (const tr of BORDER[c].trips) {
         expect(tr.play.lang).toBe(c);
         expect(tr.play.turns.length).toBe(5);

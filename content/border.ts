@@ -2,8 +2,9 @@
  * Passport control (19 Dec): arrive, and answer the officer from your travel card. Spanish course (20 Dec: ten trips): Spain
  * (Madrid, Barcelona, Seville) and Latin America (Bogotá, Medellín, Mexico City, Buenos Aires, Santiago, Lima, San
  * José), each officer with the country's words (usted throughout; the return ticket is "billete" in Spain, "tiquete" in
- * Colombia and Costa Rica, "boleto" in Mexico, "pasaje" in Argentina, Chile and Peru). English course (seven trips): UK
- * Border at Heathrow, Gatwick, Manchester, Birmingham, Liverpool, Cardiff and Edinburgh. No Puerto Rico: arrivals
+ * Colombia and Costa Rica, "boleto" in Mexico, "pasaje" in Argentina, Chile and Peru). English course (nine trips): UK
+ * Border at Heathrow, Gatwick, Manchester, Birmingham, Liverpool, Cardiff, Edinburgh and Glasgow, and Irish
+ * immigration at Dublin (English-speaking officers). Not Belfast: flights from Great Britain usually have no passport desk. No Puerto Rico: arrivals
  * there go through US border control, a different conversation. A practice conversation, not a guide to real entry rules.
  */
 import type { RolePlay, RoleTurn } from "./roleplays-types";
@@ -47,7 +48,7 @@ function esTrip(id: string, city: string, country: string, flag: string, region:
   return { id, city, country, flag, region, card, play };
 }
 
-function enTrip(id: string, city: string, flag: string, region: string, card: Card, a: { purpose: string[]; nights: string[]; stay: string[]; back: string[]; bag: string[] }, keys: { purpose: string[]; nights: string[]; stay: string[]; bag: string[] }): Trip {
+function enTrip(id: string, city: string, flag: string, region: string, card: Card, a: { purpose: string[]; nights: string[]; stay: string[]; back: string[]; bag: string[] }, keys: { purpose: string[]; nights: string[]; stay: string[]; bag: string[] }, where: { country: string; bye: string } = { country: "UK", bye: "Thank you. Welcome to the UK." }): Trip {
   const play: RolePlay = {
     id: `border-en-${id}`,
     lang: "en",
@@ -66,15 +67,16 @@ function enTrip(id: string, city: string, flag: string, region: string, card: Ca
       { ...turn("Have you got a return ticket?", "¿Tiene billete de vuelta?", a.back, ["yes", "back", "return", "here"], `Di que sí y cuándo vuelves: «${a.back[0]}.»`, ["Lovely.", "Great.", "That's fine."]), curve: true },
       turn("Anything to declare?", "¿Algo que declarar?", a.bag, keys.bag, `Di qué llevas: «${a.bag[0]}.»`, ["", "", ""]),
     ],
-    bye: "Thank you. Welcome to the UK.",
+    bye: where.bye,
   };
-  return { id, city, country: "UK", flag, region, card, play };
+  return { id, city, country: where.country, flag, region, card, play };
 }
 
 const SPAIN_R = "Spain";
 const LATAM = "Latin America";
 const LONDON = "Londres";
 const REST_UK = "Resto del Reino Unido";
+const IRELAND = "Irlanda";
 
 export const BORDER: Record<"es" | "en", { title: string; trips: Trip[] }> = {
   es: {
@@ -196,6 +198,19 @@ export const BORDER: Record<"es" | "en", { title: string; trips: Trip[] }> = {
         { purpose: "Visiting a friend at university", nights: "4 nights", stay: "My friend's flat in Cathays", back: "Friday", bag: "Clothes and some presents" },
         { purpose: ["I'm visiting a friend at university", "To see a friend", "Visiting a friend"], nights: ["Four nights", "I'm staying for four nights", "Four nights, until Friday"], stay: ["At my friend's flat in Cathays", "With my friend, in Cathays", "At my friend's"], back: ["Yes, I fly back on Friday", "Yes, here it is", "Yes, on Friday"], bag: ["Just clothes and some presents", "Nothing to declare", "No, only personal things"] },
         { purpose: ["friend", "visiting", "see", "university"], nights: ["four", "nights"], stay: ["friend", "cathays", "flat"], bag: ["no", "nothing", "clothes", "presents", "personal"] },
+      ),
+      enTrip(
+        "glasgow", "Glasgow", "🏴󠁧󠁢󠁳󠁣󠁴󠁿", REST_UK,
+        { purpose: "A concert", nights: "2 nights", stay: "A hotel in the West End", back: "Sunday", bag: "Clothes and a raincoat" },
+        { purpose: ["I'm here for a concert", "A concert", "To see a band"], nights: ["Two nights", "I'm staying for two nights", "Two nights, until Sunday"], stay: ["At a hotel in the West End", "A hotel in the West End", "In the West End, at a hotel"], back: ["Yes, I fly back on Sunday", "Yes, here it is", "Yes, on Sunday"], bag: ["Just clothes and a raincoat", "Nothing to declare", "No, only personal things"] },
+        { purpose: ["concert", "band", "gig", "music"], nights: ["two", "nights"], stay: ["hotel", "west end"], bag: ["no", "nothing", "clothes", "raincoat", "personal"] },
+      ),
+      enTrip(
+        "dublin", "Dublin", "🇮🇪", IRELAND,
+        { purpose: "A family weekend", nights: "3 nights", stay: "My aunt's house in Rathmines", back: "Monday", bag: "Clothes and some presents" },
+        { purpose: ["I'm visiting family for the weekend", "Visiting family", "A family weekend"], nights: ["Three nights", "I'm staying for three nights", "Three nights, until Monday"], stay: ["At my aunt's house in Rathmines", "With my aunt, in Rathmines", "At my aunt's"], back: ["Yes, I fly back on Monday", "Yes, here it is", "Yes, on Monday"], bag: ["Just clothes and some presents", "Nothing to declare", "No, only personal things"] },
+        { purpose: ["family", "visiting", "weekend", "aunt"], nights: ["three", "nights"], stay: ["aunt", "rathmines", "house"], bag: ["no", "nothing", "clothes", "presents", "personal"] },
+        { country: "Irlanda", bye: "Thanks very much. Welcome to Ireland." },
       ),
     ],
   },
