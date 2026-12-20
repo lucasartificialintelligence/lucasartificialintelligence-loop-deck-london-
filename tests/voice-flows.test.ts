@@ -19,6 +19,7 @@ import { matchFaq } from "../content/classroom";
 import { roleOk } from "../lib/gcse";
 import type { PromptSegment } from "../lib/types";
 import type { EsPrompt } from "../lib/spanish";
+import { missedBit } from "../lib/missed";
 
 const enPrompt = (id: string) => LESSON_01.segments.find((s) => s.id === id) as PromptSegment;
 const esPrompt = (id: string) => ES_01.segments.find((s) => s.id === id) as EsPrompt;
@@ -146,5 +147,37 @@ describe("voice commands, echoes and the other speaking screens", () => {
   it("reading aloud: words the phone returns without their little marks still light up", async () => {
     const { h } = await hear([{ text: "donde esta la estacion" }], "es-ES");
     expect(modelHits("¿Dónde está la estación?", h.text).every((w) => w.hit)).toBe(true);
+  });
+});
+
+describe("just this bit (20 Dec): retry only the words that didn't come out", () => {
+  const W = (s: string, bad: number[] = [], near: number[] = []) => s.split(" ").map((word, i) => ({ word, status: bad.includes(i) ? ("missed" as const) : near.includes(i) ? ("near" as const) : ("ok" as const) }));
+  it("one missed word comes with its neighbour; two close words come together", () => {
+    expect(missedBit(W("voy a tomar un café cerca de la estación", [5]))).toBe("cerca de");
+    expect(missedBit(W("voy a tomar un café cerca de la estación", [8]))).toBe("la estación");
+    expect(missedBit(W("i want some information", [2, 3]))).toBe("some information");
+  });
+  it("nothing to do when it was right, or when too much went wrong", () => {
+    expect(missedBit(W("i want information"))).toBeNull();
+    expect(missedBit(W("voy a tomar un café cerca de la estación", [1, 4, 7]))).toBeNull();
+  });
+  it("end to end: one word didn't come out, and the bit to practise is exactly that part", async () => {
+    // Asked "Can I pay by card?", said "cash": nearly right, one word off.
+    const { h } = await hear([{ text: "puedo pagar con efectivo" }], "es-ES");
+    const r = gradeEs(esPrompt("p04"), [h.text]);
+    expect(tierOf(r.score)).not.toBe("clean");
+    expect(r.score).toBeGreaterThanOrEqual(40);
+    expect(missedBit(r.words)).toBe("con tarjeta");
+  });
+  it("a near-miss on one word in a long sentence is already clean: no extra step", async () => {
+    const { h } = await hear([{ text: "voy a tomar un cafe serca de la estacion" }], "es-ES");
+    expect(tierOf(gradeEs(esPrompt("p02"), [h.text]).score)).toBe("clean");
+  });
+  it("both lesson players use it, and the Spanish one doesn't save it as a score", () => {
+    const { readFileSync } = require("node:fs") as typeof import("node:fs");
+    expect(readFileSync("components/Player.tsx", "utf8")).toContain("missedBit(attempt.words)");
+    const es = readFileSync("components/SpanishPlayer.tsx", "utf8");
+    expect(es).toContain("missedBit(result.words)");
+    expect(es.slice(es.indexOf("missedBit(result.words)"), es.indexOf("if (result) saveAttempt")).includes("saveAttempt")).toBe(false);
   });
 });

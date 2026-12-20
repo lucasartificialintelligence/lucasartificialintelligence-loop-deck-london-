@@ -16,6 +16,7 @@ import InstallPrompt from "./InstallPrompt";
 import ReportProblem from "./ReportProblem";
 import { acousticFlags } from "@/lib/acoustic";
 import { SELF_GRADE, closer, envelopeMatch, envelopeOf, hasKeys, scoreAttempt, spokenFeedback, weakestSounds, words } from "@/lib/score";
+import { missedBit } from "@/lib/missed";
 import { CARRY_ES, DIALECT_WATCH, MISS_ES, RESET_ES, adaptPace, daysAway, drillAcross, missSummary, primerFor, tired, tuneUp, warmUp } from "@/lib/smart-coach";
 import { ALL_LESSONS } from "@/lib/lessons-list";
 import { contour, movement, shape, tuneOf, tuneTip } from "@/lib/pitch";
@@ -501,6 +502,17 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
           await sayLine({ id, text: piece, lang: "en", voice: "a" }, signal, 0.9);
           chime();
           await hear({ id, answers: [{ text: piece }], tags: p.tags, think: 1.5 + len * 0.3 }, signal, id, "rhythm");
+        }
+      }
+      // Just this bit (20 Dec): mostly right, one or two words off. Those words alone, slowly, then you, then on.
+      else if (attempt && !clean && attempt.scores.overall >= 40) {
+        const bit = missedBit(attempt.words);
+        if (bit) {
+          const id = `${p.id}.bit`;
+          await sayLine({ id: "bit.intro", text: "Solo este trozo:", lang: "es", voice: "guide" }, signal);
+          await sayLine({ id, text: bit, lang: "en", voice: "a" }, signal, 0.8);
+          chime();
+          await hear({ id, answers: [{ text: bit }], tags: p.tags, think: 1.5 }, signal, id, "rhythm");
         }
       }
       // The struggle breaker: three misses in a row on this line (across sessions) gets one tip, the model slowed, and

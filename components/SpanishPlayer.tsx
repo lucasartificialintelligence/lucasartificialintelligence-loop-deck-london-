@@ -12,6 +12,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { EsLesson, EsPrompt, EsResult } from "@/lib/spanish";
 import { feedbackEs, gradeEs, type EsAttempt } from "@/lib/spanish";
+import { missedBit } from "@/lib/missed";
 import { audioSession, canRecognise, isMobile, listen, primeMic, releaseMic } from "@/lib/listen";
 import { warmVoice } from "@/lib/audio";
 import { isEcho } from "@/lib/echo";
@@ -216,6 +217,27 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
         setRows((xs) => [...xs.filter((x) => x.id !== p.id), { id: p.id, cue: p.cue, result: null, self: n }]);
         saveAttempt({ lessonId: lesson.id, promptId: p.id, score: n, at: new Date().toISOString(), traps: [] });
         return;
+      }
+    }
+    // Just this bit (20 Dec): mostly right after the retry, but one or two words still off. Those words alone, slowly,
+    // then you. Practice only: it isn't scored or saved.
+    if (result && !wrap && recognise && !micDead.current && tierFor(result) !== "clean" && result.score >= 40) {
+      const bit = missedBit(result.words);
+      if (bit) {
+        setCueLine(`Just this bit: ${bit}`);
+        await say(bit, "es", signal, 0.75);
+        audioSession("play-and-record");
+        setPhase("speak");
+        chime();
+        const h = await hearEs({ ms: 6000, signal, lang: "es-ES", expect: bit.split(/\s+/).length });
+        audioSession("playback");
+        setPhase("");
+        const b = gradeEs({ ...p, answers: [bit] }, [h.text, ...h.alts]);
+        if (tierFor(b) === "clean") {
+          ding();
+          setFlash((f) => f + 1);
+        } else if (h.text) await say(bit, "es", signal, 0.75);
+        setCueLine("");
       }
     }
     if (result) saveAttempt({ lessonId: lesson.id, promptId: p.id, score: result.score, at: new Date().toISOString(), traps: result.traps.map((t) => t.tag) });
