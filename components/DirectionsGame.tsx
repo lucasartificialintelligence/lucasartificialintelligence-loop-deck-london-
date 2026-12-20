@@ -375,7 +375,8 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
         const st = stops?.find((x) => x.m === m);
         const hot = m === via || (!!st && !st.done);
         const muted = !!stops && !st;
-        const tw = nm.length * 5.8 + 16;
+        // Place names a size up (20 Dec): they were hard to read on the 3D map.
+        const tw = nm.length * 6.9 + 18;
         return (
           <g key={`${l.at}${m}`} transform={`translate(${X(lx) + (l.tag?.[0] ?? -30)} ${Y(ly) + (l.tag?.[1] ?? 30)})${U}${iso ? " translate(0 -14)" : ""}`} className="dg-mark" opacity={muted ? 0.6 : 1}>
             <g className={hot ? "dg-hot" : undefined}>
@@ -385,8 +386,8 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
             </text>
             {level !== "beginner" && (
               <g transform="translate(0 25)">
-                <rect x={-tw / 2} y="-8" width={tw} height="14" rx="7" fill={iso ? "#0f172a" : "#fffaf0"} stroke={hot ? "#fbbf24" : iso ? "#64748b" : INK} strokeWidth={hot ? 2 : 1} />
-                <text y="2.5" textAnchor="middle" fontSize="8.5" fontWeight="800" fill={iso ? "#fff" : INK}>
+                <rect x={-tw / 2} y="-9" width={tw} height="17" rx="8.5" fill={iso ? "#0f172a" : "#fffaf0"} stroke={hot ? "#fbbf24" : iso ? "#64748b" : INK} strokeWidth={hot ? 2 : 1} />
+                <text y="3.5" textAnchor="middle" fontSize="10.5" fontWeight="800" fill={iso ? "#fff" : INK}>
                   {nm}
                 </text>
               </g>
