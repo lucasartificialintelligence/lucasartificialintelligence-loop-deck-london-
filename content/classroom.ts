@@ -4,9 +4,11 @@
  * so there is no AI and no cost (paid services are off). Plain words throughout: no grammar terms in anything a learner
  * reads or hears. Words in «» are said in the language being learned; the rest in the learner's own language.
  * Spanish course: soy/estoy, «fue», está abierto. English course (mirrors): I'm hungry, make/do, say/tell.
- * More lessons are in classroom-more.ts; each belongs to one of three tabs (Group).
+ * More lessons are in classroom-more.ts and classroom-clash.ts (20 Dec: hay/está, pedir/preguntar, muy/mucho, estaba/estuvo
+ * and the English mirrors); each belongs to one of three tabs (Group).
  */
 import { MORE } from "./classroom-more";
+import { CLASH } from "./classroom-clash";
 
 export type Row = { id: string; t: string; tr: string };
 export type Column = { label: string; rows: Row[] };
@@ -279,7 +281,7 @@ const GROUP_OF: Record<string, Group> = {
   en_make_or_do: "foundations",
   en_say_or_tell: "past",
 };
-export const LESSONS: Lesson[] = [...BASE.map((l) => ({ ...l, group: GROUP_OF[l.id] ?? l.group })), ...MORE];
+export const LESSONS: Lesson[] = [...BASE.map((l) => ({ ...l, group: GROUP_OF[l.id] ?? l.group })), ...MORE, ...CLASH];
 export const groupOf = (l: Lesson): Group => l.group ?? "foundations";
 
 export const lesson = (id: string) => LESSONS.find((l) => l.id === id) ?? null;

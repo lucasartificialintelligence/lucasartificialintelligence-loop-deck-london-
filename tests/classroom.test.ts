@@ -6,8 +6,8 @@ import { spanishTrack } from "../lib/track";
 
 describe("Classroom (19 Dec)", () => {
   it("both courses, every tab filled, ids say the course and are unique", () => {
-    expect(lessonsFor("es").length).toBe(13);
-    expect(lessonsFor("en").length).toBe(10);
+    expect(lessonsFor("es").length).toBe(17);
+    expect(lessonsFor("en").length).toBe(14);
     expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length);
     for (const c of ["es", "en"] as const) for (const g of ["foundations", "past", "local"] as const) expect(lessonsFor(c).filter((l) => groupOf(l) === g).length, `${c} ${g}`).toBeGreaterThan(1);
     for (const l of LESSONS) expect(l.id.startsWith(`${l.lang}_`)).toBe(true);
@@ -77,6 +77,15 @@ describe("Classroom, more lessons (19 Dec)", () => {
     expect(ask("es_sonidos", "how do I roll the r")).toBe("roll");
     expect(ask("en_for_since", "¿y hace dos años?")).toBe("ago");
     expect(ask("en_polite", "¿qué significa cheers?")).toBe("cheers");
+    // 20 Dec: the new pairs
+    expect(ask("es_hay_esta", "how do I say there isn't any milk")).toBe("none");
+    expect(ask("es_pedir_preguntar", "how do I order food in a restaurant")).toBe("order");
+    expect(ask("es_muy_mucho", "why is it mucho calor?")).toBe("hot");
+    expect(ask("es_estaba_estuvo", "can I say la fiesta estuvo genial")).toBe("verdict");
+    expect(ask("en_been_went", "¿por qué no se dice I've been yesterday?")).toBe("yesterday");
+    expect(ask("en_bored_boring", "¿y emocionado?")).toBe("excited");
+    // Foundations is a full row of four twice on a computer
+    expect(lessonsFor("es").filter((l) => groupOf(l) === "foundations").length).toBe(8);
   });
   it("every board line has its translation and each beat has something to say", () => {
     for (const l of LESSONS) {
