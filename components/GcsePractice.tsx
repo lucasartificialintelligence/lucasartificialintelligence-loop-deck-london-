@@ -793,7 +793,10 @@ function Report({ res, onNext, onPart, ticks = {} }: { res: Result; onNext: () =
   const cs = report(res);
   const tried = cs.filter((c) => c.score !== null) as { id: Criterion["id"]; score: number }[];
   const best = [...tried].sort((a, b) => b.score - a.score).slice(0, 2).filter((c) => c.score >= 0.4);
-  const w = weakest(cs);
+  // Only something that isn't already strong is "the thing to fix".
+  const weak = weakest(cs);
+  const w = weak && band(cs.find((c) => c.id === weak)!.score!) !== "strong" ? weak : null;
+  const untried = cs.filter((c) => c.score === null);
   const miss = missing(res);
   const th = themeOf(res.theme);
   const partOf: Record<Criterion["id"], Part> = { message: "role", range: "photo", going: "photo", reading: "read", listening: "listen" };
@@ -874,6 +877,23 @@ function Report({ res, onNext, onPart, ticks = {} }: { res: Result; onNext: () =
               <li key={d}>{d}</li>
             ))}
           </ol>
+        </div>
+      )}
+      {!w && (
+        <div className="gc-fix gc-allgood">
+          <b>{untried.length ? "Everything you've tried is strong." : "Strong across the board."}</b>{" "}
+          {untried.length ? (
+            <>
+              Next, try a part you haven&apos;t done:{" "}
+              {untried.map((c) => (
+                <button key={c.id} className="btn ghost gc-now" onClick={() => onPart(partOf[c.id])}>
+                  {SHORT[c.id]} →
+                </button>
+              ))}
+            </>
+          ) : (
+            <>Try Higher, or a new theme.</>
+          )}
         </div>
       )}
       <div className="row">
