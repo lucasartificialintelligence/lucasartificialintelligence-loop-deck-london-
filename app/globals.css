@@ -2693,3 +2693,11 @@ main:has(.pricing) { max-width: 1180px; }
 @keyframes pod-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 .hs-lead{margin:0 0 .4rem;font-weight:700;color:#fcd34d}
 .hs-len{display:inline-flex;gap:6px;flex-wrap:wrap}
+/* Prices in the top bar (20 Dec): stands out a little, and stays visible on phones. */
+.topnav > a.nav-price { color: #fcd34d; border: 1px solid color-mix(in srgb, #fcd34d 45%, transparent); }
+.topnav > a.nav-price.on, .topnav > a.nav-price:hover { color: #1d1600; background: #fcd34d; }
+@media (max-width: 560px) { .top { flex-wrap: wrap; row-gap: 8px; } .topnav { flex-wrap: wrap; } .topnav > a { padding: 5px 8px; font-size: 13px; } }
+.pr-plan { display: flex; flex-direction: column; }
+.pr-plan ul { flex: 1; }
+.pr-buy { margin-top: 0.9rem; text-align: center; }
+span.pr-buy { opacity: 0.6; cursor: default; }

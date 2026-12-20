@@ -77,6 +77,8 @@ export default function SiteHeader() {
         <nav className="topnav">
           <a href="/spanish" className={path === "/spanish" || path.startsWith("/spanish/") ? "on" : ""}>Lessons</a>
           <a href="/escenas?c=es" className={path.startsWith("/escenas") || path.startsWith("/roleplay") || path.startsWith("/llamada") ? "on" : ""}>Scenes</a>
+          {/* 20 Dec, the owner: prices shouldn't be hidden in a menu. */}
+          <a href="/pricing?c=es" className={`nav-price ${path.startsWith("/pricing") ? "on" : ""}`}>Prices</a>
           <details className="navmore">
             <summary>More</summary>
             <span>
@@ -94,7 +96,6 @@ export default function SiteHeader() {
               <a href="/karaoke?c=es"><LineIcon name="ear" />Karaoke</a>
               <a href="/gcse"><LineIcon name="path" />GCSE Spanish speaking &amp; listening</a>
               <a href="/stars?c=es"><LineIcon name="path" />⭐ My stars</a>
-              <a href="/pricing?c=es"><LineIcon name="path" />💷 Prices</a>
               <a href="/revision?c=es"><LineIcon name="path" />Revision timetable</a>
               <a href="/terminaciones?c=es"><LineIcon name="relay" />Word switch (-tion → -ción)</a>
               <a href="/frases?c=es"><LineIcon name="bookmark" />Clutch phrases</a>
@@ -128,6 +129,7 @@ export default function SiteHeader() {
         <a href="/" className={path === "/" || path.startsWith("/lesson/") ? "on" : ""}>Lecciones</a>
         <a href="/escenas" className={path.startsWith("/escenas") || path.startsWith("/roleplay") || path.startsWith("/llamada") ? "on" : ""}>Escenas</a>
         <a href="/capsule" className={path.startsWith("/capsule") ? "on" : ""}>Mi progreso</a>
+        <a href="/pricing" className={`nav-price ${path.startsWith("/pricing") ? "on" : ""}`}>Precios</a>
         <details className="navmore">
           <summary>Más</summary>
           <span>
@@ -143,7 +145,6 @@ export default function SiteHeader() {
             <a href="/classroom"><LineIcon name="ear" />Clase</a>
             <a href="/karaoke"><LineIcon name="ear" />Karaoke</a>
             <a href="/stars"><LineIcon name="path" />⭐ Mis estrellas</a>
-            <a href="/pricing"><LineIcon name="path" />💷 Precios</a>
             <a href="/revision"><LineIcon name="path" />Plan de repaso</a>
             <a href="/terminaciones"><LineIcon name="relay" />Cambia la palabra (-ción → -tion)</a>
             <a href="/frases"><LineIcon name="bookmark" />Frases clave</a>

@@ -37,4 +37,9 @@ describe("prices page (20 Dec)", () => {
     expect(JSON.stringify(GROUPS)).toMatch(/no AI and no recordings/);
     expect(all).not.toMatch(/duolingo|babbel|busuu|michel thomas|AQA|Edexcel|OCR|WJEC|official question|real exam|guarantee|margin|cost to us|most popular|más elegido/i);
   });
+  it("Prices sits in the top bar of both courses, not only in the More menu (20 Dec)", () => {
+    const head = readFileSync("components/SiteHeader.tsx", "utf8");
+    expect(head).toMatch(/nav-price[^>]*>Prices</);
+    expect(head).toMatch(/nav-price[^>]*>Precios</);
+  });
 });

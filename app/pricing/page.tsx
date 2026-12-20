@@ -15,6 +15,9 @@ const T = {
     start: "Empieza gratis",
     exVat: "+ IVA",
     pick: "Nuestra recomendación",
+    get: "Comprar",
+    soon: "A la venta muy pronto",
+    invoice: "Pedir factura",
     honest:
       "La práctica de exámenes es independiente: no tiene relación con el Home Office ni con ningún organismo oficial, y no promete un aprobado. Tu nivel de preparación es una estimación de Loop Deck, no un certificado. Las compras son para mayores de 18 años, y el pago lo gestiona Stripe.",
   },
@@ -28,6 +31,9 @@ const T = {
     start: "Start free",
     exVat: "+ VAT",
     pick: "Our pick",
+    get: "Buy",
+    soon: "On sale soon",
+    invoice: "Ask for an invoice",
     honest:
       "The exam practice is independent: it isn't connected to the Instituto Cervantes, the Spanish government or any exam board, and it doesn't promise a pass. Your readiness is Loop Deck's estimate, not a certificate. Purchases are for adults (18+), and payment is handled by Stripe.",
   },
@@ -79,6 +85,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
                     <li key={i.en}>{i[ui]}</li>
                   ))}
                 </ul>
+                {/* Every plan says how to get it (20 Dec): a button to the Unlock page once payments are on; until then, honest "soon". */}
+                {onSale ? (
+                  <a className="btn pr-buy" href={`/unlock${c === "es" ? "?c=es" : ""}#${p.id}`}>
+                    {p.exVat ? tx.invoice : tx.get} →
+                  </a>
+                ) : (
+                  <span className="btn ghost pr-buy" aria-disabled="true">
+                    {tx.soon}
+                  </span>
+                )}
               </article>
             ))}
           </div>
