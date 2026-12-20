@@ -2727,3 +2727,13 @@ details.pod-checks > summary h2{margin:0}
 details.pod-checks > summary small{color:var(--soft)}
 details.pod-checks > summary::after{content:"▾";margin-left:auto;color:var(--soft)}
 details.pod-checks[open] > summary::after{content:"▴"}
+/* Podcast on a computer (20 Dec, the owner: "it should fill out the whole screen"): wide page, two columns.
+   Left: the phrases, the side you take, the quiz. Right, wide: the studio, the transcript and the hot seat. */
+@media (min-width: 1024px) {
+  main:has(.pod) { max-width: 1280px; }
+  .pod { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); gap: 18px 28px; align-items: start; }
+  .pod > .pod-badges, .pod > p:not([class]) { grid-column: 1 / -1; margin-bottom: 0; }
+  .pod > .pod-strip, .pod > .pod-side, .pod > .pod-checks { grid-column: 1; margin: 0; }
+  .pod > .pod-player { grid-column: 2; grid-row: 3 / span 4; margin: 0; }
+  .pod > .pod-strip .pod-phrases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
