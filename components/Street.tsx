@@ -11,11 +11,12 @@ import type { Place } from "@/content/street";
 import type { RoleTurn } from "@/content/roleplays-types";
 
 const T = {
-  en: { passport: "Your passport", done: "🎉 Street complete! All three stamps.", hint: "Tap a place to walk there and talk. Keyboard: ← → to walk, Enter to talk.", talk: (who: string) => `Talk to ${who}`, back: "← Back to the street", close: "Close", safe: "Just you and the characters: no chat, no other players, nothing to buy.", you: "You", walkTo: (n: string) => `Walk to ${n} →`, start: "Start here:", nearTalk: (who: string) => `🗣️ Talk to ${who}`, all: "All three done. Come back any time for another go." },
-  es: { passport: "Tu pasaporte", done: "🎉 ¡Calle completa! Los tres sellos.", hint: "Toca un sitio para ir y hablar. Teclado: ← → para andar, Enter para hablar.", talk: (who: string) => `Habla con ${who}`, back: "← Volver a la calle", close: "Cerrar", safe: "Solo tú y los personajes: sin chat, sin otros jugadores, sin compras.", you: "Tú", walkTo: (n: string) => `Ir a ${n} →`, start: "Empieza aquí:", nearTalk: (who: string) => `🗣️ Habla con ${who}`, all: "Ya están las tres. Vuelve cuando quieras a repetir." },
+  en: { passport: "Your passport", done: (n: number) => `🎉 Street complete! All ${n} stamps.`, hint: "Tap a place to walk there and talk. Keyboard: ← → to walk, Enter to talk.", talk: (who: string) => `Talk to ${who}`, back: "← Back to the street", close: "Close", safe: "Just you and the characters: no chat, no other players, nothing to buy.", you: "You", walkTo: (n: string) => `Walk to ${n} →`, start: "Start here:", nearTalk: (who: string) => `🗣️ Talk to ${who}`, all: "Every stop done. Come back any time for another go." },
+  es: { passport: "Tu pasaporte", done: (n: number) => `🎉 ¡Calle completa! Los ${n} sellos.`, hint: "Toca un sitio para ir y hablar. Teclado: ← → para andar, Enter para hablar.", talk: (who: string) => `Habla con ${who}`, back: "← Volver a la calle", close: "Cerrar", safe: "Solo tú y los personajes: sin chat, sin otros jugadores, sin compras.", you: "Tú", walkTo: (n: string) => `Ir a ${n} →`, start: "Empieza aquí:", nearTalk: (who: string) => `🗣️ Habla con ${who}`, all: "Ya están todas las paradas. Vuelve cuando quieras a repetir." },
 };
 
-const W = 1600;
+/** The street is long now (20 Dec: twelve stops): it scrolls, and the view follows you as you walk. */
+const W = 4720;
 const H = 520;
 const INK = "#2a1a12";
 
@@ -72,7 +73,7 @@ export default function Street({ c, name, places, plans }: { c: "es" | "en"; nam
             {p.play.icon} {p.name} {stamps[p.id] ? "✓" : ""}
           </button>
         ))}
-        {all && <span className="street-done">{t.done}</span>}
+        {all && <span className="street-done">{t.done(places.length)}</span>}
       </div>
       <p className="note">{t.hint}</p>
       <div className="street-box" ref={box}>
@@ -85,7 +86,7 @@ export default function Street({ c, name, places, plans }: { c: "es" | "en"; nam
           </defs>
           <rect width={W} height={H} fill="url(#st-sky)" />
           {/* Far rooftops */}
-          <path d={`M0 250 ${Array.from({ length: 17 }, (_, i) => `L${i * 100} ${200 + ((i * 37) % 60)} L${i * 100 + 100} ${200 + ((i * 37) % 60)}`).join(" ")} L${W} 250 Z`} fill={c === "es" ? "#e9c9a3" : "#b9c3cc"} opacity=".7" />
+          <path d={`M0 250 ${Array.from({ length: Math.ceil(W / 100) + 1 }, (_, i) => `L${i * 100} ${200 + ((i * 37) % 60)} L${i * 100 + 100} ${200 + ((i * 37) % 60)}`).join(" ")} L${W} 250 Z`} fill={c === "es" ? "#e9c9a3" : "#b9c3cc"} opacity=".7" />
           {c === "es" && <circle cx="1480" cy="80" r="44" fill="#ffd166" opacity=".9" />}
           {c === "en" && (
             <g fill="#fff" opacity=".8">
@@ -129,16 +130,20 @@ export default function Street({ c, name, places, plans }: { c: "es" | "en"; nam
             <rect x="1290" y="365" width="70" height="10" fill="#7f5539" stroke={INK} strokeWidth="2" />
             <path d="M1298 375 v25 M1352 375 v25" stroke={INK} strokeWidth="4" />
           </g>
+          {/* The shops further along (20 Dec): one drawn front per stop, each with its sign and a picture in the window. */}
+          {places.slice(4).map((p) => (
+            <Shop key={p.id} cx={p.x - 40} name={p.name} icon={p.play.icon} color={SHOP[p.id] ?? "#cdb4db"} />
+          ))}
           {/* Pavement and road */}
           <rect y="400" width={W} height="60" fill="#d6ccc2" stroke={INK} strokeWidth="3" />
           <rect y="460" width={W} height="60" fill="#495057" />
-          {Array.from({ length: 16 }, (_, i) => (
+          {Array.from({ length: Math.ceil(W / 100) }, (_, i) => (
             <rect key={i} x={i * 100 + 20} y="487" width="50" height="6" fill="#f8f9fa" />
           ))}
           {/* The characters */}
           {places.map((p, i) => (
             <g key={p.id} className="npc" onClick={() => goTalk(p)} role="button" aria-label={t.talk(p.who)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && goTalk(p)}>
-              <Person cx={p.x} skin={["#c68a5c", "#f1c9a5", "#8d5a3b"][i]!} top={["#2a9d8f", "#e76f51", "#457b9d"][i]!} hair={["#2b1b12", "#e3b860", "#120c09"][i]!} />
+              <Person cx={p.x} skin={SKIN[i % SKIN.length]!} top={TOP[i % TOP.length]!} hair={HAIR[i % HAIR.length]!} />
               {/* The bounce lives on an inner group (20 Dec): a CSS animation on the translated group replaced its
                   translate, so every bubble sat in the top-left corner. */}
               <g transform={`translate(${p.x + 18} 236)`}>
@@ -203,6 +208,32 @@ export default function Street({ c, name, places, plans }: { c: "es" | "en"; nam
         </div>
       )}
     </div>
+  );
+}
+
+// Twelve people, all different (the first three as before).
+const SKIN = ["#c68a5c", "#f1c9a5", "#8d5a3b", "#e0ac69", "#ffdbac", "#a1665e", "#f1c27d", "#6b4226", "#d4a373", "#c58c85", "#8d5524", "#ead7c3"];
+const TOP = ["#2a9d8f", "#e76f51", "#457b9d", "#2a9d8f", "#9b5de5", "#f15bb5", "#00bbf9", "#fb8500", "#06d6a0", "#ef476f", "#118ab2", "#8338ec"];
+const HAIR = ["#2b1b12", "#e3b860", "#120c09", "#6b4423", "#c0c0c0", "#1b1b1b", "#a0522d", "#3b2414", "#d4a017", "#2b1b12", "#7b3f00", "#4a4a4a"];
+const SHOP: Record<string, string> = { bakery: "#e9c46a", hotel: "#a8dadc", clothes: "#f4acb7", bank: "#adb5bd", hairdresser: "#cdb4db", icecream: "#ffc8dd", tourist: "#90be6d", clinic: "#bde0fe" };
+
+/** A shop front centred on cx: sign, window with a picture, door. */
+function Shop({ cx, name, icon, color }: { cx: number; name: string; icon: string; color: string }) {
+  const x = cx - 150;
+  return (
+    <g>
+      <rect x={x} y="160" width="300" height="240" fill={color} stroke={INK} strokeWidth="4" />
+      <rect x={x + 18} y="176" width="264" height="42" rx="6" fill="#fff" stroke={INK} strokeWidth="3" />
+      <text x={cx} y="205" textAnchor="middle" fontSize={name.length > 13 ? 20 : 24} fontWeight="800" fill={INK}>
+        {name}
+      </text>
+      <rect x={x + 24} y="240" width="130" height="100" rx="6" fill="#e0fbfc" stroke={INK} strokeWidth="3" />
+      <text x={x + 89} y="306" textAnchor="middle" fontSize="48">
+        {icon}
+      </text>
+      <rect x={x + 190} y="250" width="80" height="150" fill="#7f5539" stroke={INK} strokeWidth="3" />
+      <circle cx={x + 256} cy="330" r="5" fill="#ffd166" stroke={INK} strokeWidth="2" />
+    </g>
   );
 }
 

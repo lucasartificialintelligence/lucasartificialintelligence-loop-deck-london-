@@ -238,11 +238,14 @@ describe("scheme of work and the teacher's own lines (19 Dec)", () => {
 });
 
 describe("the street (19 Dec)", () => {
-  it("each course has one street with three characters, each a short scene with one reaction per answer where written", async () => {
+  it("each course has one street with twelve characters, each a short scene with one reaction per answer where written", async () => {
     const { STREET } = await import("../content/street");
     for (const c of ["es", "en"] as const) {
       const s = STREET[c];
-      expect(s.places.map((p) => p.id)).toEqual(["cafe", "station", "corner"]);
+      // 20 Dec: twelve stops; the first three as before.
+      expect(s.places.map((p) => p.id).slice(0, 3)).toEqual(["cafe", "station", "corner"]);
+      expect(s.places.length).toBe(12);
+      expect(new Set(s.places.map((p) => p.id)).size).toBe(12);
       for (const p of s.places) {
         expect(p.play.lang).toBe(c);
         expect(p.play.turns.length).toBe(3);

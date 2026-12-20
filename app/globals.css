@@ -1880,7 +1880,7 @@ main:has(.street){max-width:1300px}
 .st-stamp.on{border-style:solid;border-color:#22c55e;background:#22c55e22}
 .street-done{font-weight:800;color:#86efac}
 .street-box{overflow-x:auto;border-radius:20px;border:1px solid #ffffff22;box-shadow:0 18px 40px #0006}
-.street-svg{display:block;width:100%;min-width:900px;height:auto}
+.street-svg{display:block;height:clamp(300px,56vh,520px);width:auto;max-width:none}
 .street .npc{cursor:pointer}
 .street .npc:hover .bubble,.street .npc:focus .bubble{transform-box:fill-box}
 .street .bubble{animation:stbub 1.4s ease-in-out infinite}

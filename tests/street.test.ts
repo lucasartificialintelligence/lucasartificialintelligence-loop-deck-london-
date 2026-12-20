@@ -13,8 +13,19 @@ describe("La Calle / the street (20 Dec)", () => {
     expect(src).toContain("onClick={() => goTalk(p)}");
     expect(src).toContain("{t.you}");
   });
-  it("three places on each course, nothing recorded or sent", () => {
-    for (const c of ["es", "en"] as const) expect(STREET[c].places.length).toBe(3);
+  it("twelve stops on each course, in order along the street, far enough apart; nothing recorded or sent", () => {
+    for (const c of ["es", "en"] as const) {
+      const xs = STREET[c].places.map((p) => p.x);
+      expect(xs.length).toBe(12);
+      for (let i = 1; i < xs.length; i++) expect(xs[i]! - xs[i - 1]!, `${c} ${i}`).toBeGreaterThan(240);
+      expect(Math.max(...xs)).toBeLessThan(4720 - 150);
+    }
+    expect(STREET.es.places.map((p) => p.name)).toEqual(expect.arrayContaining(["Farmacia", "Panadería", "Hotel", "Tienda de ropa", "Banco", "Peluquería", "Heladería", "Turismo", "Centro de salud"]));
+    // The chemist and the health centre give no doses: the leaflet, and a doctor if it doesn't get better.
+    const said = JSON.stringify([STREET.es.places, STREET.en.places].flat().filter((p) => ["pharmacy", "clinic"].includes(p.id)).map((p) => [p.play.turns.map((t) => t.say), p.play.bye]));
+    expect(said).not.toMatch(/\d+\s*(mg|ml)|cada \d|every \d|cada ocho|every eight/i);
+    expect(said).toMatch(/prospecto/);
+    expect(said).toMatch(/leaflet/);
     expect(src).not.toMatch(/fetch\(|MediaRecorder/);
   });
 });

@@ -114,7 +114,7 @@ export default function ClassWork({ calls }: { calls: CallItem[] }) {
         const r = loadCall(id);
         return r && Math.floor(Date.parse(r.at) / 86_400_000) >= w.t;
       }).length;
-      return got ? { m: got, o: 3 } : null;
+      return got ? { m: got, o: streetIds(w.c).length } : null;
     }
     if (h !== "own" && !isDictation(h)) return itemFrom(loadCall(h), w);
     const d = loadDict(h === "own" ? ownKey(w) : hackOf(h));
