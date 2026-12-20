@@ -2707,3 +2707,14 @@ span.pr-buy { opacity: 0.6; cursor: default; }
 .advlab-jot input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0e0c20;color:var(--ink)}
 .advlab-jot small{color:var(--soft);font-size:12px}
 .hs-stage.ready .hs-clock small,.hs-stage.done .hs-clock small{font-size:11px;max-width:80px;text-align:center;line-height:1.2}
+/* Revision timetable (20 Dec): live summary and the run-up to the exam */
+.rev-live{margin:12px 0;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--acc) 50%,transparent);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.rev-runup{display:flex;gap:6px;list-style:none;padding:0;margin:10px 0 0;flex-wrap:wrap}
+.rev-runup li{flex:1;min-width:76px;display:grid;justify-items:center;gap:2px;padding:6px 4px;border-radius:12px;border:1px solid var(--line);text-align:center}
+.rev-runup li span{font-size:20px}
+.rev-runup li small{font-size:11px;color:var(--soft);line-height:1.2}
+.rev-runup li.rev-ru-mock{border-color:#f59e0b}
+.rev-runup li.rev-ru-light{border-color:#22c55e}
+.rev-runup li.rev-ru-exam{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.rev-ideas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 12px}
+.rev-ideas small{color:var(--soft)}

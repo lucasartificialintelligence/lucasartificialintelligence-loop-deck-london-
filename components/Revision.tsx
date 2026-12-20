@@ -50,6 +50,16 @@ const T = {
     honest: "A plan for practice, not a prediction of your result. For the exam's own rules, dates and format, check with your teacher or the official exam site. Saved on this device only.",
     week: (d: string) => `Week of ${d}`,
     empty: "There are no practice days between today and the exam on the days you picked.",
+    // 20 Dec (Gemini's review): a live summary, the run-up, a rest day, topics to tap.
+    sum: (d: number, n: number, m: number) => `${d} days to go · ${n} sessions · about ${m >= 90 ? `${Math.round(m / 6) / 10} hours` : `${m} min`} in all`,
+    runUp: "The last days",
+    build: "Practice",
+    mockS: "Run-through",
+    lightS: "Light day",
+    exam: "Exam",
+    rest: "Every day picked: most people keep one day off. Tap a day to free it.",
+    tapTopics: "Tap to add:",
+    topicIdeas: ["My family", "My town", "Holidays", "School", "Free time", "Future plans", "The environment", "Food and health"],
   },
   es: {
     h: "📅 Plan de repaso",
@@ -80,6 +90,15 @@ const T = {
     examDay: "🍀 Día del examen. ¡Mucha suerte!",
     ics: "📆 Añadir a mi calendario",
     edit: "✏️ Cambiar el plan",
+    sum: (d: number, n: number, m: number) => `Faltan ${d} días · ${n} sesiones · unos ${m >= 90 ? `${String(Math.round(m / 6) / 10).replace(".", ",")} horas` : `${m} min`} en total`,
+    runUp: "Los últimos días",
+    build: "Práctica",
+    mockS: "Simulacro",
+    lightS: "Día suave",
+    exam: "Examen",
+    rest: "Has marcado todos los días: casi todo el mundo deja uno libre. Toca un día para liberarlo.",
+    tapTopics: "Toca para añadir:",
+    topicIdeas: ["Mi familia", "Mi ciudad", "Las vacaciones", "El trabajo", "El tiempo libre", "Planes de futuro", "El medio ambiente", "La comida y la salud"],
     del: "🗑️ Borrar el plan",
     delSure: "¿Borrar este plan y lo que has marcado?",
     total: (m: number) => `unos ${m} min`,
@@ -122,6 +141,12 @@ export default function Revision({ c, calls, podcasts, kind0 }: { c: "es" | "en"
   }, [c]);
 
   const plan = useMemo(() => (s ? buildPlan(s, poolsFor(s, calls, podcasts), today) : []), [s, calls, podcasts, today]);
+  // The same plan, live, while the form is being filled in (20 Dec): nothing is saved until "Make my timetable".
+  const preview = useMemo(() => {
+    if (daysBetween(today, f.date) < 1 || !f.days.length) return [];
+    const draft: Settings = { ...f, topics: topicsText.split("\n").map((x) => x.trim()).filter(Boolean) };
+    return buildPlan(draft, poolsFor(draft, calls, podcasts), today);
+  }, [f, topicsText, calls, podcasts, today]);
   if (!ready) return null;
 
   const make = () => {
@@ -180,6 +205,25 @@ export default function Revision({ c, calls, podcasts, kind0 }: { c: "es" | "en"
             <input type="time" value={f.time} onChange={(e) => setF((x) => ({ ...x, time: e.target.value || "18:00" }))} />
           </label>
         </div>
+        {preview.length > 0 && (
+          <div className="rev-live" aria-live="polite">
+            <b>{t.sum(daysBetween(today, f.date), preview.length, preview.reduce((a, p) => a + p.blocks.reduce((x, b) => x + b.mins, 0), 0))}</b>
+            <ol className="rev-runup" aria-label={t.runUp}>
+              {preview.slice(-4).map((p) => (
+                <li key={p.date} className={p.mock ? "rev-ru-mock" : p.light ? "rev-ru-light" : ""}>
+                  <span>{p.mock ? "🎯" : p.light ? "🌿" : "▫️"}</span>
+                  <small>{p.mock ? t.mockS : p.light ? t.lightS : t.build}</small>
+                  <small>{fmt(p.date)}</small>
+                </li>
+              ))}
+              <li className="rev-ru-exam">
+                <span>🍀</span>
+                <small>{t.exam}</small>
+                <small>{fmt(f.date)}</small>
+              </li>
+            </ol>
+          </div>
+        )}
         <fieldset className="rev-field">
           <legend>{t.mins}</legend>
           <div className="row">
@@ -202,6 +246,7 @@ export default function Revision({ c, calls, podcasts, kind0 }: { c: "es" | "en"
               );
             })}
           </div>
+          {f.days.length === 7 && <p className="note">{t.rest}</p>}
         </fieldset>
         <fieldset className="rev-field">
           <legend>{t.level}</legend>
@@ -217,6 +262,21 @@ export default function Revision({ c, calls, podcasts, kind0 }: { c: "es" | "en"
           {t.topics}
           <textarea rows={4} value={topicsText} onChange={(e) => setTopicsText(e.target.value)} placeholder={t.topicsPh} />
         </label>
+        {f.kind !== "citizenship" && (
+          <div className="rev-ideas">
+            <small>{t.tapTopics}</small>
+            {t.topicIdeas.map((x) => {
+              const lines = topicsText.split("\n").map((y) => y.trim()).filter(Boolean);
+              const on = lines.includes(x);
+              return (
+                <button key={x} type="button" className={`rp-chip small ${on ? "on" : ""}`} aria-pressed={on} onClick={() => setTopicsText((on ? lines.filter((y) => y !== x) : [...lines, x]).join("\n"))}>
+                  {on ? "✓ " : "+ "}
+                  {x}
+                </button>
+              );
+            })}
+          </div>
+        )}
         {err && (
           <p className="rev-err" role="alert">
             {err}

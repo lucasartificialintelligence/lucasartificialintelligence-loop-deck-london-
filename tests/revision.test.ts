@@ -86,4 +86,14 @@ describe("revision timetable: no clash with the app's global classes (19 Dec)", 
     expect(r).not.toMatch(/"big"|"mock"|"light"/);
     expect(r).toContain('big ? "rev-big" : ""');
   });
+  it("the form (20 Dec): a live summary and run-up from the real plan, a rest-day nudge, topic ideas in plain words, no exam boards", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("components/Revision.tsx", "utf8");
+    expect(src).toContain("const preview = useMemo");
+    expect(src).toContain("rev-runup");
+    expect(src).toContain("f.days.length === 7");
+    expect(src).toContain("topicIdeas");
+    expect(src).not.toMatch(/AQA|Edexcel|OCR|WJEC|Eduqas/);
+    expect(src).toContain("CCSE + DELE A2");
+  });
 });
