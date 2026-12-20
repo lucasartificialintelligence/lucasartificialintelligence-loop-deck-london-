@@ -33,6 +33,7 @@ const T = {
     right: "Right",
     restart: "↺ Back to the start",
     showWay: "🗺️ Show me the way",
+    showWaySure: "Show the whole route? Tap again",
     roadEnds: "The road ends there: try another way.",
     youGot: (p: string, gloss: string) => `✅ You got to «${p}» (${gloss})!`,
     close: "So close: you're at the right corner, but the place is on the next street along. Check the last turn.",
@@ -137,6 +138,7 @@ const T = {
     right: "Derecha",
     restart: "↺ Volver al inicio",
     showWay: "🗺️ Enséñame el camino",
+    showWaySure: "¿Ver toda la ruta? Toca otra vez",
     roadEnds: "La calle se acaba ahí: prueba por otro lado.",
     youGot: (p: string, gloss: string) => `✅ ¡Has llegado a «${p}» (${gloss})!`,
     close: "¡Casi! Estás en la esquina buena, pero el sitio está en la calle de al lado. Revisa el último giro.",
@@ -358,7 +360,9 @@ function TownMap({ car, angle, trail, target, show, place, lost, ghost, exits, c
           {STREETS[course][`r${y}`]!.replace(/^la /, "")}
         </text>
       ))}
-      {Array.from({ length: COLS }, (_, x) => (
+      {/* On the flat map the up-and-down street names sit level under the map instead (20 Dec): no sideways text,
+          no clash with «avenida del Mar». The 3D map keeps them on the streets. */}
+      {iso && Array.from({ length: COLS }, (_, x) => (
         <text key={`cn${x}`} x={X(x) + (iso ? 4 : 19)} y={Y(ROWS - 1) - 24} fontSize="10" fontWeight="800" fill="#334155" transform={`rotate(-90 ${X(x) + (iso ? 4 : 19)} ${Y(ROWS - 1) - 24})`} className="dg-street">
           {STREETS[course][`c${x}`]!.replace(/^la /, "")}
         </text>
@@ -550,6 +554,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
   const [won, setWon] = useState(false);
   const [note, setNote] = useState("");
   const [showWords, setShowWords] = useState(false);
+  const [sureWay, setSureWay] = useState(false);
   const [heard, setHeard] = useState("");
   const [chips, setChips] = useState<string[]>([]);
   const [typed, setTyped] = useState("");
@@ -1175,6 +1180,15 @@ export default function DirectionsGame({ course }: { course: Lang }) {
           <span className="dg-count">
             {i + 1} {t.of} {PER_LEVEL} · {t.done(doneHere)}
           </span>
+          {flat && (
+            <div className="dg-colnames" aria-hidden="true">
+              {Array.from({ length: COLS }, (_, x) => (
+                <span key={x} style={{ left: `${(X(x) / 600) * 100}%` }}>
+                  ↑ {STREETS[course][`c${x}`]!.replace(/^la /, "")}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="dg-side">
@@ -1279,7 +1293,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
                 <button className="btn ghost" onClick={() => void say(0.7)}>
                   {t.slow}
                 </button>
-                <button className="btn ghost" onClick={() => setShowWords((v) => !v)}>
+                <button className={`btn ghost dg-wordsbtn ${showWords ? "on" : ""}`} aria-pressed={showWords} onClick={() => setShowWords((v) => !v)}>
                   {showWords ? t.hide : t.words}
                 </button>
               </div>
@@ -1319,12 +1333,22 @@ export default function DirectionsGame({ course }: { course: Lang }) {
                   <small>{t.heard}</small> <em lang={course}>«{heard}»</em>
                 </p>
               )}
-              <div className="row">
-                <button className="btn ghost" onClick={reset}>
-                  {t.restart}
-                </button>
-                <button className="btn ghost" onClick={showWay}>
-                  {t.showWay}
+              {/* Helpers, quieter than the driving (20 Dec); showing the way asks once, so it isn't tapped by accident. */}
+              <div className="dg-utility">
+                <button onClick={reset}>{t.restart}</button>
+                <button
+                  className={sureWay ? "sure" : ""}
+                  onClick={() => {
+                    if (!sureWay) {
+                      setSureWay(true);
+                      setTimeout(() => setSureWay(false), 4000);
+                      return;
+                    }
+                    setSureWay(false);
+                    showWay();
+                  }}
+                >
+                  {sureWay ? t.showWaySure : t.showWay}
                 </button>
               </div>
             </>
