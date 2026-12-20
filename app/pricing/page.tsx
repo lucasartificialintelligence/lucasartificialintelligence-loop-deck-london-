@@ -14,7 +14,7 @@ const T = {
     freeSub: "Sin cuenta y sin tarjeta. Funciona en tu móvil.",
     start: "Empieza gratis",
     exVat: "+ IVA",
-    pick: "El más elegido",
+    pick: "Nuestra recomendación",
     honest:
       "La práctica de exámenes es independiente: no tiene relación con el Home Office ni con ningún organismo oficial, y no promete un aprobado. Tu nivel de preparación es una estimación de Loop Deck, no un certificado. Las compras son para mayores de 18 años, y el pago lo gestiona Stripe.",
   },
@@ -27,7 +27,7 @@ const T = {
     freeSub: "No account and no card. It works on your phone.",
     start: "Start free",
     exVat: "+ VAT",
-    pick: "Most popular",
+    pick: "Our pick",
     honest:
       "The exam practice is independent: it isn't connected to the Instituto Cervantes, the Spanish government or any exam board, and it doesn't promise a pass. Your readiness is Loop Deck's estimate, not a certificate. Purchases are for adults (18+), and payment is handled by Stripe.",
   },

@@ -35,6 +35,6 @@ describe("prices page (20 Dec)", () => {
     expect(page).toMatch(/doesn't promise a pass/);
     expect(page).toMatch(/not a certificate/);
     expect(JSON.stringify(GROUPS)).toMatch(/no AI and no recordings/);
-    expect(all).not.toMatch(/duolingo|babbel|busuu|michel thomas|AQA|Edexcel|OCR|WJEC|official question|real exam|guarantee|margin|cost to us/i);
+    expect(all).not.toMatch(/duolingo|babbel|busuu|michel thomas|AQA|Edexcel|OCR|WJEC|official question|real exam|guarantee|margin|cost to us|most popular|más elegido/i);
   });
 });
