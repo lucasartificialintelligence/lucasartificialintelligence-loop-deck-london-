@@ -2741,5 +2741,6 @@ details.pod-checks[open] > summary::after{content:"▴"}
 /* Every page wide on a computer (20 Dec, the owner: "it should fill out the whole screen"). Pages with their own
    wider rule keep it; phones and tablets are unchanged. */
 @media (min-width: 1024px) {
-  main:not(:has(.hmap, .hotseat, .advlab, .call-video, .slides, .street, .border-page, .podcasts)) { max-width: 1180px; }
+  /* "html main" beats the plain 720px rule but loses to every page's own main:has(...) width, so wider pages stay wider. */
+  html main { max-width: 1180px; }
 }
