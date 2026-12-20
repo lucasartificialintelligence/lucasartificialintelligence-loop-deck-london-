@@ -315,7 +315,7 @@ function London() {
 /* ---------- 20 Dec (the owner: "they all have the same scene… there needs to be variety"): a place of its own for
    every film, each at its own time of day, with a counter, desk or stall in front of whoever works there. ---------- */
 
-type Lang = "es" | "en";
+export type Lang = "es" | "en";
 
 function Cafe({ lang }: { lang: Lang }) {
   const menu = lang === "es" ? ["Café con leche 1,60", "Tostada con tomate 1,90", "Cruasán 1,50", "Zumo de naranja 2,50"] : ["Latte 3.20", "Toast 2.80", "Croissant 2.50", "Orange juice 2.90"];
@@ -762,6 +762,86 @@ function HotelFront() {
   );
 }
 
+/** 20 Dec, for the storybooks: a small drawn dog with a red collar. Tap and it jumps. */
+export function Dog({ x, facing = 1, jump = false, sleepy = false }: { x: number; facing?: 1 | -1; jump?: boolean; sleepy?: boolean }) {
+  return (
+    <g className="fm-mover" style={{ transform: `translate(${x}px, 372px)`, transition: "transform 1.6s ease" }}>
+      <ellipse rx="40" ry="7" fill="#000" opacity=".2" />
+      {/* the jump goes on its own group: an animation on the flipped group would undo the flip */}
+      <g className={jump ? "fm-dogjump" : ""}>
+      <g className={`fm-dog${sleepy ? " sleepy" : ""}`} style={{ transform: `scale(${facing * 1.3}, 1.3)` }}>
+        <path className="fm-dogtail" d="M-26 -34 q-16 -10 -12 -30" stroke="#c68a5c" strokeWidth="7" fill="none" strokeLinecap="round" />
+        {[-20, -8, 10, 22].map((lx) => (
+          <rect key={lx} x={lx - 3} y="-22" width="7" height="22" rx="3" fill="#b5764a" />
+        ))}
+        <ellipse cx="0" cy="-30" rx="32" ry="17" fill="#c68a5c" />
+        <ellipse cx="4" cy="-26" rx="16" ry="9" fill="#f1dcc0" />
+        <g className="fm-doghead">
+          <circle cx="32" cy="-52" r="17" fill="#c68a5c" />
+          <ellipse cx="46" cy="-46" rx="9" ry="7" fill="#f1dcc0" />
+          <circle cx="53" cy="-48" r="3.6" fill="#1f2937" />
+          {sleepy ? <path d="M33 -58 q4 3 8 0" stroke="#1f2937" strokeWidth="2" fill="none" /> : <circle cx="37" cy="-57" r="3" fill="#1f2937" />}
+          <path d="M22 -66 q-14 6 -10 26 q10 -6 14 -20 z" fill="#7f4f2a" />
+          <path d="M20 -40 h22" stroke="#e63946" strokeWidth="5" strokeLinecap="round" />
+          <circle cx="32" cy="-35" r="3.5" fill="#ffd166" />
+          {!sleepy && <path d="M44 -40 q3 6 7 0" fill="#f28482" />}
+        </g>
+      </g>
+      </g>
+    </g>
+  );
+}
+
+/** 20 Dec, for the storybooks: a bedroom at night, a bed, a lamp, toys, and a basket for the dog. */
+function Home() {
+  return (
+    <g>
+      <rect width="800" height="420" fill="#2e3a6b" />
+      {Array.from({ length: 30 }, (_, k) => (
+        <path key={k} d={`M${(k * 97) % 800} ${20 + ((k * 53) % 200)} l3 7 l7 1 l-5 5 l1 7 l-6 -3 l-6 3 l1 -7 l-5 -5 l7 -1 z`} fill="#ffd166" opacity=".35" />
+      ))}
+      {/* the window and the moon */}
+      <rect x="80" y="50" width="170" height="150" rx="10" fill="#0b1d4d" stroke="#f1faee" strokeWidth="8" />
+      <circle cx="190" cy="100" r="22" fill="#f8f4e3" />
+      <circle cx="200" cy="94" r="20" fill="#0b1d4d" />
+      {[110, 140, 220].map((x, k) => (
+        <circle key={x} className="fm-twinkle" style={{ animationDelay: `${k * 0.8}s` }} cx={x} cy={80 + k * 30} r="2.5" fill="#fff" />
+      ))}
+      <path d="M165 50 v150 M80 125 h170" stroke="#f1faee" strokeWidth="5" />
+      <path d="M60 44 q30 80 0 170 h30 q-20 -85 0 -170 z M270 44 q-30 80 0 170 h-30 q20 -85 0 -170 z" fill="#e5989b" />
+      {/* a shelf of toys */}
+      <rect x="320" y="120" width="160" height="8" fill="#b07a4f" />
+      <rect x="330" y="92" width="22" height="28" fill="#ffb703" />
+      <circle cx="380" cy="106" r="14" fill="#e63946" />
+      <path d="M410 120 l14 -30 l14 30 z" fill="#2a9d8f" />
+      <rect x="448" y="96" width="24" height="24" rx="4" fill="#8338ec" />
+      {/* the floor and a rug */}
+      <rect y="300" width="800" height="120" fill="#8d6346" />
+      <ellipse cx="380" cy="380" rx="210" ry="26" fill="#e9c46a" opacity=".8" />
+      <ellipse cx="380" cy="380" rx="170" ry="18" fill="#f4a261" opacity=".6" />
+      {/* the bed */}
+      <g>
+        <rect x="560" y="200" width="20" height="170" rx="6" fill="#6b4226" />
+        <rect x="560" y="270" width="230" height="70" rx="12" fill="#a8dadc" />
+        <rect x="574" y="252" width="60" height="30" rx="12" fill="#fff" />
+        <rect x="620" y="262" width="170" height="70" rx="14" fill="#457b9d" />
+        {Array.from({ length: 5 }, (_, k) => (
+          <circle key={k} cx={650 + k * 30} cy={296} r="6" fill="#f1faee" opacity=".6" />
+        ))}
+        <rect x="780" y="230" width="16" height="140" rx="6" fill="#6b4226" />
+      </g>
+      {/* a bedside lamp, glowing */}
+      <ellipse cx="520" cy="250" rx="90" ry="70" fill="#ffd166" opacity=".12" />
+      <rect x="500" y="300" width="40" height="70" fill="#6b4226" />
+      <rect x="516" y="262" width="6" height="38" fill="#333" />
+      <path d="M498 262 h42 l-8 -26 h-26 z" fill="#ffd166" />
+      {/* the dog's basket */}
+      <ellipse cx="150" cy="370" rx="80" ry="22" fill="#a0522d" />
+      <ellipse cx="150" cy="362" rx="64" ry="14" fill="#e76f51" />
+    </g>
+  );
+}
+
 /** Where everyone stands in each place: who's already there, where the visitor comes in from, and where they stop. */
 export const STAGING: Record<Film["set"], { local: number; from: number; to: number }> = {
   oldtown: { local: 500, from: -90, to: 320 },
@@ -772,6 +852,7 @@ export const STAGING: Record<Film["set"], { local: number; from: number; to: num
   riverside: { local: 220, from: 900, to: 560 },
   park: { local: 470, from: -90, to: 290 },
   hotel: { local: 300, from: 900, to: 560 },
+  home: { local: 520, from: -90, to: 300 },
 };
 
 export const POSTER: Record<Film["set"], string> = {
@@ -783,11 +864,12 @@ export const POSTER: Record<Film["set"], string> = {
   riverside: "📸🌉",
   park: "🌅🦆",
   hotel: "🌙🔑",
+  home: "🛏️🌙",
 };
 
-function Scene({ film }: { film: Film }) {
-  const lang = film.lang;
-  switch (film.set) {
+/** The drawn place on its own (the storybooks use these too). */
+export function Backdrop({ set, lang }: { set: Film["set"]; lang: Lang }) {
+  switch (set) {
     case "oldtown":
       return <OldTown />;
     case "london":
@@ -804,14 +886,16 @@ function Scene({ film }: { film: Film }) {
       return <Park lang={lang} />;
     case "hotel":
       return <Hotel lang={lang} />;
+    case "home":
+      return <Home />;
   }
 }
 
 /** The counter, stall or desk goes in front of whoever works there, so they're really behind it. */
-function Front({ film }: { film: Film }) {
-  if (film.set === "cafe") return <CafeFront />;
-  if (film.set === "market") return <MarketFront lang={film.lang} />;
-  if (film.set === "hotel") return <HotelFront />;
+export function Front({ set, lang }: { set: Film["set"]; lang: Lang }) {
+  if (set === "cafe") return <CafeFront />;
+  if (set === "market") return <MarketFront lang={lang} />;
+  if (set === "hotel") return <HotelFront />;
   return null;
 }
 
@@ -823,9 +907,9 @@ export default function FilmStage({ film, local, visitor, speaker, flash }: { fi
   return (
     <svg viewBox="0 0 800 420" className={`film-stage set-${film.set}`} role="img" aria-label={film.title}>
       <g className="fm-camera" style={{ transform: `translate(${dx}px, ${speaker ? -10 : 0}px) scale(${zoom})`, transformOrigin: "400px 300px" }}>
-        <Scene film={film} />
+        <Backdrop set={film.set} lang={film.lang} />
         <Person look={film.cast.local} a={local} />
-        <Front film={film} />
+        <Front set={film.set} lang={film.lang} />
         <Person look={film.cast.visitor} a={visitor} />
       </g>
       {flash && <rect className="fm-flash" width="800" height="420" fill="#fff" />}

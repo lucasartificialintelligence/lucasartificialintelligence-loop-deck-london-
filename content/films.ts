@@ -33,7 +33,7 @@ export type Film = {
   title: string;
   level: string;
   /** Where it happens: each film has its own place (20 Dec). */
-  set: "oldtown" | "london" | "cafe" | "market" | "plaza" | "riverside" | "park" | "hotel";
+  set: "oldtown" | "london" | "cafe" | "market" | "plaza" | "riverside" | "park" | "hotel" | "home";
   summary: string;
   cast: { local: Look & { voice: "a" | "b" }; visitor: Look & { voice: "a" | "b" } };
   /** Four phrases to listen out for. */

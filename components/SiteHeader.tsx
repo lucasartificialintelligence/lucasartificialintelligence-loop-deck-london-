@@ -92,6 +92,7 @@ export default function SiteHeader() {
               <a href="/citizenship?c=es"><LineIcon name="globe" />Living in Spain for good (CCSE, A2)</a>
               <a href="/podcasts?c=es"><LineIcon name="ear" />Podcasts</a>
               <a href="/cine?c=es"><LineIcon name="ear" />Short films</a>
+              <a href="/cuentos?c=es"><LineIcon name="book" />Storybooks (read with a child)</a>
               <a href="/classroom?c=es"><LineIcon name="ear" />Classroom</a>
               <a href="/karaoke?c=es"><LineIcon name="ear" />Karaoke</a>
               <a href="/gcse"><LineIcon name="path" />GCSE Spanish speaking &amp; listening</a>
@@ -142,6 +143,7 @@ export default function SiteHeader() {
             <a href="/citizenship"><LineIcon name="globe" />Vivir en el Reino Unido (Life in the UK, B1)</a>
             <a href="/podcasts"><LineIcon name="ear" />Pódcasts</a>
             <a href="/cine"><LineIcon name="ear" />Cortos</a>
+            <a href="/cuentos"><LineIcon name="book" />Cuentos (para leer con niños)</a>
             <a href="/classroom"><LineIcon name="ear" />Clase</a>
             <a href="/karaoke"><LineIcon name="ear" />Karaoke</a>
             <a href="/stars"><LineIcon name="path" />⭐ Mis estrellas</a>
