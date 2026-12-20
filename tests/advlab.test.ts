@@ -112,4 +112,13 @@ describe("devil's advocate ladder, repair clinic and line icons (18 Dec)", () =>
     expect(entries.length).toBeGreaterThan(15);
     for (const e of menu.match(/<a href="\/(start|sounds|alphabet|leer|direcciones|frases|hotseat|briefing|pivot|ladder|repair|practice|mate)[^>]*>.{0,30}/g) ?? []) expect(e, e).toContain("<LineIcon");
   });
+  it("Pass it on (20 Dec): the ring rests until you speak, named steps, a note pad that isn't kept, a slower practice listen", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("components/AdvLab.tsx", "utf8");
+    expect(src).toContain('phase === "talk" ? "talk" : phase === "done" ? "done" : "ready"');
+    expect(src).toContain('steps: ["Hear it", "Pass it on", "Check"]');
+    expect(src).toContain("advlab-jot");
+    expect(src).not.toMatch(/localStorage\.setItem\([^)]*jot/);
+    expect(src).toContain("play(true)");
+  });
 });

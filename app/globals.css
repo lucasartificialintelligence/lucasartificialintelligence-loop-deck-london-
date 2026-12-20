@@ -2701,3 +2701,9 @@ main:has(.pricing) { max-width: 1180px; }
 .pr-plan ul { flex: 1; }
 .pr-buy { margin-top: 0.9rem; text-align: center; }
 span.pr-buy { opacity: 0.6; cursor: default; }
+/* Pass it on (20 Dec): a note pad for a date or a word */
+.advlab-jot{display:grid;gap:4px;margin:12px 0 4px;max-width:420px}
+.advlab-jot span{font-weight:700;font-size:14px}
+.advlab-jot input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0e0c20;color:var(--ink)}
+.advlab-jot small{color:var(--soft);font-size:12px}
+.hs-stage.ready .hs-clock small,.hs-stage.done .hs-clock small{font-size:11px;max-width:80px;text-align:center;line-height:1.2}

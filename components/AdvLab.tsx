@@ -33,6 +33,15 @@ const T = {
     relay: "🎤 Pass it on",
     got: (a: number, b: number) => `${a} of ${b} key points came across`,
     original: "The original voice note",
+    // 20 Dec (Gemini's review): what the clock is for, the steps, a note pad, a slower listen.
+    clockIdle: "to pass it on",
+    clockTalk: "left",
+    steps: ["Hear it", "Pass it on", "Check"],
+    notes: "Jot it down (optional)",
+    notesHelp: "Just a word or a date, as you would on paper. Not kept.",
+    slower: "🐢 Slower, for practice",
+    slowerNote: "At natural speed is the real test: try that next time.",
+    notesFor: "Voice notes",
     // Concede and turn
     says: "says",
     yourSide: "Your side",
@@ -75,6 +84,14 @@ const T = {
     relay: "🎤 Cuéntaselo",
     got: (a: number, b: number) => `Transmitiste ${a} de ${b} puntos clave`,
     original: "El audio original",
+    clockIdle: "para contarlo",
+    clockTalk: "quedan",
+    steps: ["Escúchalo", "Cuéntaselo", "Comprueba"],
+    notes: "Apunta algo (opcional)",
+    notesHelp: "Una palabra o una fecha, como harías en un papel. No se guarda.",
+    slower: "🐢 Más despacio, para practicar",
+    slowerNote: "A velocidad normal es la prueba de verdad: inténtalo así la próxima vez.",
+    notesFor: "Audios",
     says: "dice",
     yourSide: "Tu postura",
     rule: "Dale la razón en lo mejor de su argumento y luego gira hacia el tuyo.",
@@ -108,6 +125,8 @@ export default function AdvLab({ kind, course }: { kind: "briefing" | "pivot"; c
   const [mic, setMic] = useState<LiveState>("off");
   const [gloss, setGloss] = useState(false);
   const [noMic, setNoMic] = useState(false);
+  const [jot, setJot] = useState("");
+  const [slow, setSlow] = useState(false);
   const live = useRef<Live | null>(null);
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
   const voice = useRef<AbortController | null>(null);
@@ -135,10 +154,11 @@ export default function AdvLab({ kind, course }: { kind: "briefing" | "pivot"; c
     }
   };
 
-  const play = async () => {
+  const play = async (slower = false) => {
     setPhase("playing");
     setListens((n) => n + 1);
-    await say(b ? b.note : p!.says, b ? 1.05 : 1);
+    if (slower) setSlow(true);
+    await say(b ? b.note : p!.says, b ? (slower ? 0.85 : 1.05) : 1);
     setPhase("set");
   };
 
@@ -182,6 +202,8 @@ export default function AdvLab({ kind, course }: { kind: "briefing" | "pivot"; c
     setText("");
     setGloss(false);
     setNoMic(false);
+    setJot("");
+    setSlow(false);
   };
 
   const ring = phase === "talk" ? left / seconds : 1;
@@ -190,24 +212,37 @@ export default function AdvLab({ kind, course }: { kind: "briefing" | "pivot"; c
 
   return (
     <div className="advlab">
-      <ol className="advlab-pick" aria-label="Items">
+      <ol className="advlab-pick" aria-label={t.notesFor}>
         {items.map((x, k) => (
           <li key={x.id}>
-            <button className={k === i ? "on" : ""} onClick={() => go(k)}>
+            <button className={k === i ? "on" : ""} onClick={() => go(k)} title={"title" in x ? x.title : undefined}>
               {k + 1}
             </button>
           </li>
         ))}
       </ol>
 
-      <section className={`hs-stage advlab-stage ${phase === "talk" ? "talk" : ""}`}>
+      {b && (
+        <ol className="hs-phases" aria-label="Steps">
+          {t.steps.map((x, k) => {
+            const step = phase === "done" ? 2 : phase === "talk" ? 1 : 0;
+            return (
+              <li key={x} className={k === step ? "on" : k < step ? "past" : ""}>
+                {x}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      {/* The ring rests in the calm colour and only turns red while you're speaking (20 Dec). */}
+      <section className={`hs-stage advlab-stage ${phase === "talk" ? "talk" : phase === "done" ? "done" : "ready"}`}>
         <div className="hs-clock" aria-live="polite">
           <svg viewBox="0 0 120 120" aria-hidden="true">
             <circle cx="60" cy="60" r="52" className="hs-track" />
             <circle cx="60" cy="60" r="52" className="hs-ring" style={{ strokeDashoffset: `${(1 - ring) * 327}` }} />
           </svg>
           <b>{phase === "talk" ? left : seconds}</b>
-          <small>s</small>
+          <small>{b ? `s ${phase === "talk" ? t.clockTalk : t.clockIdle}` : "s"}</small>
         </div>
         <div className="hs-topic">
           <span className="hs-tag">{t.of(i + 1, items.length)}</span>
@@ -301,6 +336,13 @@ export default function AdvLab({ kind, course }: { kind: "briefing" | "pivot"; c
               )}
             </>
           )}
+          {b && phase !== "ready" && (
+            <label className="advlab-jot">
+              <span>{t.notes}</span>
+              <input value={jot} onChange={(e) => setJot(e.target.value)} maxLength={80} autoComplete="off" spellCheck={false} lang={learn} />
+              <small>{t.notesHelp}</small>
+            </label>
+          )}
           {mic === "denied" && <p className="hs-note">{t.denied}</p>}
           {noMic && <p className="hs-note">{t.noMic}</p>}
 
@@ -318,6 +360,11 @@ export default function AdvLab({ kind, course }: { kind: "briefing" | "pivot"; c
                 {b && (
                   <button className="btn ghost" onClick={() => void play()}>
                     {t.replay}
+                  </button>
+                )}
+                {b && !slow && (
+                  <button className="btn ghost" onClick={() => void play(true)}>
+                    {t.slower}
                   </button>
                 )}
                 {p && (
@@ -355,6 +402,7 @@ export default function AdvLab({ kind, course }: { kind: "briefing" | "pivot"; c
               <p className={`hs-take ${br.every((x) => x.ok) ? "strong" : ""}`}>
                 {t.got(br.filter((x) => x.ok).length, br.length)} · {t.listens(listens)}
               </p>
+              {slow && <p className="hs-small">{t.slowerNote}</p>}
               <ul className="advlab-checks">
                 {br.map((x) => (
                   <li key={x.label} className={x.ok ? "ok" : "no"}>
