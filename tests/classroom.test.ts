@@ -169,4 +169,12 @@ describe("Classroom, third pass (19 Dec)", () => {
     const he = lesson("es_hay_esta")!;
     expect(rowFor(he, "las llaves?")?.row.id).toBe("e3");
   });
+  it("21 Dec: a phase bar, a cold check with the board hidden, three speeds, and step-by-step", () => {
+    const src = readFileSync("components/Classroom.tsx", "utf8");
+    expect(src).toContain("cls-phases");
+    expect(src).toMatch(/const cold = phase === "checks" && ans\[cur\] === undefined/);
+    expect(src).toContain("show.includes(r.id) && !cold");
+    expect(src).toMatch(/1\.15/);
+    expect(src).toContain("stepRef.current && k < l.beats.length - 1");
+  });
 });

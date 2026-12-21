@@ -49,8 +49,10 @@ const T = {
     resume: "▶ Carry on",
     again: "🔁 This bit again",
     next: "Next ⏭",
-    slow: "🐢 0.85×",
-    normal: "🗣️ 1.0×",
+    speed: (r: number) => `${r < 1 ? "🐢" : r > 1 ? "🐇" : "🗣️"} ${r.toFixed(2).replace(/0$/, "")}×`,
+    phases: ["Explain", "Ask", "Check", "Recap"],
+    stepMode: "👣 Stop after each step",
+    cold: "Board hidden: answer from memory. It comes back after you answer.",
     hand: "✋ Raise your hand",
     askTitle: "Ask the teacher",
     askTip: "Ask out loud or type it, in English or Spanish.",
@@ -122,8 +124,10 @@ const T = {
     resume: "▶ Seguir",
     again: "🔁 Esto otra vez",
     next: "Siguiente ⏭",
-    slow: "🐢 0,85×",
-    normal: "🗣️ 1,0×",
+    speed: (r: number) => `${r < 1 ? "🐢" : r > 1 ? "🐇" : "🗣️"} ${r.toFixed(2).replace(/0$/, "").replace(".", ",")}×`,
+    phases: ["Explicación", "Preguntas", "Práctica", "Repaso"],
+    stepMode: "👣 Parar tras cada paso",
+    cold: "Pizarra oculta: responde de memoria. Vuelve cuando contestes.",
     hand: "✋ Levantar la mano",
     askTitle: "Pregunta a la profe",
     askTip: "Pregunta en voz alta o escríbelo, en español o en inglés.",
@@ -201,14 +205,16 @@ export default function Classroom({ l }: { l: Lesson }) {
   // 20 Dec (the owner, via Gemini): explain first, then questions, then one check at a time, then a short recap.
   const [phase, setPhase] = useState<"ready" | "teaching" | "paused" | "questions" | "asking" | "answered" | "checks" | "recap">("ready");
   const [cur, setCur] = useState(0);
+  const [stepByStep, setStepByStep] = useState(false);
+  const stepRef = useRef(false);
   const explained = useRef(false);
   const [b, setB] = useState(0);
   const [show, setShow] = useState<string[]>([]);
   const [hl, setHl] = useState<string[]>([]);
   const [state, setState] = useState<"" | "speaking" | "listening">("");
   const [line, setLine] = useState("");
-  const [rate, setRate] = useState(0.9);
-  const rateRef = useRef(0.9);
+  const [rate, setRate] = useState(1);
+  const rateRef = useRef(1);
   const [heard, setHeard] = useState("");
   const [typed, setTyped] = useState("");
   const [faq, setFaq] = useState<Faq | null>(null);
@@ -288,6 +294,11 @@ export default function Classroom({ l }: { l: Lesson }) {
       if (ac.signal.aborted) return;
       await sleep(600);
       if (ac.signal.aborted) return;
+      // Step by step: wait for "Next" after each part instead of carrying on.
+      if (stepRef.current && k < l.beats.length - 1) {
+        setPhase("paused");
+        return;
+      }
     }
     toQuestions(ac);
   };
@@ -487,11 +498,21 @@ export default function Classroom({ l }: { l: Lesson }) {
     const id = bt.hl?.[0] ?? bt.show[bt.show.length - 1];
     return (id && rowText(id)) || `${k + 1}`;
   };
+  // A cold check: while you answer, the board's lines are hidden, so it's memory, not reading.
+  const cold = phase === "checks" && ans[cur] === undefined;
+  const stage = phase === "ready" || phase === "teaching" || phase === "paused" ? 0 : phase === "checks" ? 2 : phase === "recap" ? 3 : 1;
   const myHits = mine?.heard ? modelHits(mine.t, mine.heard) : null;
   const progress = phase === "checks" || phase === "recap" || phase === "questions" ? l.beats.length : phase === "ready" ? 0 : b + (state === "speaking" ? 0.5 : 1);
 
   return (
     <div className="cls">
+      <ol className="cls-phases" aria-label="Lesson">
+        {t.phases.map((name, k) => (
+          <li key={name} className={k === stage ? "now" : k < stage ? "past" : ""} aria-current={k === stage ? "step" : undefined}>
+            <span>{k + 1}</span> {name}
+          </li>
+        ))}
+      </ol>
       <div ref={stageRef}>
       <ClassScene
         lang={l.lang}
@@ -513,7 +534,7 @@ export default function Classroom({ l }: { l: Lesson }) {
                   );
                 })()}
                 {col.rows
-                  .filter((r) => show.includes(r.id))
+                  .filter((r) => show.includes(r.id) && !cold)
                   .map((r) => (
                     <button key={r.id} className={`cls-row ${hl.includes(r.id) ? "hl" : ""}`} onClick={() => hearRow(r.t)} lang={l.lang}>
                       <b>{r.t}</b>
@@ -523,6 +544,7 @@ export default function Classroom({ l }: { l: Lesson }) {
               </div>
             ))}
             {phase === "ready" && <p className="cls-hint">{t.hear}</p>}
+            {cold && <p className="cls-hint cls-cold">🙈 {t.cold}</p>}
           </div>
         }
       />
@@ -779,14 +801,17 @@ export default function Classroom({ l }: { l: Lesson }) {
           ))}
         <button
           className="btn ghost"
-          aria-pressed={rate < 1}
           onClick={() => {
-            const r = rate < 1 ? 1 : 0.9;
+            // three speeds: slower, normal, a little quicker
+            const r = rate < 1 ? 1 : rate === 1 ? 1.15 : 0.85;
             setRate(r);
             rateRef.current = r;
           }}
         >
-          {rate < 1 ? t.slow : t.normal}
+          {t.speed(rate)}
+        </button>
+        <button className="btn ghost" aria-pressed={stepByStep} onClick={() => setStepByStep((v) => ((stepRef.current = !v), !v))}>
+          {t.stepMode}
         </button>
         <button className="btn ghost" aria-pressed={hideTr} onClick={() => setHideTr((v) => !v)}>
           {hideTr ? t.showTr : t.noTr}

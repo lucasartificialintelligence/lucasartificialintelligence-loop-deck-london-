@@ -2854,3 +2854,17 @@ main:has(.cuentos) { max-width: 1400px; }
 .cls-recap-cols { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 8px; }
 .cls-recap-cols li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cls-missed { display: grid; gap: 4px; margin-bottom: 10px; }
+
+/* Classroom (21 Dec): where you are in the lesson, the cold check, and clearer subtitles on phones */
+.cls-phases { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0 0 10px; }
+.cls-phases li { display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; border-radius: 999px; font-size: .85rem; font-weight: 700; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); opacity: .7; }
+.cls-phases li span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, .12); font-size: .75rem; }
+.cls-phases li.past { opacity: .9; }
+.cls-phases li.past span { background: rgba(251, 191, 36, .35); }
+.cls-phases li.now { opacity: 1; background: #fbbf24; color: #1f1300; border-color: #fbbf24; }
+.cls-phases li.now span { background: rgba(0, 0, 0, .15); }
+.cls-cold { font-weight: 700; }
+@media (max-width: 700px) {
+  .cls-scene .cls-row small { color: #334155; font-size: .78rem; font-style: normal; }
+  .cls-scene .cls-row b { font-size: .95rem; }
+}
