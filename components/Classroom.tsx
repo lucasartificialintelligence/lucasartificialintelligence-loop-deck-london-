@@ -35,7 +35,7 @@ import ClassScene, { TEACHERS } from "./ClassScene";
 import type { Pose } from "@/content/films";
 import { speak, ding, chime } from "@/lib/audio";
 import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
-import { matchFaq, parts, type Faq, type Lesson } from "@/content/classroom";
+import { matchFaq, parts, type Faq, type Lesson, rowFor, lessonsFor, groupOf } from "@/content/classroom";
 import { modelHits } from "@/lib/talk";
 import { beatsOf } from "@/lib/syllables";
 import { loadSettings } from "@/lib/store";
@@ -84,7 +84,26 @@ const T = {
     hearMe: "🔊 Hear me",
     noTr: "🙈 Hide the English",
     showTr: "👀 Show the English",
-    noMatch: "Good question! I don't have a ready answer for that one yet. Try one of these, or ask it another way.",
+    noMatch: "I haven't got a prepared answer for that one, and I won't guess. Here's the short version of today's board:",
+    nearest: "Here's the line on the board that's about:",
+    under: "It's under",
+    anyQ: "Any questions before we try some? Ask me, out loud or typed, or tap one below.",
+    replay: "🔁 Replay the explanation",
+    tryQ: "Next: try a question →",
+    checkIntro: (n: number) => `${n} quick questions, one at a time.`,
+    qOf: (k: number, n: number) => `Question ${k} of ${n}`,
+    nextQ: "Next question →",
+    seeHow: "See how you did →",
+    rightV: "✓ Correct",
+    wrongV: "✕ Not quite",
+    recapH: "How it went",
+    score: (r: number, n: number) => `You got ${r} of ${n}.`,
+    recapSay: (r: number, n: number) => (r === n ? `All ${n} right! Remember:` : `${r} of ${n}. Remember:`),
+    missed: "Have another look at these:",
+    retry: "🔁 Try the questions again",
+    nextLesson: (x: string) => `Next lesson: ${x} →`,
+    stepHeard: "heard",
+    stepCheck: (k: number) => `Question ${k}`,
     more: "➕ Another example",
     back: "↩ Back to the lesson",
     check: "✅ Quick check",
@@ -138,7 +157,26 @@ const T = {
     hearMe: "🔊 Escucharme",
     noTr: "🙈 Ocultar el español",
     showTr: "👀 Mostrar el español",
-    noMatch: "¡Buena pregunta! Para esa todavía no tengo respuesta preparada. Prueba una de estas, o pregúntalo de otra forma.",
+    noMatch: "Para esa no tengo respuesta preparada, y no me la voy a inventar. Te resumo la pizarra de hoy:",
+    nearest: "Esta es la frase de la pizarra que trata de eso:",
+    under: "Está en",
+    anyQ: "¿Alguna pregunta antes de practicar? Pregúntame en voz alta o escribiendo, o toca una de abajo.",
+    replay: "🔁 Repetir la explicación",
+    tryQ: "Siguiente: a practicar →",
+    checkIntro: (n: number) => `${n} preguntas rápidas, de una en una.`,
+    qOf: (k: number, n: number) => `Pregunta ${k} de ${n}`,
+    nextQ: "Siguiente pregunta →",
+    seeHow: "Ver cómo te ha ido →",
+    rightV: "✓ Correcto",
+    wrongV: "✕ Casi",
+    recapH: "Cómo te ha ido",
+    score: (r: number, n: number) => `Has acertado ${r} de ${n}.`,
+    recapSay: (r: number, n: number) => (r === n ? `¡Las ${n} bien! Recuerda:` : `${r} de ${n}. Recuerda:`),
+    missed: "Échales otro vistazo:",
+    retry: "🔁 Repetir las preguntas",
+    nextLesson: (x: string) => `Siguiente clase: ${x} →`,
+    stepHeard: "oído",
+    stepCheck: (k: number) => `Pregunta ${k}`,
     more: "➕ Otro ejemplo",
     back: "↩ Volver a la clase",
     check: "✅ Comprobación rápida",
@@ -160,7 +198,10 @@ export default function Classroom({ l }: { l: Lesson }) {
   const ui = l.lang === "es" ? "en" : "es";
   const t = T[ui];
   const teacher = TEACHERS[l.lang];
-  const [phase, setPhase] = useState<"ready" | "teaching" | "paused" | "asking" | "answered" | "checks">("ready");
+  // 20 Dec (the owner, via Gemini): explain first, then questions, then one check at a time, then a short recap.
+  const [phase, setPhase] = useState<"ready" | "teaching" | "paused" | "questions" | "asking" | "answered" | "checks" | "recap">("ready");
+  const [cur, setCur] = useState(0);
+  const explained = useRef(false);
   const [b, setB] = useState(0);
   const [show, setShow] = useState<string[]>([]);
   const [hl, setHl] = useState<string[]>([]);
@@ -248,15 +289,59 @@ export default function Classroom({ l }: { l: Lesson }) {
       await sleep(600);
       if (ac.signal.aborted) return;
     }
-    toChecks(ac);
+    toQuestions(ac);
   };
 
-  const toChecks = (ac?: AbortController) => {
+  /** After the explanation: time for questions. Nothing is marked yet. */
+  const toQuestions = (ac?: AbortController) => {
+    const a = ac ?? fresh();
+    explained.current = true;
+    setPhase("questions");
+    setShow(l.board.flatMap((c) => c.rows.map((r) => r.id)));
+    setHl([]);
+    setFaq(null);
+    setMiss(false);
+    setHeard("");
+    void say(t.anyQ, a.signal);
+  };
+
+  /** The board in one breath: each column's heading said in the language being learned, then what it's for. */
+  const summary = () =>
+    l.board
+      .map((c) => {
+        const [head, ...rest] = c.label.split(":");
+        return rest.length ? `«${head!.trim()}»: ${rest.join(":").trim()}.` : `${c.label}.`;
+      })
+      .join(" ");
+
+  const toChecks = (ac?: AbortController, at = 0) => {
     const a = ac ?? fresh();
     setPhase("checks");
     setShow(l.board.flatMap((c) => c.rows.map((r) => r.id)));
     setHl([]);
-    void say(ui === "en" ? "Quick check!" : "¡Comprobación rápida!", a.signal);
+    setMine(null);
+    if (at === 0) setAns({});
+    setCur(at);
+    if (at === 0) void say(t.checkIntro(l.checks.length), a.signal);
+  };
+
+  const right = l.checks.filter((c, n) => ans[n] === c.a).length;
+  const toRecap = () => {
+    const a = fresh();
+    setPhase("recap");
+    setShow(l.board.flatMap((c) => c.rows.map((r) => r.id)));
+    setHl(l.board.map((c) => c.rows[0]!.id));
+    void say(`${t.recapSay(right, l.checks.length)} ${summary()}`, a.signal);
+    const at = new Date().toISOString();
+    setDoneAt(at);
+    chime();
+    try {
+      const all = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, string>;
+      all[l.id] = at;
+      localStorage.setItem(KEY, JSON.stringify(all));
+    } catch {
+      /* private mode */
+    }
   };
 
   const pause = () => {
@@ -277,13 +362,24 @@ export default function Classroom({ l }: { l: Lesson }) {
     if (rec) setTimeout(() => void askOutLoud(), 0);
   };
 
-  const answer = async (f: Faq | null, ac = fresh()) => {
+  const answer = async (f: Faq | null, ac = fresh(), q = "") => {
     setPhase("answered");
     setFaq(f);
     setMoreSaid(false);
     setMiss(!f);
     if (!f) {
-      await say(t.noMatch, ac.signal);
+      // No prepared answer: point at the board line the question is about, or sum up the board. Never a guess.
+      const near = q ? rowFor(l, q) : null;
+      if (near) {
+        setShow((s) => [...new Set([...s, near.row.id])]);
+        setHl([near.row.id]);
+        const head = near.col.label.split(":")[0]!.trim();
+        await say(`${t.nearest} «${near.row.t}» ${near.row.tr} ${t.under} «${head}».`, ac.signal);
+        return;
+      }
+      setShow(l.board.flatMap((c) => c.rows.map((r) => r.id)));
+      setHl(l.board.map((c) => c.rows[0]!.id));
+      await say(`${t.noMatch} ${summary()}`, ac.signal);
       return;
     }
     setShow((s) => [...new Set([...s, ...f.hl])]);
@@ -295,7 +391,7 @@ export default function Classroom({ l }: { l: Lesson }) {
     const q = text.trim();
     if (!q) return;
     setHeard(q);
-    void answer(matchFaq(l, q));
+    void answer(matchFaq(l, q), undefined, q);
   };
 
   const askOutLoud = async () => {
@@ -319,7 +415,7 @@ export default function Classroom({ l }: { l: Lesson }) {
     setState("");
     if (text) {
       setHeard(text);
-      await answer(matchFaq(l, text), ac);
+      await answer(matchFaq(l, text), ac, text);
     }
   };
 
@@ -366,30 +462,23 @@ export default function Classroom({ l }: { l: Lesson }) {
     setAns(next);
     const c = l.checks[n]!;
     setHl(c.hl);
+    setShow((s) => [...new Set([...s, ...c.hl])]);
     if (j === c.a) ding();
-    void say(c.why, fresh().signal);
-    if (Object.keys(next).length === l.checks.length) {
-      const at = new Date().toISOString();
-      setDoneAt(at);
-      chime();
-      try {
-        const all = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, string>;
-        all[l.id] = at;
-        localStorage.setItem(KEY, JSON.stringify(all));
-      } catch {
-        /* private mode */
-      }
-    }
+    void say(`${j === c.a ? t.rightV.slice(2) : t.wrongV.slice(2)}. ${c.why}`, fresh().signal);
   };
 
   const restart = () => {
     setAns({});
+    setCur(0);
     setB(0);
     void teach(0);
   };
+  // The next lesson in the same tab, for the recap.
+  const mates = lessonsFor(l.lang).filter((x) => groupOf(x) === groupOf(l));
+  const nextL = mates[(mates.findIndex((x) => x.id === l.id) + 1) % mates.length];
 
   // She points at the board while a line is lit up, thinks while you ask, waves before the lesson starts.
-  const pose: Pose = phase === "ready" ? "wave" : phase === "asking" || state === "listening" ? "think" : state === "speaking" && hl.length ? "point-right" : phase === "answered" ? "nod" : "idle";
+  const pose: Pose = phase === "ready" ? "wave" : phase === "asking" || state === "listening" ? "think" : state === "speaking" && hl.length ? "point-right" : phase === "answered" || phase === "recap" ? "nod" : "idle";
   const rowText = (id: string) => l.board.flatMap((c) => c.rows).find((r) => r.id === id)?.t;
   const target = hl.length ? rowText(hl[0]!) : undefined;
   const stepName = (k: number) => {
@@ -398,7 +487,7 @@ export default function Classroom({ l }: { l: Lesson }) {
     return (id && rowText(id)) || `${k + 1}`;
   };
   const myHits = mine?.heard ? modelHits(mine.t, mine.heard) : null;
-  const progress = phase === "checks" ? l.beats.length : phase === "ready" ? 0 : b + (state === "speaking" ? 0.5 : 1);
+  const progress = phase === "checks" || phase === "recap" || phase === "questions" ? l.beats.length : phase === "ready" ? 0 : b + (state === "speaking" ? 0.5 : 1);
 
   return (
     <div className="cls">
@@ -466,13 +555,20 @@ export default function Classroom({ l }: { l: Lesson }) {
         </span>
         <span className="cls-steps">
           {l.beats.map((_, k) => (
-            <button key={k} className={`cls-step ${k < progress - 0.5 ? "done" : ""} ${k === b && phase !== "ready" && phase !== "checks" ? "now" : ""}`} onClick={() => void teach(k)} title={stepName(k)} aria-label={`${k + 1}: ${stepName(k)}`}>
+            <button key={k} className={`cls-step ${k < progress - 0.5 ? "heard" : ""} ${k === b && (phase === "teaching" || phase === "paused") ? "now" : ""}`} onClick={() => void teach(k)} title={stepName(k)} aria-label={`${k + 1}: ${stepName(k)}${k < progress - 0.5 ? ` (${t.stepHeard})` : ""}`}>
               <span lang={l.lang}>{stepName(k)}</span>
             </button>
           ))}
-          <button className={`cls-step check ${phase === "checks" ? "now" : ""}`} onClick={() => toChecks()} aria-label={t.check} title={t.check}>
-            <span>✅</span>
-          </button>
+          {/* one pill per question: waiting, now, then ✓ or ✕, only ever from a marked answer */}
+          {l.checks.map((c, n) => {
+            const done = ans[n] !== undefined;
+            const st = done ? (ans[n] === c.a ? "right" : "wrong") : phase === "checks" && cur === n ? "now" : "wait";
+            return (
+              <button key={`c${n}`} className={`cls-step check ${st}`} onClick={() => (phase === "checks" || phase === "recap" ? (setPhase("checks"), setCur(n)) : toChecks())} aria-label={`${t.stepCheck(n + 1)}${done ? (ans[n] === c.a ? " ✓" : " ✕") : ""}`} title={t.stepCheck(n + 1)}>
+                <span>{st === "right" ? "✓" : st === "wrong" ? "✕" : "?"}</span>
+              </button>
+            );
+          })}
         </span>
       </div>
 
@@ -496,9 +592,19 @@ export default function Classroom({ l }: { l: Lesson }) {
         </p>
       )}
 
-      {(phase === "asking" || phase === "answered") && (
+      {(phase === "questions" || phase === "asking" || phase === "answered") && (
         <section className="cls-ask card">
           <h3>✋ {t.askTitle}</h3>
+          {explained.current && (
+            <div className="row cls-next">
+              <button className="btn" onClick={() => toChecks()}>
+                {t.tryQ}
+              </button>
+              <button className="btn ghost" onClick={() => void teach(0)}>
+                {t.replay}
+              </button>
+            </div>
+          )}
           <p className="note">{t.askTip}</p>
           <div className="row">
             {rec ? (
@@ -528,13 +634,15 @@ export default function Classroom({ l }: { l: Lesson }) {
               <small>{t.heard}</small> “{heard}”
             </p>
           )}
-          {phase === "answered" && faq && (
+          {phase === "answered" && faq?.more && !moreSaid && (
             <div className="row">
-              {faq.more && !moreSaid && (
-                <button className="btn ghost" onClick={sayMore}>
-                  {t.more}
-                </button>
-              )}
+              <button className="btn ghost" onClick={sayMore}>
+                {t.more}
+              </button>
+            </div>
+          )}
+          {phase === "answered" && !explained.current && (
+            <div className="row">
               <button className="btn ghost" onClick={() => toChecks()}>
                 {t.takeCheck}
               </button>
@@ -544,11 +652,11 @@ export default function Classroom({ l }: { l: Lesson }) {
             <small>{t.orTap}</small>
             {(() => {
               const qs = l.faqs.filter((f) => (miss ? true : f.id !== faq?.id));
-              const shown = allQs ? qs : qs.slice(0, 4);
+              const shown = allQs ? qs : qs.slice(0, phase === "questions" ? 3 : 4);
               return (
                 <>
                   {shown.map((f) => (
-                    <button key={f.id} className="dg-chip" onClick={() => (setHeard(f.ask), void answer(f))}>
+                    <button key={f.id} className="dg-chip" onClick={() => (setHeard(f.ask), void answer(f, undefined, f.ask))}>
                       {f.ask}
                     </button>
                   ))}
@@ -636,7 +744,7 @@ export default function Classroom({ l }: { l: Lesson }) {
             {mine?.t === target ? t.sayAgainBtn : t.sayIt(target)}
           </button>
         )}
-        {phase !== "ready" && phase !== "asking" && phase !== "answered" && (
+        {phase !== "ready" && phase !== "asking" && phase !== "answered" && phase !== "questions" && (
           <button className="btn cls-hand" onClick={raise}>
             {t.hand}
           </button>
@@ -648,12 +756,12 @@ export default function Classroom({ l }: { l: Lesson }) {
             {t.pause}
           </button>
         )}
-        {(phase === "paused" || phase === "answered") && (
+        {(phase === "paused" || (phase === "answered" && !explained.current)) && (
           <button className="btn ghost" onClick={() => void teach(b)}>
             {phase === "answered" ? t.back : t.resume}
           </button>
         )}
-        {(phase === "teaching" || phase === "paused" || phase === "answered") && (
+        {(phase === "teaching" || phase === "paused" || (phase === "answered" && !explained.current)) && (
           <button className="btn ghost" onClick={() => void teach(b)}>
             {t.again}
           </button>
@@ -664,8 +772,8 @@ export default function Classroom({ l }: { l: Lesson }) {
               {t.next}
             </button>
           ) : (
-            <button className="btn ghost" onClick={() => toChecks()}>
-              {t.check}
+            <button className="btn ghost" onClick={() => toQuestions()}>
+              {t.next}
             </button>
           ))}
         <button
@@ -684,36 +792,86 @@ export default function Classroom({ l }: { l: Lesson }) {
         </button>
       </div>
 
-      {phase === "checks" && (
-        <section className="cls-checks card">
-          <h3>✅ {t.checks}</h3>
-          {l.checks.map((c, n) => (
-            <div key={n} className="pod-check">
+      {phase === "checks" && (() => {
+        const c = l.checks[cur]!;
+        const got = ans[cur];
+        const last = cur === l.checks.length - 1;
+        return (
+          <section className="cls-checks card" aria-live="polite">
+            <h3>
+              ✅ {t.checks} <small className="note">{t.qOf(cur + 1, l.checks.length)}</small>
+            </h3>
+            <div className="pod-check">
               <p lang={l.lang}>
                 <b>{c.q.replace(/[«»]/g, "")}</b>
               </p>
               <div className="civ-opts">
                 {c.o.map((o, j) => (
-                  <button key={j} lang={l.lang} className={`civ-opt ${ans[n] !== undefined && j === c.a ? "good" : ""} ${ans[n] === j && j !== c.a ? "bad" : ""}`} disabled={ans[n] !== undefined} onClick={() => pick(n, j)}>
+                  <button key={j} lang={l.lang} className={`civ-opt ${got !== undefined && j === c.a ? "good" : ""} ${got === j && j !== c.a ? "bad" : ""}`} disabled={got !== undefined} onClick={() => pick(cur, j)}>
                     {o}
                   </button>
                 ))}
               </div>
-              {ans[n] !== undefined && (
-                <p className="pod-proof">
-                  <b>{ans[n] === c.a ? t.right : t.wrong}</b> {c.why.replace(/[«»]/g, "")}
+              {got !== undefined && (
+                <p className={`pod-proof cls-verdict ${got === c.a ? "ok" : "no"}`}>
+                  <b>{got === c.a ? t.rightV : t.wrongV}</b> {c.why.replace(/[«»]/g, "")}
                 </p>
               )}
             </div>
-          ))}
-          {Object.keys(ans).length === l.checks.length && (
-            <div className="row">
-              <span className="dg-chip">{t.done}</span>
-              <button className="btn ghost" onClick={restart}>
-                {t.restart}
-              </button>
+            {got !== undefined && (
+              <div className="row">
+                <button className="btn" onClick={() => (last ? toRecap() : (setCur(cur + 1), setHl([]), fresh()))}>
+                  {last ? t.seeHow : t.nextQ}
+                </button>
+              </div>
+            )}
+          </section>
+        );
+      })()}
+
+      {phase === "recap" && (
+        <section className="cls-checks cls-recap card">
+          <h3>🌟 {t.recapH}</h3>
+          <p className="cls-score">{t.score(right, l.checks.length)}</p>
+          <ul className="cls-recap-cols" lang={l.lang}>
+            {l.board.map((col) => {
+              const [head, ...rest] = col.label.split(":");
+              return (
+                <li key={col.label}>
+                  <b>{head!.trim()}</b>
+                  {rest.length > 0 && <span lang={ui}> {rest.join(":").trim()}</span>}
+                  <button className="dg-chip" onClick={() => hearRow(col.rows[0]!.t)}>
+                    🔊 {col.rows[0]!.t}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {right < l.checks.length && (
+            <div className="cls-missed">
+              <small className="note">{t.missed}</small>
+              {l.checks.map((c, n) =>
+                ans[n] !== c.a ? (
+                  <p key={n} className="pod-proof">
+                    <b lang={l.lang}>{c.o[c.a]}</b> {c.why.replace(/[«»]/g, "")}
+                  </p>
+                ) : null,
+              )}
             </div>
           )}
+          <div className="row">
+            {nextL && nextL.id !== l.id && (
+              <a className="btn" href={`/classroom/${nextL.id}`}>
+                {t.nextLesson(nextL.title)}
+              </a>
+            )}
+            <button className="btn ghost" onClick={() => toChecks()}>
+              {t.retry}
+            </button>
+            <button className="btn ghost" onClick={restart}>
+              {t.restart}
+            </button>
+          </div>
         </section>
       )}
       {doneAt && phase === "ready" && <p className="pod-badges"><span className="dg-chip">{t.done}</span></p>}

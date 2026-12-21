@@ -320,3 +320,29 @@ export function parts(say: string, target: "es" | "en"): { t: string; lang: "es"
     .filter(Boolean)
     .map((p) => (p.startsWith("«") ? { t: p.slice(1, -1), lang: target } : { t: p, lang: own }));
 }
+
+/** 20 Dec: question words that say nothing about the lesson itself. */
+const STOP = new Set(
+  "what why how when where which who the and for with this that you your can say does mean means about are was were not but its it's use used then than there their they have has had our out get got just like more some any also into from them would could should will one two lot lots ask asking question please thanks thank que como cuando donde cual quien los las una unos unas del por que porque con para mas pero sin dice decir significa puedo puede esto esta este eso esa ese".split(" "),
+);
+
+/**
+ * 20 Dec (the owner: no more "I don't have an answer" wall). When no prepared answer fits, find the line on the board
+ * the question is about, if any: the one sharing the most words with it. Never guesses beyond the board.
+ */
+export function rowFor(l: Lesson, question: string): { row: Row; col: Column } | null {
+  const words = [...new Set(plain(question).trim().split(" "))].filter((w) => w.length >= 3 && !STOP.has(w));
+  if (!words.length) return null;
+  let best: { row: Row; col: Column } | null = null;
+  let score = 0;
+  for (const col of l.board)
+    for (const row of col.rows) {
+      const have = new Set(plain(row.t).trim().split(" "));
+      const s = words.reduce((n, w) => n + (have.has(w) ? (w.length >= 5 ? 2 : 1) : 0), 0);
+      if (s > score) {
+        score = s;
+        best = { row, col };
+      }
+    }
+  return best;
+}

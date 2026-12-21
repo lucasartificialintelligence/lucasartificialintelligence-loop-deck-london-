@@ -2839,3 +2839,18 @@ main:has(.cuentos) { max-width: 1400px; }
 .film-stage .fm-twinkle { animation: fmtwinkle 2.4s ease-in-out infinite; }
 @keyframes fmtwinkle { 50% { opacity: .2; } }
 @media (prefers-reduced-motion: reduce) { .sb-spread { animation: none; } }
+
+/* Classroom flow (20 Dec): steps you've heard are only tinted; ticks belong to marked answers alone */
+.cls-step.heard { background: rgba(251, 191, 36, .14); border-color: rgba(251, 191, 36, .4); }
+.cls-step.check.wait span { opacity: .6; }
+.cls-step.check.now { background: #fbbf24; color: #1f1300; border-color: #fbbf24; }
+.cls-step.check.right { background: #16a34a; border-color: #16a34a; color: #fff; }
+.cls-step.check.wrong { background: #dc2626; border-color: #dc2626; color: #fff; }
+@media (max-width: 700px) { .cls-step.check { min-width: 22px; height: 22px; border-radius: 50%; padding: 0; } .cls-step.check span { display: block; font-size: .7rem; line-height: 22px; } }
+.cls-next { margin-bottom: 6px; }
+.cls-verdict.ok b { color: #16a34a; }
+.cls-verdict.no b { color: #f87171; }
+.cls-score { font-size: 1.4rem; font-weight: 900; margin: 4px 0 10px; }
+.cls-recap-cols { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 8px; }
+.cls-recap-cols li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cls-missed { display: grid; gap: 4px; margin-bottom: 10px; }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { LESSONS, groupOf, lessonsFor, matchFaq, parts } from "../content/classroom";
+import { LESSONS, groupOf, lesson, lessonsFor, matchFaq, parts, rowFor } from "../content/classroom";
 import { levelOf } from "../lib/activity-level";
 import { spanishTrack } from "../lib/track";
 
@@ -147,6 +147,26 @@ describe("Classroom, third pass (19 Dec)", () => {
     const src = readFileSync("components/Classroom.tsx", "utf8");
     expect(src).toMatch(/if \(rec\) setTimeout\(\(\) => void askOutLoud\(\), 0\)/);
     expect(src).toContain("IntersectionObserver");
-    expect(src).toContain("qs.slice(0, 4)");
+    expect(src).toContain('qs.slice(0, phase === "questions" ? 3 : 4)'); // 20 Dec: three starters after the explanation
+  });
+  it("20 Dec: explain, then questions, then one check at a time, then a recap; ticks only from marked answers", () => {
+    const src = readFileSync("components/Classroom.tsx", "utf8");
+    // after the last beat she asks for questions, not straight into the checks
+    expect(src).toMatch(/\n    toQuestions\(ac\);\n  \};/);
+    for (const p of ['"questions"', '"recap"', "l.checks[cur]", "toRecap"]) expect(src).toContain(p);
+    // step pills: heard (tint) for the explanation, ✓/✕ only from an answer
+    expect(src).toContain('"heard"');
+    expect(src).toMatch(/done \? \(ans\[n\] === c\.a \? "right" : "wrong"\)/);
+    // the old dead end is gone
+    expect(src).not.toContain("I don't have a ready answer");
+  });
+  it("20 Dec: a question with no prepared answer points at the board line it's about, never a guess", () => {
+    const th = lesson("es_tener_hacer")!;
+    expect(rowFor(th, "what about hace sol?")?.row.id).toBe("w2");
+    expect(rowFor(th, "and tengo hambre?")?.row.id).toBe("t3");
+    expect(rowFor(th, "why why why")).toBeNull();
+    expect(rowFor(th, "zzz qqq")).toBeNull();
+    const he = lesson("es_hay_esta")!;
+    expect(rowFor(he, "las llaves?")?.row.id).toBe("e3");
   });
 });
