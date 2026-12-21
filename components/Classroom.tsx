@@ -6,6 +6,7 @@
  * quick checks. The device's voices only; nothing recorded or stored but "done" on this device.
  */
 import { useEffect, useRef, useState } from "react";
+import { chapterFor } from "@/content/chapters";
 
 /** The mic, live: bars that move with how loud the phone hears you (the level only; nothing kept). */
 function MicBars({ label }: { label: string }) {
@@ -106,6 +107,7 @@ const T = {
     nextLesson: (x: string) => `Next lesson: ${x} →`,
     stepHeard: "heard",
     stepCheck: (k: number) => `Question ${k}`,
+    story: (x: string) => `📖 Hear it in a story: ${x} →`,
     more: "➕ Another example",
     back: "↩ Back to the lesson",
     check: "✅ Quick check",
@@ -181,6 +183,7 @@ const T = {
     nextLesson: (x: string) => `Siguiente clase: ${x} →`,
     stepHeard: "oído",
     stepCheck: (k: number) => `Pregunta ${k}`,
+    story: (x: string) => `📖 Escúchalo en una historia: ${x} →`,
     more: "➕ Otro ejemplo",
     back: "↩ Volver a la clase",
     check: "✅ Comprobación rápida",
@@ -487,6 +490,7 @@ export default function Classroom({ l }: { l: Lesson }) {
   };
   // The next lesson in the same tab, for the recap.
   const mates = lessonsFor(l.lang).filter((x) => groupOf(x) === groupOf(l));
+  const story = chapterFor(l.id);
   const nextL = mates[(mates.findIndex((x) => x.id === l.id) + 1) % mates.length];
 
   // She points at the board while a line is lit up, thinks while you ask, waves before the lesson starts.
@@ -513,6 +517,11 @@ export default function Classroom({ l }: { l: Lesson }) {
           </li>
         ))}
       </ol>
+      {story && (
+        <a className="cls-story" href={`/chapters/${story.id}`}>
+          {t.story(story.title)}
+        </a>
+      )}
       <div ref={stageRef}>
       <ClassScene
         lang={l.lang}
@@ -886,6 +895,11 @@ export default function Classroom({ l }: { l: Lesson }) {
             </div>
           )}
           <div className="row">
+            {story && (
+              <a className="btn" href={`/chapters/${story.id}`}>
+                {t.story(story.title)}
+              </a>
+            )}
             {nextL && nextL.id !== l.id && (
               <a className="btn" href={`/classroom/${nextL.id}`}>
                 {t.nextLesson(nextL.title)}

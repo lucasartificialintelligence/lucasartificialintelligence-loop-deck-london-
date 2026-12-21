@@ -2885,3 +2885,27 @@ main:has(.cuentos) { max-width: 1400px; }
 .fx-log em { font-style: normal; font-weight: 800; }
 .fx-log em.ok { color: #4ade80; }
 .fx-log em.no { color: #f87171; }
+
+/* Clash chapters (21 Dec): a story read along, the two sides of the pair in two colours */
+main:has(.chapters) { max-width: 1100px; }
+.chap { display: grid; gap: 14px; }
+.chap-intro { font-size: 1.05rem; margin: 0; }
+.chap-key { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.chap-side { padding: 6px 12px; border-radius: 12px; font-size: .9rem; }
+.chap-side.a, .chap-m.a { background: rgba(56, 189, 248, .22); border: 1px solid rgba(56, 189, 248, .6); }
+.chap-side.b, .chap-m.b { background: rgba(251, 146, 60, .22); border: 1px solid rgba(251, 146, 60, .65); }
+.chap-m { color: inherit; border-radius: 6px; padding: 0 3px; font-weight: 800; }
+.chap-bar { display: grid; gap: 8px; position: sticky; top: 0; z-index: 2; padding: 10px 0; background: var(--bg, #0f1024); }
+.chap-lines { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; counter-reset: chap; }
+.chap-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .03); transition: background .3s, border-color .3s; }
+.chap-line::before { counter-increment: chap; content: counter(chap); font-size: .75rem; opacity: .5; width: 20px; }
+.chap-line.now { background: rgba(251, 191, 36, .1); border-color: rgba(251, 191, 36, .6); }
+.chap-line.turn { background: rgba(74, 222, 128, .12); border-color: rgba(74, 222, 128, .7); }
+.chap-say { all: unset; cursor: pointer; flex: 1 1 60%; font-size: clamp(1.05rem, .95rem + .5vw, 1.3rem); line-height: 1.5; }
+.chap-say:focus-visible { outline: 2px solid #fbbf24; border-radius: 6px; }
+.chap-tr { flex-basis: 100%; padding-left: 26px; color: #93c5fd; font-style: italic; }
+.chap-turn { flex-basis: 100%; padding-left: 26px; font-weight: 800; color: #4ade80; animation: chapturn 1s ease-in-out infinite alternate; }
+@keyframes chapturn { to { opacity: .55; } }
+.chap-end { font-weight: 800; font-size: 1.1rem; }
+.cls-story { display: inline-block; margin: 0 0 10px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .chap-turn { animation: none; } }
