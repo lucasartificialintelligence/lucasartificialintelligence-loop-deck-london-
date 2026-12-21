@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { AUDITS, DIALECTS, PLACES, RADARS, order, type Bucket } from "@/lib/ear";
 import type { Course } from "@/lib/advlab";
 import { ding, speak } from "@/lib/audio";
+import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
+import { modelHits } from "@/lib/talk";
 
 type Kind = "radar" | "audit" | "dialect";
 
@@ -28,6 +30,16 @@ const T = {
     pick: "Pick a place",
     voices: "The voice depends on your device: listen for the words as much as the accent.",
     note: "No microphone here: these train your ear and your judgement.",
+    // 21 Dec: the reply out loud, how to tell, another way to answer
+    radarNote: "Loop Deck keeps no recordings of your voice. The words heard are the phone's estimate.",
+    howTell: "How to tell",
+    alt: "Or another way",
+    sayBtn: (x: string) => `🎤 Say it: ${x}`,
+    sayNow: "Your turn: say it now…",
+    good: "Lovely: every word came through.",
+    some: "Nearly: the lit words came through. Hear it again and have another go.",
+    none: "Nothing came through that time. Try once more, a little closer.",
+    noRec: "This browser can't hear you here: say it out loud anyway, then compare.",
   },
   es: {
     of: (a: number, b: number) => `${a} de ${b}`,
@@ -48,6 +60,15 @@ const T = {
     pick: "Elige un sitio",
     voices: "La voz depende de tu dispositivo: fíjate en las palabras tanto como en el acento.",
     note: "Aquí no hay micrófono: esto entrena el oído y el criterio.",
+    radarNote: "Loop Deck no guarda grabaciones de tu voz. Las palabras oídas son una estimación del móvil.",
+    howTell: "Cómo darte cuenta",
+    alt: "O de otra forma",
+    sayBtn: (x: string) => `🎤 Dilo: ${x}`,
+    sayNow: "Te toca: dilo ahora…",
+    good: "¡Muy bien! Se oyeron todas las palabras.",
+    some: "Casi: las palabras iluminadas se oyeron. Escúchala otra vez y repite.",
+    none: "Esta vez no se oyó nada. Prueba otra vez, un poco más cerca.",
+    noRec: "Aquí el navegador no te oye: dilo en voz alta igualmente y compara.",
   },
 };
 
@@ -61,6 +82,9 @@ export default function EarLab({ kind, course }: { kind: Kind; course: Course })
   const [sorted, setSorted] = useState<Record<number, Bucket>>({});
   const [placed, setPlaced] = useState<Record<number, string>>({});
   const [checked, setChecked] = useState(false);
+  const [said, setSaid] = useState<{ t: string; heard: string; busy: boolean } | null>(null);
+  const [micErr, setMicErr] = useState("");
+  const ear = useRef<AbortController | null>(null);
   const voice = useRef<AbortController | null>(null);
   useEffect(() => () => voice.current?.abort(), []);
 
@@ -77,7 +101,33 @@ export default function EarLab({ kind, course }: { kind: Kind; course: Course })
     setSorted({});
     setPlaced({});
     setChecked(false);
+    ear.current?.abort();
+    setSaid(null);
+    setMicErr("");
   };
+
+  /** Say the reply: the phone shows which of its words came through. Nothing kept. */
+  const sayBack = async (text: string) => {
+    voice.current?.abort();
+    ear.current?.abort();
+    const ac = new AbortController();
+    ear.current = ac;
+    setMicErr("");
+    setSaid({ t: text, heard: "", busy: true });
+    void primeMic();
+    try {
+      const h = await listen({ ms: 7000, signal: ac.signal, lang: learn === "es" ? "es-ES" : "en-GB", expect: text.split(/\s+/).length, onWords: (w) => setSaid({ t: text, heard: w, busy: true }) });
+      if (ac.signal.aborted) return;
+      if (h.error && ["not-allowed", "service-not-allowed", "audio-capture", "network"].includes(h.error)) setMicErr(micReason(h.error, course === "es" ? "en" : "es"));
+      setSaid({ t: text, heard: (h.text || "").trim(), busy: false });
+    } catch {
+      if (!ac.signal.aborted) setMicErr(micReason("not-allowed", course === "es" ? "en" : "es"));
+      setSaid((x) => (x ? { ...x, busy: false } : x));
+    } finally {
+      releaseMic();
+    }
+  };
+  useEffect(() => () => ear.current?.abort(), []);
 
   const r = kind === "radar" ? RADARS[course][i]! : null;
   const a = kind === "audit" ? AUDITS[course][i]! : null;
@@ -140,15 +190,51 @@ export default function EarLab({ kind, course }: { kind: Kind; course: Course })
             ))}
           </div>
           {pick !== null && (
-            <div className="hs-model">
-              <h3>
-                {pick === r.answer ? t.right : t.wrong} {t.reply}
-              </h3>
-              <p lang={learn}>{r.reply}</p>
-              <button className="btn ghost" onClick={() => say(r.reply)}>
-                {t.hear}
-              </button>
-              <p className="hs-help">{t.sayIt}</p>
+            <div className="ear-after">
+              <div className="ear-tell">
+                <h3>🔎 {t.howTell}</h3>
+                <p>{r.note}</p>
+              </div>
+              <div className="hs-model">
+                <h3>
+                  {pick === r.answer ? t.right : t.wrong} {t.reply}
+                </h3>
+                {[r.reply, r.alt].map((x, k) => (
+                  <div key={k} className="ear-reply">
+                    {k === 1 && <small className="note">{t.alt}</small>}
+                    <p lang={learn}>
+                      {said?.t === x && said.heard
+                        ? modelHits(x, said.heard).map((w, j) => (
+                            <span key={j} className={w.hit ? "ear-hit" : ""}>
+                              {w.word}{" "}
+                            </span>
+                          ))
+                        : x}
+                    </p>
+                    <div className="row">
+                      <button className="btn ghost" onClick={() => say(x)}>
+                        {t.hear}
+                      </button>
+                      {canRecognise() ? (
+                        <button className="btn" disabled={!!said?.busy} onClick={() => void sayBack(x)} lang={learn}>
+                          {said?.busy && said.t === x ? t.sayNow : t.sayBtn(x.split(/\s+/).slice(0, 3).join(" ") + "…")}
+                        </button>
+                      ) : (
+                        k === 0 && <small className="note">{t.noRec}</small>
+                      )}
+                    </div>
+                    {said?.t === x && !said.busy && (
+                      <small className="note">
+                        {(() => {
+                          const h = said.heard ? modelHits(x, said.heard) : [];
+                          return !h.length || !h.some((w) => w.hit) ? t.none : h.every((w) => w.hit) ? t.good : t.some;
+                        })()}
+                      </small>
+                    )}
+                  </div>
+                ))}
+                {micErr && <p className="note">{micErr}</p>}
+              </div>
             </div>
           )}
         </section>
@@ -276,7 +362,7 @@ export default function EarLab({ kind, course }: { kind: Kind; course: Course })
         </button>
       </div>
       {(pick !== null || checked) && <PathNext course={course} />}
-      <p className="hs-small">{t.note}</p>
+      <p className="hs-small">{kind === "radar" ? t.radarNote : t.note}</p>
     </div>
   );
 }

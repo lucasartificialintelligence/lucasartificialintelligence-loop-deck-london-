@@ -39,4 +39,16 @@ describe("ear labs: subtext radar, claim audit, dialect room (18 Dec)", () => {
     const menu = readFileSync("components/SiteHeader.tsx", "utf8");
     for (const h of ["/radar?c=es", "/audit?c=es", "/dialects?c=es", '"/radar"', '"/audit"', '"/dialects"']) expect(menu).toContain(h);
   });
+  it("21 Dec: Subtext radar says how to tell, gives two replies, and lets you say them; nothing kept", () => {
+    for (const c of ["es", "en"] as const)
+      for (const r of RADARS[c]) {
+        expect(r.note.length, r.id).toBeGreaterThan(40);
+        expect(r.alt.length, r.id).toBeGreaterThan(10);
+        expect(r.alt).not.toBe(r.reply);
+      }
+    const src = readFileSync("components/EarLab.tsx", "utf8");
+    expect(src).toContain("modelHits(x, said.heard)");
+    expect(src).not.toMatch(/keepAudio|MediaRecorder|localStorage|fetch\(/);
+    expect(src).toContain("Loop Deck keeps no recordings of your voice");
+  });
 });

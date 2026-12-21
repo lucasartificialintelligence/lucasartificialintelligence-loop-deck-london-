@@ -2909,3 +2909,14 @@ main:has(.chapters) { max-width: 1100px; }
 .chap-end { font-weight: 800; font-size: 1.1rem; }
 .cls-story { display: inline-block; margin: 0 0 10px; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .chap-turn { animation: none; } }
+
+/* Subtext radar (21 Dec): how to tell, two replies, said out loud */
+.ear-after { display: grid; gap: 14px; margin-top: 14px; }
+@media (min-width: 1024px) { .ear-after { grid-template-columns: 1fr 1.4fr; align-items: start; } }
+.ear-tell { padding: 14px 16px; border-radius: 14px; background: rgba(56, 189, 248, .1); border: 1px solid rgba(56, 189, 248, .35); }
+.ear-tell h3 { margin: 0 0 6px; font-size: 1rem; }
+.ear-tell p { margin: 0; line-height: 1.5; }
+.ear-reply { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
+.ear-reply:first-of-type { border-top: 0; }
+.ear-reply p { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.ear-hit { background: rgba(74, 222, 128, .3); border-radius: 4px; }
