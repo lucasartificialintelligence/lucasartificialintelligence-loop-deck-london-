@@ -217,7 +217,7 @@ export default function EarLab({ kind, course }: { kind: Kind; course: Course })
                       </button>
                       {canRecognise() ? (
                         <button className="btn" disabled={!!said?.busy} onClick={() => void sayBack(x)} lang={learn}>
-                          {said?.busy && said.t === x ? t.sayNow : t.sayBtn(x.split(/\s+/).slice(0, 3).join(" ") + "…")}
+                          {said?.busy && said.t === x ? t.sayNow : t.sayBtn(x.split(/\s+/).slice(0, 3).join(" ").replace(/[.,;:!?¿¡]+$/, "") + "…")}
                         </button>
                       ) : (
                         k === 0 && <small className="note">{t.noRec}</small>
