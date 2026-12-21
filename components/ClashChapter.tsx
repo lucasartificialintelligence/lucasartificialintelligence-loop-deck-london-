@@ -111,11 +111,11 @@ export default function ClashChapter({ ch }: { ch: Chapter }) {
     for (let k = from; k < ch.lines.length; k++) {
       const line = ch.lines[k]!;
       setCur(k);
-      await speak(line.t, { lang: ch.lang, voice: "a", flavour, rate, signal: ac.signal }).catch(() => {});
+      await speak(line.t, { lang: ch.lang, voice: "a", sex: ch.lang === "es" ? "f" : "m", flavour, rate, signal: ac.signal }).catch(() => {});
       if (ac.signal.aborted) return;
       if (mode === "shadow") {
         await sleep(350, ac.signal);
-        await speak(line.t, { lang: ch.lang, voice: "a", flavour, rate: Math.min(rate, 0.8), signal: ac.signal }).catch(() => {});
+        await speak(line.t, { lang: ch.lang, voice: "a", sex: ch.lang === "es" ? "f" : "m", flavour, rate: Math.min(rate, 0.8), signal: ac.signal }).catch(() => {});
         if (ac.signal.aborted) return;
         // Your turn: long enough to say the line at an easy pace.
         setTurn(true);

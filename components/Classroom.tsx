@@ -216,8 +216,9 @@ export default function Classroom({ l }: { l: Lesson }) {
   const [hl, setHl] = useState<string[]>([]);
   const [state, setState] = useState<"" | "speaking" | "listening">("");
   const [line, setLine] = useState("");
-  const [rate, setRate] = useState(1);
-  const rateRef = useRef(1);
+  // 21 Dec (the owner: "a million miles an hour"): calmer by default; three speeds, all of them teaching speeds.
+  const [rate, setRate] = useState(0.9);
+  const rateRef = useRef(0.9);
   const [heard, setHeard] = useState("");
   const [typed, setTyped] = useState("");
   const [faq, setFaq] = useState<Faq | null>(null);
@@ -275,9 +276,13 @@ export default function Classroom({ l }: { l: Lesson }) {
   const say = async (text: string, signal: AbortSignal) => {
     setLine(text);
     setState("speaking");
+    let last: string | null = null;
     for (const p of parts(text, l.lang)) {
       if (signal.aborted) break;
-      await speak(p.t, { lang: p.lang, voice: "a", flavour: p.lang === "es" ? "spain" : "neutral", rate: rateRef.current, signal }).catch(() => {});
+      // A short breath when she moves between explaining and the example, so each example stands out.
+      if (last && last !== p.lang) await sleep(280);
+      last = p.lang;
+      await speak(p.t, { lang: p.lang, voice: "a", sex: "f", flavour: p.lang === "es" ? "spain" : "neutral", rate: rateRef.current, signal }).catch(() => {});
     }
     if (!signal.aborted) setState("");
   };
@@ -295,7 +300,7 @@ export default function Classroom({ l }: { l: Lesson }) {
       setHl(beat.hl ?? []);
       await say(beat.say, ac.signal);
       if (ac.signal.aborted) return;
-      await sleep(600);
+      await sleep(900);
       if (ac.signal.aborted) return;
       // Step by step: wait for "Next" after each part instead of carrying on.
       if (stepRef.current && k < l.beats.length - 1) {
@@ -470,7 +475,7 @@ export default function Classroom({ l }: { l: Lesson }) {
     void say(faq.more, fresh().signal);
   };
 
-  const hearRow = (text: string) => void speak(text, { lang: l.lang, voice: "a", flavour: l.lang === "es" ? "spain" : "neutral", rate: rateRef.current, signal: fresh().signal }).catch(() => {});
+  const hearRow = (text: string) => void speak(text, { lang: l.lang, voice: "a", sex: "f", flavour: l.lang === "es" ? "spain" : "neutral", rate: rateRef.current, signal: fresh().signal }).catch(() => {});
 
   const pick = (n: number, j: number) => {
     const next = { ...ans, [n]: j };
@@ -747,7 +752,7 @@ export default function Classroom({ l }: { l: Lesson }) {
                 <button className="btn ghost" onClick={() => hearRow(mine.t)} lang={l.lang}>
                   {t.hearT(teacher.name)}
                 </button>
-                <button className="btn ghost" onClick={() => void speak(mine.t, { lang: l.lang, voice: "a", flavour: l.lang === "es" ? "spain" : "neutral", rate: 0.7, signal: fresh().signal }).catch(() => {})} lang={l.lang}>
+                <button className="btn ghost" onClick={() => void speak(mine.t, { lang: l.lang, voice: "a", sex: "f", flavour: l.lang === "es" ? "spain" : "neutral", rate: 0.7, signal: fresh().signal }).catch(() => {})} lang={l.lang}>
                   {t.slowly}
                 </button>
                 {myTake && (
@@ -812,7 +817,7 @@ export default function Classroom({ l }: { l: Lesson }) {
           className="btn ghost"
           onClick={() => {
             // three speeds: slower, normal, a little quicker
-            const r = rate < 1 ? 1 : rate === 1 ? 1.15 : 0.85;
+            const r = rate === 0.9 ? 1 : rate === 1 ? 0.8 : 0.9;
             setRate(r);
             rateRef.current = r;
           }}

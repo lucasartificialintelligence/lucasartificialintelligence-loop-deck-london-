@@ -112,14 +112,22 @@ function castFrom(pool: SpeechSynthesisVoice[], slot: number): SpeechSynthesisVo
   return order[(slot - 1) % order.length] ?? first;
 }
 
-export function pickVoice(lang: Lang, who: Voice, flavour: Flavour): SpeechSynthesisVoice | null {
+/**
+ * 21 Dec (the owner: "I don't want to hear the man's voice… if it's a woman character"): a speaker who is a woman or a
+ * man gets a voice of that sex: one named as such first, then one we can't tell, never one named as the other.
+ */
+function ofSex(pool: SpeechSynthesisVoice[], sex: "f" | "m"): SpeechSynthesisVoice | null {
+  return pool.find((v) => genderOf(v) === sex) ?? pool.find((v) => genderOf(v) === null) ?? null;
+}
+
+export function pickVoice(lang: Lang, who: Voice, flavour: Flavour, sex?: "f" | "m"): SpeechSynthesisVoice | null {
   const all = typeof speechSynthesis !== "undefined" ? speechSynthesis.getVoices() : [];
   // The learner's own choices, when made: the model voice for each language, and the guide's voice. A chosen Spanish
   // voice is the main speaker's only (20 Dec: before, it went to every character, so they all sounded the same).
   const own = who === "guide" ? preferredVoice(`${lang}.guide`) ?? (lang === "es" ? preferredVoice(lang) : null) : who === "a" ? preferredVoice(lang) : null;
   if (own) {
     const v = all.find((x) => x.name === own);
-    if (v) return v;
+    if (v && !(sex && genderOf(v) && genderOf(v) !== sex)) return v;
   }
   if (lang === "es") {
     // Clear, full voices first (the owner, 17 Dec: "I can hardly hear the Spanish woman"): the natural ones, then the
@@ -133,6 +141,10 @@ export function pickVoice(lang: Lang, who: Voice, flavour: Flavour): SpeechSynth
       const here = all.filter((x) => !seen.has(x) && !NOVELTY.test(x.name) && x.lang.toLowerCase().replace("_", "-").startsWith(tag.toLowerCase()));
       here.sort((a, b) => rank(a) - rank(b)).forEach((x) => (seen.add(x), pool.push(x)));
     }
+    if (sex) {
+      const v = ofSex(pool, sex) ?? ofSex(all.filter((x) => /^es/i.test(x.lang) && !NOVELTY.test(x.name)), sex);
+      if (v) return v;
+    }
     return castFrom(pool, who === "a" || who === "guide" ? 0 : who === "b" ? 1 : 2);
   }
   // British voices, natural ones first, never the novelty voices (the owner, 17 Dec: the man "sounds so electronic…
@@ -143,6 +155,13 @@ export function pickVoice(lang: Lang, who: Voice, flavour: Flavour): SpeechSynth
   // computerised, especially the man") last of all.
   const rank = (x: SpeechSynthesisVoice) => (NATURAL.test(x.name) ? 0 : /Google UK English Male/i.test(x.name) ? 4 : /Google/i.test(x.name) ? 2 : CLEAR_EN.test(x.name) ? 1 : 3);
   const pool = [...pool0].sort((a, b) => rank(a) - rank(b));
+  if (sex) {
+    // A British voice of the right sex if there is one; otherwise any English one of that sex (many Macs have only a
+    // British man, Daniel, but an American woman, Samantha), before falling back to one we can't tell.
+    const anyEn = all.filter((x) => /^en/i.test(x.lang) && !NOVELTY.test(x.name)).sort((a, b) => rank(a) - rank(b));
+    const v = pool.find((x) => genderOf(x) === sex) ?? anyEn.find((x) => genderOf(x) === sex) ?? ofSex(pool, sex);
+    if (v) return v;
+  }
   // The guide keeps the best voice; the speakers are cast after it, a and b of different sexes where the names say.
   if (who === "guide") return pool[0] ?? null;
   const cast = pool.length > 2 ? pool.slice(1) : pool;
@@ -175,11 +194,11 @@ export const emitMic = (level: number) => micListeners.forEach((f) => f(level));
 export const CALM = 0.85;
 
 /** Speak a line with the device's voice. Resolves when it has finished. */
-export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flavour; rate: number; signal: AbortSignal; onWord?: (charIndex: number) => void; onStart?: () => void }): Promise<void> {
+export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flavour; rate: number; signal: AbortSignal; sex?: "f" | "m"; onWord?: (charIndex: number) => void; onStart?: () => void }): Promise<void> {
   return new Promise((res, rej) => {
     if (typeof speechSynthesis === "undefined") return res();
     const u = new SpeechSynthesisUtterance(text);
-    const v = pickVoice(o.lang, o.voice, o.flavour);
+    const v = pickVoice(o.lang, o.voice, o.flavour, o.sex);
     if (v) u.voice = v;
     u.lang = v?.lang || (o.lang === "es" ? "es-419" : "en-GB");
     // Calmer for learners (the owner, 17 Dec: "the voices are way too fast"): a device voice's normal speed is quick for

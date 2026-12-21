@@ -174,7 +174,17 @@ describe("Classroom, third pass (19 Dec)", () => {
     expect(src).toContain("cls-phases");
     expect(src).toMatch(/const cold = phase === "checks" && ans\[cur\] === undefined/);
     expect(src).toContain("show.includes(r.id) && !cold");
-    expect(src).toMatch(/1\.15/);
+    expect(src).toContain("useState(0.9)"); // 21 Dec: calmer by default, 0.8 / 0.9 / 1
     expect(src).toContain("stepRef.current && k < l.beats.length - 1");
+  });
+  it("21 Dec: the teacher is a woman's voice in both languages, punctuation is never read out, and «Está abierto» is explained step by step", () => {
+    const src = readFileSync("components/Classroom.tsx", "utf8");
+    expect(src).not.toMatch(/voice: "a", flavour:/);
+    expect((src.match(/voice: "a", sex: "f"/g) ?? []).length).toBeGreaterThanOrEqual(3);
+    expect(parts("Listen: «La tienda está abierta». «La puerta está cerrada».", "es").map((p) => p.t)).toEqual(["Listen:", "La tienda está abierta", "La puerta está cerrada"]);
+    for (const l of LESSONS) for (const b of l.beats) for (const p of parts(b.say, l.lang)) expect(/[\p{L}\p{N}]/u.test(p.t), `${l.id}: «${p.t}»`).toBe(true);
+    const audio = readFileSync("lib/audio.ts", "utf8");
+    expect(audio).toContain("function ofSex(");
+    expect(lesson("es_estar_estados_resultados")!.beats.length).toBeGreaterThanOrEqual(6);
   });
 });

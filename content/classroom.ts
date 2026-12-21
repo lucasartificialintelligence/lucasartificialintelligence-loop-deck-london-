@@ -130,10 +130,14 @@ const BASE: Lesson[] = [
       },
     ],
     beats: [
-      { say: "Open, closed, cold, ready: how something is right now takes «está». «La tienda está abierta». «La puerta está cerrada».", show: ["n1", "n2"], hl: ["n1", "n2"] },
-      { say: "What something is like, big, Colombian, takes «es». «La tienda es grande». «El café es colombiano».", show: ["n1", "n2", "l1", "l2"], hl: ["l1", "l2"] },
-      { say: "Now the fun part: some words change meaning. «Estoy lista»: I'm ready. «Es muy lista»: she's very clever.", show: ["n1", "n2", "n4", "l1", "l2", "l3"], hl: ["n4", "l3"] },
-      { say: "And «El café está frío»: this coffee has gone cold. Right now.", show: ["n1", "n2", "n3", "n4", "l1", "l2", "l3"], hl: ["n3"] },
+      // 21 Dec (the owner: "it's not clearly explained"): one question, asked every time, built up slowly.
+      { say: "English has one word for «is». Spanish has two: «está» and «es». To choose, ask yourself one question: am I saying how something is right now, or what it's like?", show: [] },
+      { say: "How something is right now takes «está». «La tienda está abierta»: the shop is open. Right now. Tonight it will be closed.", show: ["n1"], hl: ["n1"] },
+      { say: "The same with a door: «La puerta está cerrada». It's closed now, but someone could open it in a minute.", show: ["n1", "n2"], hl: ["n2"] },
+      { say: "What something is like takes «es». «La tienda es grande»: the shop is big. It was big yesterday, and it will be big tomorrow.", show: ["n1", "n2", "l1"], hl: ["l1"] },
+      { say: "Where something comes from is part of what it's like: «El café es colombiano». But if your coffee has gone cold, that's how it is right now: «El café está frío».", show: ["n1", "n2", "n3", "l1", "l2"], hl: ["l2", "n3"] },
+      { say: "Now the clever part. The same word can change its meaning. «Estoy lista» means I'm ready, right now. «Es muy lista» means she's very clever: that's what she's like.", show: ["n1", "n2", "n3", "n4", "l1", "l2", "l3"], hl: ["n4", "l3"] },
+      { say: "So, every time, ask: right now, or what it's like? Right now: «está». What it's like: «es».", show: ["n1", "n2", "n3", "n4", "l1", "l2", "l3"], hl: ["n1", "l1"] },
     ],
     checks: [
       { q: "«La farmacia ya ___ cerrada.»", o: ["está", "es"], a: 0, why: "Closed right now: «está».", hl: ["n2"] },
@@ -317,7 +321,8 @@ export function parts(say: string, target: "es" | "en"): { t: string; lang: "es"
   return say
     .split(/(«[^»]+»)/)
     .map((p) => p.trim())
-    .filter(Boolean)
+    // 21 Dec (the owner: "full stop, full stop, full stop"): a bit that's only punctuation is never spoken.
+    .filter((p) => /[\p{L}\p{N}]/u.test(p))
     .map((p) => (p.startsWith("«") ? { t: p.slice(1, -1), lang: target } : { t: p, lang: own }));
 }
 
