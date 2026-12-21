@@ -85,8 +85,8 @@ const T = {
     noTr: "🙈 Hide the English",
     showTr: "👀 Show the English",
     noMatch: "I haven't got a prepared answer for that one, and I won't guess. Here's the short version of today's board:",
-    nearest: "Here's the line on the board that's about:",
-    under: "It's under",
+    nearest: "That one's on the board:",
+    under: "Look under",
     anyQ: "Any questions before we try some? Ask me, out loud or typed, or tap one below.",
     replay: "🔁 Replay the explanation",
     tryQ: "Next: try a question →",
@@ -158,8 +158,8 @@ const T = {
     noTr: "🙈 Ocultar el español",
     showTr: "👀 Mostrar el español",
     noMatch: "Para esa no tengo respuesta preparada, y no me la voy a inventar. Te resumo la pizarra de hoy:",
-    nearest: "Esta es la frase de la pizarra que trata de eso:",
-    under: "Está en",
+    nearest: "Eso está en la pizarra:",
+    under: "Míralo en",
     anyQ: "¿Alguna pregunta antes de practicar? Pregúntame en voz alta o escribiendo, o toca una de abajo.",
     replay: "🔁 Repetir la explicación",
     tryQ: "Siguiente: a practicar →",
@@ -373,8 +373,9 @@ export default function Classroom({ l }: { l: Lesson }) {
       if (near) {
         setShow((s) => [...new Set([...s, near.row.id])]);
         setHl([near.row.id]);
-        const head = near.col.label.split(":")[0]!.trim();
-        await say(`${t.nearest} «${near.row.t}» ${near.row.tr} ${t.under} «${head}».`, ac.signal);
+        const [head, ...rest] = near.col.label.split(":");
+        const what = rest.join(":").trim();
+        await say(`${t.nearest} «${near.row.t}» ${near.row.tr} ${t.under} «${head!.trim()}»${what ? `: ${what}.` : "."}`, ac.signal);
         return;
       }
       setShow(l.board.flatMap((c) => c.rows.map((r) => r.id)));
