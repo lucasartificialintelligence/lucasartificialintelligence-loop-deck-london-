@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ModuleBar from "@/components/ModuleBar";
 import DevilLadder from "@/components/DevilLadder";
 
 export const metadata: Metadata = { title: "Devil's advocate ladder · Escalera del abogado del diablo · Loop Deck" };
@@ -10,8 +11,8 @@ export default async function LadderPage({ searchParams }: { searchParams: Promi
   return (
     <div lang={es ? "es" : "en"}>
       <header className="lhero" style={{ ["--c" as string]: "#f59e0b" }}>
-        <a className="lhero-back" href={course === "es" ? "/start?learn=es" : "/start?learn=en"}>
-          ← {es ? "Tu camino" : "Your path"}
+        <a className="lhero-back" href={course === "es" ? "/advanced?c=es" : "/advanced"}>
+          ← {es ? "Inglés avanzado" : "Advanced speaking"}
         </a>
         <div className="lhero-main">
           <span className="lhero-icon" aria-hidden="true">
@@ -27,6 +28,7 @@ export default async function LadderPage({ searchParams }: { searchParams: Promi
           </div>
         </div>
       </header>
+      <ModuleBar href="/ladder" course={course} />
       <DevilLadder course={course} />
     </div>
   );

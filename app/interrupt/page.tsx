@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ModuleBar from "@/components/ModuleBar";
 import FrictionLab from "@/components/FrictionLab";
 
 export const metadata: Metadata = { title: "Hold your turn · No sueltes la palabra · Loop Deck" };
@@ -10,8 +11,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   return (
     <div lang={es ? "es" : "en"}>
       <header className="lhero" style={{ ["--c" as string]: "#ef4444" }}>
-        <a className="lhero-back" href={course === "es" ? "/start?learn=es" : "/start?learn=en"}>
-          ← {es ? "Tu camino" : "Your path"}
+        <a className="lhero-back" href={course === "es" ? "/advanced?c=es" : "/advanced"}>
+          ← {es ? "Inglés avanzado" : "Advanced speaking"}
         </a>
         <div className="lhero-main">
           <span className="lhero-icon" aria-hidden="true">
@@ -23,6 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
           </div>
         </div>
       </header>
+      <ModuleBar href="/interrupt" course={course} />
       <FrictionLab kind="interrupt" course={course} />
     </div>
   );

@@ -70,9 +70,13 @@ describe("the C1–C2 path looks the part (18 Dec)", () => {
       expect(seen.size).toBe(steps.length);
     }
     const menu = readFileSync("components/SiteHeader.tsx", "utf8");
-    for (const h of ["/briefing?c=es", "/pivot?c=es", '"/briefing"', '"/pivot"']) expect(menu).toContain(h);
-    expect(menu).toContain("Advanced labs");
-    expect(menu).toContain("Laboratorios avanzados");
+    // 21 Dec: the labs are reached through the Advanced speaking module, which the menus link (tests/discoverable.test.ts).
+    const mod = readFileSync("content/advanced-module.ts", "utf8");
+    expect(menu).toContain('href="/advanced?c=es"');
+    expect(menu).toContain('href="/advanced"');
+    for (const h of ['"/briefing"', '"/pivot"']) expect(mod).toContain(h);
+    expect(menu).toContain("Advanced speaking (C1–C2)");
+    expect(menu).toContain("Inglés avanzado (C1–C2)");
   });
 });
 
@@ -106,10 +110,14 @@ describe("devil's advocate ladder, repair clinic and line icons (18 Dec)", () =>
     expect(en.some((s) => s.stage === "Etapa 3 · Lleva la voz cantante")).toBe(true);
     for (const steps of [es, en]) for (const h of ["/ladder", "/repair"]) expect(steps.some((s) => s.href.startsWith(h))).toBe(true);
     const menu = readFileSync("components/SiteHeader.tsx", "utf8");
-    for (const h of ["/ladder?c=es", "/repair?c=es", '"/ladder"', '"/repair"']) expect(menu).toContain(h);
+    // 21 Dec: the labs are reached through the Advanced speaking module, which the menus link (tests/discoverable.test.ts).
+    const mod = readFileSync("content/advanced-module.ts", "utf8");
+    expect(menu).toContain('href="/advanced?c=es"');
+    expect(menu).toContain('href="/advanced"');
+    for (const h of ['"/ladder"', '"/repair"']) expect(mod).toContain(h);
     // Every menu entry carries a line icon, and no leftover emoji markers.
     const entries = menu.match(/<a href="\/(start|sounds|alphabet|leer|direcciones|frases|hotseat|briefing|pivot|ladder|repair|practice|mate)[^>]*>[^<]*/g) ?? [];
-    expect(entries.length).toBeGreaterThan(15);
+    expect(entries.length).toBeGreaterThan(8);
     for (const e of menu.match(/<a href="\/(start|sounds|alphabet|leer|direcciones|frases|hotseat|briefing|pivot|ladder|repair|practice|mate)[^>]*>.{0,30}/g) ?? []) expect(e, e).toContain("<LineIcon");
   });
   it("Pass it on (20 Dec): the ring rests until you speak, named steps, a note pad that isn't kept, a slower practice listen", async () => {

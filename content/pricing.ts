@@ -73,8 +73,8 @@ export const GROUPS: Group[] = [
         includes: [
           t("Everything free", "Todo lo gratis"),
           t(
-            "The C1–C2 labs: 60-second hot seat, Pass it on, Say it without the word, Subtext radar, Tone dial, Hold your turn and more",
-            "Los laboratorios C1–C2: el reto de 60 segundos, Cuéntaselo, Dilo sin la palabra, el radar del subtexto, el dial del tono, No sueltes la palabra y más",
+            "The Advanced speaking module (C1–C2): 3 units, 11 skills. Hold the floor (Pass it on, the hot seat, Say it without the word…), disagree without falling out, and read between the lines (Subtext radar…)",
+            "El módulo de inglés avanzado (C1–C2): 3 unidades, 11 habilidades. No pierdas el hilo (Cuéntaselo, el reto de 60 segundos, Dilo sin la palabra…), discrepa sin pelearte y lee entre líneas (el radar del subtexto…)",
           ),
           t("The UK life packs: arrival, housing, work, shops, the office, an emergency call", "Los packs de la vida en el Reino Unido: la llegada, la vivienda, el trabajo, las tiendas, la oficina, una llamada de emergencia"),
           t("60 London Mate replies a month, once it's switched on", "60 respuestas de London Mate al mes, cuando se active"),
@@ -88,8 +88,8 @@ export const GROUPS: Group[] = [
         includes: [
           t("Everything free", "Todo lo gratis"),
           t(
-            "The C1–C2 labs: 60-second hot seat, Pass it on, Say it without the word, Subtext radar, Tone dial, Hold your turn and more",
-            "Los laboratorios C1–C2: el reto de 60 segundos, Cuéntaselo, Dilo sin la palabra, el radar del subtexto, el dial del tono, No sueltes la palabra y más",
+            "The Advanced speaking module (C1–C2): 3 units, 11 skills. Hold the floor (Pass it on, the hot seat, Say it without the word…), disagree without falling out, and read between the lines (Subtext radar…)",
+            "El módulo de inglés avanzado (C1–C2): 3 unidades, 11 habilidades. No pierdas el hilo (Cuéntaselo, el reto de 60 segundos, Dilo sin la palabra…), discrepa sin pelearte y lee entre líneas (el radar del subtexto…)",
           ),
           t("New packs as they land", "Los packs nuevos según salen"),
         ],

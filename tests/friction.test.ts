@@ -48,7 +48,11 @@ describe("friction labs: hold your turn, tone dial, say it without the word (18 
       }
     }
     const menu = readFileSync("components/SiteHeader.tsx", "utf8");
-    for (const h of ["/interrupt?c=es", "/tone?c=es", "/blind?c=es", '"/interrupt"', '"/tone"', '"/blind"']) expect(menu).toContain(h);
+    // 21 Dec: the labs are reached through the Advanced speaking module, which the menus link (tests/discoverable.test.ts).
+    const mod = readFileSync("content/advanced-module.ts", "utf8");
+    expect(menu).toContain('href="/advanced?c=es"');
+    expect(menu).toContain('href="/advanced"');
+    for (const h of ['"/interrupt"', '"/tone"', '"/blind"']) expect(mod).toContain(h);
     for (const c of ["es", "en"] as const) for (const b of BRIEFINGS[c]) expect(b.frames.length).toBe(3);
     expect(readFileSync("app/globals.css", "utf8")).toContain(".fpath.pro .skill-cover{animation:kenburns");
   });

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ModuleBar from "@/components/ModuleBar";
 import HotSeat from "@/components/HotSeat";
 
 export const metadata: Metadata = { title: "60-second hot seat · Reto de 60 segundos · Loop Deck" };
@@ -13,8 +14,8 @@ export default async function HotSeatPage({ searchParams }: { searchParams: Prom
   return (
     <div lang={es ? "es" : "en"}>
       <header className="lhero" style={{ ["--c" as string]: "#ef4444" }}>
-        <a className="lhero-back" href={course === "es" ? "/start?learn=es" : "/start?learn=en"}>
-          ← {es ? "Tu camino" : "Your path"}
+        <a className="lhero-back" href={course === "es" ? "/advanced?c=es" : "/advanced"}>
+          ← {es ? "Inglés avanzado" : "Advanced speaking"}
         </a>
         <div className="lhero-main">
           <span className="lhero-icon" aria-hidden="true">
@@ -30,6 +31,7 @@ export default async function HotSeatPage({ searchParams }: { searchParams: Prom
           </div>
         </div>
       </header>
+      <ModuleBar href="/hotseat" course={course} />
       <HotSeat course={course} prompts={own ? [{ prompt: own, model: "" }] : undefined} keyPrefix={own ? `own:${own.toLowerCase()}` : undefined} />
     </div>
   );

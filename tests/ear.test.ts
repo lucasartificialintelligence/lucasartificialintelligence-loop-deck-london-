@@ -37,7 +37,11 @@ describe("ear labs: subtext radar, claim audit, dialect room (18 Dec)", () => {
     }
     for (const r of ["radar", "audit", "dialects"]) expect(existsSync(`app/${r}/page.tsx`)).toBe(true);
     const menu = readFileSync("components/SiteHeader.tsx", "utf8");
-    for (const h of ["/radar?c=es", "/audit?c=es", "/dialects?c=es", '"/radar"', '"/audit"', '"/dialects"']) expect(menu).toContain(h);
+    // 21 Dec: the labs are reached through the Advanced speaking module, which the menus link (tests/discoverable.test.ts).
+    const mod = readFileSync("content/advanced-module.ts", "utf8");
+    expect(menu).toContain('href="/advanced?c=es"');
+    expect(menu).toContain('href="/advanced"');
+    for (const h of ['"/radar"', '"/audit"', '"/dialects"']) expect(mod).toContain(h);
   });
   it("21 Dec: Subtext radar says how to tell, gives two replies, and lets you say them; nothing kept", () => {
     for (const c of ["es", "en"] as const)

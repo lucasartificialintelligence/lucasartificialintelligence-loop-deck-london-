@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ModuleBar from "@/components/ModuleBar";
 import AdvLab from "@/components/AdvLab";
 
 export const metadata: Metadata = { title: "Concede and turn · Concede y gira · Loop Deck" };
@@ -10,8 +11,8 @@ export default async function PivotPage({ searchParams }: { searchParams: Promis
   return (
     <div lang={es ? "es" : "en"}>
       <header className="lhero" style={{ ["--c" as string]: "#a855f7" }}>
-        <a className="lhero-back" href={course === "es" ? "/start?learn=es" : "/start?learn=en"}>
-          ← {es ? "Tu camino" : "Your path"}
+        <a className="lhero-back" href={course === "es" ? "/advanced?c=es" : "/advanced"}>
+          ← {es ? "Inglés avanzado" : "Advanced speaking"}
         </a>
         <div className="lhero-main">
           <span className="lhero-icon" aria-hidden="true">
@@ -27,6 +28,7 @@ export default async function PivotPage({ searchParams }: { searchParams: Promis
           </div>
         </div>
       </header>
+      <ModuleBar href="/pivot" course={course} />
       <AdvLab kind="pivot" course={course} />
     </div>
   );

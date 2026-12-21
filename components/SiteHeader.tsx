@@ -105,18 +105,12 @@ export default function SiteHeader() {
               <a href="/revision?c=es"><LineIcon name="path" />Revision timetable</a>
               <a href="/terminaciones?c=es"><LineIcon name="relay" />Word switch (-tion → -ción)</a>
               <a href="/frases?c=es"><LineIcon name="bookmark" />Clutch phrases</a>
-              <span className="navgroup">Advanced labs</span>
-              <a href="/hotseat?c=es"><LineIcon name="stopwatch" />60-second hot seat</a>
-              <a href="/briefing?c=es"><LineIcon name="relay" />Pass it on</a>
-              <a href="/pivot?c=es"><LineIcon name="uturn" />Concede and turn</a>
-              <a href="/ladder?c=es"><LineIcon name="ladder" />Devil's advocate ladder</a>
-              <a href="/repair?c=es"><LineIcon name="repair" />Repair clinic</a>
-              <a href="/interrupt?c=es"><LineIcon name="hand" />Hold your turn</a>
-              <a href="/tone?c=es"><LineIcon name="dial" />Tone dial</a>
-              <a href="/blind?c=es"><LineIcon name="nowords" />Say it without the word</a>
-              <a href="/radar?c=es"><LineIcon name="eye" />Subtext radar</a>
-              <a href="/audit?c=es"><LineIcon name="audit" />Claim audit</a>
-              <a href="/dialects?c=es"><LineIcon name="globe" />Dialect room</a>
+              {/* 21 Dec, the owner: one module with depth, not eleven loose labs */}
+              <span className="navgroup">Advanced speaking (C1–C2)</span>
+              <a href="/advanced?c=es" className="nav-module"><LineIcon name="ladder" />🎓 The module: 3 units, 11 skills</a>
+              <a href="/advanced?c=es#u1"><LineIcon name="hand" />1 · Hold the floor</a>
+              <a href="/advanced?c=es#u2"><LineIcon name="dial" />2 · Disagree without falling out</a>
+              <a href="/advanced?c=es#u3"><LineIcon name="eye" />3 · Read between the lines</a>
             </span>
           </details>
         </nav>
@@ -159,18 +153,11 @@ export default function SiteHeader() {
             <a href="/terminaciones"><LineIcon name="relay" />Cambia la palabra (-ción → -tion)</a>
             <a href="/frases"><LineIcon name="bookmark" />Frases clave</a>
             {mate && <a href="/mate"><LineIcon name="chat" />London Mate</a>}
-            <span className="navgroup">Laboratorios avanzados</span>
-            <a href="/hotseat"><LineIcon name="stopwatch" />Reto de 60 segundos</a>
-            <a href="/briefing"><LineIcon name="relay" />Cuéntaselo</a>
-            <a href="/pivot"><LineIcon name="uturn" />Concede y gira</a>
-            <a href="/ladder"><LineIcon name="ladder" />Escalera del abogado del diablo</a>
-            <a href="/repair"><LineIcon name="repair" />Taller de arreglos</a>
-            <a href="/interrupt"><LineIcon name="hand" />No sueltes la palabra</a>
-            <a href="/tone"><LineIcon name="dial" />El dial del tono</a>
-            <a href="/blind"><LineIcon name="nowords" />Dilo sin la palabra</a>
-            <a href="/radar"><LineIcon name="eye" />El radar del subtexto</a>
-            <a href="/audit"><LineIcon name="audit" />Auditoría de versiones</a>
-            <a href="/dialects"><LineIcon name="globe" />La sala de acentos</a>
+            <span className="navgroup">Inglés avanzado (C1–C2)</span>
+            <a href="/advanced" className="nav-module"><LineIcon name="ladder" />🎓 El módulo: 3 unidades, 11 habilidades</a>
+            <a href="/advanced#u1"><LineIcon name="hand" />1 · No pierdas el hilo</a>
+            <a href="/advanced#u2"><LineIcon name="dial" />2 · Discrepa sin pelearte</a>
+            <a href="/advanced#u3"><LineIcon name="eye" />3 · Lee entre líneas</a>
           </span>
         </details>
       </nav>
