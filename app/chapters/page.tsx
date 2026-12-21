@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CHAPTERS } from "@/content/chapters";
 import { lesson } from "@/content/classroom";
 
-export const metadata: Metadata = { title: "Story chapters · Loop Deck" };
+export const metadata: Metadata = { title: "Audio stories · Loop Deck" };
 
 /** Story chapters (21 Dec): every clash story in one place. ?c=es: the Spanish course's. */
 export default async function Page({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
@@ -11,7 +11,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const list = CHAPTERS.filter((x) => x.lang === c);
   return (
     <div className="chapters">
-      <h1>📖 {es ? "Story chapters" : "Historias para escuchar y repetir"}</h1>
+      <h1>📖 {es ? "Audio stories: listen and repeat" : "Historias en audio: escucha y repite"}</h1>
       <p className="note">
         {es
           ? "Short stories built on the pairs that trip everyone up. Listen line by line, or shadow: hear each line, then say it yourself. Each one goes with a Classroom lesson."

@@ -83,18 +83,21 @@ export default function SiteHeader() {
             <summary>More</summary>
             <span>
               <a href="/start?learn=es"><LineIcon name="path" />Your path</a>
+              {/* 21 Dec, the owner couldn't find them: their own group, near the top, in the words he uses */}
+              <span className="navgroup">Books and audio</span>
+              <a href="/cuentos?c=es"><LineIcon name="book" />📚 Animated storybooks (read with a child)</a>
+              <a href="/chapters?c=es"><LineIcon name="ear" />🎧 Audio stories (listen and repeat)</a>
+              <a href="/leer?c=es"><LineIcon name="book" />📖 Read along</a>
+              <span className="navgroup">Practice</span>
               <a href="/sounds/es"><LineIcon name="ear" />Sounds</a>
               <a href="/alphabet/es"><LineIcon name="alphabet" />Alphabet</a>
-              <a href="/leer?c=es"><LineIcon name="book" />Read along</a>
               <a href="/direcciones?c=es"><LineIcon name="compass" />Directions</a>
               <a href="/calle?c=es"><LineIcon name="chat" />La Calle (walk and talk)</a>
               <a href="/aeropuerto?c=es"><LineIcon name="globe" />Passport control</a>
               <a href="/citizenship?c=es"><LineIcon name="globe" />Living in Spain for good (CCSE, A2)</a>
               <a href="/podcasts?c=es"><LineIcon name="ear" />Podcasts</a>
               <a href="/cine?c=es"><LineIcon name="ear" />Short films</a>
-              <a href="/cuentos?c=es"><LineIcon name="book" />Storybooks (read with a child)</a>
               <a href="/classroom?c=es"><LineIcon name="ear" />Classroom</a>
-              <a href="/chapters?c=es"><LineIcon name="book" />Story chapters (listen and repeat)</a>
               <a href="/karaoke?c=es"><LineIcon name="ear" />Karaoke</a>
               <a href="/gcse"><LineIcon name="path" />GCSE Spanish speaking &amp; listening</a>
               <a href="/stars?c=es"><LineIcon name="path" />⭐ My stars</a>
@@ -137,17 +140,19 @@ export default function SiteHeader() {
           <summary>Más</summary>
           <span>
             <a href="/start?learn=en"><LineIcon name="path" />Tu camino</a>
+            <span className="navgroup">Libros y audio</span>
+            <a href="/cuentos"><LineIcon name="book" />📚 Cuentos animados (para leer con niños)</a>
+            <a href="/chapters"><LineIcon name="ear" />🎧 Historias en audio (escucha y repite)</a>
+            <a href="/leer"><LineIcon name="book" />📖 Lee a la vez</a>
+            <span className="navgroup">Práctica</span>
             <a href="/practice"><LineIcon name="target" />Práctica</a>
-            <a href="/leer"><LineIcon name="book" />Lee a la vez</a>
             <a href="/direcciones"><LineIcon name="compass" />Indicaciones</a>
             <a href="/calle"><LineIcon name="chat" />La calle de Londres (pasea y habla)</a>
             <a href="/aeropuerto"><LineIcon name="globe" />Control de pasaportes</a>
             <a href="/citizenship"><LineIcon name="globe" />Vivir en el Reino Unido (Life in the UK, B1)</a>
             <a href="/podcasts"><LineIcon name="ear" />Pódcasts</a>
             <a href="/cine"><LineIcon name="ear" />Cortos</a>
-            <a href="/cuentos"><LineIcon name="book" />Cuentos (para leer con niños)</a>
             <a href="/classroom"><LineIcon name="ear" />Clase</a>
-            <a href="/chapters"><LineIcon name="book" />Historias para escuchar y repetir</a>
             <a href="/karaoke"><LineIcon name="ear" />Karaoke</a>
             <a href="/stars"><LineIcon name="path" />⭐ Mis estrellas</a>
             <a href="/revision"><LineIcon name="path" />Plan de repaso</a>
