@@ -52,4 +52,13 @@ describe("friction labs: hold your turn, tone dial, say it without the word (18 
     for (const c of ["es", "en"] as const) for (const b of BRIEFINGS[c]) expect(b.frames.length).toBe(3);
     expect(readFileSync("app/globals.css", "utf8")).toContain(".fpath.pro .skill-cover{animation:kenburns");
   });
+  it("21 Dec: banned words and their relatives are caught, live and at the end; hints, guided mode, a log kept only in memory", () => {
+    const b = BLINDS.es[0]!;
+    expect(checkBlind(b, "Es que alquilar un piso en zonas céntricas cuesta mucho a la gente joven").used).toEqual(["alquiler", "centro", "jóvenes"]);
+    const src = readFileSync("components/FrictionLab.tsx", "utf8");
+    expect(src).toContain("const liveUsed = bl && phase === \"talk\"");
+    expect(src).toContain("guided ? 45 : BLIND_SECONDS");
+    expect(src).toContain("bl.keys.slice(0, 5)");
+    expect(src).not.toMatch(/localStorage\.setItem\([^)]*log/);
+  });
 });

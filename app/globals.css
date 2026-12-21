@@ -2868,3 +2868,20 @@ main:has(.cuentos) { max-width: 1400px; }
   .cls-scene .cls-row small { color: #334155; font-size: .78rem; font-style: normal; }
   .cls-scene .cls-row b { font-size: .95rem; }
 }
+
+/* Say it without the word (21 Dec): live flag, hints, guided mode, this visit's tries */
+.fx-banned s.hit { background: #dc2626; color: #fff; text-decoration: none; animation: fxhit .4s ease; }
+@keyframes fxhit { 50% { transform: scale(1.15); } }
+.fx-liveban { margin: 6px 0; padding: 6px 10px; border-radius: 10px; background: rgba(220, 38, 38, .18); border: 1px solid rgba(248, 113, 113, .6); font-weight: 700; }
+.fx-hint { margin: 6px 0; padding: 6px 10px; border-radius: 10px; background: rgba(251, 191, 36, .14); }
+.fx-mode { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.fx-mode button { border: 1px solid rgba(255, 255, 255, .25); background: transparent; color: inherit; border-radius: 999px; padding: 5px 12px; font-weight: 700; cursor: pointer; font-size: .85rem; }
+.fx-mode button.on { background: #fbbf24; color: #1f1300; border-color: #fbbf24; }
+.hs-clock small { font-size: .62rem; text-align: center; line-height: 1.1; max-width: 76px; bottom: 26px; }
+.fx-log { margin-top: 14px; padding: 14px 18px; border-radius: 16px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); }
+.fx-log h3 { margin: 0 0 8px; font-size: 1rem; }
+.fx-log ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.fx-log li b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, .12); font-size: .75rem; margin-right: 6px; }
+.fx-log em { font-style: normal; font-weight: 800; }
+.fx-log em.ok { color: #4ade80; }
+.fx-log em.no { color: #f87171; }

@@ -55,6 +55,15 @@ const T = {
     idea: "The idea came across",
     ideaNo: "The idea isn't clear yet: describe what it is or what it's for",
     gloss: "What it means ›",
+    // 21 Dec: live flag, hints, guided mode, a log of this visit's tries
+    secs: "seconds to talk",
+    liveBan: "You said a banned word: find another way round it",
+    hintBtn: "💡 Hint: words you could use",
+    hintH: "Try words like",
+    guided: "🧭 Guided: 45 seconds, hints showing",
+    standard: "Standard: 25 seconds",
+    logH: "Your tries this visit (not saved)",
+    logOk: "clean",
   },
   es: {
     of: (a: number, b: number) => `${a} de ${b}`,
@@ -97,6 +106,14 @@ const T = {
     idea: "La idea se entiende",
     ideaNo: "La idea aún no se entiende: describe qué es o para qué sirve",
     gloss: "Qué significa ›",
+    secs: "segundos para hablar",
+    liveBan: "Has dicho una palabra prohibida: busca otra forma",
+    hintBtn: "💡 Pista: palabras que puedes usar",
+    hintH: "Prueba con palabras como",
+    guided: "🧭 Guiado: 45 segundos, con pistas",
+    standard: "Normal: 25 segundos",
+    logH: "Tus intentos en esta visita (no se guardan)",
+    logOk: "limpio",
   },
 };
 
@@ -105,7 +122,10 @@ export default function FrictionLab({ kind, course }: { kind: Kind; course: Cour
   const learn = course === "es" ? "es" : "en";
   const t = T[course === "es" ? "en" : "es"];
   const count = kind === "interrupt" ? INTERRUPTS[course].length : kind === "tone" ? TONES[course].length : BLINDS[course].length;
-  const seconds = kind === "interrupt" ? TURN_SECONDS : kind === "tone" ? TONE_SECONDS : BLIND_SECONDS;
+  const [guided, setGuided] = useState(false);
+  const [hint, setHint] = useState(false);
+  const [log, setLog] = useState<{ n: number; said: string; used: string[] }[]>([]);
+  const seconds = kind === "interrupt" ? TURN_SECONDS : kind === "tone" ? TONE_SECONDS : guided ? 45 : BLIND_SECONDS;
   const [i, setI] = useState(0);
   const [phase, setPhase] = useState<"ready" | "talk" | "done">("ready");
   const [left, setLeft] = useState(seconds);
@@ -199,6 +219,7 @@ export default function FrictionLab({ kind, course }: { kind: Kind; course: Cour
     } else if (bl) {
       const r = checkBlind(bl, said);
       if (!r.used.length && r.idea && r.enough) ding();
+      setLog((g) => [{ n: i + 1, said, used: r.used }, ...g].slice(0, 8));
     }
   };
 
@@ -209,11 +230,14 @@ export default function FrictionLab({ kind, course }: { kind: Kind; course: Cour
     setPhase("ready");
     setCut(false);
     setGloss(false);
+    setHint(false);
   };
 
   const ir = it && phase === "done" && text ? checkInterrupt(course, text, cutWords) : null;
   const tr = tn && phase === "done" && text ? checkTone(course, tn, text) : null;
   const br = bl && phase === "done" && text ? checkBlind(bl, text) : null;
+  // While you talk: any banned word the phone has heard so far, flagged straight away.
+  const liveUsed = bl && phase === "talk" && text ? checkBlind(bl, text).used : [];
 
   return (
     <div className="advlab">
@@ -233,7 +257,7 @@ export default function FrictionLab({ kind, course }: { kind: Kind; course: Cour
             <circle cx="60" cy="60" r="52" className="hs-ring" style={{ strokeDashoffset: `${(1 - (phase === "talk" ? left / seconds : 1)) * 327}` }} />
           </svg>
           <b>{phase === "talk" ? left : seconds}</b>
-          <small>s</small>
+          <small>{t.secs}</small>
         </div>
         <div className="hs-topic">
           <span className="hs-tag">{t.of(i + 1, count)}</span>
@@ -294,9 +318,35 @@ export default function FrictionLab({ kind, course }: { kind: Kind; course: Cour
               <p className="fx-banned" lang={learn}>
                 <b>{t.banned}:</b>{" "}
                 {bl.banned.map((w) => (
-                  <s key={w}>{w}</s>
+                  <s key={w} className={liveUsed.includes(w) ? "hit" : ""}>
+                    {w}
+                  </s>
                 ))}
               </p>
+              {liveUsed.length > 0 && (
+                <p className="fx-liveban" role="alert">
+                  ⚠️ {t.liveBan}: <span lang={learn}>«{liveUsed.join("», «")}»</span>
+                </p>
+              )}
+              {(hint || guided) ? (
+                <p className="fx-hint" lang={learn}>
+                  <b>{t.hintH}:</b> {bl.keys.slice(0, 5).join(" · ")}
+                </p>
+              ) : (
+                <button className="advlab-gloss" onClick={() => setHint(true)}>
+                  {t.hintBtn}
+                </button>
+              )}
+              {phase === "ready" && (
+                <div className="fx-mode" role="group">
+                  <button className={!guided ? "on" : ""} aria-pressed={!guided} onClick={() => setGuided(false)}>
+                    {t.standard}
+                  </button>
+                  <button className={guided ? "on" : ""} aria-pressed={guided} onClick={() => setGuided(true)}>
+                    {t.guided}
+                  </button>
+                </div>
+              )}
             </>
           )}
 
@@ -416,6 +466,19 @@ export default function FrictionLab({ kind, course }: { kind: Kind; course: Cour
               🔊
             </button>
           </div>
+        </section>
+      )}
+      {kind === "blind" && log.length > 0 && (
+        <section className="fx-log">
+          <h3>{t.logH}</h3>
+          <ol>
+            {log.map((g, k) => (
+              <li key={k}>
+                <b>{g.n}</b> <span lang={learn}>«{g.said}»</span>{" "}
+                {g.used.length ? <em className="no">✗ {g.used.join(", ")}</em> : <em className="ok">✓ {t.logOk}</em>}
+              </li>
+            ))}
+          </ol>
         </section>
       )}
       {phase === "done" && <PathNext course={course} />}
