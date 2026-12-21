@@ -106,11 +106,8 @@ export default function SiteHeader() {
               <a href="/terminaciones?c=es"><LineIcon name="relay" />Word switch (-tion → -ción)</a>
               <a href="/frases?c=es"><LineIcon name="bookmark" />Clutch phrases</a>
               {/* 21 Dec, the owner: one module with depth, not eleven loose labs */}
-              <span className="navgroup">Advanced speaking (C1–C2)</span>
-              <a href="/advanced?c=es" className="nav-module"><LineIcon name="ladder" />🎓 The module: 3 units, 11 skills</a>
-              <a href="/advanced?c=es#u1"><LineIcon name="hand" />1 · Hold the floor</a>
-              <a href="/advanced?c=es#u2"><LineIcon name="dial" />2 · Disagree without falling out</a>
-              <a href="/advanced?c=es#u3"><LineIcon name="eye" />3 · Read between the lines</a>
+              {/* 21 Dec, the owner: one folder, not four entries: the units live inside the module page */}
+              <a href="/advanced?c=es" className="nav-module"><LineIcon name="ladder" />🎓 Advanced speaking (C1–C2)</a>
             </span>
           </details>
         </nav>
@@ -153,11 +150,7 @@ export default function SiteHeader() {
             <a href="/terminaciones"><LineIcon name="relay" />Cambia la palabra (-ción → -tion)</a>
             <a href="/frases"><LineIcon name="bookmark" />Frases clave</a>
             {mate && <a href="/mate"><LineIcon name="chat" />London Mate</a>}
-            <span className="navgroup">Inglés avanzado (C1–C2)</span>
-            <a href="/advanced" className="nav-module"><LineIcon name="ladder" />🎓 El módulo: 3 unidades, 11 habilidades</a>
-            <a href="/advanced#u1"><LineIcon name="hand" />1 · No pierdas el hilo</a>
-            <a href="/advanced#u2"><LineIcon name="dial" />2 · Discrepa sin pelearte</a>
-            <a href="/advanced#u3"><LineIcon name="eye" />3 · Lee entre líneas</a>
+            <a href="/advanced" className="nav-module"><LineIcon name="ladder" />🎓 Inglés avanzado (C1–C2)</a>
           </span>
         </details>
       </nav>
