@@ -94,9 +94,11 @@ export default function SiteHeader() {
               <a href="/cine?c=es"><LineIcon name="ear" />Short films</a>
               <a href="/cuentos?c=es"><LineIcon name="book" />Storybooks (read with a child)</a>
               <a href="/classroom?c=es"><LineIcon name="ear" />Classroom</a>
+              <a href="/chapters?c=es"><LineIcon name="book" />Story chapters (listen and repeat)</a>
               <a href="/karaoke?c=es"><LineIcon name="ear" />Karaoke</a>
               <a href="/gcse"><LineIcon name="path" />GCSE Spanish speaking &amp; listening</a>
               <a href="/stars?c=es"><LineIcon name="path" />⭐ My stars</a>
+              <a href="/novedades?c=es"><LineIcon name="path" />What's new</a>
               <a href="/revision?c=es"><LineIcon name="path" />Revision timetable</a>
               <a href="/terminaciones?c=es"><LineIcon name="relay" />Word switch (-tion → -ción)</a>
               <a href="/frases?c=es"><LineIcon name="bookmark" />Clutch phrases</a>
@@ -145,6 +147,7 @@ export default function SiteHeader() {
             <a href="/cine"><LineIcon name="ear" />Cortos</a>
             <a href="/cuentos"><LineIcon name="book" />Cuentos (para leer con niños)</a>
             <a href="/classroom"><LineIcon name="ear" />Clase</a>
+            <a href="/chapters"><LineIcon name="book" />Historias para escuchar y repetir</a>
             <a href="/karaoke"><LineIcon name="ear" />Karaoke</a>
             <a href="/stars"><LineIcon name="path" />⭐ Mis estrellas</a>
             <a href="/revision"><LineIcon name="path" />Plan de repaso</a>

@@ -39,8 +39,10 @@ const ONCE = t("once, for 12 months", "un pago, para 12 meses");
 export const FREE: Record<Course, Text[]> = {
   en: [
     t("Every core lesson and street scene", "Todas las lecciones y las escenas de la calle"),
-    t("Podcasts, short films and karaoke", "Pódcasts, cortos y karaoke"),
-    t("The classroom, directions and the London street", "La clase, las indicaciones y la calle de Londres"),
+    t("Podcasts, karaoke and 6 short films, each in its own place", "Pódcasts, karaoke y 6 cortos, cada uno en un sitio distinto"),
+    t("The classroom: 14 lessons with a teacher you can ask, and story chapters to listen to and repeat", "La clase: 14 lecciones con una profe a la que puedes preguntar, e historias para escuchar y repetir"),
+    t("Directions, the London street (12 stops) and passport control (13 trips)", "Indicaciones, la calle de Londres (12 paradas) y el control de pasaportes (13 viajes)"),
+    t("Storybooks to read with a child, in English with the Spanish a tap away", "Cuentos para leer con niños, en inglés con el español a un toque"),
     t("Role-plays, read-along stories and dictation", "Juegos de rol, lecturas y dictados"),
     t("Weekly tests, revision and your progress", "Tests semanales, repaso y tu progreso"),
     t("Stars and your achievements library", "Las estrellas y tu biblioteca de logros"),
@@ -48,8 +50,10 @@ export const FREE: Record<Course, Text[]> = {
   ],
   es: [
     t("Every core lesson and street scene", "Todas las lecciones y las escenas de la calle"),
-    t("Podcasts, short films and karaoke", "Pódcasts, cortos y karaoke"),
-    t("The classroom, directions and La Calle", "La clase, las indicaciones y La Calle"),
+    t("Podcasts, karaoke and 6 short films, each in its own place", "Pódcasts, karaoke y 6 cortos, cada uno en un sitio distinto"),
+    t("The classroom: 17 lessons with a teacher you can ask, and story chapters to listen to and repeat", "La clase: 17 lecciones con una profe a la que puedes preguntar, e historias para escuchar y repetir"),
+    t("Directions, La Calle (12 stops) and passport control (19 trips)", "Indicaciones, La Calle (12 paradas) y el control de pasaportes (19 viajes)"),
+    t("Storybooks to read with a child, in Spanish with the English a tap away", "Cuentos para leer con niños, en español con el inglés a un toque"),
     t("Role-plays, read-along stories and dictation", "Juegos de rol, lecturas y dictados"),
     t("Weekly tests, revision and your progress", "Tests semanales, repaso y tu progreso"),
     t("Stars and your achievements library", "Las estrellas y tu biblioteca de logros"),
@@ -67,7 +71,11 @@ export const GROUPS: Group[] = [
         id: "plus-year", icon: "⭐", name: t("Plus", "Plus"), price: 39, per: YEAR, pick: true,
         who: t("Learners who want more", "Para quien quiere más"),
         includes: [
-          t("Everything free, plus the C1–C2 labs", "Todo lo gratis, y además los laboratorios C1–C2"),
+          t("Everything free", "Todo lo gratis"),
+          t(
+            "The C1–C2 labs: 60-second hot seat, Pass it on, Say it without the word, Subtext radar, Tone dial, Hold your turn and more",
+            "Los laboratorios C1–C2: el reto de 60 segundos, Cuéntaselo, Dilo sin la palabra, el radar del subtexto, el dial del tono, No sueltes la palabra y más",
+          ),
           t("The UK life packs: arrival, housing, work, shops, the office, an emergency call", "Los packs de la vida en el Reino Unido: la llegada, la vivienda, el trabajo, las tiendas, la oficina, una llamada de emergencia"),
           t("60 London Mate replies a month, once it's switched on", "60 respuestas de London Mate al mes, cuando se active"),
           t("New packs as they land", "Los packs nuevos según salen"),
@@ -78,7 +86,11 @@ export const GROUPS: Group[] = [
         id: "plus-year", icon: "⭐", name: t("Plus", "Plus"), price: 39, per: YEAR, pick: true,
         who: t("Learners who want more", "Para quien quiere más"),
         includes: [
-          t("Everything free, plus the C1–C2 labs", "Todo lo gratis, y además los laboratorios C1–C2"),
+          t("Everything free", "Todo lo gratis"),
+          t(
+            "The C1–C2 labs: 60-second hot seat, Pass it on, Say it without the word, Subtext radar, Tone dial, Hold your turn and more",
+            "Los laboratorios C1–C2: el reto de 60 segundos, Cuéntaselo, Dilo sin la palabra, el radar del subtexto, el dial del tono, No sueltes la palabra y más",
+          ),
           t("New packs as they land", "Los packs nuevos según salen"),
         ],
         course: "es",
@@ -175,7 +187,12 @@ export const GROUPS: Group[] = [
       {
         id: "school-s", icon: "🏫", name: t("Small school", "Colegio pequeño"), price: 295, per: YEAR, exVat: true,
         who: t("Up to 300 pupils", "Hasta 300 alumnos"),
-        includes: [t("Unlimited teachers and pupils", "Profesores y alumnos ilimitados"), t("Teacher mode: school-safe content only", "Modo profesor: solo contenido apto para el colegio"), t("Paid by invoice", "Se paga por factura")],
+        includes: [
+          t("Unlimited teachers and pupils", "Profesores y alumnos ilimitados"),
+          t("Teacher mode: school-safe content only", "Modo profesor: solo contenido apto para el colegio"),
+          t("Classroom lessons, short films and story chapters to show on the board", "Lecciones de la clase, cortos e historias para proyectar en la pizarra"),
+          t("Paid by invoice", "Se paga por factura"),
+        ],
       },
       {
         id: "school-m", icon: "🏫", name: t("Medium school", "Colegio mediano"), price: 495, per: YEAR, exVat: true, pick: true,

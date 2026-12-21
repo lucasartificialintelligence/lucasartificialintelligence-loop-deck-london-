@@ -1,18 +1,51 @@
-/** Novedades: what's new, newest first. */
-const NEWS: { date: string; items: string[] }[] = [
-  { date: "16 dic 2026", items: ["Los 12 módulos completos, con la historia de Ana y Diego.", "Modo bolsillo, barra para el pulgar y «Guardar para el metro».", "Prueba de sonido de 30 segundos.", "Las notas entienden «I'm» = «I am», números y precios.", "Repaso inteligente: lo que fallas vuelve en la misma sesión.", "Rescate rápido de 3 minutos, laboratorios de 5 minutos y London Mate.", "15 laboratorios nuevos (falsos amigos, teléfono, números, coletillas…) y seis jefes finales.", "Escenas nuevas: charla y el tiempo, la caja del súper y la oficina. Y un rescate de emergencia.", "Tu acento en seis ejes, sellos por lección y cuenta atrás para tu viaje.", "Mis frases, la lista de 15 minutos y retos para tus amigos por WhatsApp.", "Copias de seguridad con contraseña y bloqueo con PIN."] },
+/** Novedades / What's new: newest first. /novedades in Spanish (English course); ?c=es in English (Spanish course). */
+type Item = { en: string; es: string; href?: string };
+const NEWS: { date: { en: string; es: string }; items: Item[] }[] = [
+  {
+    date: { en: "21 Dec 2026", es: "21 dic 2026" },
+    items: [
+      { en: "Story chapters: short stories built on a Classroom pair, to listen to or shadow line by line.", es: "Historias para escuchar y repetir: relatos cortos sobre un par de la clase, frase a frase.", href: "/chapters" },
+      { en: "Classroom: explain, then questions, then one check at a time, then a recap. A phase bar, a cold check, three speeds and step-by-step.", es: "La clase: explicación, preguntas, práctica de una en una y repaso. Con barra de fases, práctica de memoria, tres velocidades y paso a paso.", href: "/classroom" },
+      { en: "Four new Classroom pairs per course.", es: "Cuatro pares nuevos en la clase de cada curso.", href: "/classroom" },
+      { en: "Say it without the word: banned words flagged as you speak, hints, a guided mode and your tries.", es: "Dilo sin la palabra: aviso al decir una palabra prohibida, pistas, modo guiado y tus intentos.", href: "/blind" },
+      { en: "Subtext radar: how to tell, two replies, and say them out loud.", es: "El radar del subtexto: cómo darte cuenta, dos respuestas y dilas en voz alta.", href: "/radar" },
+    ],
+  },
+  {
+    date: { en: "20 Dec 2026", es: "20 dic 2026" },
+    items: [
+      { en: "Storybooks to read with a child: «¿Dónde está Pip? / Where's Pip?», read together or read to me.", es: "Cuentos para leer con niños: «¿Dónde está Pip? / Where's Pip?», leed juntos o léemelo.", href: "/cuentos" },
+      { en: "Short films: six per course, each in its own place, with new characters.", es: "Cortos: seis por curso, cada uno en un sitio distinto y con personajes nuevos.", href: "/cine" },
+      { en: "Passport control: 19 Spanish trips and 13 English ones.", es: "Control de pasaportes: 19 viajes en español y 13 en inglés.", href: "/aeropuerto" },
+      { en: "La Calle: 12 stops along a street you scroll.", es: "La calle: 12 paradas en una calle que recorres.", href: "/calle" },
+      { en: "Podcasts: take a side, join in, be a host, the hot seat.", es: "Pódcasts: elige bando, participa, sé presentador y el reto.", href: "/podcasts" },
+      { en: "Prices: every plan on one page. Nothing is on sale yet.", es: "Precios: todos los planes en una página. Todavía no se vende nada.", href: "/pricing" },
+    ],
+  },
+  {
+    date: { en: "16 Dec 2026", es: "16 dic 2026" },
+    items: [
+      { en: "The 12 full modules, with Ana and Diego's story.", es: "Los 12 módulos completos, con la historia de Ana y Diego." },
+      { en: "Pocket mode, the thumb bar and «Save for the Tube».", es: "Modo bolsillo, barra para el pulgar y «Guardar para el metro»." },
+      { en: "Your accent on six axes, stamps per lesson and a countdown to your trip.", es: "Tu acento en seis ejes, sellos por lección y cuenta atrás para tu viaje." },
+      { en: "Backups with a password and a PIN lock.", es: "Copias de seguridad con contraseña y bloqueo con PIN." },
+    ],
+  },
 ];
 
-export default function News() {
+export default async function News({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
+  const es = (await searchParams).c === "es";
+  const ui = es ? "en" : "es";
+  const q = es ? "?c=es" : "";
   return (
     <>
-      <h1>Novedades</h1>
+      <h1>{es ? "What's new" : "Novedades"}</h1>
       {NEWS.map((n) => (
-        <section key={n.date} className="card">
-          <h3>{n.date}</h3>
+        <section key={n.date.en} className="card">
+          <h3>{n.date[ui]}</h3>
           <ul>
             {n.items.map((x) => (
-              <li key={x}>{x}</li>
+              <li key={x.en}>{x.href ? <a href={`${x.href}${q}`}>{x[ui]}</a> : x[ui]}</li>
             ))}
           </ul>
         </section>
