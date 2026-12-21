@@ -39,6 +39,12 @@ export const CLASH: Lesson[] = [
       { say: "Quick test: «un», «una», «muchos» or a number go with «hay». «el», «la» or «mis» go with «está»: «¿Hay una farmacia por aquí?», «¿Dónde está la farmacia?».", show: ["h1", "h2", "e1", "e2"], hl: ["h2", "e2"] },
       { say: "«Hay» never changes, one or lots: «Hay muchos turistas». «Está» becomes «están» for more than one: «Las llaves están en la mesa».", show: ["h1", "h2", "h3", "e1", "e2", "e3"], hl: ["h3", "e3"] },
     ],
+    extra: [
+      { t: "Hay un supermercado en la esquina.", tr: "There's a supermarket on the corner.", col: 0 },
+      { t: "¿Hay wifi?", tr: "Is there wifi?", col: 0 },
+      { t: "El supermercado está en la esquina.", tr: "The supermarket is on the corner.", col: 1 },
+      { t: "¿Dónde están los servicios?", tr: "Where are the toilets?", col: 1 },
+    ],
     checks: [
       { q: "«Is there a cashpoint near here?»", o: ["¿Hay un cajero por aquí?", "¿Está un cajero por aquí?"], a: 0, why: "Asking if there is one, «un»: «hay».", hl: ["h2"] },
       { q: "«Where's the station?»", o: ["¿Dónde está la estación?", "¿Dónde hay la estación?"], a: 0, why: "The station, you know which one: «está».", hl: ["e2"] },
@@ -80,6 +86,12 @@ export const CLASH: Lesson[] = [
       { say: "When you want an answer, it's «preguntar»: «Pregunto la hora».", show: ["p1", "q1"], hl: ["q1"] },
       { say: "In a bar or a restaurant, «pedir» is also to order: «Pidió un café».", show: ["p1", "p2", "q1"], hl: ["p2"] },
       { say: "So ask yourself: am I after a thing, or a favour? «Pedir». Information? «Preguntar»: «Pregunta si hay mesa».", show: ["p1", "p2", "p3", "q1", "q2", "q3"], hl: ["p3", "q3"] },
+    ],
+    extra: [
+      { t: "Voy a pedir la carta.", tr: "I'm going to ask for the menu.", col: 0 },
+      { t: "Pidió ayuda.", tr: "She asked for help.", col: 0 },
+      { t: "¿Puedo preguntarte algo?", tr: "Can I ask you something?", col: 1 },
+      { t: "Pregúntale dónde vive.", tr: "Ask him where he lives.", col: 1 },
     ],
     checks: [
       { q: "«She asked for the menu.»", o: ["Pidió la carta.", "Preguntó la carta."], a: 0, why: "She wanted a thing: «pedir».", hl: ["p1"] },
@@ -123,6 +135,12 @@ export const CLASH: Lesson[] = [
       { say: "In front of a thing, «mucho» means lots of, and it changes to match: «mucho trabajo», «muchas personas».", show: ["m1", "m2", "u1", "u2", "u3"], hl: ["u2", "u3"] },
       { say: "The classic slip is «muy gracias». It's «muchas gracias»: lots of thanks. And never «mucho cansado»: «muy cansado».", show: ["m1", "m2", "m3", "u1", "u2", "u3"], hl: ["m1", "u3"] },
     ],
+    extra: [
+      { t: "Es muy simpática.", tr: "She's very nice.", col: 0 },
+      { t: "Hace muy buen tiempo.", tr: "The weather's really nice.", col: 0 },
+      { t: "Llueve mucho.", tr: "It rains a lot.", col: 1 },
+      { t: "Tengo mucha hambre.", tr: "I'm really hungry.", col: 1 },
+    ],
     checks: [
       { q: "«It's very hot today.»", o: ["Hoy hace mucho calor.", "Hoy hace muy calor."], a: 0, why: "Heat is a thing in Spanish, so «mucho»: lots of heat.", hl: ["u2"] },
       { q: "«Thank you very much.»", o: ["Muchas gracias.", "Muy gracias."], a: 0, why: "Thanks are things: «muchas gracias».", hl: ["u3"] },
@@ -164,6 +182,12 @@ export const CLASH: Lesson[] = [
       { say: "«Estuvo» wraps up a stretch of time with a clear end: «Estuvo en casa dos horas». Two hours, then done.", show: ["a1", "b1"], hl: ["b1"] },
       { say: "A clue: «dos horas», «tres días», «todo el día» usually bring «estuve» or «estuvo»: «Estuve en Madrid tres días».", show: ["a1", "b1", "b2"], hl: ["b2"] },
       { say: "Describing how something was? «El restaurante estaba lleno». Summing the whole thing up once it's over? «La comida estuvo genial».", show: ["a1", "a2", "a3", "b1", "b2", "b3"], hl: ["a2", "b3"] },
+    ],
+    extra: [
+      { t: "La calle estaba muy tranquila.", tr: "The street was very quiet.", col: 0 },
+      { t: "Estaba en el tren cuando me llamaste.", tr: "I was on the train when you called me.", col: 0 },
+      { t: "Estuvimos en la playa todo el día.", tr: "We were on the beach all day.", col: 1 },
+      { t: "La fiesta estuvo genial.", tr: "The party was great.", col: 1 },
     ],
     checks: [
       { q: "«I was in Paris for a week.»", o: ["Estuve en París una semana.", "Estaba en París una semana."], a: 0, why: "A week, start to finish: «estuve».", hl: ["b2"] },
@@ -209,6 +233,12 @@ export const CLASH: Lesson[] = [
       { say: "La persona va justo detrás de «ask»: «He asked me for help». «She asked me my name».", show: ["p1", "p3", "q1", "q2"], hl: ["p3", "q2"] },
       { say: "Para pedir comida, lo normal es «order» o «Can I have…?»: «We ordered two pizzas». Pero «ask for the bill» se oye mucho.", show: ["p1", "p2", "p3", "q1", "q2", "q3"], hl: ["p1", "p2"] },
     ],
+    extra: [
+      { t: "Can I ask for the menu?", tr: "¿Puedo pedir la carta?", col: 0 },
+      { t: "She asked for more time.", tr: "Pidió más tiempo.", col: 0 },
+      { t: "Can I ask a question?", tr: "¿Puedo hacer una pregunta?", col: 1 },
+      { t: "He asked me where I live.", tr: "Me preguntó dónde vivo.", col: 1 },
+    ],
     checks: [
       { q: "«Pidió un café.»", o: ["She asked for a coffee.", "She asked a coffee."], a: 0, why: "Pedir algo: «ask for».", hl: ["p2"] },
       { q: "«Le pregunté dónde vive.»", o: ["I asked him where he lives.", "I asked for him where he lives."], a: 0, why: "Preguntar: solo «ask».", hl: ["q2"] },
@@ -251,6 +281,12 @@ export const CLASH: Lesson[] = [
       { say: "«Mucho» después de lo que haces es «a lot», y va al final: «I work a lot». «I like it a lot».", show: ["v1", "l1", "l4"], hl: ["l1", "l4"] },
       { say: "Delante de una cosa: «lots of» o «a lot of». «I've got lots of work». «There are a lot of people».", show: ["v1", "l1", "l2", "l3", "l4"], hl: ["l2", "l3"] },
       { say: "Ojo: «Muchas gracias» es «Thank you very much». Y «me gusta mucho» nunca es «I like it very»: es «I like it a lot».", show: ["v1", "v2", "v3", "l1", "l2", "l3", "l4"], hl: ["v3", "l4"] },
+    ],
+    extra: [
+      { t: "It's very cold.", tr: "Hace mucho frío.", col: 0 },
+      { t: "She's very nice.", tr: "Es muy simpática.", col: 0 },
+      { t: "It rains a lot.", tr: "Llueve mucho.", col: 1 },
+      { t: "There's a lot of traffic.", tr: "Hay mucho tráfico.", col: 1 },
     ],
     checks: [
       { q: "«Hace mucho calor.»", o: ["It's very hot.", "It's a lot hot."], a: 0, why: "En inglés el calor dice cómo está el día: «very hot».", hl: ["v1"] },
@@ -296,6 +332,12 @@ export const CLASH: Lesson[] = [
       { say: "Pasa con muchas palabras: «tired» y «tiring», «interested» e «interesting».", show: ["d1", "d2", "d3", "g1", "g2", "g3"], hl: ["d2", "g2", "d3", "g3"] },
       { say: "Ojo con «I'm boring»: es «soy aburrido», ¡nadie quiere decir eso de sí mismo! Lo normal es «I'm bored».", show: ["d1", "d2", "d3", "d4", "g1", "g2", "g3", "g4"], hl: ["d1", "g1"] },
     ],
+    extra: [
+      { t: "I'm so tired.", tr: "Estoy cansadísimo.", col: 0 },
+      { t: "We were very surprised.", tr: "Nos sorprendimos mucho.", col: 0 },
+      { t: "The meeting was boring.", tr: "La reunión fue aburrida.", col: 1 },
+      { t: "The news is surprising.", tr: "La noticia es sorprendente.", col: 1 },
+    ],
     checks: [
       { q: "«Estoy muy cansada.»", o: ["I'm very tired.", "I'm very tiring."], a: 0, why: "Cómo te sientes: «-ed».", hl: ["d2"] },
       { q: "«La clase fue interesante.»", o: ["The class was interesting.", "The class was interested."], a: 0, why: "Cómo era la clase: «-ing».", hl: ["g3"] },
@@ -337,6 +379,12 @@ export const CLASH: Lesson[] = [
       { say: "Si no importa cuándo, solo que te ha pasado alguna vez: «I've been to Madrid».", show: ["w1", "b1"], hl: ["b1"] },
       { say: "Para «alguna vez», «Have you ever…?»: «Have you ever seen it?». Y si la respuesta dice cuándo, vuelve la corta: «We saw that film on Friday».", show: ["w1", "w2", "b1", "b2"], hl: ["b2", "w2"] },
       { say: "Ojo con lo que sigue hasta hoy: «She's lived here for years», y todavía vive aquí. «She lived in Paris in 2015»: eso ya se acabó.", show: ["w1", "w2", "w3", "b1", "b2", "b3"], hl: ["b3", "w3"] },
+    ],
+    extra: [
+      { t: "I went to Rome in 2019.", tr: "Fui a Roma en 2019.", col: 0 },
+      { t: "We met last week.", tr: "Nos conocimos la semana pasada.", col: 0 },
+      { t: "I've never been to Scotland.", tr: "Nunca he estado en Escocia.", col: 1 },
+      { t: "We've known each other for years.", tr: "Nos conocemos desde hace años.", col: 1 },
     ],
     checks: [
       { q: "«Fui a Londres en 2020.»", o: ["I went to London in 2020.", "I've been to London in 2020."], a: 0, why: "Dices cuándo: la forma corta.", hl: ["w1"] },

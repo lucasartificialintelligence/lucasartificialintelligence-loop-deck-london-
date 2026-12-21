@@ -17,7 +17,12 @@ export type Check = { q: string; o: string[]; a: number; why: string; hl: string
 export type Faq = { id: string; ask: string; keys: string[]; say: string; hl: string[]; more?: string };
 /** The three tabs on the classroom page (19 Dec). */
 export type Group = "foundations" | "past" | "local";
-export type Lesson = { id: string; lang: "es" | "en"; group?: Group; title: string; level: string; board: Column[]; beats: Beat[]; checks: Check[]; faqs: Faq[]; extra?: Extra[] };
+export type Lesson = { id: string; lang: "es" | "en"; group?: Group; title: string; level: string; board: Column[]; beats: Beat[]; checks: Check[]; faqs: Faq[]; extra?: Extra[];
+  /** Only these sides are said out loud in "Say it" (a "sounds odd" side is never practised). */
+  sayCols?: number[];
+  /** The two columns aren't opposites (a sounds lesson): no "which side is it?" questions. */
+  noSides?: true;
+};
 /** 21 Dec (the owner: "other examples as how it could be said"): more lines that aren't on the board, each with its side. */
 export type Extra = { t: string; tr: string; col: number };
 
@@ -51,6 +56,12 @@ const BASE: Lesson[] = [
       { say: "Use «soy» for what you are: your job, where you're from, what you're like. «Soy profesora». «Es de Madrid». «Es alto».", show: ["s1", "s2", "s3", "e1"], hl: ["s1", "s2", "s3"] },
       { say: "Use «estoy» for how you are right now, and for where you are. «Estoy cansada». «Está en casa». «Está contento hoy».", show: ["s1", "s2", "s3", "e1", "e2", "e3"], hl: ["e1", "e2", "e3"] },
       { say: "One to watch: where something is always takes «está», even when it never moves. «Madrid está en España».", show: ["s1", "s2", "s3", "e1", "e2", "e3", "e4"], hl: ["e4"] },
+    ],
+    extra: [
+      { t: "Soy de Londres.", tr: "I'm from London.", col: 0 },
+      { t: "Mi madre es médica.", tr: "My mum is a doctor.", col: 0 },
+      { t: "Estoy en el tren.", tr: "I'm on the train.", col: 1 },
+      { t: "Mi madre está enferma.", tr: "My mum is ill.", col: 1 },
     ],
     checks: [
       { q: "«Hoy ___ muy cansada.»", o: ["estoy", "soy"], a: 0, why: "How you feel today: «estoy».", hl: ["e1"] },
@@ -94,6 +105,12 @@ const BASE: Lesson[] = [
       { say: "If «a» or «al» comes straight after it, it's about going somewhere: «went». «Fue al cine». «Fuimos a la playa».", show: ["g1", "g2", "g3", "w2"], hl: ["g1", "g2", "g3"] },
       { say: "If it tells you what something was like, or when it was, it means «was». «Fue un desastre». «La fiesta fue el sábado».", show: ["g1", "g2", "g3", "w1", "w2", "w3"], hl: ["w1", "w2", "w3"] },
       { say: "The trick: look at the next word. «a» or «al»: someone went. Anything else: it was.", show: ["g1", "g2", "g3", "w1", "w2", "w3"], hl: ["g2", "w1"] },
+    ],
+    extra: [
+      { t: "Fue al médico ayer.", tr: "He went to the doctor's yesterday.", col: 0 },
+      { t: "Fueron a Sevilla en tren.", tr: "They went to Seville by train.", col: 0 },
+      { t: "El examen fue difícil.", tr: "The exam was hard.", col: 1 },
+      { t: "Fue un día muy largo.", tr: "It was a very long day.", col: 1 },
     ],
     checks: [
       { q: "«Ayer Ana fue al médico.» Went or was?", o: ["went", "was"], a: 0, why: "«fue al…»: going somewhere, so «went».", hl: ["g2"] },
@@ -192,6 +209,12 @@ const BASE: Lesson[] = [
       { say: "«I have» es para cosas que tienes: «I have a car». «I have two brothers».", show: ["h1", "h2", "h3", "v1", "v2"], hl: ["v1", "v2"] },
       { say: "Y una que sorprende: «tienes razón» es «You're right». Y «estoy resfriado» es «I have a cold». ¡Al revés!", show: ["h1", "h2", "h3", "h4", "v1", "v2", "v3"], hl: ["h4", "v3"] },
     ],
+    extra: [
+      { t: "I'm thirsty.", tr: "Tengo sed.", col: 0 },
+      { t: "I'm 35.", tr: "Tengo 35 años.", col: 0 },
+      { t: "I have a dog.", tr: "Tengo un perro.", col: 1 },
+      { t: "I have a meeting at ten.", tr: "Tengo una reunión a las diez.", col: 1 },
+    ],
     checks: [
       { q: "«Tengo 30 años.»", o: ["I'm 30.", "I have 30 years."], a: 0, why: "La edad va con «I'm».", hl: ["h3"] },
       { q: "«Tengo sed.»", o: ["I'm thirsty.", "I have thirsty."], a: 0, why: "Hambre, sed, frío: «I'm».", hl: ["h1"] },
@@ -234,6 +257,12 @@ const BASE: Lesson[] = [
       { say: "«Do» es para tareas y actividades: «do your homework», «do the washing-up», «do exercise».", show: ["m1", "m3", "m4", "d1", "d2", "d3"], hl: ["d1", "d2", "d3"] },
       { say: "Dos que hay que aprender de memoria: «make a mistake», cometer un error, y «do your best», hacer lo que puedas.", show: ["m1", "m2", "m3", "m4", "d1", "d2", "d3", "d4"], hl: ["m2", "d4"] },
     ],
+    extra: [
+      { t: "make dinner", tr: "hacer la cena", col: 0 },
+      { t: "make a decision", tr: "tomar una decisión", col: 0 },
+      { t: "do the shopping", tr: "hacer la compra", col: 1 },
+      { t: "do a course", tr: "hacer un curso", col: 1 },
+    ],
     checks: [
       { q: "«Hago los deberes por la tarde.»", o: ["I do my homework in the afternoon.", "I make my homework in the afternoon."], a: 0, why: "Deberes son una tarea: «do».", hl: ["d1"] },
       { q: "«He cometido un error.»", o: ["I've made a mistake.", "I've done a mistake."], a: 0, why: "Un error se «make».", hl: ["m2"] },
@@ -273,6 +302,12 @@ const BASE: Lesson[] = [
       { say: "«Tell» casi siempre lleva a la persona justo después: «told me», «tell him». «Tell me the truth».", show: ["y1", "t1", "t2", "t3"], hl: ["t1", "t2", "t3"] },
       { say: "«Say» va directo a lo que dices, sin la persona: «She said it was late». «What did he say?».", show: ["y1", "y3", "t1", "t2", "t3"], hl: ["y1", "y3"] },
       { say: "Truco: si puedes poner «me», «him» o «her» justo detrás, es «tell».", show: ["y1", "y2", "y3", "t1", "t2", "t3"], hl: ["t1", "y2"] },
+    ],
+    extra: [
+      { t: "He said he was tired.", tr: "Dijo que estaba cansado.", col: 0 },
+      { t: "Say it again, please.", tr: "Dilo otra vez, por favor.", col: 0 },
+      { t: "He told me he was tired.", tr: "Me dijo que estaba cansado.", col: 1 },
+      { t: "Tell me about your weekend.", tr: "Cuéntame qué tal el fin de semana.", col: 1 },
     ],
     checks: [
       { q: "«Me dijo su nombre.»", o: ["He told me his name.", "He said me his name."], a: 0, why: "Con la persona detrás («me»): «tell».", hl: ["t1"] },
@@ -368,7 +403,7 @@ export function rowFor(l: Lesson, question: string): { row: Row; col: Column } |
  * the same every time, so a class sees the same order.
  */
 export function moreChecks(l: Lesson, max = 6): Check[] {
-  if (l.board.length !== 2) return [];
+  if (l.board.length !== 2 || l.noSides) return [];
   const sides = l.board.map((c) => {
     const [head, ...rest] = c.label.split(":");
     return rest.length ? `${head!.trim()}: ${rest.join(":").trim()}` : c.label;
@@ -379,8 +414,17 @@ export function moreChecks(l: Lesson, max = 6): Check[] {
   ];
   // The extras first (new to the learner), then the board, mixed by a fixed step.
   const order = [...lines.filter((x) => !x.hl.length), ...lines.filter((x) => x.hl.length)];
-  const mixed = order.map((_, k) => order[(k * 5) % order.length]!).filter((x, k, a) => a.indexOf(x) === k);
+  // A step that shares no factor with the count visits every line once (5 alone repeats itself when there are 10).
+  const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+  const step = [5, 3, 7, 11, 13].find((x) => gcd(x, order.length) === 1) ?? 1;
+  const mixed = order.map((_, k) => order[(k * step) % order.length]!);
   return mixed.slice(0, max).map((x) => ({ q: `«${x.t}»`, o: sides, a: x.col, why: `${sides[x.col]}: «${x.t}», ${x.tr}`, hl: x.hl }));
 }
 /** The lines to say out loud in "Say it": the board, then the extra examples. */
-export const sayLines = (l: Lesson) => [...l.board.flatMap((c) => c.rows.map((r) => ({ id: r.id, t: r.t, tr: r.tr }))), ...(l.extra ?? []).map((x, k) => ({ id: `x${k}`, t: x.t, tr: x.tr }))];
+export const sayLines = (l: Lesson) => {
+  const ok = (col: number) => !l.sayCols || l.sayCols.includes(col);
+  return [
+    ...l.board.flatMap((c, col) => (ok(col) ? c.rows.map((r) => ({ id: r.id, t: r.t, tr: r.tr })) : [])),
+    ...(l.extra ?? []).flatMap((x, k) => (ok(x.col) ? [{ id: `x${k}`, t: x.t, tr: x.tr }] : [])),
+  ];
+};

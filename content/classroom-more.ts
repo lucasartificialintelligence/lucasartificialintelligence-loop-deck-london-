@@ -40,6 +40,12 @@ export const MORE: Lesson[] = [
       { say: "For the weather, Spanish says «hace»: «Hace frío». «Hace sol». «Hace buen tiempo».", show: ["t1", "t2", "t3", "t4", "w1", "w2", "w3"], hl: ["w1", "w2", "w3"] },
       { say: "Careful: «Tengo frío» is you feeling cold. «Hace frío» is the weather. And clouds take «está»: «Está nublado».", show: ["t1", "t2", "t3", "t4", "w1", "w2", "w3", "w4"], hl: ["t2", "w1", "w4"] },
     ],
+    extra: [
+      { t: "Tengo calor.", tr: "I'm hot.", col: 0 },
+      { t: "Tengo sed.", tr: "I'm thirsty.", col: 0 },
+      { t: "Hace calor.", tr: "It's hot.", col: 1 },
+      { t: "Hace viento.", tr: "It's windy.", col: 1 },
+    ],
     checks: [
       { q: "«I'm 25.»", o: ["Tengo 25 años.", "Soy 25 años."], a: 0, why: "Your age: «tengo… años».", hl: ["t1"] },
       { q: "«It's really hot today.»", o: ["Hoy hace mucho calor.", "Hoy es mucho calor."], a: 0, why: "The weather: «hace».", hl: ["w1"] },
@@ -80,6 +86,12 @@ export const MORE: Lesson[] = [
       { say: "If what you like is more than one, it changes: «Me gustan los perros». Dogs please me.", show: ["g1", "p1"], hl: ["p1"] },
       { say: "For doing things, keep «gusta»: «Me gusta bailar».", show: ["g1", "g2", "p1"], hl: ["g2"] },
       { say: "«Encanta», for love it, and «duele», for hurts, work the same way: «Me encantan tus zapatos». «Me duelen los pies».", show: ["g1", "g2", "g3", "p1", "p2", "p3"], hl: ["g3", "p2", "p3"] },
+    ],
+    extra: [
+      { t: "Me gusta el mar.", tr: "I like the sea.", col: 0 },
+      { t: "Me gusta leer.", tr: "I like reading.", col: 0 },
+      { t: "Me gustan las fresas.", tr: "I like strawberries.", col: 1 },
+      { t: "Me gustan tus gafas.", tr: "I like your glasses.", col: 1 },
     ],
     checks: [
       { q: "«___ las películas de miedo.»", o: ["Me gustan", "Me gusta"], a: 0, why: "Films, more than one: «me gustan».", hl: ["p1"] },
@@ -124,6 +136,12 @@ export const MORE: Lesson[] = [
       { say: "«Actualmente» means nowadays. For actually, say «En realidad».", show: ["f1", "f2", "r1", "r2"], hl: ["f1", "r1"] },
       { say: "«Constipado» means you've got a cold. And a «librería» sells books: the library is «la biblioteca».", show: ["f1", "f2", "f3", "f4", "r1", "r2", "r3", "r4"], hl: ["f3", "f4", "r4"] },
     ],
+    extra: [
+      { t: "Voy a la librería a comprar un libro.", tr: "I'm going to the bookshop to buy a book.", col: 0 },
+      { t: "Estoy constipado y tengo tos.", tr: "I've got a cold and a cough.", col: 0 },
+      { t: "Estudio en la biblioteca.", tr: "I study in the library.", col: 1 },
+      { t: "En realidad, no lo sé.", tr: "Actually, I don't know.", col: 1 },
+    ],
     checks: [
       { q: "You want to say «Actually, I'm from Leeds».", o: ["En realidad, soy de Leeds.", "Actualmente, soy de Leeds."], a: 0, why: "Actually: «en realidad».", hl: ["r1"] },
       { q: "Where do you borrow books for free?", o: ["En la biblioteca", "En la librería"], a: 0, why: "Borrowing: «biblioteca». A «librería» sells them.", hl: ["r4"] },
@@ -164,6 +182,12 @@ export const MORE: Lesson[] = [
       { say: "«Iba» is what used to happen, again and again: «De niño iba a la playa».", show: ["c1", "b1"], hl: ["b1"] },
       { say: "It's also the background, what was going on: «Llovía cuando salí». It was raining when I went out.", show: ["c1", "c2", "b1", "b3"], hl: ["b3"] },
       { say: "A good test: if «used to» or «was …ing» fits in English, it's the «iba», «comía» kind.", show: ["c1", "c2", "c3", "b1", "b2", "b3"], hl: ["b1", "b2", "b3"] },
+    ],
+    extra: [
+      { t: "El sábado comí con mis padres.", tr: "On Saturday I had lunch with my parents.", col: 0 },
+      { t: "Vi la película dos veces.", tr: "I saw the film twice.", col: 0 },
+      { t: "De pequeña vivía en Leeds.", tr: "When I was little I lived in Leeds.", col: 1 },
+      { t: "Siempre jugaba al fútbol en el parque.", tr: "I always used to play football in the park.", col: 1 },
     ],
     checks: [
       { q: "«Cuando era pequeña, ___ al colegio andando.» (I used to walk to school.)", o: ["iba", "fui"], a: 0, why: "Used to, again and again: «iba».", hl: ["b1"] },
@@ -208,6 +232,12 @@ export const MORE: Lesson[] = [
       { say: "«Por» looks back at the reason, or swaps one thing for another: «Gracias por todo». «Lo compré por diez euros».", show: ["a1", "a2", "a3", "a4", "o1", "o3"], hl: ["o1", "o3"] },
       { say: "And «por» is the way through, or a part of the day: «Paseo por el parque». «Por la mañana».", show: ["a1", "a2", "a3", "a4", "o1", "o2", "o3", "o4"], hl: ["o2", "o4"] },
     ],
+    extra: [
+      { t: "El tren sale para Sevilla.", tr: "The train leaves for Seville.", col: 0 },
+      { t: "Es para mi madre.", tr: "It's for my mum.", col: 0 },
+      { t: "Gracias por venir.", tr: "Thanks for coming.", col: 1 },
+      { t: "Te llamo por la tarde.", tr: "I'll call you in the afternoon.", col: 1 },
+    ],
     checks: [
       { q: "«Hay una llamada ___ ti.» (a call for you)", o: ["para", "por"], a: 0, why: "Who it's for: «para».", hl: ["a1"] },
       { q: "«Gracias ___ la ayuda.»", o: ["por", "para"], a: 0, why: "Thanks for a reason: «por».", hl: ["o1"] },
@@ -250,6 +280,12 @@ export const MORE: Lesson[] = [
       { say: "«Conozco» is for people and places you've met or been to: «Conozco a Ana». «Conozco Madrid».", show: ["k1", "k2", "k3", "n1", "n2"], hl: ["n1", "n2"] },
       { say: "And things you've come across: a song, a book, a bar. «Conozco esa canción». I know that song.", show: ["k1", "k2", "k3", "n1", "n2", "n4"], hl: ["n4"] },
       { say: "Notice the little «a» before a person: «Conozco a Ana». Not before a place: «Conozco Madrid».", show: ["k1", "k2", "k3", "n1", "n2", "n3", "n4"], hl: ["n1", "n2"] },
+    ],
+    extra: [
+      { t: "¿Sabes cocinar?", tr: "Can you cook?", col: 0 },
+      { t: "No sé su número.", tr: "I don't know her number.", col: 0 },
+      { t: "¿Conoces a mi hermano?", tr: "Do you know my brother?", col: 1 },
+      { t: "No conozco Barcelona.", tr: "I've never been to Barcelona.", col: 1 },
     ],
     checks: [
       { q: "«¿___ a mi hermano?»", o: ["Conoces", "Sabes"], a: 0, why: "A person: «conocer».", hl: ["n1"] },
@@ -299,6 +335,12 @@ export const MORE: Lesson[] = [
       { say: "In directions you'll hear both: «Gira a la derecha» is friendly, «Gire a la derecha» polite. The ending swaps: a becomes e.", show: ["u1", "u2", "u3", "u4", "d1", "d2", "d3", "d4"], hl: ["u4", "d4"] },
       { say: "When in doubt with a stranger, or in an exam, use «usted». In Spain, people your age will soon say «tutéame»: call me tú!", show: ["u1", "u2", "u3", "u4", "d1", "d2", "d3", "d4"], hl: ["d1"] },
     ],
+    extra: [
+      { t: "¿Tienes hora?", tr: "Have you got the time? (to a friend)", col: 0 },
+      { t: "Perdona, ¿me ayudas?", tr: "Sorry, can you help me? (to a friend)", col: 0 },
+      { t: "¿Tiene hora?", tr: "Have you got the time? (to a stranger)", col: 1 },
+      { t: "Perdone, ¿me ayuda?", tr: "Excuse me, could you help me? (to a stranger)", col: 1 },
+    ],
     checks: [
       { q: "To a friend: «___ aquí un momento.»", o: ["Ven", "Venga"], a: 0, why: "Friend: «ven». Polite: «venga».", hl: ["u3"] },
       { q: "To someone older, in the street: «Perdone, ¿me ___ la hora?»", o: ["dice", "dices"], a: 0, why: "Polite with a stranger: «usted», so «me dice».", hl: ["d2"] },
@@ -344,6 +386,13 @@ export const MORE: Lesson[] = [
       { say: "«Quería» is soft and polite: «Quería una mesa para dos». And for the bill: «¿Me trae la cuenta?»", show: ["q1", "q2", "q3", "x2"], hl: ["q2", "q3"] },
       { say: "Choosing your food? «Para mí, la paella». Short and natural.", show: ["q1", "q2", "q3", "q4", "x1", "x2", "x3"], hl: ["q4"] },
     ],
+    extra: [
+      { t: "¿Me pone una caña?", tr: "Could I have a small beer?", col: 0 },
+      { t: "¿Me cobra, por favor?", tr: "Could I pay, please?", col: 0 },
+      { t: "Para mí, una tortilla.", tr: "An omelette for me.", col: 0 },
+      { t: "Dame una cerveza.", tr: "Give me a beer. (sounds rude)", col: 1 },
+    ],
+    sayCols: [0],
     checks: [
       { q: "You want a beer at the bar.", o: ["¿Me pone una cerveza?", "¿Puedo tener una cerveza?"], a: 0, why: "«¿Me pone…?» is how people order.", hl: ["q1"] },
       { q: "You want the bill.", o: ["¿Me trae la cuenta, por favor?", "Dame la cuenta."], a: 0, why: "«¿Me trae…?» is polite; «dame» is blunt with a waiter.", hl: ["q3"] },
@@ -386,6 +435,12 @@ export const MORE: Lesson[] = [
       { say: "It works like «me gusta»: more than one becomes «duelen». «Me duelen los oídos».", show: ["m1", "m2", "m3"], hl: ["m3"] },
       { say: "For how long, say «desde hace»: «Desde hace dos días». It's been two days.", show: ["m1", "m2", "m3", "h1"], hl: ["h1"] },
       { say: "And how you feel: «Tengo fiebre». «Tengo tos». «Estoy mareado».", show: ["m1", "m2", "m3", "h1", "h2", "h3", "h4"], hl: ["h2", "h3", "h4"] },
+    ],
+    extra: [
+      { t: "Me duele la espalda.", tr: "My back hurts.", col: 0 },
+      { t: "Me duelen las rodillas.", tr: "My knees hurt.", col: 0 },
+      { t: "Desde ayer.", tr: "Since yesterday.", col: 1 },
+      { t: "Estoy muy cansada.", tr: "I'm very tired.", col: 1 },
     ],
     checks: [
       { q: "«My back hurts.»", o: ["Me duele la espalda.", "Tengo dolor la espalda."], a: 0, why: "«Me duele» plus where.", hl: ["m1"] },
@@ -430,6 +485,13 @@ export const MORE: Lesson[] = [
       { say: "The h is always silent: «hola», «hasta luego». And j is a strong h, from the throat: «jamón», «el jefe juega».", show: ["s1", "s2", "s3", "z1", "z2", "z3"], hl: ["s2", "s3", "z3"] },
       { say: "G before e or i sounds like j: «gente». Before a, o or u it's hard: «gato». And b and v sound the same: «vino», «vaca».", show: ["s1", "s2", "s3", "s4", "z1", "z2", "z3", "z4"], hl: ["s4", "z4"] },
     ],
+    extra: [
+      { t: "Rosa corre por la carretera.", tr: "Rosa runs along the road.", col: 1 },
+      { t: "Hoy hace mucho calor.", tr: "It's very hot today.", col: 1 },
+      { t: "Juan juega en el jardín.", tr: "Juan plays in the garden.", col: 1 },
+      { t: "La gente come en la playa.", tr: "People eat on the beach.", col: 1 },
+    ],
+    noSides: true,
     checks: [
       { q: "Which one means dog?", o: ["perro", "pero"], a: 0, why: "Two r's, rolled: «perro», dog.", hl: ["s1"] },
       { q: "How does «hola» start?", o: ["With the o: «ola»", "With an h sound"], a: 0, why: "The h is always silent.", hl: ["s2"] },
@@ -475,6 +537,12 @@ export const MORE: Lesson[] = [
       { say: "«Library» es la biblioteca. Una librería es «a bookshop».", show: ["f1", "f2", "f3", "r1", "r2", "r3"], hl: ["f3", "r3"] },
       { say: "Y «sensible» en inglés es sensato. Si eres sensible, di «sensitive».", show: ["f1", "f2", "f3", "f4", "r1", "r2", "r3", "r4"], hl: ["f4", "r4"] },
     ],
+    extra: [
+      { t: "Actually, I'm not sure.", tr: "En realidad, no estoy seguro.", col: 0 },
+      { t: "I'm so embarrassed!", tr: "¡Qué vergüenza!", col: 0 },
+      { t: "Nowadays everyone has a phone.", tr: "Hoy en día todo el mundo tiene móvil.", col: 1 },
+      { t: "She's pregnant.", tr: "Está embarazada.", col: 1 },
+    ],
     checks: [
       { q: "Quieres decir «En realidad, vivo en Málaga».", o: ["Actually, I live in Málaga.", "Nowadays, I live in Málaga."], a: 0, why: "En realidad: «actually».", hl: ["f1"] },
       { q: "«Estoy embarazada.»", o: ["I'm pregnant.", "I'm embarrassed."], a: 0, why: "Embarazada: «pregnant».", hl: ["r2"] },
@@ -514,6 +582,12 @@ export const MORE: Lesson[] = [
       { say: "Para preguntar, se da la vuelta: «Is there a lift?». ¿Hay ascensor?", show: ["h1", "h2", "h3"], hl: ["h3"] },
       { say: "El tiempo en inglés va con «it's»: «It's cold». «It's sunny». Nunca «it makes cold».", show: ["h1", "h2", "h3", "i1", "i2"], hl: ["i1", "i2"] },
       { say: "Y la lluvia: «It's raining». Siempre con «it's» delante.", show: ["h1", "h2", "h3", "i1", "i2", "i3"], hl: ["i3"] },
+    ],
+    extra: [
+      { t: "There's a chemist's on the corner.", tr: "Hay una farmacia en la esquina.", col: 0 },
+      { t: "Is there a bus to the airport?", tr: "¿Hay un autobús al aeropuerto?", col: 0 },
+      { t: "It's windy.", tr: "Hace viento.", col: 1 },
+      { t: "It's very hot today.", tr: "Hoy hace mucho calor.", col: 1 },
     ],
     checks: [
       { q: "«Hay muchos turistas.»", o: ["There are a lot of tourists.", "There is a lot of tourists."], a: 0, why: "Varios: «there are».", hl: ["h2"] },
@@ -555,6 +629,12 @@ export const MORE: Lesson[] = [
       { say: "Para lo que estaba pasando de fondo: «was» y la palabra con -ing. «It was raining when I left».", show: ["c1", "c2", "b1", "b2"], hl: ["b2"] },
       { say: "Juntos en una historia: «I was reading when he called». Estaba leyendo cuando llamó.", show: ["c1", "c2", "c3", "b1", "b2", "b3"], hl: ["b3"] },
     ],
+    extra: [
+      { t: "Last night I watched a film.", tr: "Anoche vi una peli.", col: 0 },
+      { t: "We had lunch at two.", tr: "Comimos a las dos.", col: 0 },
+      { t: "I used to live in Madrid.", tr: "Antes vivía en Madrid.", col: 1 },
+      { t: "It was snowing when we arrived.", tr: "Nevaba cuando llegamos.", col: 1 },
+    ],
     checks: [
       { q: "«De pequeño, jugaba al fútbol.»", o: ["As a child, I used to play football.", "As a child, I was play football."], a: 0, why: "Costumbre: «used to».", hl: ["b1"] },
       { q: "«Ayer comí con Ana.»", o: ["Yesterday I had lunch with Ana.", "Yesterday I used to have lunch with Ana."], a: 0, why: "Una vez, y terminado: «had».", hl: ["c2"] },
@@ -594,6 +674,12 @@ export const MORE: Lesson[] = [
       { say: "«For» va con cuánto tiempo: «for two years», «for a week».", show: ["o1", "o2", "s1"], hl: ["o1", "o2"] },
       { say: "«Since» va con cuándo empezó: «since 2020», «since Monday».", show: ["o1", "o2", "s1", "s2"], hl: ["s1", "s2"] },
       { say: "Y fíjate: en inglés se dice «I've lived here», no «I live here». «I've lived here for ten years».", show: ["o1", "o2", "o3", "s1", "s2", "s3"], hl: ["o3", "s3"] },
+    ],
+    extra: [
+      { t: "for three months", tr: "durante tres meses", col: 0 },
+      { t: "I've known her for years.", tr: "La conozco desde hace años.", col: 0 },
+      { t: "since last summer", tr: "desde el verano pasado", col: 1 },
+      { t: "I've been here since nine.", tr: "Estoy aquí desde las nueve.", col: 1 },
     ],
     checks: [
       { q: "«Estudio inglés desde hace tres años.»", o: ["I've studied English for three years.", "I study English since three years."], a: 0, why: "Cuánto tiempo: «for», con «I've studied».", hl: ["o3"] },
@@ -635,6 +721,13 @@ export const MORE: Lesson[] = [
       { say: "«I'd like» es educado: «I'd like a table for two».", show: ["p1", "p2", "p3", "x1", "x2"], hl: ["p3"] },
       { say: "Para pedir un favor: «Would you mind…?». «Would you mind closing the window?»", show: ["p1", "p2", "p3", "p4", "x1", "x2"], hl: ["p4"] },
     ],
+    extra: [
+      { t: "Could I have the menu, please?", tr: "¿Me trae la carta, por favor?", col: 0 },
+      { t: "Could you help me, please?", tr: "¿Me puede ayudar, por favor?", col: 0 },
+      { t: "I'd like two tickets, please.", tr: "Quería dos entradas, por favor.", col: 0 },
+      { t: "Give me the menu.", tr: "Dame la carta. (suena brusco)", col: 1 },
+    ],
+    sayCols: [0],
     checks: [
       { q: "En una cafetería de Londres:", o: ["Could I have a tea, please?", "Give me a tea."], a: 0, why: "«Could I have…, please?» es lo natural.", hl: ["p1"] },
       { q: "Quieres la cuenta:", o: ["Can I get the bill, please?", "I want the bill."], a: 0, why: "Como pregunta, y con «please».", hl: ["p2"] },
@@ -675,6 +768,12 @@ export const MORE: Lesson[] = [
       { say: "Para otras partes, «hurts»: «My back hurts». Y la garganta: «I've got a sore throat».", show: ["d1", "d2", "d3"], hl: ["d2", "d3"] },
       { say: "Para cuánto tiempo: «I've had it for two days». Desde hace dos días.", show: ["d1", "d2", "d3", "m1"], hl: ["m1"] },
       { say: "Y cómo te encuentras: «I've got a temperature». «I feel dizzy».", show: ["d1", "d2", "d3", "m1", "m2", "m3"], hl: ["m2", "m3"] },
+    ],
+    extra: [
+      { t: "My knee hurts.", tr: "Me duele la rodilla.", col: 0 },
+      { t: "I've got a stomach ache.", tr: "Me duele la tripa.", col: 0 },
+      { t: "I've had a cough for a week.", tr: "Tengo tos desde hace una semana.", col: 1 },
+      { t: "I feel sick.", tr: "Tengo náuseas.", col: 1 },
     ],
     checks: [
       { q: "«Me duele la espalda.»", o: ["My back hurts.", "Me hurts the back."], a: 0, why: "Lo que duele, y luego «hurts».", hl: ["d2"] },
@@ -717,6 +816,13 @@ export const MORE: Lesson[] = [
       { say: "Al final, -ed casi nunca se dice entera: «walked» suena «wokt», «played» suena «pleid».", show: ["s1", "s2", "s3"], hl: ["s3"] },
       { say: "Y hay letras que no suenan: «knife», «Wednesday», «island».", show: ["s1", "s2", "s3", "z1", "z2", "z3"], hl: ["z1", "z2", "z3"] },
     ],
+    extra: [
+      { t: "I think it's Thursday.", tr: "Creo que es jueves.", col: 0 },
+      { t: "I walked to work and played tennis.", tr: "Fui andando al trabajo y jugué al tenis.", col: 0 },
+      { t: "half an hour", tr: "media hora", col: 1 },
+      { t: "Listen to me.", tr: "Escúchame.", col: 1 },
+    ],
+    noSides: true,
     checks: [
       { q: "¿Cómo suena «walked»?", o: ["«wokt»", "«wo-ked»"], a: 0, why: "La -ed no se dice entera.", hl: ["s3"] },
       { q: "¿Qué letra no suena en «knife»?", o: ["la k", "la f"], a: 0, why: "La k de delante es muda.", hl: ["z1"] },

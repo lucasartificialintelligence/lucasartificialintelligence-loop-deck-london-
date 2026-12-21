@@ -190,7 +190,9 @@ describe("Classroom, third pass (19 Dec)", () => {
   it("21 Dec: say every line yourself, more questions in every lesson, and new examples", () => {
     for (const l of LESSONS) {
       const more = moreChecks(l);
-      if (l.board.length === 2) expect(more.length, l.id).toBeGreaterThanOrEqual(4);
+      if (l.board.length === 2 && !l.noSides) expect(more.length, l.id).toBeGreaterThanOrEqual(4);
+      if (l.noSides) expect(more.length, l.id).toBe(0);
+      if (!l.noSides && l.board.length === 2) expect(more.length, l.id).toBe(Math.min(6, l.board.flatMap((c) => c.rows).length + (l.extra?.length ?? 0)));
       for (const c of more) {
         expect(c.o.length).toBe(2);
         expect(c.a === 0 || c.a === 1).toBe(true);
@@ -207,5 +209,29 @@ describe("Classroom, third pass (19 Dec)", () => {
     expect(src).toContain('phase === "speak"');
     expect(src).toContain("modelHits(ln.t, heardIt)");
     expect(src).not.toMatch(/keepAudio: true|localStorage\.setItem\([^)]*said/);
+  });
+  it("21 Dec: every lesson has at least four new examples, on both sides, translated, never said on a 'sounds odd' side", () => {
+    for (const l of LESSONS) {
+      const ex = l.extra ?? [];
+      expect(ex.length, l.id).toBeGreaterThanOrEqual(4);
+      for (const x of ex) {
+        expect(x.tr.trim().length, `${l.id}: ${x.t}`).toBeGreaterThan(0);
+        expect(x.col < l.board.length, `${l.id}: ${x.t}`).toBe(true);
+        // not already on the board
+        expect(l.board.flatMap((c) => c.rows.map((r) => r.t)), `${l.id}: ${x.t}`).not.toContain(x.t);
+      }
+      if (!l.noSides) for (const col of [0, 1]) expect(ex.some((x) => x.col === col) || l.sayCols?.length === 1, `${l.id} side ${col}`).toBe(true);
+    }
+    for (const id of ["es_pedir", "en_polite"]) {
+      const l = lesson(id)!;
+      const said = sayLines(l).map((x) => x.t);
+      for (const r of l.board[1]!.rows) expect(said, id).not.toContain(r.t);
+      for (const x of l.extra!.filter((x) => x.col === 1)) expect(said, id).not.toContain(x.t);
+    }
+    // a spot check that the sides are right where they're easy to test
+    const se = lesson("es_ser_vs_estar_basics")!;
+    for (const x of se.extra!) expect(/(^|\s)(estoy|está)(\s|$)/i.test(x.t) ? 1 : 0, x.t).toBe(x.col);
+    const hh = lesson("es_tener_hacer")!;
+    for (const x of hh.extra!) expect(x.t.startsWith("Hace") ? 1 : 0, x.t).toBe(x.col);
   });
 });
