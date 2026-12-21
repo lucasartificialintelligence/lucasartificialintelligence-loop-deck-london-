@@ -17,7 +17,9 @@ export type Check = { q: string; o: string[]; a: number; why: string; hl: string
 export type Faq = { id: string; ask: string; keys: string[]; say: string; hl: string[]; more?: string };
 /** The three tabs on the classroom page (19 Dec). */
 export type Group = "foundations" | "past" | "local";
-export type Lesson = { id: string; lang: "es" | "en"; group?: Group; title: string; level: string; board: Column[]; beats: Beat[]; checks: Check[]; faqs: Faq[] };
+export type Lesson = { id: string; lang: "es" | "en"; group?: Group; title: string; level: string; board: Column[]; beats: Beat[]; checks: Check[]; faqs: Faq[]; extra?: Extra[] };
+/** 21 Dec (the owner: "other examples as how it could be said"): more lines that aren't on the board, each with its side. */
+export type Extra = { t: string; tr: string; col: number };
 
 const BASE: Lesson[] = [
   {
@@ -138,6 +140,14 @@ const BASE: Lesson[] = [
       { say: "Where something comes from is part of what it's like: «El café es colombiano». But if your coffee has gone cold, that's how it is right now: «El café está frío».", show: ["n1", "n2", "n3", "l1", "l2"], hl: ["l2", "n3"] },
       { say: "Now the clever part. The same word can change its meaning. «Estoy lista» means I'm ready, right now. «Es muy lista» means she's very clever: that's what she's like.", show: ["n1", "n2", "n3", "n4", "l1", "l2", "l3"], hl: ["n4", "l3"] },
       { say: "So, every time, ask: right now, or what it's like? Right now: «está». What it's like: «es».", show: ["n1", "n2", "n3", "n4", "l1", "l2", "l3"], hl: ["n1", "l1"] },
+    ],
+    extra: [
+      { t: "La sopa está caliente.", tr: "The soup is hot.", col: 0 },
+      { t: "Estoy cansado hoy.", tr: "I'm tired today.", col: 0 },
+      { t: "El banco está cerrado.", tr: "The bank is closed.", col: 0 },
+      { t: "Mi casa es pequeña.", tr: "My house is small.", col: 1 },
+      { t: "Mi hermano es muy alto.", tr: "My brother is very tall.", col: 1 },
+      { t: "La película es muy larga.", tr: "The film is very long.", col: 1 },
     ],
     checks: [
       { q: "«La farmacia ya ___ cerrada.»", o: ["está", "es"], a: 0, why: "Closed right now: «está».", hl: ["n2"] },
@@ -351,3 +361,26 @@ export function rowFor(l: Lesson, question: string): { row: Row; col: Column } |
     }
   return best;
 }
+
+/**
+ * 21 Dec (the owner: "there needs to be more tests"): every lesson gets more questions than its own few. Each line on
+ * the board, and each extra example, becomes "which side is it?", with the two sides as the answers. A steady shuffle,
+ * the same every time, so a class sees the same order.
+ */
+export function moreChecks(l: Lesson, max = 6): Check[] {
+  if (l.board.length !== 2) return [];
+  const sides = l.board.map((c) => {
+    const [head, ...rest] = c.label.split(":");
+    return rest.length ? `${head!.trim()}: ${rest.join(":").trim()}` : c.label;
+  });
+  const lines = [
+    ...l.board.flatMap((c, col) => c.rows.map((r) => ({ t: r.t, tr: r.tr, col, hl: [r.id] }))),
+    ...(l.extra ?? []).map((x) => ({ t: x.t, tr: x.tr, col: x.col, hl: [] as string[] })),
+  ];
+  // The extras first (new to the learner), then the board, mixed by a fixed step.
+  const order = [...lines.filter((x) => !x.hl.length), ...lines.filter((x) => x.hl.length)];
+  const mixed = order.map((_, k) => order[(k * 5) % order.length]!).filter((x, k, a) => a.indexOf(x) === k);
+  return mixed.slice(0, max).map((x) => ({ q: `«${x.t}»`, o: sides, a: x.col, why: `${sides[x.col]}: «${x.t}», ${x.tr}`, hl: x.hl }));
+}
+/** The lines to say out loud in "Say it": the board, then the extra examples. */
+export const sayLines = (l: Lesson) => [...l.board.flatMap((c) => c.rows.map((r) => ({ id: r.id, t: r.t, tr: r.tr }))), ...(l.extra ?? []).map((x, k) => ({ id: `x${k}`, t: x.t, tr: x.tr }))];

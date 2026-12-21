@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { LESSONS, groupOf, lesson, lessonsFor, matchFaq, parts, rowFor } from "../content/classroom";
+import { LESSONS, groupOf, lesson, lessonsFor, matchFaq, moreChecks, parts, rowFor, sayLines } from "../content/classroom";
 import { levelOf } from "../lib/activity-level";
 import { spanishTrack } from "../lib/track";
 
@@ -153,7 +153,7 @@ describe("Classroom, third pass (19 Dec)", () => {
     const src = readFileSync("components/Classroom.tsx", "utf8");
     // after the last beat she asks for questions, not straight into the checks
     expect(src).toMatch(/\n    toQuestions\(ac\);\n  \};/);
-    for (const p of ['"questions"', '"recap"', "l.checks[cur]", "toRecap"]) expect(src).toContain(p);
+    for (const p of ['"questions"', '"recap"', "checks[cur]", "toRecap"]) expect(src).toContain(p);
     // step pills: heard (tint) for the explanation, ✓/✕ only from an answer
     expect(src).toContain('"heard"');
     expect(src).toMatch(/done \? \(ans\[n\] === c\.a \? "right" : "wrong"\)/);
@@ -186,5 +186,26 @@ describe("Classroom, third pass (19 Dec)", () => {
     const audio = readFileSync("lib/audio.ts", "utf8");
     expect(audio).toContain("function ofSex(");
     expect(lesson("es_estar_estados_resultados")!.beats.length).toBeGreaterThanOrEqual(6);
+  });
+  it("21 Dec: say every line yourself, more questions in every lesson, and new examples", () => {
+    for (const l of LESSONS) {
+      const more = moreChecks(l);
+      if (l.board.length === 2) expect(more.length, l.id).toBeGreaterThanOrEqual(4);
+      for (const c of more) {
+        expect(c.o.length).toBe(2);
+        expect(c.a === 0 || c.a === 1).toBe(true);
+        expect(c.why).toContain(c.q.replace(/[«»]/g, ""));
+      }
+      expect(new Set(more.map((c) => c.q)).size).toBe(more.length);
+      expect(sayLines(l).length, l.id).toBeGreaterThanOrEqual(4);
+    }
+    const ea = lesson("es_estar_estados_resultados")!;
+    expect(ea.extra!.length).toBeGreaterThanOrEqual(6);
+    // the extra examples are on the right side: «está» lines on the left, «es» on the right
+    for (const x of ea.extra!) expect(/(^|\s)(está|estoy)(\s|$)/i.test(x.t) ? 0 : 1, x.t).toBe(x.col);
+    const src = readFileSync("components/Classroom.tsx", "utf8");
+    expect(src).toContain('phase === "speak"');
+    expect(src).toContain("modelHits(ln.t, heardIt)");
+    expect(src).not.toMatch(/keepAudio: true|localStorage\.setItem\([^)]*said/);
   });
 });

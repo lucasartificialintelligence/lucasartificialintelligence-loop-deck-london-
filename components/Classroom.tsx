@@ -5,7 +5,7 @@
  * her prepared answers (matched on your words, no AI, nothing sent), lighting up the row she's talking about. Then two
  * quick checks. The device's voices only; nothing recorded or stored but "done" on this device.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { chapterFor } from "@/content/chapters";
 
 /** The mic, live: bars that move with how loud the phone hears you (the level only; nothing kept). */
@@ -36,7 +36,7 @@ import ClassScene, { TEACHERS } from "./ClassScene";
 import type { Pose } from "@/content/films";
 import { speak, ding, chime } from "@/lib/audio";
 import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
-import { matchFaq, parts, type Faq, type Lesson, rowFor, lessonsFor, groupOf } from "@/content/classroom";
+import { matchFaq, parts, type Faq, type Lesson, rowFor, lessonsFor, groupOf, moreChecks, sayLines } from "@/content/classroom";
 import { modelHits } from "@/lib/talk";
 import { beatsOf } from "@/lib/syllables";
 import { loadSettings } from "@/lib/store";
@@ -51,7 +51,21 @@ const T = {
     again: "🔁 This bit again",
     next: "Next ⏭",
     speed: (r: number) => `${r < 1 ? "🐢" : r > 1 ? "🐇" : "🗣️"} ${r.toFixed(2).replace(/0$/, "")}×`,
-    phases: ["Explain", "Ask", "Check", "Recap"],
+    phases: ["Explain", "Ask", "Say it", "Check", "Recap"],
+    sayH: "Say it yourself",
+    sayIntro: "Hear Marta, then say it. The words the phone hears light up green.",
+    sayOf: (k: number, n: number) => `Line ${k} of ${n}`,
+    sayGo: "🎤 Say it",
+    sayHear: "🔊 Hear it",
+    saySlow: "🐢 Slowly",
+    sayNextL: "Next line →",
+    sayDone: (a: number, b: number) => `${a} of ${b} lines with every word heard`,
+    toSay: "Next: say it yourself →",
+    toCheck: "Next: the questions →",
+    newEx: "New example",
+    noRecSay: "This browser can't hear you here. Say each line out loud after Marta, then go on.",
+    whichSide: "Which side is it?",
+    spoken: (a: number, b: number) => `Speaking: ${a} of ${b} lines clear.`,
     stepMode: "👣 Stop after each step",
     cold: "Board hidden: answer from memory. It comes back after you answer.",
     hand: "✋ Raise your hand",
@@ -127,7 +141,21 @@ const T = {
     again: "🔁 Esto otra vez",
     next: "Siguiente ⏭",
     speed: (r: number) => `${r < 1 ? "🐢" : r > 1 ? "🐇" : "🗣️"} ${r.toFixed(2).replace(/0$/, "").replace(".", ",")}×`,
-    phases: ["Explicación", "Preguntas", "Práctica", "Repaso"],
+    phases: ["Explicación", "Preguntas", "Dilo tú", "Práctica", "Repaso"],
+    sayH: "Dilo tú",
+    sayIntro: "Escucha a Ellie y repítelo. Las palabras que oye el móvil se ponen en verde.",
+    sayOf: (k: number, n: number) => `Frase ${k} de ${n}`,
+    sayGo: "🎤 Dilo",
+    sayHear: "🔊 Escuchar",
+    saySlow: "🐢 Despacio",
+    sayNextL: "Siguiente frase →",
+    sayDone: (a: number, b: number) => `${a} de ${b} frases con todas las palabras oídas`,
+    toSay: "Siguiente: dilo tú →",
+    toCheck: "Siguiente: las preguntas →",
+    newEx: "Ejemplo nuevo",
+    noRecSay: "Aquí el navegador no te oye. Di cada frase en voz alta después de Ellie y sigue.",
+    whichSide: "¿De qué lado es?",
+    spoken: (a: number, b: number) => `Al hablar: ${a} de ${b} frases claras.`,
     stepMode: "👣 Parar tras cada paso",
     cold: "Pizarra oculta: responde de memoria. Vuelve cuando contestes.",
     hand: "✋ Levantar la mano",
@@ -206,8 +234,15 @@ export default function Classroom({ l }: { l: Lesson }) {
   const t = T[ui];
   const teacher = TEACHERS[l.lang];
   // 20 Dec (the owner, via Gemini): explain first, then questions, then one check at a time, then a short recap.
-  const [phase, setPhase] = useState<"ready" | "teaching" | "paused" | "questions" | "asking" | "answered" | "checks" | "recap">("ready");
+  const [phase, setPhase] = useState<"ready" | "teaching" | "paused" | "questions" | "asking" | "answered" | "speak" | "checks" | "recap">("ready");
   const [cur, setCur] = useState(0);
+  // 21 Dec: the lesson's own checks, then "which side is it?" for lines on the board and new examples.
+  const checks = useMemo(() => [...l.checks, ...moreChecks(l)], [l]);
+  const lines = useMemo(() => sayLines(l), [l]);
+  const [si, setSi] = useState(0);
+  const [said, setSaid] = useState<Record<number, string>>({});
+  const [sayBusy, setSayBusy] = useState(false);
+  const [sayLive, setSayLive] = useState("");
   const [stepByStep, setStepByStep] = useState(false);
   const stepRef = useRef(false);
   const explained = useRef(false);
@@ -324,6 +359,47 @@ export default function Classroom({ l }: { l: Lesson }) {
     void say(t.anyQ, a.signal);
   };
 
+  /** "Say it" (21 Dec): each line, Marta first, then you; the phone's estimate of which words came through. */
+  const toSpeak = (at = 0) => {
+    fresh();
+    setPhase("speak");
+    setShow(l.board.flatMap((c) => c.rows.map((r) => r.id)));
+    setSi(at);
+    setSayLive("");
+    const ln = lines[at];
+    setHl(ln && !ln.id.startsWith("x") ? [ln.id] : []);
+    if (ln) setTimeout(() => void hearLine(ln.t), 300);
+  };
+  const hearLine = (text: string, slow = false) => speak(text, { lang: l.lang, voice: "a", sex: "f", flavour: l.lang === "es" ? "spain" : "neutral", rate: slow ? 0.7 : rateRef.current, signal: fresh().signal }).catch(() => {});
+  const sayLine = async (k: number) => {
+    const ln = lines[k]!;
+    const ac = fresh();
+    setErr("");
+    setSayBusy(true);
+    setSayLive("");
+    setState("listening");
+    void primeMic();
+    try {
+      const h = await listen({ ms: 7000, signal: ac.signal, lang: l.lang === "es" ? "es-ES" : "en-GB", expect: ln.t.split(/\s+/).length, onWords: (w) => setSayLive(w) });
+      if (ac.signal.aborted) return;
+      if (h.error && ["not-allowed", "service-not-allowed", "audio-capture", "network"].includes(h.error)) setErr(micReason(h.error, ui));
+      const heardIt = (h.text || "").trim();
+      setSaid((x) => ({ ...x, [k]: heardIt }));
+      const hits = heardIt ? modelHits(ln.t, heardIt) : [];
+      if (hits.length && hits.every((w) => w.hit)) ding();
+    } catch {
+      if (!ac.signal.aborted) setErr(micReason("not-allowed", ui));
+    } finally {
+      releaseMic();
+      setSayBusy(false);
+      setState("");
+    }
+  };
+  const clearLines = lines.filter((ln, k) => {
+    const h = said[k] ? modelHits(ln.t, said[k]!) : [];
+    return h.length > 0 && h.every((w) => w.hit);
+  }).length;
+
   /** The board in one breath: each column's heading said in the language being learned, then what it's for. */
   const summary = () =>
     l.board
@@ -341,16 +417,16 @@ export default function Classroom({ l }: { l: Lesson }) {
     setMine(null);
     if (at === 0) setAns({});
     setCur(at);
-    if (at === 0) void say(t.checkIntro(l.checks.length), a.signal);
+    if (at === 0) void say(t.checkIntro(checks.length), a.signal);
   };
 
-  const right = l.checks.filter((c, n) => ans[n] === c.a).length;
+  const right = checks.filter((c, n) => ans[n] === c.a).length;
   const toRecap = () => {
     const a = fresh();
     setPhase("recap");
     setShow(l.board.flatMap((c) => c.rows.map((r) => r.id)));
     setHl(l.board.map((c) => c.rows[0]!.id));
-    void say(`${t.recapSay(right, l.checks.length)} ${summary()}`, a.signal);
+    void say(`${t.recapSay(right, checks.length)} ${summary()}`, a.signal);
     const at = new Date().toISOString();
     setDoneAt(at);
     chime();
@@ -480,7 +556,7 @@ export default function Classroom({ l }: { l: Lesson }) {
   const pick = (n: number, j: number) => {
     const next = { ...ans, [n]: j };
     setAns(next);
-    const c = l.checks[n]!;
+    const c = checks[n]!;
     setHl(c.hl);
     setShow((s) => [...new Set([...s, ...c.hl])]);
     if (j === c.a) ding();
@@ -509,7 +585,7 @@ export default function Classroom({ l }: { l: Lesson }) {
   };
   // A cold check: while you answer, the board's lines are hidden, so it's memory, not reading.
   const cold = phase === "checks" && ans[cur] === undefined;
-  const stage = phase === "ready" || phase === "teaching" || phase === "paused" ? 0 : phase === "checks" ? 2 : phase === "recap" ? 3 : 1;
+  const stage = phase === "ready" || phase === "teaching" || phase === "paused" ? 0 : phase === "speak" ? 2 : phase === "checks" ? 3 : phase === "recap" ? 4 : 1;
   const myHits = mine?.heard ? modelHits(mine.t, mine.heard) : null;
   const progress = phase === "checks" || phase === "recap" || phase === "questions" ? l.beats.length : phase === "ready" ? 0 : b + (state === "speaking" ? 0.5 : 1);
 
@@ -597,7 +673,7 @@ export default function Classroom({ l }: { l: Lesson }) {
             </button>
           ))}
           {/* one pill per question: waiting, now, then ✓ or ✕, only ever from a marked answer */}
-          {l.checks.map((c, n) => {
+          {checks.map((c, n) => {
             const done = ans[n] !== undefined;
             const st = done ? (ans[n] === c.a ? "right" : "wrong") : phase === "checks" && cur === n ? "now" : "wait";
             return (
@@ -634,7 +710,10 @@ export default function Classroom({ l }: { l: Lesson }) {
           <h3>✋ {t.askTitle}</h3>
           {explained.current && (
             <div className="row cls-next">
-              <button className="btn" onClick={() => toChecks()}>
+              <button className="btn" onClick={() => toSpeak()}>
+                {t.toSay}
+              </button>
+              <button className="btn ghost" onClick={() => toChecks()}>
                 {t.tryQ}
               </button>
               <button className="btn ghost" onClick={() => void teach(0)}>
@@ -832,16 +911,74 @@ export default function Classroom({ l }: { l: Lesson }) {
         </button>
       </div>
 
+      {phase === "speak" && (() => {
+        const ln = lines[si]!;
+        const heardIt = said[si];
+        const hits = heardIt ? modelHits(ln.t, heardIt) : null;
+        const last = si === lines.length - 1;
+        return (
+          <section className="cls-checks cls-say card" aria-live="polite">
+            <h3>
+              🎤 {t.sayH} <small className="note">{t.sayOf(si + 1, lines.length)}</small>
+            </h3>
+            <p className="note">{rec ? t.sayIntro : t.noRecSay}</p>
+            {ln.id.startsWith("x") && <span className="dg-chip">✨ {t.newEx}</span>}
+            <p className="cls-say-line" lang={l.lang}>
+              {sayBusy && sayLive
+                ? modelHits(ln.t, sayLive).map((w, j) => (
+                    <span key={j} className={w.hit ? "hit" : ""}>
+                      {w.word}{" "}
+                    </span>
+                  ))
+                : hits
+                  ? hits.map((w, j) => (
+                      <span key={j} className={w.hit ? "hit" : "miss"}>
+                        {w.word}{" "}
+                      </span>
+                    ))
+                  : ln.t}
+            </p>
+            {!hideTr && <p className="cls-say-tr" lang={ui}>{ln.tr}</p>}
+            {sayBusy && <MicBars label={sayLive ? `${t.sayHeard} «${sayLive}»` : t.sayNow} />}
+            {hits && !sayBusy && (
+              <p className={`cls-verdict ${hits.every((w) => w.hit) ? "ok" : "no"}`}>
+                <b>{!hits.some((w) => w.hit) ? t.sayNone : hits.every((w) => w.hit) ? t.sayGood : t.saySome}</b> <small className="note">{t.sayNote}</small>
+              </p>
+            )}
+            {heardIt === "" && !sayBusy && <p className="note">{t.sayNone}</p>}
+            {err && <p className="note">{err}</p>}
+            <div className="row">
+              <button className="btn ghost" onClick={() => void hearLine(ln.t)}>
+                {t.sayHear}
+              </button>
+              <button className="btn ghost" onClick={() => void hearLine(ln.t, true)}>
+                {t.saySlow}
+              </button>
+              {rec && (
+                <button className="btn" disabled={sayBusy} onClick={() => void sayLine(si)}>
+                  {heardIt !== undefined ? t.sayAgainBtn : t.sayGo}
+                </button>
+              )}
+              <button className="btn ghost" onClick={() => (last ? toChecks() : toSpeak(si + 1))}>
+                {last ? t.toCheck : t.sayNextL}
+              </button>
+            </div>
+            <p className="note">{t.sayDone(clearLines, lines.length)}</p>
+          </section>
+        );
+      })()}
+
       {phase === "checks" && (() => {
-        const c = l.checks[cur]!;
+        const c = checks[cur]!;
         const got = ans[cur];
-        const last = cur === l.checks.length - 1;
+        const last = cur === checks.length - 1;
         return (
           <section className="cls-checks card" aria-live="polite">
             <h3>
-              ✅ {t.checks} <small className="note">{t.qOf(cur + 1, l.checks.length)}</small>
+              ✅ {t.checks} <small className="note">{t.qOf(cur + 1, checks.length)}</small>
             </h3>
             <div className="pod-check">
+              {cur >= l.checks.length && <p className="note">{t.whichSide}</p>}
               <p lang={l.lang}>
                 <b>{c.q.replace(/[«»]/g, "")}</b>
               </p>
@@ -872,7 +1009,8 @@ export default function Classroom({ l }: { l: Lesson }) {
       {phase === "recap" && (
         <section className="cls-checks cls-recap card">
           <h3>🌟 {t.recapH}</h3>
-          <p className="cls-score">{t.score(right, l.checks.length)}</p>
+          <p className="cls-score">{t.score(right, checks.length)}</p>
+          {Object.keys(said).length > 0 && <p className="note">{t.spoken(clearLines, lines.length)}</p>}
           <ul className="cls-recap-cols" lang={l.lang}>
             {l.board.map((col) => {
               const [head, ...rest] = col.label.split(":");
@@ -887,10 +1025,10 @@ export default function Classroom({ l }: { l: Lesson }) {
               );
             })}
           </ul>
-          {right < l.checks.length && (
+          {right < checks.length && (
             <div className="cls-missed">
               <small className="note">{t.missed}</small>
-              {l.checks.map((c, n) =>
+              {checks.map((c, n) =>
                 ans[n] !== c.a ? (
                   <p key={n} className="pod-proof">
                     <b lang={l.lang}>{c.o[c.a]}</b> {c.why.replace(/[«»]/g, "")}
