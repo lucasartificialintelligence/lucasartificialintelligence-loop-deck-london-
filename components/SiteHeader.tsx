@@ -120,6 +120,7 @@ export default function SiteHeader() {
               </details>
               <details className="navhub">
                 <summary>📝 Exams and tests</summary>
+                <a href="/teach?c=es"><LineIcon name="path" />👩‍🏫 For teachers (board, sheets, plans)</a>
                 <a href="/placement?c=es"><LineIcon name="path" />📍 Where should I start? (5 min)</a>
                 <a href="/citizenship?c=es"><LineIcon name="globe" />Living in Spain for good (CCSE, A2)</a>
                 <a href="/gcse"><LineIcon name="path" />GCSE Spanish speaking &amp; listening</a>
@@ -196,6 +197,7 @@ export default function SiteHeader() {
             </details>
             <details className="navhub">
               <summary>📝 Exámenes y pruebas</summary>
+              <a href="/teach"><LineIcon name="path" />👩‍🏫 Para profesores (pizarra, fichas, planes)</a>
               <a href="/placement"><LineIcon name="path" />📍 ¿Por dónde empiezo? (5 min)</a>
               <a href="/citizenship"><LineIcon name="globe" />Vivir en el Reino Unido (Life in the UK, B1)</a>
               <a href="/revision"><LineIcon name="path" />Plan de repaso</a>

@@ -1,0 +1,57 @@
+/**
+ * For teachers (26 Dec, #35–40): board mode, printable sheets, lesson plans and scheme matching for every Classroom
+ * lesson. Nothing about pupils is stored anywhere: seats are numbers, and the teacher's own words stay on their device.
+ */
+import type { Metadata } from "next";
+import { lessonsFor } from "@/content/classroom";
+
+export const metadata: Metadata = { title: "For teachers · Loop Deck" };
+
+export default async function TeachPage({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
+  const es = (await searchParams).c === "es";
+  const course = es ? "es" : "en";
+  const en = es;
+  const q = es ? "?c=es" : "";
+  return (
+    <section className="teach">
+      <h1>👩‍🏫 {en ? "For teachers" : "Para profesores"}</h1>
+      <p>{en ? "Every Classroom lesson works on the whiteboard and on paper. Pupils answer on mini whiteboards; you pick a seat number to answer. No pupil names, no accounts, nothing stored." : "Cada lección de la clase funciona en la pizarra y en papel. Los alumnos contestan en minipizarras y tú eliges un número de puesto. Sin nombres de alumnos, sin cuentas, sin guardar nada."}</p>
+      <p className="rvq-actions">
+        <a className="btn" href={`/scheme${q}`}>
+          📋 {en ? "Match your scheme of work" : "Cruza tu programa"}
+        </a>
+        <a className="btn ghost" href={`/schools${q}`}>
+          🏫 {en ? "Setting up in a school" : "Para empezar en un colegio"}
+        </a>
+      </p>
+      <table className="lplan-t teach-t">
+        <thead>
+          <tr>
+            <th>{en ? "Lesson" : "Lección"}</th>
+            <th>{en ? "Level" : "Nivel"}</th>
+            <th>{en ? "Board" : "Pizarra"}</th>
+            <th>{en ? "Sheet" : "Ficha"}</th>
+            <th>{en ? "Plan" : "Plan"}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lessonsFor(course).map((l) => (
+            <tr key={l.id}>
+              <td>{l.title}</td>
+              <td>{l.level}</td>
+              <td>
+                <a href={`/board/${l.id}`}>🖥️</a>
+              </td>
+              <td>
+                <a href={`/print/${l.id}`}>🖨️</a>
+              </td>
+              <td>
+                <a href={`/plan/${l.id}`}>📝</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
