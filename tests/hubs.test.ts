@@ -4,12 +4,14 @@ import { HUBS, HUB_ORDER } from "../content/hubs";
 import { OUT_UNITS } from "../content/outabout-module";
 import { FILMS } from "../content/films";
 import { LESSONS } from "../content/classroom";
+import { esLesson } from "../content/spanish";
 
 const real = (h: string) => {
   const p = h.split("?")[0]!;
   if (/^\/cine\//.test(p)) return FILMS.some((f) => `/cine/${f.id}` === p);
   if (/^\/classroom\//.test(p)) return LESSONS.some((l) => `/classroom/${l.id}` === p);
   if (/^\/(sounds|alphabet)\/(en|es)$/.test(p)) return true;
+  if (/^\/spanish\//.test(p)) return !!esLesson(p.split("/")[2]!);
   return p === "/" || existsSync(`app${p}/page.tsx`);
 };
 

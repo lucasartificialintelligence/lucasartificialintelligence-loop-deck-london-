@@ -7,6 +7,7 @@ import { ES_LESSONS } from "@/content/spanish";
 import { ES_SPEECH } from "@/content/spanish-conversations";
 import WideScene, { wideKindFor } from "@/components/WideScene";
 import { ES_TIPS, ES_TIP_CHAPTERS } from "@/content/spanish-tips";
+import { ES_LIFE } from "@/content/spanish-life";
 import { sceneFor } from "@/content/roleplays";
 import TipList from "@/components/TipList";
 
@@ -191,6 +192,10 @@ export default function SpanishHome() {
       <h2 id="conversations">Conversations</h2>
       <p className="note">Real-life scenes to practise any time once you have the basics. Some turns show two or three ways to answer, so you learn to steer the conversation.</p>
       <div className="convolist">{ES_LESSONS.map((l, i) => convo(l, i + 1))}</div>
+      {/* 26 Dec (#27): the Spanish counterparts of the London Life packs */}
+      <h2 id="life">Life in Spain</h2>
+      <p className="note">Renting a flat, the health centre, a job interview and the town hall: what to say in each moment.</p>
+      <div className="convolist">{ES_LIFE.map((l, i) => convo(l, i + 1))}</div>
       <Horizon lang="es" />
     </div>
   );

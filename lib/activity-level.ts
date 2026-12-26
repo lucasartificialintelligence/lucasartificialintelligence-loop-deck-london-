@@ -90,6 +90,8 @@ export function levelOf(href: string): Span | null {
   const h = /^\/spanish\/esh(\d+)$/.exec(path);
   if (h) return Number(h[1]) >= 34 ? span("intermediate") : span("beginner");
   if (path === "/spanish/trayecto") return span("beginner");
+  // 26 Dec (#27): the Life in Spain packs.
+  if (/^\/spanish\/eslife\d+$/.test(path)) return span("beginner", "intermediate", "A2–B1");
   return null;
 }
 

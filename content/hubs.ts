@@ -32,6 +32,7 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
       i("🧭", "/outandabout?c=es", "/outandabout", "Out and about", "Por ahí", "One module: directions, the street and passport control, with a final challenge.", "Un módulo: indicaciones, la calle y el control de pasaportes, con un reto final."),
       i("👂", "/mixups?c=es", "/mixups", "Sound mix-ups", "Sonidos que se confunden", "pero/perro, ship/sheep: hear the difference, then say it.", "ship/sheep, pero/perro: oye la diferencia y dila."),
       i("❓", "/tune?c=es", "/tune", "Question or statement?", "¿Pregunta o afirmación?", "The rise at the end that turns words into a question.", "La subida del final que convierte una frase en pregunta."),
+      i("🇪🇸", "/spanish/eslife1", null, "Life in Spain: renting, the doctor, a job, the town hall", "", "Four packs for the moments of a new life in Spain.", ""),
       i("🎬", "/escenas?c=es", "/escenas", "Scenes", "Escenas", "Role-plays: the café, the flat, the shop, the phone.", "Escenas: la cafetería, el piso, la tienda, el teléfono."),
       i("🎓", "/advanced?c=es", "/advanced", "Advanced speaking (C1–C2)", "Inglés avanzado (C1–C2)", "Hold the floor, disagree well, read between the lines.", "No pierdas el hilo, discrepa bien, lee entre líneas."),
     ],
