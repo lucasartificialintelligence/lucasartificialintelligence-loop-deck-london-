@@ -853,6 +853,10 @@ export const STAGING: Record<Film["set"], { local: number; from: number; to: num
   park: { local: 470, from: -90, to: 290 },
   hotel: { local: 300, from: 900, to: 560 },
   home: { local: 520, from: -90, to: 300 },
+  office: { local: 600, from: -90, to: 300 },
+  station: { local: 220, from: 900, to: 540 },
+  clinic: { local: 400, from: -90, to: 200 },
+  shop: { local: 620, from: -90, to: 320 },
 };
 
 export const POSTER: Record<Film["set"], string> = {
@@ -865,7 +869,175 @@ export const POSTER: Record<Film["set"], string> = {
   park: "🌅🦆",
   hotel: "🌙🔑",
   home: "🛏️🌙",
+  office: "💼📊",
+  station: "🚆🕒",
+  clinic: "🩺💚",
+  shop: "📱🛍️",
 };
+
+/** 26 Dec (#21): four new places, so the twelve films of each course each happen somewhere different. No words drawn. */
+function Office() {
+  return (
+    <g>
+      <rect width="800" height="420" fill="#e9edf2" />
+      {/* a wide window over the city */}
+      <rect x="40" y="30" width="440" height="190" fill="#a9d6e5" stroke="#5c677d" strokeWidth="6" />
+      {[[60, 120, 60], [130, 80, 50], [190, 140, 70], [270, 100, 55], [335, 130, 60], [400, 90, 60]].map(([x, y, w], k) => (
+        <g key={k}>
+          <rect x={x} y={y} width={w} height={220 - y!} fill="#7d8597" />
+          {Array.from({ length: 4 }, (_, n) => (
+            <rect key={n} x={x! + 8 + (n % 2) * 22} y={y! + 12 + Math.floor(n / 2) * 26} width="10" height="12" fill="#e9edf2" opacity=".7" />
+          ))}
+        </g>
+      ))}
+      <path d="M260 30 v190" stroke="#5c677d" strokeWidth="4" />
+      {/* a whiteboard with a drawn chart */}
+      <rect x="520" y="50" width="230" height="140" rx="6" fill="#fff" stroke="#adb5bd" strokeWidth="5" />
+      <path d="M545 165 L600 130 L640 145 L700 85 L725 95" fill="none" stroke="#2a9d8f" strokeWidth="5" strokeLinecap="round" />
+      {[0, 1, 2].map((k) => (
+        <rect key={k} x={560 + k * 45} y={170 - (k + 1) * 14} width="22" height={(k + 1) * 14} fill="#e76f51" opacity=".55" />
+      ))}
+      <rect y="250" width="800" height="170" fill="#b8c0c8" />
+      {Array.from({ length: 8 }, (_, k) => (
+        <path key={k} d={`M0 ${262 + k * 20} H800`} stroke="#aab2ba" strokeWidth="2" />
+      ))}
+      {/* a tall plant and a water cooler */}
+      <rect x="40" y="250" width="44" height="60" fill="#6c757d" />
+      {[-24, -8, 8, 24].map((d) => (
+        <ellipse key={d} cx={62 + d} cy="225" rx="10" ry="34" fill="#40916c" transform={`rotate(${d} ${62 + d} 250)`} />
+      ))}
+      <rect x="740" y="190" width="36" height="100" rx="4" fill="#dee2e6" />
+      <rect x="744" y="150" width="28" height="42" rx="10" fill="#90e0ef" opacity=".8" />
+    </g>
+  );
+}
+function OfficeFront() {
+  return (
+    <g>
+      <rect x="430" y="286" width="320" height="18" rx="4" fill="#8d6e63" />
+      <rect x="450" y="304" width="12" height="80" fill="#6d4c41" />
+      <rect x="718" y="304" width="12" height="80" fill="#6d4c41" />
+      <rect x="560" y="236" width="90" height="56" rx="4" fill="#343a40" />
+      <rect x="566" y="242" width="78" height="44" fill="#4cc9f0" opacity=".6" />
+      <rect x="598" y="292" width="14" height="6" fill="#343a40" />
+      <rect x="480" y="270" width="40" height="16" rx="3" fill="#f8f9fa" />
+      <rect x="680" y="262" width="20" height="24" rx="4" fill="#e63946" />
+    </g>
+  );
+}
+
+function Station() {
+  return (
+    <g>
+      <rect width="800" height="420" fill="#cdd7e1" />
+      {/* the arched roof */}
+      {Array.from({ length: 6 }, (_, k) => (
+        <path key={k} d={`M${k * 160 - 40} 140 Q${k * 160 + 40} 0 ${k * 160 + 120} 140`} fill="none" stroke="#6c7a89" strokeWidth="8" />
+      ))}
+      <rect y="136" width="800" height="10" fill="#6c7a89" />
+      {/* the departures board: rows of lights, no words */}
+      <rect x="280" y="160" width="240" height="70" rx="6" fill="#1b1b1e" />
+      {[0, 1, 2].map((r) => (
+        <g key={r}>
+          <rect x="294" y={172 + r * 18} width="80" height="8" fill="#ffd166" />
+          <rect x="390" y={172 + r * 18} width="40" height="8" fill={r === 1 ? "#e63946" : "#ffd166"} />
+          <rect x="446" y={172 + r * 18} width="60" height="8" fill="#ffd166" opacity=".7" />
+        </g>
+      ))}
+      {/* a train at the platform */}
+      <rect x="0" y="230" width="800" height="70" fill="#264653" />
+      <rect x="0" y="222" width="800" height="12" rx="6" fill="#2a9d8f" />
+      {Array.from({ length: 9 }, (_, k) => (
+        <rect key={k} x={20 + k * 90} y="244" width="60" height="30" rx="5" fill="#a8dadc" />
+      ))}
+      <rect x="0" y="282" width="800" height="6" fill="#e9c46a" />
+      {/* the platform, its yellow line and a clock */}
+      <rect y="300" width="800" height="120" fill="#adb5bd" />
+      <rect y="306" width="800" height="8" fill="#ffd60a" />
+      <rect x="120" y="60" width="6" height="80" fill="#495057" />
+      <circle cx="123" cy="60" r="24" fill="#fff" stroke="#495057" strokeWidth="5" />
+      <path d="M123 60 v-14 M123 60 l10 5" stroke="#222" strokeWidth="3" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function Clinic() {
+  return (
+    <g>
+      <rect width="800" height="420" fill="#e8f4f2" />
+      {/* the reception hatch with a green cross */}
+      <rect x="300" y="50" width="260" height="150" rx="8" fill="#d8eae6" stroke="#84a59d" strokeWidth="5" />
+      <rect x="320" y="70" width="220" height="110" fill="#b7d7d0" opacity=".6" />
+      <g transform="translate(640 80)">
+        <rect x="-14" y="-40" width="28" height="80" rx="4" fill="#2a9d8f" />
+        <rect x="-40" y="-14" width="80" height="28" rx="4" fill="#2a9d8f" />
+      </g>
+      {/* a poster of a heart and a hand-washing sign, drawn only */}
+      <rect x="60" y="60" width="120" height="150" rx="6" fill="#fff" stroke="#adb5bd" strokeWidth="4" />
+      <path d="M120 170 C70 130 90 95 120 120 C150 95 170 130 120 170 Z" fill="#e76f51" />
+      <rect y="250" width="800" height="170" fill="#cfe1dc" />
+      {Array.from({ length: 10 }, (_, k) => (
+        <rect key={k} x={k * 80} y="250" width="78" height="170" fill={k % 2 ? "#c6dbd5" : "#cfe1dc"} />
+      ))}
+      {/* waiting-room chairs */}
+      {[600, 660, 720].map((x) => (
+        <g key={x}>
+          <rect x={x} y="258" width="48" height="40" rx="6" fill="#457b9d" />
+          <rect x={x} y="298" width="48" height="10" rx="3" fill="#1d3557" />
+          <rect x={x + 4} y="308" width="5" height="30" fill="#1d3557" />
+          <rect x={x + 39} y="308" width="5" height="30" fill="#1d3557" />
+        </g>
+      ))}
+    </g>
+  );
+}
+function ClinicFront() {
+  return (
+    <g>
+      <rect x="250" y="286" width="300" height="96" rx="8" fill="#f1faee" stroke="#84a59d" strokeWidth="4" />
+      <rect x="240" y="276" width="320" height="14" rx="4" fill="#84a59d" />
+      <rect x="290" y="262" width="34" height="14" rx="2" fill="#fff" />
+      <path d="M470 276 v-18 a8 8 0 0 1 16 0 v18" fill="none" stroke="#457b9d" strokeWidth="4" />
+    </g>
+  );
+}
+
+function Shop() {
+  return (
+    <g>
+      <rect width="800" height="420" fill="#fdf0d5" />
+      {/* shelves of boxes and phones */}
+      {[60, 140].map((y) => (
+        <g key={y}>
+          <rect x="30" y={y + 56} width="420" height="8" fill="#9c6644" />
+          {Array.from({ length: 7 }, (_, k) => (
+            <rect key={k} x={44 + k * 58} y={y + (k % 2 ? 14 : 4)} width="44" height={k % 2 ? 42 : 52} rx="4" fill={["#e76f51", "#2a9d8f", "#264653", "#e9c46a", "#457b9d", "#f4a261", "#8338ec"][k]} />
+          ))}
+        </g>
+      ))}
+      {/* a big shop sign: a phone and a bag, no words */}
+      <rect x="500" y="30" width="260" height="80" rx="10" fill="#e63946" />
+      <rect x="540" y="44" width="30" height="52" rx="6" fill="#fff" />
+      <rect x="546" y="52" width="18" height="34" fill="#a8dadc" />
+      <path d="M620 60 h60 l-6 40 h-48 z" fill="#fff" />
+      <path d="M635 60 a15 15 0 0 1 30 0" fill="none" stroke="#fff" strokeWidth="5" />
+      <rect y="250" width="800" height="170" fill="#e0c9a6" />
+      {Array.from({ length: 16 }, (_, k) => (
+        <rect key={k} x={(k % 8) * 100 + (k > 7 ? 50 : 0)} y={k > 7 ? 330 : 250} width="100" height="80" fill="none" stroke="#d4b896" strokeWidth="2" />
+      ))}
+    </g>
+  );
+}
+function ShopFront() {
+  return (
+    <g>
+      <rect x="470" y="282" width="300" height="100" rx="6" fill="#9c6644" />
+      <rect x="462" y="272" width="316" height="14" rx="4" fill="#7f5539" />
+      <rect x="520" y="248" width="60" height="24" rx="3" fill="#264653" />
+      <rect x="640" y="252" width="22" height="20" rx="3" fill="#2a9d8f" />
+    </g>
+  );
+}
 
 /** The drawn place on its own (the storybooks use these too). */
 export function Backdrop({ set, lang }: { set: Film["set"]; lang: Lang }) {
@@ -888,6 +1060,14 @@ export function Backdrop({ set, lang }: { set: Film["set"]; lang: Lang }) {
       return <Hotel lang={lang} />;
     case "home":
       return <Home />;
+    case "office":
+      return <Office />;
+    case "station":
+      return <Station />;
+    case "clinic":
+      return <Clinic />;
+    case "shop":
+      return <Shop />;
   }
 }
 
@@ -896,6 +1076,9 @@ export function Front({ set, lang }: { set: Film["set"]; lang: Lang }) {
   if (set === "cafe") return <CafeFront />;
   if (set === "market") return <MarketFront lang={lang} />;
   if (set === "hotel") return <HotelFront />;
+  if (set === "office") return <OfficeFront />;
+  if (set === "clinic") return <ClinicFront />;
+  if (set === "shop") return <ShopFront />;
   return null;
 }
 

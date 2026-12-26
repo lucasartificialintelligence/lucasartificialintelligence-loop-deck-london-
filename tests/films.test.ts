@@ -6,8 +6,8 @@ import { spanishTrack } from "../lib/track";
 
 describe("Cine (19 Dec)", () => {
   it("six films per course (20 Dec), each Spanish film mirrored by an English one, every cast two different voices", () => {
-    expect(films("es").length).toBe(6);
-    expect(films("en").length).toBe(6);
+    expect(films("es").length).toBe(12);
+    expect(films("en").length).toBe(12);
     const story = (id: string) => id.replace(/^(es|en)_cine_/, "").slice(0, 3);
     expect(films("es").map((f) => story(f.id))).toEqual(films("en").map((f) => story(f.id)));
     for (const f of FILMS) {

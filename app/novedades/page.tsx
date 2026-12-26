@@ -15,6 +15,9 @@ const NEWS: { date: { en: string; es: string }; items: Item[] }[] = [
       { en: "Question or statement? Hear and say the rise at the end.", es: "¿Pregunta o afirmación? Oye y di la subida del final.", href: "/tune" },
       { en: "Shadow mode on films, podcasts and Read along: a pause after each line to say it back.", es: "Modo Repetir en cortos, pódcasts y Lee a la vez: una pausa tras cada frase para repetirla.", href: "/cine" },
       { en: "Advanced speaking: a one-minute intro from your teacher on every skill.", es: "Inglés avanzado: una introducción de un minuto de tu profesora en cada habilidad.", href: "/advanced" },
+      { en: "A story chapter for every Classroom pair: 31 stories to listen to and repeat.", es: "Una historia para cada par de la clase: 31 historias para escuchar y repetir.", href: "/chapters" },
+      { en: "Six new storybooks with Nina, Grandad and Pip.", es: "Seis cuentos nuevos con Nina, el abuelo y Pip.", href: "/cuentos" },
+      { en: "Twelve films per course: six new B1–B2 films in four new places — an office, a station, a clinic and a shop.", es: "Doce cortos por curso: seis nuevos de nivel B1–B2 en cuatro sitios nuevos: una oficina, una estación, un centro de salud y una tienda.", href: "/cine" },
     ],
   },
   {

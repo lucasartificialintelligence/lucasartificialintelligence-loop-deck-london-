@@ -44,6 +44,31 @@ export const PRACTICE: Record<string, PracticeLink[]> = {
     { href: "/lesson/esh51", label: "Level up se: se me ha olvidado, se me ha caído", why: "Things that get lost or left: «lo dejé en la mesa»." },
     { href: "/lesson/esh57", label: "Level up the street words: ¡menos mal!", why: "Tom's relief at the end: «¡Menos mal!»." },
   ],
+  // 26 Dec (#21): the six new B1–B2 films.
+  es_cine_007_reunion: [
+    { href: "/lesson/esh35", label: "Mix-ups and polite pushback", why: "Tom pushes back with «no sé si me va a dar tiempo»." },
+    { href: "/lesson/esh26", label: "Stories and changing plans", why: "The deadline moves and they make a new plan: «¿Y si te ayuda Carmen…?»" },
+  ],
+  es_cine_008_tren: [
+    { href: "/lesson/esh41", label: "Real-life problems", why: "Tom keeps calm and asks «¿Hay alguna otra opción?»" },
+    { href: "/lesson/esh34", label: "Buy thinking time", why: "Paco's «Déjeme mirar…» gives him a moment to think." },
+  ],
+  es_cine_009_centro_salud: [
+    { href: "/classroom/es_medico", label: "Me duele la cabeza", why: "Tom says «me duele el pecho cuando toso»." },
+    { href: "/lesson/esh41", label: "Real-life problems", why: "«Si no mejora en cinco días» — clear advice to follow." },
+  ],
+  es_cine_010_devolucion: [
+    { href: "/lesson/esh35", label: "Mix-ups and polite pushback", why: "Lucía stays polite but firm: «Lo entiendo, pero lo necesito para trabajar»." },
+    { href: "/lesson/esh44", label: "Make your case", why: "She backs it up: «Aquí tengo el tique»." },
+  ],
+  es_cine_011_piso: [
+    { href: "/lesson/esh44", label: "Make your case", why: "Lucía opens with «Lo que pasa es que…»." },
+    { href: "/lesson/esh19", label: "How to give an opinion", why: "Diego concedes: «Tienes razón en que yo no he limpiado mucho»." },
+  ],
+  es_cine_012_mudanza: [
+    { href: "/lesson/esh19", label: "How to give an opinion", why: "Lucía weighs it up: «Por un lado, me encanta el mar»." },
+    { href: "/lesson/esh44", label: "Make your case", why: "Tom disagrees kindly: «Lo veo de otra manera»." },
+  ],
   es_cine_006_mercado: [
     { href: "/lesson/esh56", label: "Level up ordering: ¿qué me recomienda?", why: "Emma asks for «Medio kilo de fresas, por favor»." },
     { href: "/lesson/esh31", label: "Order like a local, not «yo quiero»", why: "Paco's «¿Algo más?» and her «nada más, gracias»." },
@@ -97,6 +122,31 @@ export const PRACTICE: Record<string, PracticeLink[]> = {
   en_cine_005_phone: [
     { href: "/lesson/enh57", label: "Level up 'drop myself': I dropped it, I forgot", why: "Cosas que se pierden o se olvidan: «I left it on the table»." },
     { href: "/lesson/enh63", label: "Level up street words: thank goodness!", why: "El alivio de Diego al final: «Thank goodness!»." },
+  ],
+  // 26 Dec (#21): the six new B1–B2 films.
+  en_cine_007_deadline: [
+    { href: "/lesson/enh41", label: "Errores y quejas, con educación", why: "Diego pone pegas: «I'm not sure I'll have time»." },
+    { href: "/lesson/enh30", label: "Historias y planes que cambian", why: "Cambia la fecha y hacen otro plan: «What if Grace helps you with the charts?»" },
+  ],
+  en_cine_008_train: [
+    { href: "/lesson/enh47", label: "Problemas de verdad", why: "Diego no pierde la calma: «Is there any other way?»" },
+    { href: "/lesson/enh40", label: "Gana tiempo y no te quedes en blanco", why: "«Let me have a look…» da un momento para pensar." },
+  ],
+  en_cine_009_clinic: [
+    { href: "/classroom/en_doctor", label: "«I've got a headache»: en el médico", why: "Diego dice «my chest hurts when I cough»." },
+    { href: "/classroom/en_for_since", label: "¿For o since?", why: "«I've had a really bad cough for a week»." },
+  ],
+  en_cine_010_refund: [
+    { href: "/lesson/enh41", label: "Errores y quejas, con educación", why: "Emma es educada pero firme: «I understand, but I need it for work»." },
+    { href: "/lesson/enh50", label: "Defiende tu caso", why: "Y lo demuestra: «Here's the receipt»." },
+  ],
+  en_cine_011_chores: [
+    { href: "/lesson/enh50", label: "Defiende tu caso", why: "Emma empieza con «The thing is…»." },
+    { href: "/lesson/enh20", label: "Opiniones con matices", why: "Ben cede: «You're right that I haven't done much»." },
+  ],
+  en_cine_012_move: [
+    { href: "/lesson/enh20", label: "Opiniones con matices", why: "Emma lo valora: «On the one hand, I love the sea»." },
+    { href: "/lesson/enh50", label: "Defiende tu caso", why: "Diego discrepa con cariño: «I see it differently»." },
   ],
   en_cine_006_market: [
     { href: "/lesson/enh62", label: "Level up ordering: what would you recommend?", why: "Marta pide «Half a kilo of strawberries, please»." },
