@@ -1,3 +1,4 @@
+import UsageCount from "@/components/UsageCount";
 import { englishTitle } from "@/lib/brand";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <WhereAmI />
         <main>
           <PackGate>{children}</PackGate>
+          <UsageCount />
         </main>
         <RegisterSW />
         <StarToast />

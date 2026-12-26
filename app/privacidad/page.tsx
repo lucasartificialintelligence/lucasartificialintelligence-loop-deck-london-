@@ -14,6 +14,8 @@ export default function Privacy() {
           <li>Loop Deck no guarda ni sube grabaciones de tu voz a sus servidores. Para pasar tu voz a palabras usamos el reconocimiento de voz de tu navegador (en Chrome, el de Google; en Safari, el de Apple), que puede procesarla en sus propios servidores según sus condiciones. La nota se calcula en tu móvil.</li>
           <li>No hay cuentas, ni correo, ni contraseñas.</li>
           <li>No usamos rastreadores ni publicidad.</li>
+          {/* 26 Dec (#49): only shown if the owner switches usage counts on. */}
+          {process.env.NEXT_PUBLIC_USAGE_COUNTS === "on" && <li>Contamos cuántas veces se abre cada página, por día. Solo la página y el día: sin identificadores, sin cookies y sin tu dirección IP.</li>}
         </ul>
       </section>
       <section className="card">
