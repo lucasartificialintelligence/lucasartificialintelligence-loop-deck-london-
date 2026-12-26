@@ -69,3 +69,15 @@ Payments are **built but switched off**. Nothing changes for anyone until you do
   - `components/PackGate.tsx`
   - `components/CohortSeats.tsx`
 - **Pronunciation check (`/api/score`):** still not integrated (it returns 501). When it is, meter it the same way as `app/api/spar`, with `debit` before the call and `refund` on failure.
+
+## Payments in stages (26 Dec)
+
+On top of `PAID_SERVICES=on` and `PAYMENTS_ON=1`, `PAYMENTS_STAGE` decides how far payments go. Each step waits for the owner's yes; leave it unset and nothing is on sale.
+
+| Stage | Set `PAYMENTS_STAGE` to | What it allows |
+| --- | --- | --- |
+| 1 | `test` | Stripe **test mode** only: refused unless `STRIPE_SECRET_KEY` starts `sk_test_`. No real money moves. |
+| 2 | `schools` | Live keys, but only the class licence (`cohort-*`), for schools paying by invoice. |
+| 3 | `cards` | Live keys, everything on sale. |
+
+A test key never runs stage 2 or 3, so a mix-up can't take real money. See `lib/payment-stage.ts` and `tests/payment-stage.test.ts`.
