@@ -1,0 +1,13 @@
+import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+/** Accessibility (26 Dec, #42): no serious or critical problems on the main pages. */
+for (const path of ["/", "/spanish", "/classroom/es_hay_esta", "/cine/es_cine_001_perdido?c=es", "/cuentos/pip_y_la_pelota?c=es", "/escenas?c=es", "/stars?c=es", "/listen?c=es", "/today?c=es", "/map?c=es", "/hub/speak?c=es", "/search?c=es", "/review?c=es", "/natural?c=es", "/mixups?c=es", "/teach?c=es", "/placement", "/outandabout"]) {
+  test(`a11y ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await page.locator("h1").first().waitFor();
+    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    const bad = r.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+    expect(bad.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`), "accessibility problems").toEqual([]);
+  });
+}

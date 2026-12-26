@@ -231,7 +231,7 @@ export default function StoryBook({ b, lang }: { b: Book; lang: "es" | "en" }) {
 
       <div className="sb-spread" key={pageId}>
         <figure className="sb-picture">
-          <svg viewBox="0 0 800 420" className="film-stage sb-stage" role="img" aria-label={page.lines[0]![say]}>
+          <svg viewBox="0 0 800 420" className="film-stage sb-stage" role="group" aria-label={page.lines[0]![say]}>
             <Backdrop set={page.set} lang={say} />
             {page.grown !== null && <Person look={b.grown} a={grownA} />}
             <Front set={page.set} lang={say} />
