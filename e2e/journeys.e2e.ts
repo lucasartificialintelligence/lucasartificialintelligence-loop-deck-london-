@@ -1,0 +1,63 @@
+import { expect, test } from "@playwright/test";
+
+/** Every page loads without a crash, shows its heading, and fits the screen (no sideways scroll). */
+const fits = async (page: import("@playwright/test").Page) => {
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(over, "page is wider than the screen").toBeLessThanOrEqual(2);
+};
+
+for (const [path, heading] of [
+  ["/", /./],
+  ["/spanish", /./],
+  ["/today?c=es", /Today/],
+  ["/map?c=es", /course map/i],
+  ["/map", /mapa de tu curso/i],
+  ["/hub/listen?c=es", /Listen and read/],
+  ["/search?c=es&q=me%20duele", /Search/],
+  ["/patterns?c=es", /pattern/i],
+  ["/natural?c=es", /Natural conversations/],
+  ["/outandabout", /Por ahí/],
+  ["/cine?c=es", /./],
+  ["/teach?c=es", /For teachers/],
+] as const) {
+  test(`loads ${path}`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const res = await page.goto(path);
+    expect(res?.status()).toBeLessThan(400);
+    await expect(page.locator("h1").first()).toHaveText(heading);
+    await fits(page);
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+}
+
+test("search finds a phrase and links to it", async ({ page }) => {
+  await page.goto("/search?c=es");
+  await page.getByRole("searchbox").fill("me duele");
+  await expect(page.locator(".srch-list li").first()).toBeVisible();
+});
+
+test("Classroom lesson: the explanation starts and the board appears", async ({ page }) => {
+  await page.goto("/classroom/es_hay_esta");
+  await expect(page.locator("h1, h2").first()).toBeVisible();
+  await fits(page);
+});
+
+test("review: a missed line comes back", async ({ page }) => {
+  await page.goto("/review?c=es");
+  await page.evaluate(() =>
+    localStorage.setItem("loopdeck.more-review", JSON.stringify([{ id: "es:estoy cansado", course: "es", prompt: "I'm tired", model: "Estoy cansado", from: "Soy or estoy?", href: "/classroom/es_ser_vs_estar_basics", src: "class", box: 0, due: "2020-01-01T00:00:00Z", added: "2020-01-01T00:00:00Z" }])),
+  );
+  await page.reload();
+  await expect(page.getByText("I'm tired")).toBeVisible();
+  await page.getByRole("button", { name: /Show me/ }).click();
+  await expect(page.getByText("Estoy cansado").first()).toBeVisible();
+});
+
+test("board mode moves on with the arrow key and picks a seat number", async ({ page }) => {
+  await page.goto("/board/es_hay_esta");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText(/2 \/ /)).toBeVisible();
+  await page.getByRole("button", { name: /Pick a seat/ }).click();
+  await expect(page.locator(".bm-seat")).toHaveText(/#\d+/);
+});

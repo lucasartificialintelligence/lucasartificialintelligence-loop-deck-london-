@@ -14,3 +14,21 @@ jobs:
       - run: npx tsc --noEmit
       - run: npx vitest run
       - run: npm audit --audit-level=critical || true
+
+  # 26 Dec (#41): the main journeys in a real browser, on a desktop and a phone screen, against a production build.
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx next build
+      - run: npx playwright test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results
