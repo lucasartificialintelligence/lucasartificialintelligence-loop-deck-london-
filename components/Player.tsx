@@ -1,4 +1,5 @@
 "use client";
+import { englishTitle } from "@/lib/brand";
 /**
  * The lesson player: eyes-free, earphones in, phone in a pocket. It plays the timeline segment by segment, opens the mic
  * after each Spanish prompt (a chime says when), scores the answer on the phone, plays the model answer, and says one
@@ -904,7 +905,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         // The next two parts' recordings, fetched now so there's no gap between voices.
         const next = list.slice(k + 1, k + 3).map((x) => x.id);
         prefetch(Object.entries(stems).filter(([id]) => next.some((n) => id === n || id.startsWith(`${n}.`))).map(([, u]) => u));
-        if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${lesson.titleEs} · ${k + 1}/${list.length}`, artist: last ? `Loop Deck · última: ${last.scores.overall}%` : "Loop Deck · London English", album: `Módulo ${lesson.module}` });
+        if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${lesson.titleEs} · ${k + 1}/${list.length}`, artist: last ? `Loop Deck · última: ${last.scores.overall}%` : englishTitle, album: `Módulo ${lesson.module}` });
         await play(list[k]!, c.signal);
         // The commute timer: time's up, so stop at this natural break; next time carries on from here.
         if (s.sessionMin > 0 && Date.now() - session.current.start >= s.sessionMin * 60_000 && k < list.length - 1) {
@@ -995,7 +996,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   // The lock screen and earphone buttons.
   useEffect(() => {
     if (!("mediaSession" in navigator)) return;
-    navigator.mediaSession.metadata = new MediaMetadata({ title: lesson.title, artist: "Loop Deck · London English", album: `Módulo ${lesson.module}` });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: lesson.title, artist: englishTitle, album: `Módulo ${lesson.module}` });
     navigator.mediaSession.setActionHandler("play", () => void run.current(idx.current));
     navigator.mediaSession.setActionHandler("pause", pause);
     // Next (double-tap on most earphones): "I'm ready" while thinking or answering, otherwise the next segment.

@@ -6,7 +6,7 @@
  */
 import type { CallRecord } from "./call";
 
-export type Work = { v: 1; /** the course: "en" London English, "es" Spanish */ c: "en" | "es"; /** hack ids of the calls */ s: string[]; /** a class label such as "9B" (never a pupil's name) */ l: string; /** set on (day number) */ t: number; /** cover lesson: minutes on the pupils' timer (19 Dec) */ m?: number; /** level: support (starters, extra replays) or stretch (from memory, one hearing) */ x?: "support" | "stretch"; /** the teacher's own note for pupils, e.g. "Higher, Theme 2" (their words, never a name) */ n?: string; /** the teacher's own dictation lines (19 Dec), up to 6 */ d?: string[] };
+export type Work = { v: 1; /** the course: "en" the English course, "es" Spanish */ c: "en" | "es"; /** hack ids of the calls */ s: string[]; /** a class label such as "9B" (never a pupil's name) */ l: string; /** set on (day number) */ t: number; /** cover lesson: minutes on the pupils' timer (19 Dec) */ m?: number; /** level: support (starters, extra replays) or stretch (from memory, one hearing) */ x?: "support" | "stretch"; /** the teacher's own note for pupils, e.g. "Higher, Theme 2" (their words, never a name) */ n?: string; /** the teacher's own dictation lines (19 Dec), up to 6 */ d?: string[] };
 
 export const MAX_CALLS = 8;
 export const MAX_NUMBER = 60;

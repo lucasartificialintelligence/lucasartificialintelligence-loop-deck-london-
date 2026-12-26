@@ -1,4 +1,5 @@
 "use client";
+import { BRAND, ENGLISH_COURSE } from "@/lib/brand";
 import "@/styles/feat-lib.css";
 import "@/styles/feat-sm.css";
 /**
@@ -69,7 +70,7 @@ const T = {
     dueWhy: `Cosas que terminaste hace ${REVISIT_DAYS} días o más: un repaso rápido ahora ayuda a que se queden.`,
     duePill: "Repasar",
     nothing: "Todavía nada en este periodo.",
-    summary: (n: number) => `Mis estrellas de Loop Deck London English: ${n}`,
+    summary: (n: number) => `Mis estrellas de ${BRAND} ${ENGLISH_COURSE}: ${n}`,
   },
 };
 const KIND_ICON: Record<Kind, string> = { lesson: "🎧", podcast: "🎙️", film: "🎬", class: "🧑‍🏫", song: "🎤", lab: "🧪", route: "🧭" };

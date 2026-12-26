@@ -1,6 +1,7 @@
+import { BRAND, ENGLISH_COURSE } from "@/lib/brand";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Cómo puntuamos tu voz · Loop Deck London English" };
+export const metadata: Metadata = { title: `Cómo puntuamos tu voz · ${BRAND} ${ENGLISH_COURSE}` };
 
 /** How the on-phone score works, in plain Spanish, so the feedback is trusted and useful. */
 export default function HowWeScore() {

@@ -6,12 +6,13 @@
  * are compared accent-free, and each trap is named with its fix. Pronunciation (clean vowels, no glide) is taught by
  * the Guide's tips; a text transcript can't measure it, so it is never scored.
  */
+import { BRAND, ENGLISH_COURSE } from "@/lib/brand";
 import { align } from "./score";
 
 export type Direction = "es_to_en" | "en_to_es";
 
 export const DIRECTIONS: Record<Direction, { uiLang: "es" | "en"; target: "en" | "es"; title: string; tagline: string; home: string; label: string }> = {
-  es_to_en: { uiLang: "es", target: "en", title: "Loop Deck: London English", tagline: "Habla inglés de Londres a puro oído y voz, sin apuntes.", home: "/", label: "🇬🇧 Aprender inglés" },
+  es_to_en: { uiLang: "es", target: "en", title: `${BRAND}: ${ENGLISH_COURSE}`, tagline: "Habla inglés de Londres a puro oído y voz, sin apuntes.", home: "/", label: "🇬🇧 Aprender inglés" },
   en_to_es: { uiLang: "en", target: "es", title: "Loop Deck: Conversational Spanish", tagline: "Speak real Spanish out loud, with its own rhythm. No grammar tables.", home: "/spanish", label: "🇪🇸 Learn Spanish" },
 };
 

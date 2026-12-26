@@ -1,6 +1,7 @@
+import { BRAND, ENGLISH_COURSE } from "@/lib/brand";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Privacidad · Loop Deck London English", description: "Qué guarda Loop Deck, dónde, y cómo borrarlo. Loop Deck no guarda ni sube grabaciones de tu voz." };
+export const metadata: Metadata = { title: `Privacidad · ${BRAND} ${ENGLISH_COURSE}`, description: "Qué guarda Loop Deck, dónde, y cómo borrarlo. Loop Deck no guarda ni sube grabaciones de tu voz." };
 
 /** What the app keeps, where, and how to delete it: practices, plainly, not legal promises. */
 export default function Privacy() {

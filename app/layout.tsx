@@ -1,3 +1,4 @@
+import { englishTitle } from "@/lib/brand";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import RegisterSW from "@/components/RegisterSW";
@@ -11,7 +12,7 @@ import PackGate from "@/components/PackGate";
 const MUSIC_URL = process.env.NEXT_PUBLIC_MUSIC_URL || "https://lucasdeck.com";
 
 export const metadata: Metadata = {
-  title: "Loop Deck · London English",
+  title: englishTitle,
   description: "Habla inglés de Londres sin apuntes: solo auriculares, tu voz y el ritmo de la calle.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon-192.png", apple: "/icon-192.png" },

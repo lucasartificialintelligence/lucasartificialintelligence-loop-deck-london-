@@ -1,4 +1,5 @@
 "use client";
+import { ENGLISH_COURSE } from "@/lib/brand";
 /**
  * The top bar, matching the course you're in (Gemini's review, 17 Dec: "London English" above Spanish lessons confuses
  * learners). On the Spanish track (/spanish, the Spanish sounds and alphabet, /start for Spanish) it says Loop Deck
@@ -148,7 +149,7 @@ export default function SiteHeader() {
     {warn}
     <header className="top">
       <a href="/" className="brand">
-        Loop Deck <span>London English</span>
+        Loop Deck <span>{ENGLISH_COURSE}</span>
       </a>
       <LangSwitch on="en" />
       <nav className="topnav">
