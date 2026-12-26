@@ -17,6 +17,7 @@ const NEWS: { date: { en: string; es: string }; items: Item[] }[] = [
       { en: "Advanced speaking: a one-minute intro from your teacher on every skill.", es: "Inglés avanzado: una introducción de un minuto de tu profesora en cada habilidad.", href: "/advanced" },
       { en: "A story chapter for every Classroom pair: 31 stories to listen to and repeat.", es: "Una historia para cada par de la clase: 31 historias para escuchar y repetir.", href: "/chapters" },
       { en: "Six new storybooks with Nina, Grandad and Pip.", es: "Seis cuentos nuevos con Nina, el abuelo y Pip.", href: "/cuentos" },
+      { en: "Natural conversations (B1+): longer, faster talks that go off-script, answered in your own words.", es: "Conversaciones naturales (B1+): charlas más largas y rápidas que se salen del guion, y tú contestas con tus palabras.", href: "/natural" },
       { en: "Twelve films per course: six new B1–B2 films in four new places — an office, a station, a clinic and a shop.", es: "Doce cortos por curso: seis nuevos de nivel B1–B2 en cuatro sitios nuevos: una oficina, una estación, un centro de salud y una tienda.", href: "/cine" },
     ],
   },

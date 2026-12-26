@@ -30,7 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...[...ROLEPLAYS, ...EXTENSIONS].map((r) => ({ url: `${base}/roleplay/${r.id}` })),
     ...EXTENSIONS.filter((r) => r.hack).map((r) => ({ url: `${base}/llamada/${r.hack}` })),
     // 26 Dec: the course map, placement, pattern index, review and weekly check, both courses.
-    ...["map", "placement", "patterns", "review", "weekly", "mixups", "listen", "tune"].flatMap((r) => [{ url: `${base}/${r}` }, { url: `${base}/${r}?c=es` }]),
+    ...["map", "placement", "patterns", "review", "weekly", "mixups", "listen", "tune", "natural"].flatMap((r) => [{ url: `${base}/${r}` }, { url: `${base}/${r}?c=es` }]),
     { url: `${base}/leer` },
     { url: `${base}/direcciones` },
     { url: `${base}/hotseat` },

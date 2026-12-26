@@ -8,7 +8,7 @@ const STAGES: Record<AlphaLang, { band: string; title: string; line: string; hre
   es: [
     { band: "A1", title: "Foundation", line: "Sounds, letters and building blocks, to your first conversation.", href: "#foundation" },
     { band: "A2", title: "Everyday confidence", line: "Real scenes: the café, a flat, the way, the shop, small talk.", href: "#conversations" },
-    { band: "B1+", title: "Natural conversations", line: "Longer, faster, less predictable exchanges. Being written now.", soon: true },
+    { band: "B1+", title: "Natural conversations", line: "Longer, faster, less predictable exchanges, answered in your own words.", href: "/natural?c=es" },
   ],
   en: [
     { band: "A1", title: "La base", line: "Sonidos, letras y bloques básicos, hasta tu primera conversación.", href: "#base" },

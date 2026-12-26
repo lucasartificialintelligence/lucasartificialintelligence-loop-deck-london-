@@ -3079,3 +3079,15 @@ main:has(.lroom) { max-width: min(1000px, 94vw); }
 main:has(.tune) { max-width: min(900px, 94vw); }
 .tune-words { font-size: 1.5rem; font-weight: 600; }
 .shadow-tog.on { background: #e6f6ee; border-color: #9fd6bb; }
+
+/* 26 Dec (#22): natural conversations. */
+main:has(.nat) { max-width: min(1300px, 96vw); }
+.nat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.8rem; margin: 1rem 0; }
+.nat-card { display: flex; flex-direction: column; gap: 0.35rem; text-align: left; padding: 1rem; border-radius: 16px; border: 1px solid var(--line, #e3e0d8); background: var(--card, #fff); cursor: pointer; font: inherit; transition: transform 0.2s; }
+.nat-card:hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .nat-card { transition: none; } .nat-card:hover { transform: none; } }
+.nat-card .cmap-cefr { align-self: flex-start; }
+.nat-who { display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem; margin: 0; }
+.nat-face { font-size: 2.2rem; }
+.nat-line { display: flex; flex-direction: column; gap: 0.2rem; font-size: 1.15rem; }
+.nat-model { font-size: 1.05rem; }
