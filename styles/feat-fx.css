@@ -1,0 +1,24 @@
+/* 26 Dec (#44): the fx-* styles, loaded only by the pages that use them. Moved from app/globals.css. */
+/* Friction labs, storyboards, and the slow Ken Burns pan on C1–C2 covers (18 Dec). */
+.fx-cut{margin:8px 0;padding:10px 14px;border-radius:16px;background:#fda4af;color:#1f1530;font-weight:800;font-size:18px;animation:fx-cut .35s cubic-bezier(.2,1.6,.4,1);box-shadow:0 0 0 3px #ef444455}
+.fx-cut small{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
+.fx-dial{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:16px}
+.fx-dial-track{position:relative;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,#60a5fa,#f59e0b)}
+.fx-dial-track i{position:absolute;top:-5px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;border:3px solid #1f1530;animation:fx-dial-warm 1.6s ease-in-out infinite alternate}
+.fx-dial.firmer .fx-dial-track i{animation-name:fx-dial-firm}
+.fx-banned{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fx-banned s{padding:3px 12px;border-radius:999px;background:#f8717122;border:1px solid var(--bad);color:#fecaca;font-weight:800}
+/* Say it without the word (21 Dec): live flag, hints, guided mode, this visit's tries */
+.fx-banned s.hit { background: #dc2626; color: #fff; text-decoration: none; animation: fxhit .4s ease; }
+.fx-liveban { margin: 6px 0; padding: 6px 10px; border-radius: 10px; background: rgba(220, 38, 38, .18); border: 1px solid rgba(248, 113, 113, .6); font-weight: 700; }
+.fx-hint { margin: 6px 0; padding: 6px 10px; border-radius: 10px; background: rgba(251, 191, 36, .14); }
+.fx-mode { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.fx-mode button { border: 1px solid rgba(255, 255, 255, .25); background: transparent; color: inherit; border-radius: 999px; padding: 5px 12px; font-weight: 700; cursor: pointer; font-size: .85rem; }
+.fx-mode button.on { background: #fbbf24; color: #1f1300; border-color: #fbbf24; }
+.fx-log { margin-top: 14px; padding: 14px 18px; border-radius: 16px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); }
+.fx-log h3 { margin: 0 0 8px; font-size: 1rem; }
+.fx-log ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.fx-log li b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, .12); font-size: .75rem; margin-right: 6px; }
+.fx-log em { font-style: normal; font-weight: 800; }
+.fx-log em.ok { color: #4ade80; }
+.fx-log em.no { color: #f87171; }

@@ -1,3 +1,4 @@
+import "@/styles/feat-gc.css";
 import type { Metadata } from "next";
 import GcsePractice from "@/components/GcsePractice";
 

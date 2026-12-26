@@ -1,0 +1,25 @@
+/* 26 Dec (#44): the slide-* styles, loaded only by the pages that use them. Moved from app/globals.css. */
+.slide-body { padding: clamp(14px, 3vw, 30px); overflow: hidden; display: grid; align-content: center; gap: 10px; font-size: clamp(14px, 2vw, 20px); }
+.slide-cover { display: grid; justify-items: start; gap: 8px; }
+.slide-cover h2 { margin: 0; font-size: clamp(24px, 4vw, 44px); line-height: 1.1; }
+.slide-cover p { margin: 0; color: var(--soft); max-width: 900px; }
+.slide-icon { width: clamp(52px, 7vw, 84px); height: clamp(52px, 7vw, 84px); border-radius: 22px; display: grid; place-items: center; font-size: clamp(28px, 4vw, 46px); background: color-mix(in srgb, var(--c) 35%, transparent); }
+.slide-score { display: flex; align-items: baseline; gap: 12px; }
+.slide-score b { font-size: clamp(32px, 5vw, 56px); color: var(--ok); }
+.slide-rows, .slide-list, .slide-slips { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; }
+.slide-rows { list-style: none; padding: 0; }
+.slide-rows li { display: grid; gap: 2px; padding: 8px 14px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.slide-rows b { font-size: 1.25em; color: color-mix(in srgb, var(--c) 45%, #fff); }
+.slide-rows span, .slide-rows em { color: var(--soft); }
+.slide-list.big { font-size: 1.2em; }
+.slide-slips { list-style: none; padding: 0; }
+.slide-slips li { display: grid; gap: 2px; padding: 8px 14px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.slide-slips s { color: var(--bad); }
+.slide-slips b { color: var(--ok); }
+.slide-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.slide-pair > div { padding: 12px 16px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.slide-pair ol { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.slide-cards { display: flex; flex-wrap: wrap; gap: 10px; }
+.slide-cards span { padding: 12px 16px; border-radius: 14px; font-weight: 700; background: color-mix(in srgb, var(--c) 18%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
+.slide-hint { margin: 0; color: var(--soft); }
+.slide-hint.big { font-size: 1.4em; color: var(--ink); text-align: center; }

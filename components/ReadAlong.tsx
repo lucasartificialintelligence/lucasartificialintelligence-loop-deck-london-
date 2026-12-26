@@ -1,4 +1,6 @@
 "use client";
+import "@/styles/feat-book.css";
+import "@/styles/feat-read.css";
 /**
  * Read along (18 Dec): a short story, line by line, the language you're learning on top and yours underneath. Three
  * passes: guess the key words, read along (each word lights up as the voice says it, when the device's voice reports

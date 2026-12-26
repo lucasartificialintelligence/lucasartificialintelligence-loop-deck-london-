@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-slide.css";
 /**
  * The summary deck (the owner, 17 Dec: "one click… a clean deck from a finished lesson or roleplay", for learners and
  * for teachers). Slides you scroll through on screen, one per page when saved as a PDF from the print dialog.

@@ -1,0 +1,17 @@
+/* 26 Dec (#44): the wbuild-* styles, loaded only by the pages that use them. Moved from app/globals.css. */
+.wbuild-head { display: flex; gap: 10px; align-items: center; padding: 8px 12px; margin: -4px -4px 10px; border-radius: 14px; background: color-mix(in srgb, #f59e0b 14%, transparent); border: 1px solid color-mix(in srgb, #f59e0b 35%, transparent); }
+.wbuild-head strong { flex: 1; font-size: 16px; color: #fcd34d; }
+.wbuild-badge { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; background: color-mix(in srgb, #f59e0b 25%, transparent); }
+.wbuild-count { font-size: 13px; font-weight: 800; color: var(--soft); }
+.wbuild-brief { margin: 0 0 10px; font-size: 14px; color: var(--soft); }
+.wbuild-cue { margin: 0 0 12px; font-size: 20px; font-weight: 800; }
+.wbuild-cue span { display: block; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+.wbuild-line { min-height: 56px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px; border-radius: 14px; border: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent); margin-bottom: 12px; }
+.wbuild-line.right { border-style: solid; border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.wbuild-line.wrong { border-style: solid; border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.wbuild-empty { color: var(--soft); font-size: 14px; }
+.wbuild-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.wbuild-fix { margin: 0 0 12px; }
+.wbuild-say { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.wbuild-say p { flex-basis: 100%; margin: 4px 0 0; }
+.wbuild-foot { display: grid; gap: 8px; }

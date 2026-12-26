@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-call.css";
 /**
  * The 1-minute call (18 Dec): three lines from a hack's scene, as a call with a drawn character. The character's
  * face fills the frame; your corner card shows a starter pill and a level meter while you speak. A clean answer gets

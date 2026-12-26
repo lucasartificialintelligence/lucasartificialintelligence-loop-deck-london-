@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-alpha.css";
 /**
  * One alphabet or sounds session, drilled the lib/drill.ts way (the owner, 17 Dec: "learners should be speaking 80% of
  * the time"). Each letter: hear it once, say it (guided); then say it from memory with no audio first (recall). Two

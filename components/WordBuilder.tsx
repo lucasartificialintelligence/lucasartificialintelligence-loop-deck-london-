@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-wbuild.css";
 /**
  * Build the sentence (the owner, 17 Dec: yes to Gemini's word-tile idea; our own design and words). The sentence to
  * say is shown in the learner's language; the words of the answer come as shuffled tiles with two traps from the same

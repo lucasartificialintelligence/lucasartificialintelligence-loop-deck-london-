@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-ds.css";
 /**
  * The illustrated dinner scene for the roleplay (the owner, 17 Dec: "you can see… going for dinner with a man or a
  * woman, and a waiter comes and asks what you want"). Drawn, not realistic people (no generated faces of real-looking

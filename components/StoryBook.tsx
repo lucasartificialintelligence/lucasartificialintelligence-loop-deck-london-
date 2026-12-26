@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-sb.css";
 /**
  * The storybook reader (20 Dec, a test). Two ways to read:
  * - Read together (the default): nothing plays by itself. A grown-up and a child read the page; tap any word to hear

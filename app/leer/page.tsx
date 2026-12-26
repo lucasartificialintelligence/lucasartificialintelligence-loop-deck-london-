@@ -1,3 +1,4 @@
+import "@/styles/feat-read.css";
 import type { Metadata } from "next";
 import { LEVEL_NAME, READINGS, type ReadLevel } from "@/content/readings";
 import StoryCover from "@/components/StoryCover";

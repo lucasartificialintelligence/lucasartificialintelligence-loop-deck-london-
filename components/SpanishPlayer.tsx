@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-alpha.css";
 /**
  * The player for the English → Spanish track (lib/spanish.ts). The Guide speaks English; you answer in Spanish, out
  * loud; the phone listens in Spanish (es-ES), scores the words and names any trap; then you hear the Spanish said

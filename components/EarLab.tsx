@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-ear.css";
 
 import { addCards } from "@/lib/review";
 import { whyNot } from "@/lib/why-not";

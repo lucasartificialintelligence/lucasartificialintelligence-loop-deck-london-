@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-ks.css";
 /**
  * Karaoke Room (19 Dec): an original song with the band played by the browser, lyrics that light up line by line,
  * the meaning and a plain-words note a tap away, 0.85× or 1.0×, the chorus on a loop, and a soft guide tune.

@@ -1,3 +1,4 @@
+import "@/styles/feat-ws.css";
 /**
  * Long, moving street-scene banners for the conversations (18 Dec, the owner: "a different type of elongated animated
  * design"): a panorama of the place, two people talking, clouds drifting, and something passing through: a bus, a

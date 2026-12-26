@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-fx.css";
 
 import PathNext from "./PathNext";
 import { useEffect, useRef, useState } from "react";

@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-ws.css";
 /**
  * Word switch (19 Dec): the three ending switches, then twelve quick words (two of them traps). See the word in your
  * language, say it in the one you're learning; the phone checks what it heard. Nothing recorded; best score on this

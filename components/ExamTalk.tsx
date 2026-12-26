@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-call.css";
 /**
  * Speaking practice for the language part (19 Dec): B1 English (English course) or DELE A2-style Spanish (Spanish
  * course). A drawn examiner asks three open questions; you answer in your own words; plain checks on what the phone

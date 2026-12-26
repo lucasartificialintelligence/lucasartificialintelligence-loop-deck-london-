@@ -1,3 +1,4 @@
+import "@/styles/feat-alpha.css";
 import { notFound } from "next/navigation";
 import { ALPHABET, ALPHA_VOICE, type AlphaLang } from "@/lib/alphabet";
 import AlphabetCover from "@/components/AlphabetCover";

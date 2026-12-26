@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-advmod.css";
 /**
  * The Advanced speaking module (21 Dec): one page for the eleven C1–C2 labs, in three units. Ticks come from the labs'
  * own record on this phone (lib/lab-progress): nothing new is stored and nothing is sent.

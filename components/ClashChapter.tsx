@@ -1,4 +1,6 @@
 "use client";
+import "@/styles/feat-chap.css";
+import "@/styles/feat-sb.css";
 /**
  * A clash chapter, read along (21 Dec). Listen: the story line by line, the current line lit. Shadow: each line at
  * normal speed, then slower, then a pause sized to the line for you to say it yourself. Tap any line to hear it or

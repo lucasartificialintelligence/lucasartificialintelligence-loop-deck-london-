@@ -1,3 +1,4 @@
+import "@/styles/feat-sb.css";
 /**
  * Long, moving stage banners for the C1–C2 path (18 Dec, the owner: "animated stage banners, not a small heading"):
  * a night city with lit windows, a sweeping spotlight, and the stage's skills drifting across in gold rings. Our own

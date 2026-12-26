@@ -1,0 +1,41 @@
+/* 26 Dec (#44): the book-* styles, loaded only by the pages that use them. Moved from app/globals.css. */
+.book-page { background: linear-gradient(#fffdf8, #f7f2e8); color: #1c1917; border-radius: 26px; padding: 22px clamp(16px, 4vw, 44px) 30px; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+.book-art { border-radius: 40px 34px 44px 30px / 30px 44px 34px 40px; overflow: hidden; box-shadow: 0 6px 18px rgba(120, 72, 20, .18); }
+.book-progress { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; margin: 18px 0 6px; background: linear-gradient(#57534e, #57534e) 0 50% / 100% 3px no-repeat; cursor: pointer; }
+.book-progress::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fbbf24; border: 3px solid #57534e; }
+.book-progress::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fbbf24; border: 3px solid #57534e; }
+.book-title { text-align: center; margin: 6px 0 14px; }
+.book-title h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 4.4vw, 42px); color: #1c1917; }
+.book-title p { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(20px, 3vw, 30px); color: #78716c; }
+.book-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.book-lines li { display: grid; gap: 2px; padding: 4px 8px; border-radius: 10px; }
+.book-lines li.now { background: rgba(250, 204, 21, .14); }
+.book-src { font-size: clamp(15px, 1.8vw, 19px); color: #78716c; font-weight: 600; }
+.book-line { all: unset; cursor: pointer; font-family: Georgia, "Times New Roman", serif; font-size: clamp(21px, 2.8vw, 30px); line-height: 1.35; color: #1c1917; }
+.book-line .w { border-radius: 4px; padding: 0 2px; transition: background .1s; }
+.book-line .w.on { background: #4caf50; color: #10200f; }
+.book-check { all: unset; cursor: pointer; justify-self: start; font-size: 14px; color: #78716c; border: 1px dashed #a8a29e; border-radius: 999px; padding: 2px 12px; }
+.book-hint { text-align: center; color: #57534e; }
+@media print { .book-page { box-shadow: none; padding: 0; } .book-art { display: none; }
+}
+.book-turn { justify-self: start; font-size: 14px; font-weight: 800; color: #fff; background: #16a34a; border-radius: 999px; padding: 2px 12px; animation: callpulse 1.2s ease-in-out infinite; }
+.book-score { font-size: 14px; color: #57534e; font-weight: 700; }
+.book-report { margin-top: 24px; padding: 18px 20px; border-radius: 18px; background: #fff; border: 1px solid #e7e5e4; color: #1c1917; }
+.book-report h2 { margin: 0; }
+.book-big { font-size: 44px; font-weight: 900; margin: 4px 0; color: #15803d; }
+.book-report ol { padding-left: 20px; display: grid; gap: 4px; }
+.book-report ol b { color: #57534e; }
+.book-words { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+.book-small { font-size: 13px; color: #78716c; }
+/* Fill the gaps (18 Dec) */
+.book-gapline { cursor: default; line-height: 2.1; }
+.book-gapline input.gap { font: inherit; font-size: .9em; padding: 0 5px; margin: 0 1px; box-sizing: border-box; border: 0; border-bottom: 2px dashed #a8a29e; background: rgba(250, 245, 235, .9); border-radius: 6px 6px 0 0; color: #1c1917; width: auto; min-width: 3ch; }
+.book-gapline input.gap:focus { outline: 2px solid #8b5cf6; border-bottom-color: #8b5cf6; }
+.book-gapline input.gap::placeholder { color: #a8a29e; letter-spacing: .08em; }
+@media print { .book-gapline input.gap { background: none; border-bottom: 1px solid #000; }
+}
+/* Read it aloud, one line per tap (18 Dec) */
+.book-words-line { cursor: default; }
+.book-words-line button.w { font: inherit; color: inherit; background: transparent; border: 0; padding: 0 1px; border-radius: 4px; cursor: pointer; }
+.book-words-line button.w:hover { background: rgba(139, 92, 246, .12); }
+.book-mic { font-weight: 800; }

@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-cw.css";
 /**
  * Teacher mode, the teacher's side (19 Dec): pick up to 8 calls, add a class label (never a pupil's name), get a link
  * for the class; then paste the codes pupils send back and see a table by class number. The work you set is remembered

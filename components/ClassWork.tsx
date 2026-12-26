@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-cw.css";
 /**
  * Teacher mode, the pupil's side (19 Dec): the calls your teacher set, your number in the class (never your name), how
  * each call went on this device, and a short code to send your teacher. Nothing is sent anywhere by the app.

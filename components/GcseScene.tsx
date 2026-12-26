@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-gc.css";
 /** The picture cards for GCSE practice (19 Dec): drawn scenes, never photos of real people. */
 import { memo } from "react";
 import type { Look } from "@/content/films";

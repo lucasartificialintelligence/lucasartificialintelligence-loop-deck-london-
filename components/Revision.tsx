@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-rev.css";
 /**
  * Revision timetable (19 Dec). Set it up once (the exam in your own words, its date, minutes a day, free days, your
  * level and, if you like, your topics); get a day-by-day plan of speaking and listening practice up to the exam, with

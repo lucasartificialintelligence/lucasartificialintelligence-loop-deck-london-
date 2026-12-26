@@ -1,3 +1,4 @@
+import "@/styles/feat-pr.css";
 import type { Metadata } from "next";
 import { FREE, money, plansFor } from "@/content/pricing";
 import { paidOn } from "@/lib/paid";

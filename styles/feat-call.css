@@ -1,0 +1,79 @@
+/* 26 Dec (#44): the call-* styles, loaded only by the pages that use them. Moved from app/globals.css. */
+.call-stage { position: relative; display: grid; justify-items: center; gap: 10px; padding: 16px 16px 22px; border-radius: 26px; background: radial-gradient(120% 90% at 50% 20%, color-mix(in srgb, #34d399 18%, var(--card)), var(--card)); border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); min-height: 330px; }
+.call-top { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+.call-live { font-style: normal; font-weight: 800; color: #f87171; }
+.call-face { position: relative; border-radius: 50%; padding: 6px; background: color-mix(in srgb, var(--ink) 6%, transparent); transition: box-shadow .3s; animation: callbreathe 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .call-face { animation: none; }
+}
+.call-badge { position: absolute; right: 6px; top: 6px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 900; color: #fff; background: #22c55e; box-shadow: 0 4px 14px rgba(0,0,0,.3); animation: callpop .35s ease-out; }
+.call-line { margin: 0; max-width: 34ch; text-align: center; font-size: 19px; font-weight: 700; padding: 10px 16px; border-radius: 16px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.call-honest { margin: 0; text-align: center; color: var(--soft); font-size: 13px; max-width: 40ch; }
+.call-you { display: grid; gap: 6px; justify-items: start; margin: -18px 14px 0 auto; position: relative; width: min(320px, 90%); padding: 12px 14px; border-radius: 18px; background: var(--card); border: 2px solid color-mix(in srgb, #a78bfa 55%, transparent); box-shadow: 0 10px 28px rgba(0,0,0,.25); }
+.call-you > small { font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #a78bfa; }
+.call-hint { font-size: 13px; color: var(--soft); }
+.call-pill { font-size: 20px; font-weight: 800; padding: 6px 14px; border-radius: 12px; background: #fcd34d; color: #1f1a05; }
+.call-full { font-size: 14px; }
+.call-meter { display: flex; align-items: end; gap: 4px; height: 30px; }
+.call-meter i { width: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 25%, transparent); transition: height .12s; }
+.call-meter.on i { background: #34d399; }
+.call-state { font-size: 13px; font-weight: 700; min-height: 1em; }
+.call-done { margin: 14px 0 0; padding: 14px 16px; border-radius: 18px; background: var(--card); }
+.call-done ul { margin: 8px 0 0; padding-left: 0; list-style: none; display: grid; gap: 4px; }
+.call-actions { margin-top: 14px; justify-content: center; }
+.call-pill.pulse { animation: callpulse 1s ease-in-out infinite; }
+.call-score { color: #34d399; }
+.call-lens { justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+.call-calling { animation: callpulse 1s ease-in-out infinite; }
+.call-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+@media (max-width: 700px) { .call-bar { position: sticky; bottom: 10px; z-index: 5; padding: 8px; border-radius: 16px; background: color-mix(in srgb, var(--card) 92%, transparent); box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+}
+.call-redo { display: inline-flex; gap: 6px; margin-left: 8px; flex-wrap: wrap; }
+.call-done li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.call-pill { font-size: 22px; }
+@media (prefers-reduced-motion: reduce) { .call-face, .call-calling { animation: none !important; }
+}
+/* The call as a video call (18 Dec, the owner: "an emoji placeholder next to a real video call"). A full-width frame
+   with the drawn caller in their room, name and timer on top, the line as a caption, your tile in the corner (no
+   camera: your prompt and a mic meter), a segmented length picker and a call bar. */
+main:has(.call-video){max-width:1100px}
+.call-stage.call-video{display:block;position:relative;padding:0;min-height:0;background:none;border:0;border-radius:0}
+.call-view{position:relative;overflow:hidden;width:100%;aspect-ratio:16/10;max-height:min(64vh,620px);border-radius:28px;background:#2a1c16;border:1px solid #ffffff1f;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.call-video .callchar{position:absolute;inset:0;width:100%;height:100%;transition:filter .4s}
+.call-video .call-top{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);color:#fff}
+.call-who{display:flex;flex-direction:column;line-height:1.15}
+.call-who b{font-size:20px}
+.call-who small{font-size:12px;opacity:.8}
+.call-video .call-live{background:#0009;padding:4px 10px;border-radius:999px;font-size:13px}
+.call-video .call-badge{position:absolute;top:64px;right:auto;left:50%;margin-left:70px;z-index:4;width:58px;height:58px;font-size:32px}
+.call-ringing{position:absolute;inset:0;z-index:2;display:grid;place-items:center;align-content:center;gap:10px;margin:0;color:#fff;font-size:24px;font-weight:800;text-shadow:0 2px 10px #000}
+.call-ringing span{font-size:44px;animation:callring 1s ease-in-out infinite}
+.call-caption{position:absolute;left:0;right:0;bottom:0;z-index:3;display:grid;justify-items:center;gap:6px;padding:28px 16px 16px;background:linear-gradient(0deg,rgba(0,0,0,.65),transparent)}
+.call-video .call-line{background:#5b21b6e6;color:#fff;font-size:clamp(17px,2.3vw,24px);box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:min(60ch,92%);animation:callcap .3s ease-out}
+.call-video .call-honest{color:#ffffffcc;background:#0006;padding:6px 12px;border-radius:999px}
+.call-video .call-you.call-pip{position:absolute;z-index:4;top:64px;right:14px;margin:0;width:min(300px,42%);background:#1a1433f5;border-color:#a78bfa;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.call-lens{justify-content:center;margin:14px auto 0;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line);width:fit-content;max-width:100%;flex-wrap:wrap;gap:4px}
+.call-actions{justify-content:center;margin-top:14px}
+.call-actions .btn.big{width:auto;height:auto;white-space:nowrap;font-weight:800;background:#22c55e;color:#06210f;border-radius:999px;padding:14px 30px;font-size:18px;box-shadow:0 10px 26px #22c55e55}
+.call-actions .call-bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:8px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.call-actions .call-bar .btn.danger{background:#ef4444;color:#fff;border-radius:999px}
+@media (max-width:700px) {
+  /* On a call, the page title and intro fold away so the picture, your tile and the call bar fit one screen. */
+  div:has(> .call.call-on) > :not(.call){display:none}
+  .call-view{aspect-ratio:1/1;max-height:46vh;border-radius:22px}
+  .call-on .call-view{max-height:42vh}
+  .call-video .call-you.call-pip{position:static;width:100%;margin:10px 0 0;background:var(--card)}
+  .call-video .call-badge{margin-left:50px}
+}
+/* Your turn on the call (18 Dec): the words heard, live; Done; Type it. */
+.call-heard{display:block;margin-top:8px;padding:8px 10px;border-radius:12px;background:#ffffff10;font-size:15px;color:#ffffffb0;font-style:italic;min-height:1.6em}
+.call-heard.has{color:#fff;font-style:normal;background:#22c55e22;border:1px solid #22c55e66}
+.call-heard small{color:#86efac;font-weight:800;margin-right:4px;font-style:normal}
+.call-turnbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.call-turnbtns .btn:not(.ghost){background:#22c55e;color:#06210f;border-color:#22c55e}
+.call-turnbtns .btn:disabled{opacity:.45}
+.call-type{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.call-type input{flex:1 1 100%;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid #a78bfa;background:#0f0b24;color:#fff}
+.call-type small{flex-basis:100%;opacity:.7;font-size:12px}
+.call-saw{display:block;font-size:13px;opacity:.8;margin:2px 0 0 26px}
+.call-saw i{color:#fde68a}
+.call-asked{color:#86efac;font-weight:600}

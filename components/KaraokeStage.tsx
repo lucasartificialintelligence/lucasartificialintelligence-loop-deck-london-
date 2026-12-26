@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-ks.css";
 /**
  * The karaoke stage (19 Dec, Gemini's mock-up): a drawn scene for each song that moves to the beat while the band
  * plays, with the singer bouncing at the mic. Everything is SVG plus CSS animation whose speed comes from the song's

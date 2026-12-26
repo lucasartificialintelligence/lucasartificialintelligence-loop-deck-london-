@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-ear.css";
 /**
  * Natural conversations (26 Dec, #22). Pick a talk; the other person speaks at natural speed and now and then goes
  * off-script. Answer in your own words, by voice or typing; then see (and hear) one natural way to say it.

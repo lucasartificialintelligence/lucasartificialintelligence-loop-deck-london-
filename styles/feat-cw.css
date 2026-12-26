@@ -1,0 +1,40 @@
+/* 26 Dec (#44): the cw-* styles, loaded only by the pages that use them. Moved from app/globals.css. */
+.cw-course{align-items:center;gap:8px;flex-wrap:wrap}
+.cw-label,.cw-paste,.cw-num{display:grid;gap:6px;margin:12px 0}
+.cw-label input,.cw-find,.cw-paste textarea,.cw-num input{font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;max-width:100%}
+.cw-num input{width:6em;font-size:24px;font-weight:800;text-align:center}
+.cw-list{list-style:none;padding:0;margin:8px 0 14px;columns:2;max-height:420px;overflow:auto}
+.cw-list li{break-inside:avoid;margin:2px 0}
+.cw-link code{display:block;word-break:break-all;margin:6px 0;padding:8px;border-radius:10px;background:#ffffff10}
+.cw-table{overflow-x:auto;margin:12px 0}
+.cw-table table{border-collapse:collapse;min-width:100%}
+.cw-table th,.cw-table td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;white-space:nowrap}
+.cw-calls{display:grid;gap:8px;padding-left:22px}
+.cw-calls li{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cw-calls .cw-t{flex:1 1 200px;font-weight:700}
+.cw-code code{display:block;font-size:clamp(18px,4.6vw,26px);font-weight:800;letter-spacing:.04em;margin:6px 0 10px;user-select:all;word-break:break-all}
+@media (max-width:640px) {.cw-list{columns:1}
+}
+.cw-summary{margin:4px 0 8px;font-weight:600}
+.cw-tools{align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cw-size{display:flex;gap:6px;align-items:center}
+.cw-size input{width:4em;font-size:16px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;text-align:center}
+.cw-setfilter{gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.cw-setfilter select{font-size:15px;padding:4px 8px;border-radius:8px;background:transparent;color:inherit;border:1px solid var(--line)}
+.cw-sets li.arch{opacity:.55}
+.cw-list li{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cw-ttl{flex:1 1 160px}
+.cw-pick{font-size:13px;white-space:nowrap}
+.cw-list{columns:1}
+.cw-cover{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.cw-cover select{font-size:15px;padding:4px 8px;border-radius:8px;background:transparent;color:inherit;border:1px solid var(--line)}
+.cw-sheet{margin-top:12px;padding:14px;border-radius:12px;border:1px dashed var(--line)}
+.cw-sheet code{word-break:break-all}
+.cw-clock{font-size:32px;font-weight:800;margin:4px 0}
+@media print {.cw-sheet,.cw-sheet *{visibility:visible}.cw-sheet{position:absolute;inset:0;border:0;color:#000;background:#fff}
+}
+.cw-note{font-weight:700;padding:8px 12px;border-radius:12px;background:#a78bfa22;border:1px solid #a78bfa55;width:fit-content}
+.cw-level{gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.cw-slip{color:#f59e0b}
+.cw-street{display:block;margin:8px 0;font-size:15px;font-weight:700}
+.cw-pair { font-size: 0.85rem; margin: 0 0.6rem; white-space: nowrap; }

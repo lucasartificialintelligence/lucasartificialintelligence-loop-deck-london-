@@ -1,0 +1,40 @@
+/* 26 Dec (#44): the ear-* styles, loaded only by the pages that use them. Moved from app/globals.css. */
+/* Ear labs (18 Dec): subtext radar, claim audit, dialect room. */
+.ear-card{margin-top:10px}
+.ear-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative}
+.ear-pill{position:absolute;right:56px;top:-14px;background:#ef4444;color:#fff;font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.35);animation:ear-pill .5s cubic-bezier(.2,1.6,.4,1)}
+.ear-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:8px 0 14px}
+.ear-options button,.ear-buckets button{font:inherit;font-weight:700;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:#0e0c20;color:var(--ink);cursor:pointer;text-align:left}
+.ear-options button:hover:not(:disabled),.ear-buckets button:hover:not(:disabled){border-color:var(--acc)}
+.ear-options button.right{border-color:var(--ok);background:#4ade8018}
+.ear-options button.wrong{border-color:var(--bad);background:#f8717118}
+.ear-options button.dim{opacity:.6}
+.ear-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.ear-msg{background:#0e0c20;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.ear-msg small{font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);font-size:11px}
+.ear-msg p{margin:6px 0;font-size:16px}
+.ear-sort{list-style:none;padding:0;margin:8px 0 14px;display:grid;gap:10px}
+.ear-sort li{padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:#ffffff06}
+.ear-sort li.ok{border-color:#4ade8077}
+.ear-sort li.no{border-color:#fbbf2477}
+.ear-sort li p{margin:0 0 8px;font-weight:700}
+.ear-sort li small{display:block;margin-top:6px;color:var(--soft)}
+.ear-buckets{display:flex;flex-wrap:wrap;gap:8px}
+.ear-buckets button{padding:7px 12px;font-size:14px;border-radius:999px}
+.ear-buckets button.on{border-color:var(--acc);background:#8d7bff22}
+.ear-said{margin:0;font-size:17px;font-weight:700}
+@media (max-width:640px) {.ear-two{grid-template-columns:1fr}.ear-pill{position:static;margin-top:4px}
+}
+@media (prefers-reduced-motion:reduce) {.ear-pill{animation:none}
+}
+/* Subtext radar (21 Dec): how to tell, two replies, said out loud */
+.ear-after { display: grid; gap: 14px; margin-top: 14px; }
+@media (min-width: 1024px) { .ear-after { grid-template-columns: 1fr 1.4fr; align-items: start; }
+}
+.ear-tell { padding: 14px 16px; border-radius: 14px; background: rgba(56, 189, 248, .1); border: 1px solid rgba(56, 189, 248, .35); }
+.ear-tell h3 { margin: 0 0 6px; font-size: 1rem; }
+.ear-tell p { margin: 0; line-height: 1.5; }
+.ear-reply { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
+.ear-reply:first-of-type { border-top: 0; }
+.ear-reply p { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.ear-hit { background: rgba(74, 222, 128, .3); border-radius: 4px; }

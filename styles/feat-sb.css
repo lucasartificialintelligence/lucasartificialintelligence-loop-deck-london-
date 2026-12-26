@@ -1,0 +1,37 @@
+/* 26 Dec (#44): the sb-* styles, loaded only by the pages that use them. Moved from app/globals.css. */
+.sb-drift{animation:sb-drift 26s linear infinite}
+.sb-sweep{transform-origin:600px -20px;animation:sb-sweep 7s ease-in-out infinite alternate}
+.sb-win{animation:sb-win 5s ease-in-out infinite}
+.sb-modes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sb-modes button { border: 2px solid var(--line, #3a3a5a); background: transparent; color: inherit; border-radius: 999px; padding: 8px 16px; font-weight: 800; cursor: pointer; }
+.sb-modes button.on { background: #ffd166; color: #1b1b2f; border-color: #ffd166; }
+.sb-spread { display: grid; gap: 18px; animation: sbturn .5s ease; }
+@media (min-width: 1024px) { .sb-spread { grid-template-columns: 3fr 2fr; align-items: start; }
+}
+.sb-picture { margin: 0; }
+.sb-stage { border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.35); background: #111; }
+.sb-picture figcaption { margin-top: 6px; }
+.sb-dogtap { cursor: pointer; }
+.sb-text { display: grid; gap: 14px; background: #fffaf0; color: #2b2118; border-radius: 18px; padding: 20px 22px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.sb-text .note { color: #6b5a4a; }
+.sb-line { margin: 0; font-size: clamp(1.25rem, 1rem + 1vw, 1.7rem); line-height: 1.55; font-weight: 700; }
+.sb-line.reading { color: #000; }
+.sb-w { all: unset; cursor: pointer; border-radius: 6px; padding: 0 2px; margin-right: .22em; transition: background .15s; }
+.sb-w:hover { background: #ffe8a3; }
+.sb-w.on { background: #ffd166; box-shadow: 0 0 0 2px #ffd166; }
+.sb-w:focus-visible { outline: 2px solid #457b9d; }
+.sb-tools { display: inline-flex; gap: 4px; vertical-align: middle; }
+.sb-tool { border: 0; background: #f1e4cf; border-radius: 8px; padding: 2px 6px; font-size: .9rem; cursor: pointer; }
+.sb-tool[aria-pressed="true"] { background: #a8dadc; }
+.sb-help { display: block; font-size: 1rem; font-weight: 600; color: #457b9d; font-style: italic; }
+.sb-actions, .sb-nav, .sb-end { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sb-text .btn.ghost { color: #2b2118; border-color: #d6c4a8; }
+.sb-words { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sb-words small.note { flex-basis: 100%; }
+.sb-choice { background: #e9f5f2; border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
+.sb-choice b { font-size: 1.25rem; }
+.sb-choice div { display: flex; flex-wrap: wrap; gap: 10px; }
+.sb-choice .btn { font-size: 1.1rem; padding: 12px 18px; }
+.sb-end b { font-size: 1.6rem; margin-right: 8px; }
+@media (prefers-reduced-motion: reduce) { .sb-spread { animation: none; }
+}

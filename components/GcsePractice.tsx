@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-gc.css";
 /**
  * GCSE Spanish speaking and listening practice (19 Dec). Four parts in the shapes of the test (role-play, reading
  * aloud then unseen questions, a picture then unseen questions, listening with dictation), then a practice report

@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-call.css";
 /** The lesson page's link to the 1-minute call (18 Dec), with how your best call went: "✓ 3/3" or "2/3". */
 import { useEffect, useState } from "react";
 import { loadCall, type CallRecord } from "@/lib/call";

@@ -1,4 +1,6 @@
 "use client";
+import "@/styles/feat-lib.css";
+import "@/styles/feat-sm.css";
 /**
  * The star map and the achievements library (19 Dec). A star for each thing finished, ten to a row, a reward at the end
  * of every row; below, the shelf of rewards and everything you've done, newest first, each one a link to do it again.
