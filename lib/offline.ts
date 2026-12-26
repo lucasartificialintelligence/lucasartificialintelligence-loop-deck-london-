@@ -17,11 +17,12 @@ const saved = (): string[] => {
 export const isSavedOffline = (lessonId: string) => saved().includes(lessonId);
 
 /** Save a lesson for offline use. Asks the browser to keep it (persistent storage) so it isn't cleared under pressure. */
-export async function saveForOffline(lessonId: string, stemUrls: string[], onProgress?: (done: number, total: number) => void): Promise<boolean> {
+export async function saveForOffline(lessonId: string, stemUrls: string[], onProgress?: (done: number, total: number) => void, pages?: string[]): Promise<boolean> {
   if (typeof caches === "undefined") return false;
   void navigator.storage?.persist?.().catch(() => false);
   const c = await caches.open(CACHE);
-  const urls = [`/lesson/${lessonId}`, `/api/lessons?id=${encodeURIComponent(lessonId)}`, ...stemUrls];
+  // 26 Dec (#23): Spanish lessons pass their own page (/spanish/…); their voices come from the device, so no stems.
+  const urls = [...(pages ?? [`/lesson/${lessonId}`, `/api/lessons?id=${encodeURIComponent(lessonId)}`]), ...stemUrls];
   let done = 0;
   let ok = true;
   // A few at a time, so a phone on 4G isn't flooded.

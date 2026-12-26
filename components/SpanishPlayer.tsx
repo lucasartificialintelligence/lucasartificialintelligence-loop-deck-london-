@@ -19,6 +19,7 @@ import { isEcho } from "@/lib/echo";
 import { chime, ding, speak, wait } from "@/lib/audio";
 import { PHRASE, count, cue, fresh, locked, tierOf, voiceCommand, wrapPick, type Mastery, type Rep, type Tier } from "@/lib/drill";
 import Pips from "./Pips";
+import SaveOffline from "./SaveOffline";
 import VoicePicker from "./VoicePicker";
 import { noteTrouble } from "@/lib/trouble";
 import { keepAwake } from "@/lib/awake";
@@ -326,6 +327,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
   return (
     <div lang="en" translate="no">
       {!running && !rows.length && <MicCheck ui="en" lang="es-ES" />}
+      {!running && <SaveOffline lessonId={lesson.id} href={`/spanish/${lesson.id}`} />}
       {running && canRecognise() && <p className="note">Lost? Say «again», «slower» or «skip» when it's your turn.</p>}
       <div className="row es-mode" role="radiogroup" aria-label="How it moves on">
         <button role="radio" aria-checked={mode === "step"} className={`rp-chip small ${mode === "step" ? "on" : ""}`} onClick={() => pickMode("step")}>

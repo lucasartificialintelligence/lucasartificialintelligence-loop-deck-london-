@@ -29,7 +29,8 @@ import { keepAwake } from "@/lib/awake";
 import MicCheck from "./MicCheck";
 import { DEFAULTS, PAUSE_X, deviceId, getCapsule, loadAttempts, loadSettings, putCapsule, saveAttempt, saveSettings, type Settings } from "@/lib/store";
 import dynamic from "next/dynamic";
-import { tierOf } from "@/lib/drill";
+import { tierOf, count as countTry, fresh as freshMastery, locked, type Mastery } from "@/lib/drill";
+import Pips from "./Pips";
 // The score card (with its pitch curve and video maker) loads only once there is a score to show.
 const ScoreCard = dynamic(() => import("./ScoreCard"), { ssr: false });
 import { TAG_ES } from "@/lib/tags-es";
@@ -163,6 +164,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   );
 
   type Scored = Attempt & { take?: string | null; model?: string | null };
+  // 26 Dec (#23, parity with the Spanish course): two dots per phrase. One clean answer, then one from memory.
+  const [mastery, setMastery] = useState<Record<string, Mastery>>({});
   type Kind = NonNullable<Attempt["kind"]>;
   /** What hearing an answer came to: a scored attempt; null (nothing to score, or the self-grade card is up); or
    * "again" (the learner asked for the prompt again, or said nothing at all), which is never held against them. */
@@ -345,6 +348,11 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         }
         // A recall twist moves the original phrase through the queue, not the twist.
         // Smart spacing: every answer updates the phrase's memory; a weak one comes back later in this session.
+        if (kind === "prompt") {
+          const mid = (queueAs ?? asPrompt).id;
+          const tier = tierOf(a.scores.overall);
+          setMastery((m) => ({ ...m, [mid]: countTry(m[mid] ?? freshMastery(), tier, queueAs ? "recall" : "guided") }));
+        }
         if (kind === "prompt" || kind === "street") {
           const qp = queueAs ?? asPrompt;
           const { soon: again } = review(lesson.id, qp, a.scores.overall);
@@ -1542,6 +1550,16 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
           <pre>{JSON.stringify({ device: "un número al azar de este móvil", lessonId: lesson.id, segmentId: "p03", scores: { accuracy: 82, completeness: 90, flow: 76, rhythm: null, overall: 83 }, timing: { ms: 2100, wordsPerSec: 2.9, pauses: 0 }, flags: [{ tag: "e-before-s" }], kind: "prompt" }, null, 2)}</pre>
           <p className="note">Nunca tu voz, nunca tus palabras, nunca tu nombre. El número al azar lo puedes cambiar en Mi progreso.</p>
         </details>
+        {Object.keys(mastery).length > 0 && (
+          <p className="note pl-pips" aria-label="Tus frases">
+            {lesson.segments
+              .filter((x) => x.kind === "prompt" && mastery[x.id])
+              .map((x) => (
+                <Pips key={x.id} m={mastery[x.id]} label={`${"es" in x ? x.es : x.id}: ${locked(mastery[x.id]!) ? 2 : mastery[x.id]!.hits >= 1 ? 1 : 0} / 2`} />
+              ))}{" "}
+            {lesson.segments.filter((x) => x.kind === "prompt" && mastery[x.id] && locked(mastery[x.id]!)).length} ●● · ● ○ una vez bien · ● ● bien también de memoria
+          </p>
+        )}
         <ReportProblem lessonId={lesson.id} segmentId={lesson.segments[i]?.id} score={last?.scores.overall} />
       </details>
     </div>
