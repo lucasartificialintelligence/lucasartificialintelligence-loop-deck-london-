@@ -36,6 +36,8 @@ import ClassScene, { TEACHERS } from "./ClassScene";
 import type { Pose } from "@/content/films";
 import { speak, ding, chime } from "@/lib/audio";
 import { addCards } from "@/lib/review";
+import { whyNot } from "@/lib/why-not";
+import SayYourOwn from "./SayYourOwn";
 import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
 import { matchFaq, parts, type Faq, type Lesson, rowFor, lessonsFor, groupOf, moreChecks, sayLines } from "@/content/classroom";
 import { modelHits } from "@/lib/talk";
@@ -566,7 +568,7 @@ export default function Classroom({ l }: { l: Lesson }) {
       const rows = l.board.flatMap((col) => col.rows).filter((r) => c.hl.includes(r.id));
       addCards(rows.map((r) => ({ course: l.lang, prompt: r.tr, model: r.t, from: l.title, href: `/classroom/${l.id}`, src: "class" as const })), { again: true });
     }
-    void say(`${j === c.a ? t.rightV.slice(2) : t.wrongV.slice(2)}. ${c.why}`, fresh().signal);
+    void say(`${j === c.a ? t.rightV.slice(2) : t.wrongV.slice(2)}. ${j === c.a ? c.why : whyNot(c.o[j]!, ui, `«${c.o[c.a]}». ${c.why}`)}`, fresh().signal);
   };
 
   const restart = () => {
@@ -997,7 +999,7 @@ export default function Classroom({ l }: { l: Lesson }) {
               </div>
               {got !== undefined && (
                 <p className={`pod-proof cls-verdict ${got === c.a ? "ok" : "no"}`}>
-                  <b>{got === c.a ? t.rightV : t.wrongV}</b> {c.why.replace(/[«»]/g, "")}
+                  <b>{got === c.a ? t.rightV : t.wrongV}</b> {got === c.a ? c.why.replace(/[«»]/g, "") : whyNot(c.o[got]!, ui, `«${c.o[c.a]}». ${c.why}`).replace(/[«»]/g, "")}
                 </p>
               )}
             </div>
@@ -1037,12 +1039,13 @@ export default function Classroom({ l }: { l: Lesson }) {
               {checks.map((c, n) =>
                 ans[n] !== c.a ? (
                   <p key={n} className="pod-proof">
-                    <b lang={l.lang}>{c.o[c.a]}</b> {c.why.replace(/[«»]/g, "")}
+                    <b lang={l.lang}>{c.o[c.a]}</b> {c.why.replace(/[«»]/g, "")} {ans[n] !== undefined && <span className="muted">({whyNot(c.o[ans[n]!]!, ui).replace(/[«»]/g, "")})</span>}
                   </p>
                 ) : null,
               )}
             </div>
           )}
+          <SayYourOwn lessonId={l.id} course={l.lang} copies={[...l.board.flatMap((c) => c.rows.map((r) => r.t)), ...(l.extra ?? []).map((x) => x.t)]} />
           <div className="row">
             {story && (
               <a className="btn" href={`/chapters/${story.id}`}>

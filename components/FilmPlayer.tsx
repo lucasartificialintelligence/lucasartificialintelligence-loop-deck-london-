@@ -7,6 +7,7 @@
  * Nothing is recorded or sent; progress stays on this device.
  */
 import { addCards } from "@/lib/review";
+import { whyNot } from "@/lib/why-not";
 import { useEffect, useRef, useState } from "react";
 import FilmStage, { STAGING, type Actor } from "./FilmStage";
 import HotSeat from "./HotSeat";
@@ -355,7 +356,7 @@ export default function FilmPlayer({ f }: { f: Film }) {
               </div>
               {ans[n] !== undefined && (
                 <div className="pod-proof">
-                  <b>{ans[n] === c.a ? t.right : t.wrong}</b> <q lang={f.lang}>{f.beats[c.at]!.text}</q>{" "}
+                  <b>{ans[n] === c.a ? t.right : t.wrong}</b> {ans[n] !== c.a && <span>{whyNot(c.o[ans[n]!]!, f.lang === "es" ? "en" : "es")} </span>}<q lang={f.lang}>{f.beats[c.at]!.text}</q> <span className="muted">({f.beats[c.at]!.tr})</span>{" "}
                   <button className="btn ghost small" onClick={() => void playFrom(c.at, { noGuess: true })}>
                     {t.watchAt}
                   </button>

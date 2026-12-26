@@ -1,6 +1,7 @@
 "use client";
 
 import { addCards } from "@/lib/review";
+import { whyNot } from "@/lib/why-not";
 import PathNext from "./PathNext";
 import { useEffect, useRef, useState } from "react";
 import { AUDITS, DIALECTS, PLACES, RADARS, order, type Bucket } from "@/lib/ear";
@@ -172,7 +173,7 @@ export default function EarLab({ kind, course }: { kind: Kind; course: Course })
             <button className="btn ghost" onClick={() => say(r.line)}>
               {t.hear}
             </button>
-            {pick !== null && <span className="ear-pill">{r.real}</span>}
+            {pick !== null && <span className="ear-pill">{pick !== r.answer ? `${whyNot(r.options[pick]!, learn === "es" ? "en" : "es")} ` : ""}{r.real}</span>}
           </div>
           <h3>{t.q}</h3>
           <div className="ear-options">

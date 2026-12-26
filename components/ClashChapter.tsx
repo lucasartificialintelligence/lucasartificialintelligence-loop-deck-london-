@@ -6,6 +6,7 @@
  * nothing recorded, the microphone isn't used.
  */
 import { markLab } from "@/lib/lab-progress";
+import SayYourOwn from "./SayYourOwn";
 import { useEffect, useRef, useState } from "react";
 import { speak } from "@/lib/audio";
 import type { Chapter, ChapterLine } from "@/content/chapters";
@@ -211,6 +212,7 @@ export default function ClashChapter({ ch }: { ch: Chapter }) {
       </ol>
 
       {ended && <p className="chap-end">🌟 {t.done}</p>}
+      {ended && <SayYourOwn lessonId={ch.lesson} course={ch.lang} copies={ch.lines.map((x) => x.t)} />}
       <p className="row">
         <a className="btn ghost" href={`/classroom/${ch.lesson}`}>
           {t.back}

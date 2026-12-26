@@ -3,6 +3,7 @@
  * each lab reads as part of one module rather than a loose page.
  */
 import { placeOf } from "@/content/advanced-module";
+import AdvIntro from "./AdvIntro";
 
 export default function ModuleBar({ href, course }: { href: string; course: "en" | "es" }) {
   const p = placeOf(href);
@@ -12,6 +13,7 @@ export default function ModuleBar({ href, course }: { href: string; course: "en"
   const u = p.here.unit;
   const inUnit = u.steps.length;
   return (
+    <>
     <nav className="modbar" aria-label={ui === "en" ? "Advanced speaking" : "Inglés avanzado"}>
       <a className="modbar-home" href={`/advanced${q}`}>
         🎓 {ui === "en" ? "Advanced speaking" : "Inglés avanzado"}
@@ -37,5 +39,7 @@ export default function ModuleBar({ href, course }: { href: string; course: "en"
         )}
       </span>
     </nav>
+    <AdvIntro href={href} course={course} />
+    </>
   );
 }

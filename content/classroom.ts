@@ -7,6 +7,7 @@
  * More lessons are in classroom-more.ts and classroom-clash.ts (20 Dec: hay/está, pedir/preguntar, muy/mucho, estaba/estuvo
  * and the English mirrors); each belongs to one of three tabs (Group).
  */
+import { teachFor } from "./classroom-teach";
 import { MORE } from "./classroom-more";
 import { CLASH } from "./classroom-clash";
 
@@ -330,7 +331,8 @@ const GROUP_OF: Record<string, Group> = {
   en_make_or_do: "foundations",
   en_say_or_tell: "past",
 };
-export const LESSONS: Lesson[] = [...BASE.map((l) => ({ ...l, group: GROUP_OF[l.id] ?? l.group })), ...MORE, ...CLASH];
+// 26 Dec (#3): every explanation to the «Está abierto» standard (content/classroom-teach.ts).
+export const LESSONS: Lesson[] = [...BASE.map((l) => ({ ...l, group: GROUP_OF[l.id] ?? l.group })), ...MORE, ...CLASH].map((l) => ({ ...l, beats: teachFor(l) }));
 export const groupOf = (l: Lesson): Group => l.group ?? "foundations";
 
 export const lesson = (id: string) => LESSONS.find((l) => l.id === id) ?? null;

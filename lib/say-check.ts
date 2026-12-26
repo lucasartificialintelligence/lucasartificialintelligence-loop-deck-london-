@@ -31,3 +31,20 @@ export const MIC_NOTE = {
   en: "Only the words are checked. Loop Deck keeps no recordings of your voice; your browser's speech recognition may send the audio to its maker to turn it into words.",
   es: "Solo se comprueban las palabras. Loop Deck no guarda grabaciones de tu voz; el reconocimiento de voz del navegador puede enviar el audio a su fabricante para pasarlo a texto.",
 };
+
+/** Listen to whatever the learner says (for "say one of your own"). Empty text if the browser can't hear. */
+export async function hearFree(course: "en" | "es", o: { signal: AbortSignal; ms?: number; onWords?: (w: string) => void }): Promise<string> {
+  if (!canRecognise()) return "";
+  const h = await listen({ ms: o.ms ?? 9000, signal: o.signal, lang: recLang(course), expect: 8, onWords: o.onWords });
+  return (h.text || "").trim();
+}
+
+const fold = (s: string) => ` ${s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}'\s]/gu, " ").replace(/\s+/g, " ").trim()} `;
+
+/** Did they use the pattern, in a line of their own? (#4) Keys are short phrases; any one is enough. */
+export function ownLine(said: string, keys: string[], copies: string[] = []): { used: string | null; words: number; copied: boolean } {
+  const f = fold(said);
+  const used = keys.find((k) => f.includes(fold(k))) ?? null;
+  const copied = copies.some((c) => fold(c).trim() === f.trim());
+  return { used, words: f.trim() ? f.trim().split(" ").length : 0, copied };
+}

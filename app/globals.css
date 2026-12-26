@@ -3045,3 +3045,14 @@ main:has(.wk) { max-width: min(900px, 94vw); }
 .wk-weeks ol { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
 .wk-weeks li { position: relative; padding: 0.4rem 0.6rem; border-radius: 10px; overflow: hidden; border: 1px solid var(--line, #e3e0d8); }
 .wk-bar { position: absolute; inset: 0 auto 0 0; background: #e6f6ee; z-index: -1; }
+
+/* 26 Dec (#4): say one of your own. */
+.own { border: 2px dashed #9fd6bb; border-radius: 16px; padding: 0.9rem 1.1rem; margin: 1rem 0; background: #f6fcf9; }
+.own h3 { margin: 0 0 0.3rem; }
+.own-said { font-size: 1.15rem; font-weight: 600; }
+.own-ok { color: #1f7a50; font-weight: 600; }
+.small { font-size: 0.8rem; }
+
+/* 26 Dec (#10): the advanced skill intro. */
+.advintro { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.4rem 0 1rem; }
+.advintro-text { flex-basis: 100%; max-width: 75ch; background: var(--soft, #f4f1ea); border-radius: 14px; padding: 0.8rem 1rem; margin: 0; line-height: 1.5; }
