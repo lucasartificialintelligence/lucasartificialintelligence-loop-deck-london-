@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { Backdrop, Front, Person, Dog, type Actor } from "./FilmStage";
 import { speak } from "@/lib/audio";
 import { markLab } from "@/lib/lab-progress";
+import { here, readPlace, savePlace } from "@/lib/resume";
 import type { Book, BookPage, Two } from "@/content/storybooks";
 
 const T = {
@@ -93,6 +94,12 @@ export default function StoryBook({ b, lang }: { b: Book; lang: "es" | "en" }) {
   useEffect(() => {
     if (isEnd) markLab();
   }, [isEnd]);
+  // 26 Dec (#32): remember the page; a finished book starts fresh next time.
+  useEffect(() => {
+    const k = b.pages.findIndex((p) => p.id === pageId);
+    savePlace(here(), k, b.title[lang], isEnd);
+  }, [pageId, isEnd, b, lang]);
+  const [resume] = useState(() => (typeof window === "undefined" ? null : readPlace(here())));
 
   const stop = () => {
     ctl.current?.abort();
@@ -205,6 +212,13 @@ export default function StoryBook({ b, lang }: { b: Book; lang: "es" | "en" }) {
 
   return (
     <div className="storybook">
+      {resume && resume.at > 0 && pageId === b.start && !trail.length && b.pages[resume.at] && (
+        <p className="sb-resume">
+          <button className="btn ghost small" onClick={() => setPageId(b.pages[resume.at]!.id)}>
+            ↪ {lang === "es" ? "Carry on where you stopped" : "Seguir donde lo dejaste"}
+          </button>
+        </p>
+      )}
       <div className="sb-modes" role="group">
         <button className={mode === "together" ? "on" : ""} aria-pressed={mode === "together"} onClick={() => (stop(), setMode("together"))}>
           {t.together}

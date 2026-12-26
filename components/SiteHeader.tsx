@@ -83,6 +83,7 @@ export default function SiteHeader() {
             <summary>More</summary>
             <span>
               <a href="/today?c=es" className="nav-today"><LineIcon name="path" />☀️ Today: your 15 minutes</a>
+              <a href="/search?c=es"><LineIcon name="path" />🔎 Search everything</a>
               {/* 26 Dec (#28): five hubs instead of one long list */}
               <details className="navhub">
                 <summary>🏫 Learn</summary>
@@ -158,6 +159,7 @@ export default function SiteHeader() {
           <summary>Más</summary>
           <span>
             <a href="/today" className="nav-today"><LineIcon name="path" />☀️ Hoy: tus 15 minutos</a>
+            <a href="/search"><LineIcon name="path" />🔎 Buscar en todo</a>
             {/* 26 Dec (#28): five hubs instead of one long list */}
             <details className="navhub">
               <summary>🏫 Aprender</summary>

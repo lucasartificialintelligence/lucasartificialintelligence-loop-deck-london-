@@ -10,6 +10,7 @@ import { dueCards } from "@/lib/review";
 import { FILMS } from "@/content/films";
 import { talksFor } from "@/content/natural";
 import { readLabs, labKey } from "@/lib/lab-progress";
+import { lastPlace } from "@/lib/resume";
 
 type Card = { icon: string; mins: number; kind: string; title: string; href: string; why: string };
 const T = {
@@ -25,6 +26,9 @@ export default function TodayPlan({ course }: { course: "en" | "es" }) {
   useEffect(() => {
     const out: Card[] = [];
     let level = "beginner";
+    // 26 Dec (#32): what you were in the middle of comes first.
+    const lp = lastPlace(course);
+    if (lp) out.push({ icon: "↪️", mins: 3, kind: ui === "en" ? "Carry on" : "Sigue", title: lp.label, href: lp.path, why: ui === "en" ? "You stopped part-way through." : "Lo dejaste a medias." });
     try {
       const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null") as Profile | null;
       if (p && p.learn === course) {
@@ -53,7 +57,7 @@ export default function TodayPlan({ course }: { course: "en" | "es" }) {
     const talk = talks.find((c) => !labs[labKey(`/natural${q}`)]) ?? talks[new Date().getDate() % talks.length]!;
     out.push({ icon: "💬", mins: 3, kind: t.say, title: level === "beginner" ? (ui === "en" ? "Say one of your own: the Classroom" : "Di una tuya: la clase") : talk.title, href: level === "beginner" ? `/classroom${q}` : `/natural${q}`, why: level === "beginner" ? "" : t.why.talk });
     setCards(out);
-  }, [course, q, t]);
+  }, [course, q, t, ui]);
   if (!cards) return null;
   return (
     <section className="today">

@@ -6,6 +6,7 @@
  * nothing recorded, the microphone isn't used.
  */
 import { markLab } from "@/lib/lab-progress";
+import { here, readPlace, savePlace } from "@/lib/resume";
 import SayYourOwn from "./SayYourOwn";
 import { useEffect, useRef, useState } from "react";
 import { speak } from "@/lib/audio";
@@ -90,6 +91,12 @@ export default function ClashChapter({ ch }: { ch: Chapter }) {
   const [allTr, setAllTr] = useState(false);
   const [rate, setRate] = useState(1);
   const [ended, setEnded] = useState(false);
+  // 26 Dec (#32): pick up where you stopped.
+  const [resumeAt, setResumeAt] = useState<number | null>(null);
+  useEffect(() => setResumeAt(readPlace(here())?.at ?? null), []);
+  useEffect(() => {
+    if (cur !== null) savePlace(here(), cur, ch.title);
+  }, [cur, ch.title]);
   const ctl = useRef<AbortController | null>(null);
   const rows = useRef<(HTMLLIElement | null)[]>([]);
 
@@ -131,6 +138,7 @@ export default function ClashChapter({ ch }: { ch: Chapter }) {
       if (!only) {
         setEnded(true);
         markLab(); // 26 Dec (#1): ticks the chapter on the course map
+        savePlace(here(), 0, ch.title, true);
       }
     }
   };
@@ -167,9 +175,16 @@ export default function ClashChapter({ ch }: { ch: Chapter }) {
               {t.stop}
             </button>
           ) : (
-            <button className="btn" onClick={() => void run(cur !== null && !ended ? cur : 0)}>
-              {cur !== null && !ended && cur > 0 ? t.play : t.playFrom}
-            </button>
+            <>
+              <button className="btn" onClick={() => void run(cur !== null && !ended ? cur : 0)}>
+                {cur !== null && !ended && cur > 0 ? t.play : t.playFrom}
+              </button>
+              {cur === null && resumeAt !== null && resumeAt > 0 && resumeAt < ch.lines.length && (
+                <button className="btn ghost" onClick={() => void run(resumeAt)}>
+                  ↪ {ch.lang === "es" ? `Carry on from line ${resumeAt + 1}` : `Seguir desde la frase ${resumeAt + 1}`}
+                </button>
+              )}
+            </>
           )}
           <button className="btn ghost" onClick={() => setRate((r) => (r === 1 ? 0.85 : 1))}>
             {t.speed(rate)}

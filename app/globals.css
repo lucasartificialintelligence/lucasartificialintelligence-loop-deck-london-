@@ -3126,3 +3126,11 @@ main:has(.outmod) { max-width: min(1400px, 96vw); }
 .out-steps a { display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; padding: 0.6rem 0.8rem; border-radius: 12px; background: var(--soft, #f4f1ea); text-decoration: none; color: inherit; }
 .out-steps small { flex-basis: 100%; color: var(--muted, #666); }
 .out-final a { background: #fff1de; border: 1px dashed #e08a1e; }
+
+/* 26 Dec (#31): search. */
+.srch-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 0.6rem; }
+.srch-list a { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.8rem; border-radius: 14px; border: 1px solid var(--line, #e3e0d8); background: var(--card, #fff); text-decoration: none; color: inherit; }
+.srch-list a > span:last-child { display: flex; flex-direction: column; gap: 0.2rem; }
+.srch-list small { color: var(--muted, #666); }
+.srch-icon { font-size: 1.8rem; }
+@media (max-width: 480px) { .srch-list { grid-template-columns: 1fr; } }

@@ -8,6 +8,7 @@
  */
 import ShadowToggle, { useShadow } from "./ShadowToggle";
 import { shadowGap } from "@/lib/shadow";
+import { here, readPlace, savePlace } from "@/lib/resume";
 import { addCards } from "@/lib/review";
 import { whyNot } from "@/lib/why-not";
 import { useEffect, useRef, useState } from "react";
@@ -86,6 +87,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export default function FilmPlayer({ f }: { f: Film }) {
   const ui = f.lang === "es" ? "en" : "es";
   const [, shadowRef] = useShadow();
+  // 26 Dec (#32): pick up where you stopped.
+  const [resumeAt, setResumeAt] = useState<number | null>(null);
+  useEffect(() => setResumeAt(readPlace(here())?.at ?? null), []);
   const t = T[ui];
   const flavour = f.lang === "es" ? "spain" : "neutral";
   const S = startOf(f);
@@ -174,8 +178,10 @@ export default function FilmPlayer({ f }: { f: Film }) {
       }
       await sayBeat(n, ac.signal);
       if (ac.signal.aborted) return;
+      savePlace(here(), n + 1, f.title);
       await sleep(320);
     }
+    savePlace(here(), 0, f.title, true);
     await ending(ac.signal);
   };
 
@@ -270,6 +276,11 @@ export default function FilmPlayer({ f }: { f: Film }) {
         ) : phase !== "guess" ? (
           <button className="btn" onClick={() => void start()}>
             {phase === "done" ? t.again : t.play}
+          </button>
+        ) : null}
+        {phase === "ready" && resumeAt !== null && resumeAt > 0 && resumeAt < f.beats.length ? (
+          <button className="btn ghost" onClick={() => void playFrom(resumeAt, { noGuess: true })}>
+            ↪ {ui === "en" ? `Carry on from line ${resumeAt + 1}` : `Seguir desde la frase ${resumeAt + 1}`}
           </button>
         ) : null}
         <button className="btn ghost" onClick={() => void lineAgain()} disabled={i < 0 || phase === "playing" || phase === "intro"}>
