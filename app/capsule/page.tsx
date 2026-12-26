@@ -4,6 +4,7 @@
  * the same phrase recorded on the first day and later, played back to back), and a backup file to move all of it to a
  * new phone. Recordings stay on this phone (IndexedDB) and are never uploaded.
  */
+import CanDoPanel from "@/components/CanDoPanel";
 import { useEffect, useRef, useState } from "react";
 import { capsuleKeys, firstAndLast, getCapsule, loadAttempts, loadSettings, putCapsule, type Capsule, type CapsuleKey } from "@/lib/store";
 import { speak } from "@/lib/audio";
@@ -243,6 +244,8 @@ export default function CapsulePage() {
   return (
     <>
       <h1>Mi progreso</h1>
+      {/* 26 Dec (#33): what you can do comes before the counts */}
+      <CanDoPanel course="en" />
       <section className="card">
         <h3>Mis resultados</h3>
         <p className="note">Dónde estás, cuánto te falta para aprobar cada módulo y tu objetivo, en diapositivas o en voz alta.</p>
