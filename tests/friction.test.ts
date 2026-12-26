@@ -1,3 +1,4 @@
+import { allCss } from "./css-all";
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { BLINDS, INTERRUPTS, TONES, checkBlind, checkInterrupt, checkTone } from "../lib/friction";
@@ -54,7 +55,7 @@ describe("friction labs: hold your turn, tone dial, say it without the word (18 
     expect(menu).toContain('href="/advanced"');
     for (const h of ['"/interrupt"', '"/tone"', '"/blind"']) expect(mod).toContain(h);
     for (const c of ["es", "en"] as const) for (const b of BRIEFINGS[c]) expect(b.frames.length).toBe(3);
-    expect(readFileSync("app/globals.css", "utf8")).toContain(".fpath.pro .skill-cover{animation:kenburns");
+    expect(allCss()).toContain(".fpath.pro .skill-cover{animation:kenburns");
   });
   it("21 Dec: banned words and their relatives are caught, live and at the end; hints, guided mode, a log kept only in memory", () => {
     const b = BLINDS.es[0]!;

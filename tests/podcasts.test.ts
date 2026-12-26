@@ -1,3 +1,4 @@
+import { allCss } from "./css-all";
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { EPISODES, episodes, episode, lineAt, skipTo } from "../lib/podcasts";
@@ -64,7 +65,7 @@ describe("podcast studio and tidier player (19 Dec)", () => {
     expect(st).toContain("onVoice(");
     expect(st).not.toMatch(/<image|\.jpg|\.png|\.webp/i);
     for (const e of EPISODES) for (const n of Object.keys(e.speakers)) expect(st, n).toContain(`${n}: {`);
-    const css = readFileSync("app/globals.css", "utf8");
+    const css = allCss();
     expect(css).toContain(".pod-phrases { grid-template-columns: repeat(2, minmax(0, 1fr)); }");
     expect(css).toContain(".pod-toggles { display: flex; flex-wrap: nowrap;");
   });

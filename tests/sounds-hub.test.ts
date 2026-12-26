@@ -1,3 +1,4 @@
+import { allCss } from "./css-all";
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { SOUNDS, coverMouth } from "../lib/sounds";
@@ -86,7 +87,7 @@ describe("the session opening, Gemini's review (18 Dec)", () => {
 
 describe("the live session, Gemini's review (18 Dec)", () => {
   const s = readFileSync("components/AlphabetPlayer.tsx", "utf8");
-  const css = readFileSync("app/globals.css", "utf8");
+  const css = allCss();
   it("focuses on the word, with a ring for whose turn it is", () => {
     expect(css).toContain("main:has(.alpha-player.running) .sessionhero{display:none}");
     for (const r of ["play", "turn", "again", "ok"]) expect(css).toContain(`.alpha-big.ring-${r}`);

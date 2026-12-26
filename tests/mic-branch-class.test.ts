@@ -1,3 +1,4 @@
+import { allCss } from "./css-all";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { EXTENSIONS } from "../content/roleplays";
@@ -406,7 +407,7 @@ describe("a third 'sorry?' isn't taken as an answer (19 Dec)", () => {
 
 describe("the pair sheet prints (19 Dec)", () => {
   it("shows itself under the cover-sheet print rule, and the builder link doesn't borrow the cover sheet's class", () => {
-    const css = readFileSync("app/globals.css", "utf8");
+    const css = allCss();
     expect(css).toContain(".pair-sheet, .pair-sheet * { visibility: visible !important; }");
     expect(readFileSync("components/ClassWorkBuilder.tsx", "utf8")).toContain('className="cw-pair"');
   });

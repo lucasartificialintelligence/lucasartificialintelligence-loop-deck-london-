@@ -1,3 +1,4 @@
+import { allCss } from "./css-all";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { EN_TIPS, EN_TIP_CHAPTERS } from "../content/english-tips";
@@ -15,7 +16,7 @@ describe("hints & tips as a learning map (17 Dec)", () => {
   it("shows progress, foldable chapters, the next one lit up, and a grid, on both tracks", () => {
     const list = readFileSync("components/TipList.tsx", "utf8");
     for (const s of ["tipprog-bar", "tiprow", "nextId", 'className={`tipcard2 pic ${state}`}', "repeat", "start"]) expect(list).toContain(s);
-    expect(readFileSync("app/globals.css", "utf8")).toMatch(/\.tiprow \{[^}]*overflow-x: auto/);
+    expect(allCss()).toMatch(/\.tiprow \{[^}]*overflow-x: auto/);
     expect(readFileSync("app/page.tsx", "utf8")).toContain("<TipList");
     expect(readFileSync("app/spanish/page.tsx", "utf8")).toContain("<TipList");
   });
@@ -30,13 +31,13 @@ describe("the course pages look alive (17 Dec: 'not eye-catching')", () => {
     }
     for (const c of [...EN_TIP_CHAPTERS, ...ES_TIP_CHAPTERS]) expect(c.color).toMatch(/^#[0-9a-f]{6}$/);
     expect(readFileSync("components/FoundationPath.tsx", "utf8")).toContain("data-stage={stage}");
-    expect(readFileSync("app/globals.css", "utf8")).toContain('.fpath .fstage[data-stage="blocks"]');
+    expect(allCss()).toContain('.fpath .fstage[data-stage="blocks"]');
   });
 });
 
 describe("computers get the whole screen (17 Dec: 'this is a computer, not a mobile phone')", () => {
   it("widens the course homes on big screens and turns rows into grids", () => {
-    const css = readFileSync("app/globals.css", "utf8");
+    const css = allCss();
     expect(css).toMatch(/@media \(min-width: 1000px\)[\s\S]*main:has\(\.homehero\) \{ max-width: 1240px/);
     expect(css).toMatch(/main:has\(\.homehero\) \.tiprow \{ grid-auto-flow: row/);
     expect(css).toMatch(/main:has\(\.homehero\) \.fpath \.fstage \{ display: grid/);
@@ -63,7 +64,7 @@ describe("inside a lesson (17 Dec: 'improve the layout and design when entering 
       expect(s, f).toContain('className="lessonplay"');
       expect(s, f).toContain("<NextCard");
     }
-    const css = readFileSync("app/globals.css", "utf8");
+    const css = allCss();
     expect(css).toMatch(/\.lessonlayout:not\(\.solo\) \{ grid-template-columns/);
     expect(css).toMatch(/\.lessonlayout:not\(\.solo\) \.lessonplay \{ position: sticky/);
     const { tipLook } = await import("../lib/tip-look");
@@ -160,7 +161,7 @@ describe("the Spanish sentence stays on screen (17 Dec)", () => {
 describe("where you are, and one control bar (17 Dec)", () => {
   it("shows 'Frase n de N' with dots, and hides the thumb bar on computers", () => {
     expect(readFileSync("components/Player.tsx", "utf8")).toContain("`Frase ${pos.n} de ${pos.of} · `");
-    expect(readFileSync("app/globals.css", "utf8")).toContain("main:has(.lessonlayout) .transport { display: none; }");
+    expect(allCss()).toContain("main:has(.lessonlayout) .transport { display: none; }");
   });
 });
 
@@ -240,7 +241,7 @@ describe("summary decks: the learner's own and the teacher's (17 Dec)", () => {
   });
   it("is one click from every lesson and roleplay, prints one slide per page, and keeps learners' data out of the teacher's", () => {
     for (const f of ["app/lesson/[id]/page.tsx", "app/spanish/[id]/page.tsx", "components/RolePlay.tsx"]) expect(readFileSync(f, "utf8"), f).toContain("/resumen/");
-    expect(readFileSync("app/globals.css", "utf8")).toContain("break-after: page");
+    expect(allCss()).toContain("break-after: page");
     expect(readFileSync("components/ResumenDeck.tsx", "utf8")).toContain("useEffect(() => setMine(teacher ? null : readMine(d)), [d, teacher]);");
   });
 });

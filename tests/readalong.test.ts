@@ -1,3 +1,4 @@
+import { allCss } from "./css-all";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { READINGS, tokens, wordAtChar } from "../content/readings";
@@ -192,7 +193,7 @@ describe("animated scene covers (18 Dec)", () => {
     const c = readFileSync("components/SceneCover.tsx", "utf8");
     for (const s of ["park", "party", "pub", "cafe", "home"]) expect(c, s).toContain(`case "${s}":`);
     expect(c).not.toMatch(/<image|https?:\/\//);
-    expect(readFileSync("app/globals.css", "utf8")).toContain("@media (prefers-reduced-motion: reduce) { .scene-cover * { animation: none !important; } }");
+    expect(allCss()).toContain("@media (prefers-reduced-motion: reduce) { .scene-cover * { animation: none !important; } }");
   });
 });
 

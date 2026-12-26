@@ -1,3 +1,4 @@
+import { allCss } from "./css-all";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { cueFor } from "../lib/roleplay";
@@ -24,6 +25,6 @@ describe("roleplay: what to say next (17 Dec)", () => {
     expect(s).toContain('translate="no"');
     expect(s).not.toContain("rp-kitbar");
     expect(s).not.toMatch(/scrollIntoView[^\n]*\[lines/); // no scrolling as the chat grows (one scroll to the scene on start is fine)
-    expect(readFileSync("app/globals.css", "utf8")).toMatch(/\.rp-stagecol \{ position: sticky/);
+    expect(allCss()).toMatch(/\.rp-stagecol \{ position: sticky/);
   });
 });

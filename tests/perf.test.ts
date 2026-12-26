@@ -1,3 +1,4 @@
+import { allCss } from "./css-all";
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 
@@ -21,7 +22,7 @@ describe("no endless redrawing (Safari's spinning wheel)", () => {
     expect(s).toContain("document.hidden");
   });
   it("no frosted-glass blur over moving pictures", () => {
-    const css = readFileSync("app/globals.css", "utf8");
+    const css = allCss();
     for (const sel of [".call-video .call-you.call-pip{", ".street-talk{", ".hs-stage .hs-actions{", ".earlab > .hs-actions{"]) {
       const rule = css.slice(css.indexOf(sel), css.indexOf("}", css.indexOf(sel)));
       expect(rule, sel).not.toContain("backdrop-filter");

@@ -1,3 +1,4 @@
+import { allCss } from "./css-all";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { PER_LEVEL, chip, describe as words, drive, exercise, move, parse, reached, START } from "../lib/directions";
@@ -55,7 +56,7 @@ describe("directions (18 Dec)", () => {
   it("is on both courses' menus and homes, and moves only for people who want motion", () => {
     expect(readFileSync("components/SiteHeader.tsx", "utf8")).toContain('href="/direcciones?c=es"');
     expect(readFileSync("app/page.tsx", "utf8")).toContain('href="/direcciones"');
-    expect(readFileSync("app/globals.css", "utf8")).toContain(".dg-traffic { display: none; }");
+    expect(allCss()).toContain(".dg-traffic { display: none; }");
   });
 });
 
@@ -101,7 +102,7 @@ describe("directions, round 2 (18 Dec)", () => {
         }
   });
   it("the map is tilted in 3D and flat again for reduced motion", () => {
-    const css = readFileSync("app/globals.css", "utf8");
+    const css = allCss();
     expect(css).toContain(".dg-map { transform: rotateX(20deg)");
     expect(css).toContain("@media (prefers-reduced-motion: reduce) { .dg-map { transform: none; }");
   });

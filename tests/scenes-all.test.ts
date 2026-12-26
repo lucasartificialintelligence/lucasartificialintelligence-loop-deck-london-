@@ -1,3 +1,4 @@
+import { allCss } from "./css-all";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { EXTENSIONS, sceneFor } from "../content/roleplays";
@@ -59,7 +60,7 @@ describe("scene polish (17 Dec, later)", () => {
   });
   it("folds the intro once the scene starts", () => {
     expect(readFileSync("app/roleplay/[id]/page.tsx", "utf8")).toContain('className="rp-intro"');
-    expect(readFileSync("app/globals.css", "utf8")).toContain("body.rp-playing .rp-intro { display: none; }");
+    expect(allCss()).toContain("body.rp-playing .rp-intro { display: none; }");
   });
 });
 
@@ -67,7 +68,7 @@ describe("scene life (17 Dec, night)", () => {
   it("characters react, the room moves gently, and both sides of the table have life", () => {
     const d = readFileSync("components/DinnerScene.tsx", "utf8");
     const r = readFileSync("components/RolePlay.tsx", "utf8");
-    const css = readFileSync("app/globals.css", "utf8");
+    const css = allCss();
     for (const m of ['"listen"', '"lean"', '"surprised"']) expect(d).toContain(m);
     for (const c of ["ds-sway", "ds-steam", "ds-cheers", "ds-tail", "ds-dance", "ds-drift"]) {
       expect(d).toContain(c);
@@ -474,7 +475,7 @@ describe("the call feels like a call (18 Dec)", () => {
     for (const x of ['t.calling', 'padStart(2, "0")', "call-video is-${state || \"idle\"}", 'control("repeat")', 'control("skip")', "retry(i)", "hearIt(i)", "run(true)", "street ? 1.1 : (embedded?.rate ?? 0.9)"]) expect(c, x).toContain(x);
     // Street speed and repeats never touch the best-call badge.
     expect(c).toContain("if (len === 1 && !street) saveCall");
-    const css = readFileSync("app/globals.css", "utf8");
+    const css = allCss();
     expect(css).toContain(".call-video.is-calling .callchar");
     expect(css).toContain(".call-bar");
   });
