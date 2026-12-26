@@ -38,9 +38,14 @@ export function doneSteps(hrefs: string[]): Set<string> {
     const es = new Set((JSON.parse(localStorage.getItem("loopdeck.es.attempts") || "[]") as { lessonId: string }[]).map((a) => a.lessonId));
     const labs = readLabs();
     const alpha = JSON.parse(localStorage.getItem("loopdeck.alpha") || "{}") as Record<string, string>;
+    // 26 Dec (#1, the course map): Classroom lessons and films keep their own small records.
+    const room = JSON.parse(localStorage.getItem("loopdeck.classroom") || "{}") as Record<string, string>;
+    const films = JSON.parse(localStorage.getItem("loopdeck.films") || "{}") as Record<string, { watched?: string }>;
     for (const h of hrefs) {
       const id = h.split("/").pop()!;
       if ((h.startsWith("/lesson/") && en.has(id)) || (h.startsWith("/spanish/") && es.has(id)) || (h.startsWith("/roleplay/") && localStorage.getItem(`loopdeck.rp.${id}`))) out.add(h);
+      else if (h.startsWith("/classroom/") && room[id]) out.add(h);
+      else if (h.startsWith("/cine/") && films[id.split("?")[0]!]?.watched) out.add(h);
       // The labs and the sound sessions (18 Dec): their own small records on this phone.
       else if (labs[labKey(h)]) out.add(h);
       else {

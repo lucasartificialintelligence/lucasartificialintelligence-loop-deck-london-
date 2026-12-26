@@ -5,6 +5,7 @@
  * start from there. The two sides of the pair are coloured to match the Classroom board. The phone's own voice;
  * nothing recorded, the microphone isn't used.
  */
+import { markLab } from "@/lib/lab-progress";
 import { useEffect, useRef, useState } from "react";
 import { speak } from "@/lib/audio";
 import type { Chapter, ChapterLine } from "@/content/chapters";
@@ -126,7 +127,10 @@ export default function ClashChapter({ ch }: { ch: Chapter }) {
     }
     if (!ac.signal.aborted) {
       setPlaying(false);
-      if (!only) setEnded(true);
+      if (!only) {
+        setEnded(true);
+        markLab(); // 26 Dec (#1): ticks the chapter on the course map
+      }
     }
   };
 

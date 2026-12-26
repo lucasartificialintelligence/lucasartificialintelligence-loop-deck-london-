@@ -35,6 +35,7 @@ function MicBars({ label }: { label: string }) {
 import ClassScene, { TEACHERS } from "./ClassScene";
 import type { Pose } from "@/content/films";
 import { speak, ding, chime } from "@/lib/audio";
+import { addCards } from "@/lib/review";
 import { canRecognise, listen, micReason, primeMic, releaseMic } from "@/lib/listen";
 import { matchFaq, parts, type Faq, type Lesson, rowFor, lessonsFor, groupOf, moreChecks, sayLines } from "@/content/classroom";
 import { modelHits } from "@/lib/talk";
@@ -560,6 +561,11 @@ export default function Classroom({ l }: { l: Lesson }) {
     setHl(c.hl);
     setShow((s) => [...new Set([...s, ...c.hl])]);
     if (j === c.a) ding();
+    // 26 Dec (#5): a miss sends the lines it was about to the review queue, to say again later.
+    else {
+      const rows = l.board.flatMap((col) => col.rows).filter((r) => c.hl.includes(r.id));
+      addCards(rows.map((r) => ({ course: l.lang, prompt: r.tr, model: r.t, from: l.title, href: `/classroom/${l.id}`, src: "class" as const })), { again: true });
+    }
     void say(`${j === c.a ? t.rightV.slice(2) : t.wrongV.slice(2)}. ${c.why}`, fresh().signal);
   };
 

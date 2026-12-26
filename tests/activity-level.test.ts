@@ -37,4 +37,14 @@ describe("every activity shows its level (19 Dec)", () => {
     expect(aboveLevel(levelOf("/lesson/lab-th")!, "beginner")).toBe(false);
     expect(readFileSync("components/WhereAmI.tsx", "utf8")).toContain("Above your level");
   });
+  it("26 Dec (#9): every Classroom lesson, film, chapter and storybook badge says exactly what its card says", async () => {
+    const { generated } = await import("../scripts/gen-level-map");
+    const { levelOf } = await import("../lib/activity-level");
+    for (const [path, v] of Object.entries(generated())) {
+      expect(LEVEL_MAP[path], path).toBe(v);
+      expect(levelOf(path)?.cefr, path).toBe(v.split(":")[1]);
+    }
+    expect(levelOf("/advanced")?.cefr).toBe("C1–C2");
+    expect(levelOf("/advanced?c=es")?.cefr).toBe("C1–C2");
+  });
 });

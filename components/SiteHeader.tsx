@@ -83,6 +83,11 @@ export default function SiteHeader() {
             <summary>More</summary>
             <span>
               <a href="/start?learn=es"><LineIcon name="path" />Your path</a>
+              <a href="/map?c=es"><LineIcon name="path" />🗺️ Course map (A1–C1)</a>
+              <a href="/placement?c=es"><LineIcon name="path" />📍 Where should I start? (5 min)</a>
+              <a href="/patterns?c=es"><LineIcon name="path" />🔎 Pattern index</a>
+              <a href="/review?c=es"><LineIcon name="path" />🔁 Your review</a>
+              <a href="/weekly?c=es"><LineIcon name="path" />🗓️ Weekly check: can you now…?</a>
               {/* 21 Dec, the owner couldn't find them: their own group, near the top, in the words he uses */}
               <span className="navgroup">Books and audio</span>
               <a href="/cuentos?c=es"><LineIcon name="book" />📚 Animated storybooks (read with a child)</a>
@@ -131,6 +136,11 @@ export default function SiteHeader() {
           <summary>Más</summary>
           <span>
             <a href="/start?learn=en"><LineIcon name="path" />Tu camino</a>
+            <a href="/map"><LineIcon name="path" />🗺️ Mapa del curso (A1–C1)</a>
+            <a href="/placement"><LineIcon name="path" />📍 ¿Por dónde empiezo? (5 min)</a>
+            <a href="/patterns"><LineIcon name="path" />🔎 Índice de frases</a>
+            <a href="/review"><LineIcon name="path" />🔁 Tu repaso</a>
+            <a href="/weekly"><LineIcon name="path" />🗓️ Repaso semanal: ¿ya sabes…?</a>
             <span className="navgroup">Libros y audio</span>
             <a href="/cuentos"><LineIcon name="book" />📚 Cuentos animados (para leer con niños)</a>
             <a href="/chapters"><LineIcon name="ear" />🎧 Historias en audio (escucha y repite)</a>

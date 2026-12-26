@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Backdrop, Front, Person, Dog, type Actor } from "./FilmStage";
 import { speak } from "@/lib/audio";
+import { markLab } from "@/lib/lab-progress";
 import type { Book, BookPage, Two } from "@/content/storybooks";
 
 const T = {
@@ -88,6 +89,10 @@ export default function StoryBook({ b, lang }: { b: Book; lang: "es" | "en" }) {
 
   useEffect(() => () => ctl.current?.abort(), []);
   useEffect(() => setShown({}), [pageId]);
+  // 26 Dec (#1): reaching an ending ticks this book on the course map, on this phone only.
+  useEffect(() => {
+    if (isEnd) markLab();
+  }, [isEnd]);
 
   const stop = () => {
     ctl.current?.abort();

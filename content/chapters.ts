@@ -11,6 +11,8 @@ export type Chapter = {
   /** The Classroom lesson it goes with. */
   lesson: string;
   title: string;
+  /** CEFR, as on every other card (26 Dec, #9). */
+  level: string;
   intro: string;
   /** What each side of the pair is for, in the learner's own language, with an example. */
   sides: { a: { name: string; what: string }; b: { name: string; what: string } };
@@ -23,6 +25,7 @@ export const CHAPTERS: Chapter[] = [
     lang: "es",
     lesson: "es_estaba_estuvo",
     title: "Un sábado raro",
+    level: "A2–B1",
     intro: "Lucía tells you about last Saturday: a lost cat, a long queue and a very good lunch. Listen for «estaba» (the scene) and «estuve, estuvo» (a stretch of time, now over).",
     sides: {
       a: { name: "estaba", what: "the scene, what it was like" },
@@ -56,6 +59,7 @@ export const CHAPTERS: Chapter[] = [
     lang: "en",
     lesson: "en_been_went",
     title: "Eight months in London",
+    level: "A2–B1",
     intro: "Mateo, de Valencia, te cuenta su vida en Londres. Fíjate en «I went» (con cuándo: ayer, en 2015) y en «I've been, I've lived» (alguna vez, o hasta hoy).",
     sides: {
       a: { name: "I went, I saw…", what: "con cuándo: ayer, el año pasado, en 2015" },

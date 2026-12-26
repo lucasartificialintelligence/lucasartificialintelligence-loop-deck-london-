@@ -6,6 +6,7 @@
  * three quick questions (each can replay the line that answers it) and the 60-second hot seat, as with the podcasts.
  * Nothing is recorded or sent; progress stays on this device.
  */
+import { addCards } from "@/lib/review";
 import { useEffect, useRef, useState } from "react";
 import FilmStage, { STAGING, type Actor } from "./FilmStage";
 import HotSeat from "./HotSeat";
@@ -144,6 +145,8 @@ export default function FilmPlayer({ f }: { f: Film }) {
     setLocal((a) => ({ ...a, pose: "idle" }));
     setPhase("done");
     setProg(markFilm(f.id, "watched"));
+    // 26 Dec (#5): the four phrases to listen out for go to the review queue.
+    addCards(f.phrases.map((p) => ({ course: f.lang, prompt: p.meaning, model: p.phrase, from: f.title, href: `/cine/${f.id}${f.lang === "es" ? "?c=es" : ""}`, src: "film" as const })));
     chime();
   };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { addCards } from "@/lib/review";
 import PathNext from "./PathNext";
 import { useEffect, useRef, useState } from "react";
 import { AUDITS, DIALECTS, PLACES, RADARS, order, type Bucket } from "@/lib/ear";
@@ -183,6 +184,8 @@ export default function EarLab({ kind, course }: { kind: Kind; course: Course })
                 onClick={() => {
                   setPick(k);
                   if (k === r.answer) ding();
+                  // 26 Dec (#5): the good reply goes to the review queue, to say again later.
+                  addCards([{ course: learn, prompt: r.line, model: r.reply, from: learn === "es" ? "Subtext radar" : "El radar del subtexto", href: `/radar${learn === "es" ? "?c=es" : ""}`, src: "radar" }], { again: k !== r.answer });
                 }}
               >
                 {o}

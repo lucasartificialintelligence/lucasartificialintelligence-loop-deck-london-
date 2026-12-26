@@ -35,6 +35,8 @@ export type Book = {
   id: string;
   title: Two;
   ages: string;
+  /** The language level of the words, for the level badge (26 Dec, #9). */
+  cefr: string;
   blurb: Two;
   child: Look;
   grown: Look;
@@ -52,6 +54,7 @@ export const BOOKS: Book[] = [
     id: "donde_esta_pip",
     title: { es: "¿Dónde está Pip?", en: "Where's Pip?" },
     ages: "3–7",
+    cefr: "A1",
     blurb: {
       es: "Nina, her grandad and their little dog Pip go to the market. Then Pip goes missing… Where will you look?",
       en: "Nina, su abuelo y su perrito Pip van al mercado. Y de repente, Pip no está… ¿Dónde lo buscas tú?",

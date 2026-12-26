@@ -2,6 +2,16 @@
 type Item = { en: string; es: string; href?: string };
 const NEWS: { date: { en: string; es: string }; items: Item[] }[] = [
   {
+    date: { en: "26 Dec 2026", es: "26 dic 2026" },
+    items: [
+      { en: "Course map: five stages from A1 to C1, what you'll be able to do at each, and ticks for what you've done.", es: "Mapa del curso: cinco etapas de A1 a C1, lo que sabrás hacer en cada una y ✓ en lo que ya has hecho.", href: "/map" },
+      { en: "Where should you start? A five-minute hear-and-say check that sets your path.", es: "¿Por dónde empiezas? Una prueba de cinco minutos, de oír y decir, que ajusta tu camino.", href: "/placement" },
+      { en: "Pattern index: every pattern on the course, searchable, with where it's taught.", es: "Índice de frases: todas las frases modelo del curso, con buscador y dónde se enseñan.", href: "/patterns" },
+      { en: "Your review: lines you missed, film phrases and radar replies come back on a widening schedule.", es: "Tu repaso: las frases que fallaste, las de los cortos y las del radar vuelven cada vez más espaciadas.", href: "/review" },
+      { en: "Weekly check: “Can you now…?” — six lines and one goal, five minutes.", es: "Repaso semanal: «¿Ya sabes…?», seis frases y una meta, cinco minutos.", href: "/weekly" },
+    ],
+  },
+  {
     date: { en: "21 Dec 2026", es: "21 dic 2026" },
     items: [
       { en: "Story chapters: short stories built on a Classroom pair, to listen to or shadow line by line.", es: "Historias para escuchar y repetir: relatos cortos sobre un par de la clase, frase a frase.", href: "/chapters" },

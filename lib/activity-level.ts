@@ -63,7 +63,9 @@ export function levelOf(href: string): Span | null {
   if (path === "/terminaciones") return span("beginner");
   if (path === "/cine" || path.startsWith("/cine/")) return span("beginner", "intermediate", "A2–B1");
   if (path === "/classroom" || path.startsWith("/classroom/")) return span("beginner", "intermediate", "A1–B1");
-  if (path.startsWith("/chapters/")) return span("beginner", "intermediate", "A2–B1");
+  if (path === "/chapters" || path.startsWith("/chapters/")) return span("beginner", "intermediate", "A2–B1");
+  if (path === "/advanced") return span("advanced", "advanced", "C1–C2");
+  if (path === "/cuentos" || path.startsWith("/cuentos/")) return span("beginner", "beginner", "A1");
   if (path === "/karaoke" || path.startsWith("/karaoke/")) return span("beginner", "intermediate", "A1–A2");
   if (path === "/gcse") return span("beginner", "intermediate", "A2–B1");
   if (path === "/citizenship") return es ? span("beginner", "beginner", "A2") : span("intermediate", "intermediate", "B1");
