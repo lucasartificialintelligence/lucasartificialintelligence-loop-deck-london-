@@ -1,4 +1,5 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 /**
  * Classroom (19 Dec): a drawn teacher talks through one lesson beat by beat, with a small board whose rows light up as
  * she mentions them. Put your hand up at any point: the lesson pauses, you ask out loud or type, and she answers from
@@ -383,7 +384,7 @@ export default function Classroom({ l }: { l: Lesson }) {
     setState("listening");
     void primeMic();
     try {
-      const h = await listen({ ms: 7000, signal: ac.signal, lang: l.lang === "es" ? "es-ES" : "en-GB", expect: ln.t.split(/\s+/).length, onWords: (w) => setSayLive(w) });
+      const h = await listen({ ms: 7000, signal: ac.signal, lang: recLang(l.lang), expect: ln.t.split(/\s+/).length, onWords: (w) => setSayLive(w) });
       if (ac.signal.aborted) return;
       if (h.error && ["not-allowed", "service-not-allowed", "audio-capture", "network"].includes(h.error)) setErr(micReason(h.error, ui));
       const heardIt = (h.text || "").trim();
@@ -501,7 +502,7 @@ export default function Classroom({ l }: { l: Lesson }) {
     void primeMic();
     let text = "";
     try {
-      const h = await listen({ ms: 12000, signal: ac.signal, lang: ui === "en" ? "en-GB" : "es-ES", expect: 6, onWords: (w) => setHeard(w) });
+      const h = await listen({ ms: 12000, signal: ac.signal, lang: recLang(ui), expect: 6, onWords: (w) => setHeard(w) });
       if (ac.signal.aborted) return;
       if (h.error && ["not-allowed", "service-not-allowed", "audio-capture", "network"].includes(h.error)) setErr(micReason(h.error, ui));
       text = (h.text || "").trim();
@@ -531,7 +532,7 @@ export default function Classroom({ l }: { l: Lesson }) {
     setState("listening");
     void primeMic();
     try {
-      const h = await listen({ ms: 6000, signal: ac.signal, keepAudio: mayKeep, lang: l.lang === "es" ? "es-ES" : "en-GB", expect: text.split(/\s+/).length, onWords: (w) => setMine({ t: text, heard: w }) });
+      const h = await listen({ ms: 6000, signal: ac.signal, keepAudio: mayKeep, lang: recLang(l.lang), expect: text.split(/\s+/).length, onWords: (w) => setMine({ t: text, heard: w }) });
       if (ac.signal.aborted) return;
       if (h.blob && mayKeep) {
         takeUrl.current = URL.createObjectURL(h.blob);

@@ -1,4 +1,5 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 import "@/styles/feat-ws.css";
 /**
  * Word switch (19 Dec): the three ending switches, then twelve quick words (two of them traps). See the word in your
@@ -21,7 +22,7 @@ export default function WordSwitch({ c }: { c: "es" | "en" }) {
   const ui = c === "es" ? "en" : "es";
   const t = T[ui];
   const set = SWITCH[c];
-  const lang = c === "es" ? "es-ES" : "en-GB";
+  const lang = recLang(c);
   const flavour = c === "es" ? "spain" : "neutral";
   const [items, setItems] = useState<SwitchItem[]>([]);
   const [k, setK] = useState(-1);

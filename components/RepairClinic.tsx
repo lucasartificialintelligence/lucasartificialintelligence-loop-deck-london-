@@ -1,4 +1,5 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 
 import PathNext from "./PathNext";
 import { useEffect, useRef, useState } from "react";
@@ -102,7 +103,7 @@ export default function RepairClinic({ course }: { course: Course }) {
     chime();
     setPhase("talk");
     setLeft(SECONDS);
-    const l = liveListen({ lang: learn === "es" ? "es-ES" : "en-GB", onText: setText, onState: setMic });
+    const l = liveListen({ lang: recLang(learn), onText: setText, onState: setMic });
     live.current = l;
     setNoMic(!l.usable);
     const began = performance.now();

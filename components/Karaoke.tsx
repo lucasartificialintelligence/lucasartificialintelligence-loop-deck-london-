@@ -1,4 +1,5 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 import "@/styles/feat-ks.css";
 /**
  * Karaoke Room (19 Dec): an original song with the band played by the browser, lyrics that light up line by line,
@@ -203,7 +204,7 @@ export default function Karaoke({ s, school = false }: { s: Song; school?: boole
     void b.done.then(() => finished.abort());
     try {
       const words = s.lines.reduce((n, l) => n + l.t.split(/\s+/).length, 0);
-      const h = await listen({ ms: (b.total + 1) * 1000, signal: ac.signal, done: finished.signal, keepAudio: mayKeep, lang: s.lang === "es" ? "es-ES" : "en-GB", expect: words, onWords: (w) => setHeard(w) });
+      const h = await listen({ ms: (b.total + 1) * 1000, signal: ac.signal, done: finished.signal, keepAudio: mayKeep, lang: recLang(s.lang), expect: words, onWords: (w) => setHeard(w) });
       if (ac.signal.aborted) return;
       if (h.error && ["not-allowed", "service-not-allowed", "audio-capture", "network"].includes(h.error)) setErr(micReason(h.error, ui));
       setHeard((h.text || "").trim());

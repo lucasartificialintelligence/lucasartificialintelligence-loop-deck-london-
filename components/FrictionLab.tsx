@@ -1,4 +1,5 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 import "@/styles/feat-fx.css";
 
 import PathNext from "./PathNext";
@@ -176,7 +177,7 @@ export default function FrictionLab({ kind, course }: { kind: Kind; course: Cour
     setPhase("talk");
     setLeft(seconds);
     const l = liveListen({
-      lang: learn === "es" ? "es-ES" : "en-GB",
+      lang: recLang(learn),
       onText: (x) => {
         latest.current = x;
         setText(x);

@@ -1,4 +1,5 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 /**
  * The 10-second mic test (19 Dec). As a small card the first time you open the call, the hot seat or the path
  * (`first`), and in full on /sound-check. Say one short line; it shows the words heard live, switches this device to
@@ -94,7 +95,7 @@ export default function MicTest({ ui, learn, first = false }: { ui: "en" | "es";
     setRes(null);
     setRetried(false);
     chime();
-    const r = await runMicTest(learn === "en" ? "en-GB" : "es-ES", c.signal, setWords, (st) => (setStage(st), st === "retry" && (setRetried(true), chime())));
+    const r = await runMicTest(recLang(learn), c.signal, setWords, (st) => (setStage(st), st === "retry" && (setRetried(true), chime())));
     setStage("done");
     setRes(r);
     saveMicTest({ at: r.at, ok: r.ok, path: r.path, reason: r.reason });

@@ -1,4 +1,5 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 import "@/styles/feat-call.css";
 /**
  * Speaking practice for the language part (19 Dec): B1 English (English course) or DELE A2-style Spanish (Spanish
@@ -25,7 +26,7 @@ export default function ExamTalk({ c }: { c: "en" | "es" }) {
   const t = T[ui];
   const set = TALK[c];
   const caller = callerFor(`exam-${c}`, c);
-  const lang = c === "en" ? "en-GB" : "es-ES";
+  const lang = recLang(c);
   const [topic, setTopic] = useState(set.topics[0]!.id);
   const tp = set.topics.find((x) => x.id === topic)!;
   const [i, setI] = useState(-1);

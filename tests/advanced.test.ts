@@ -75,8 +75,11 @@ describe("the C1–C2 path (18 Dec)", () => {
     expect(score("necesito que venga alguien y vamos a ver", 30, "es").natural.map((f) => f.phrase)).toEqual(["a ver"]);
     const c = readFileSync("components/HotSeat.tsx", "utf8");
     // Safari caught 4 words in continuous mode: one utterance at a time, back to back.
-    expect(c).toContain("rec.continuous = false;");
-    expect(c).toContain("setTimeout(listenRound, 120)");
+    // 26 Dec (#13): through the shared long-answer listener, which listens one utterance at a time, back to back.
+    expect(c).toContain("liveListen(");
+    const ll = readFileSync("lib/live-listen.ts", "utf8");
+    expect(ll).toContain("rec.continuous = false;");
+    expect(ll).toContain("setTimeout(go, 120)");
     expect(c).toContain("if (!r.lowSample) {");
   });
 });

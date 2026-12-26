@@ -1,4 +1,5 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 
 import PathNext from "./PathNext";
 import { useEffect, useRef, useState } from "react";
@@ -168,7 +169,7 @@ export default function AdvLab({ kind, course }: { kind: "briefing" | "pivot"; c
     chime();
     setPhase("talk");
     setLeft(seconds);
-    const l = liveListen({ lang: learn === "es" ? "es-ES" : "en-GB", onText: setText, onState: setMic });
+    const l = liveListen({ lang: recLang(learn), onText: setText, onState: setMic });
     live.current = l;
     if (!l.usable) setNoMic(true);
     const began = performance.now();

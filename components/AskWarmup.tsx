@@ -1,4 +1,5 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 /**
  * Warm-up before a call (19 Dec): ask one question out loud. Folded away until opened; nothing is recorded or kept.
  */
@@ -29,7 +30,7 @@ export default function AskWarmup({ ui, learn }: { ui: "en" | "es"; learn: "en" 
     setHeard("");
     setState("listening");
     try {
-      const h = await listen({ ms: 6000, signal: c.signal, lang: learn === "en" ? "en-GB" : "es-ES", onWords: setHeard });
+      const h = await listen({ ms: 6000, signal: c.signal, lang: recLang(learn), onWords: setHeard });
       const all = [h.text, ...(h.alts ?? [])].filter(Boolean);
       setHeard(all[0] ?? "");
       if (!all.length) return setState("none");

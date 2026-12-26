@@ -1,4 +1,5 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 import "@/styles/feat-ear.css";
 
 import { addCards } from "@/lib/review";
@@ -119,7 +120,7 @@ export default function EarLab({ kind, course }: { kind: Kind; course: Course })
     setSaid({ t: text, heard: "", busy: true });
     void primeMic();
     try {
-      const h = await listen({ ms: 7000, signal: ac.signal, lang: learn === "es" ? "es-ES" : "en-GB", expect: text.split(/\s+/).length, onWords: (w) => setSaid({ t: text, heard: w, busy: true }) });
+      const h = await listen({ ms: 7000, signal: ac.signal, lang: recLang(learn), expect: text.split(/\s+/).length, onWords: (w) => setSaid({ t: text, heard: w, busy: true }) });
       if (ac.signal.aborted) return;
       if (h.error && ["not-allowed", "service-not-allowed", "audio-capture", "network"].includes(h.error)) setMicErr(micReason(h.error, course === "es" ? "en" : "es"));
       setSaid({ t: text, heard: (h.text || "").trim(), busy: false });

@@ -1,4 +1,5 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 /**
  * The episode player (19 Dec). Four key phrases first (tap to see and hear), then the episode: play/pause, back and
  * forward 15 s, learner or natural speed, the transcript following along (tap a line to jump there), translations on
@@ -93,7 +94,7 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
     else (setMiss(phrase), setTimeout(() => setMiss((m) => (m === phrase ? null : m)), 1500));
   };
   const voiceOf = (who: string) => e.speakers[who] ?? "a";
-  const recLang = e.lang === "es" ? "es-ES" : "en-GB";
+  const recL = recLang(e.lang);
   /** Open the mic for one turn, after the app has stopped talking (Safari cuts listening off otherwise). */
   const hearMe = async (ms: number, expect: number, signal: AbortSignal, onWords: (w: string) => void) => {
     try {
@@ -104,7 +105,7 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
     chime();
     await new Promise((r) => setTimeout(r, 350));
     if (signal.aborted) return "";
-    const h = await listen({ ms, signal, lang: recLang, expect, onWords }).catch(() => null);
+    const h = await listen({ ms, signal, lang: recL, expect, onWords }).catch(() => null);
     return h?.text.trim() || "";
   };
   /** A host pauses and asks you; whatever you say, they react and the episode carries on. */

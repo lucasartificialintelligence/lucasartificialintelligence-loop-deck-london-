@@ -1,4 +1,5 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 import "@/styles/feat-wbuild.css";
 /**
  * From memory, in three steps (the owner, 17 Dec: fade-out speaking). Each sentence three times: with the answer on
@@ -44,7 +45,7 @@ export default function FadeOut({ items, lang, ui, title, brief, onCold, max = 6
   const hear = async () => {
     setState("listening");
     chime();
-    const h = await listen({ ms: 8000, signal: new AbortController().signal, lang: lang === "en" ? "en-GB" : "es-ES" }).catch(() => null);
+    const h = await listen({ ms: 8000, signal: new AbortController().signal, lang: recLang(lang) }).catch(() => null);
     const text = h?.text.trim() ?? "";
     setHeard({ text, reason: h?.error ?? null });
     const score = text ? Math.max(...(it.answers?.length ? it.answers : [it.answer]).map((a) => spokenMatch(text, a))) : 0;

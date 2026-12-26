@@ -1,9 +1,11 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 
 import PathNext from "./PathNext";
 import { useEffect, useRef, useState } from "react";
 import { HOT_PROMPTS, LINKS, PACE_BAND, opener, score, takeaway, type Course, type HotPrompt, type HotReport } from "@/lib/hotseat";
-import { canRecognise, releaseMic } from "@/lib/listen";
+import { canRecognise } from "@/lib/listen";
+import { liveListen } from "@/lib/live-listen";
 import { chime, ding, speak } from "@/lib/audio";
 import MicTest from "./MicTest";
 import MicWave from "./MicWave";
@@ -237,101 +239,30 @@ export default function HotSeat({ course, prompts, keyPrefix, onDone, startAt, l
     setLeft(SECS);
     const began = performance.now();
     let over = false;
-    let kept = ""; // everything finished in earlier rounds
-    let round = ""; // this round: finals, or the unfinished reading if that's all there is
     let lastWords = performance.now();
-    let rounds = 0;
-    let live: SR | null = null;
-    let endWait: (() => void) | null = null;
     let denied = false;
-    const R = ((window as unknown as { SpeechRecognition?: new () => SR }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: new () => SR }).webkitSpeechRecognition) as (new () => SR) | undefined;
-    const usable = !!R && canRecognise();
+    // 26 Dec (#13): the shared long-answer listener (lib/live-listen.ts): one utterance at a time, back to back, paused
+    // when you switch away, nothing lost. Before, this page had its own copy of the same code.
+    const ll = liveListen({
+      lang: recLang(learn),
+      onText: (txt) => {
+        setText(txt);
+        lastWords = performance.now();
+        setQuiet(false);
+      },
+      onState: (st) => {
+        if (st === "denied") {
+          denied = true;
+          setMic("denied");
+          setNote(t.denied);
+        } else setMic((m) => (m === "denied" ? m : st));
+      },
+    });
+    const usable = ll.usable;
     if (!usable) {
       setMic("off");
       setNote(t.noMic);
     }
-    const show = () => setText(`${kept} ${round}`.trim());
-
-    // One utterance at a time, back to back (18 Dec, the owner's Mac: Safari's continuous mode caught 4 words in a
-    // minute). Each round ends on a pause; the next starts at once. Unfinished readings are kept so nothing is lost.
-    const listenRound = () => {
-      if (over || !R) return;
-      if (++rounds > 80) return;
-      const rec = new R();
-      live = rec;
-      rec.lang = learn === "es" ? "es-ES" : "en-GB";
-      rec.continuous = false;
-      rec.interimResults = true;
-      rec.maxAlternatives = 1;
-      rec.onspeechstart = () => setMic("hearing");
-      rec.onspeechend = () => setMic("on");
-      rec.onresult = (e) => {
-        const all = Array.from(e.results);
-        const said = all.map((r) => r[0]?.transcript ?? "").join(" ").replace(/\s+/g, " ").trim();
-        if (said && said !== round) {
-          round = said;
-          lastWords = performance.now();
-          setQuiet(false);
-          show();
-        }
-      };
-      rec.onerror = (e) => {
-        if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") {
-          denied = true;
-          setMic("denied");
-          setNote(t.denied);
-          live = null;
-          rounds = 999; // stop listening; the timer carries on
-        }
-      };
-      rec.onend = () => {
-        if (round) kept = `${kept} ${round}`.trim();
-        round = "";
-        show();
-        if (live === rec) live = null;
-        if (over) {
-          endWait?.();
-          return;
-        }
-        if (rounds < 80) setTimeout(listenRound, 120);
-      };
-      try {
-        rec.start();
-        setMic((m) => (m === "denied" ? m : "on"));
-      } catch {
-        setTimeout(listenRound, 400);
-      }
-    };
-    // Switching away mid-run: stop listening, keep what was said, let the clock run (18 Dec, polish pass).
-    let paused = false;
-    const onHide = () => {
-      if (document.visibilityState === "hidden") {
-        if (paused || rounds >= 999) return;
-        paused = true;
-        rounds = 999;
-        try {
-          live?.abort();
-        } catch {
-          /* already stopped */
-        }
-        setMic("off");
-      } else if (paused && !over) {
-        // Back again: listen again, from where it stopped.
-        paused = false;
-        rounds = 0;
-        listenRound();
-      }
-    };
-    if (usable) {
-      releaseMic();
-      document.addEventListener("visibilitychange", onHide);
-      window.addEventListener("pagehide", onHide);
-      listenRound();
-    }
-    const unhook = () => {
-      document.removeEventListener("visibilitychange", onHide);
-      window.removeEventListener("pagehide", onHide);
-    };
 
     const tick = setInterval(() => {
       const secs = Math.max(0, SECS - Math.floor((performance.now() - began) / 1000));
@@ -348,23 +279,9 @@ export default function HotSeat({ course, prompts, keyPrefix, onDone, startAt, l
     const finish = async () => {
       if (over) return;
       over = true;
-      unhook();
       clearInterval(tick);
       // Let the last utterance land before scoring.
-      if (live) {
-        await new Promise<void>((res) => {
-          endWait = res;
-          setTimeout(res, 1200);
-          try {
-            live!.stop();
-          } catch {
-            res();
-          }
-        });
-      }
-      if (round) kept = `${kept} ${round}`.trim();
-      round = "";
-      const said = kept.trim();
+      const said = (await ll.finish()).trim();
       const secs = Math.min(SECS, Math.max(1, (performance.now() - began) / 1000));
       setText(said);
       setMic("off");
@@ -392,13 +309,8 @@ export default function HotSeat({ course, prompts, keyPrefix, onDone, startAt, l
     finishRef.current = () => void finish();
     cancelRef.current = () => {
       over = true;
-      unhook();
       clearInterval(tick);
-      try {
-        live?.abort();
-      } catch {
-        /* already stopped */
-      }
+      ll.cancel();
     };
   };
 

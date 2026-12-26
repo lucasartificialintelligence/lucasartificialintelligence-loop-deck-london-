@@ -1,4 +1,5 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 import "@/styles/feat-book.css";
 import "@/styles/feat-read.css";
 /**
@@ -101,7 +102,7 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
     setPos(i);
     setLive({ i, marks: [] });
     const sr = new R();
-    sr.lang = learn === "es" ? "es-ES" : "en-GB";
+    sr.lang = recLang(learn);
     sr.continuous = true;
     sr.interimResults = true;
     sr.maxAlternatives = 1;
@@ -209,7 +210,7 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
         setHearing(i);
         audioSession("play-and-record");
         chime();
-        const h = await listen({ ms: 4000 + text.split(/\s+/).length * 900, signal: c.signal, lang: learn === "es" ? "es-ES" : "en-GB", expect: text.split(/\s+/).length }).catch(() => null);
+        const h = await listen({ ms: 4000 + text.split(/\s+/).length * 900, signal: c.signal, lang: recLang(learn), expect: text.split(/\s+/).length }).catch(() => null);
         audioSession("playback");
         setHearing(-1);
         if (h?.error && ["not-allowed", "service-not-allowed", "audio-capture", "network"].includes(h.error)) {

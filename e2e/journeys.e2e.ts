@@ -19,6 +19,7 @@ for (const [path, heading] of [
   ["/outandabout", /Por ahí/],
   ["/cine?c=es", /./],
   ["/teach?c=es", /For teachers/],
+  ["/hotseat?c=es", /./],
 ] as const) {
   test(`loads ${path}`, async ({ page }) => {
     const errors: string[] = [];

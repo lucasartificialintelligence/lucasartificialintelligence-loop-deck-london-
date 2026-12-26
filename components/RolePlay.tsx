@@ -1,4 +1,5 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 /**
  * A scripted end-of-level roleplay (content/roleplays.ts): a short scene with the other person's lines spoken, the
  * learner answering out loud at their own pace (they tap Hablar; nothing moves on by itself), a toolkit of the lesson's
@@ -223,7 +224,7 @@ export default function RolePlay({ play: base }: { play: Play }) {
     // A breath after the chime, so its sound isn't still playing when the mic opens.
     await new Promise((r) => setTimeout(r, 350));
     const t0 = Date.now();
-    const opts = () => ({ ms: 8000, signal: new AbortController().signal, lang: play.lang === "en" ? "en-GB" : "es-ES", expect: turn.answers[0]!.split(/\s+/).length, onWords: (w: string) => setLiveWords(w) });
+    const opts = () => ({ ms: 8000, signal: new AbortController().signal, lang: recLang(play.lang), expect: turn.answers[0]!.split(/\s+/).length, onWords: (w: string) => setLiveWords(w) });
     let h = await listen(opts()).catch(() => null);
     // The very first answer of a visit, gone in a flash (the browser was still asking for the mic): the mic is ready
     // now, so it listens again by itself instead of saying "I didn't hear you".

@@ -1,4 +1,5 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 import "@/styles/feat-call.css";
 /**
  * The 1-minute call (18 Dec): three lines from a hack's scene, as a call with a drawn character. The character's
@@ -38,7 +39,7 @@ export default function CallFinale({ play, backHref, plans, means = {}, embedded
   const caller = callerFor(play.id, play.lang);
   const ui = play.ui;
   const t = T[ui];
-  const lang = play.lang === "en" ? "en-GB" : "es-ES";
+  const lang = recLang(play.lang);
   // How long a call (18 Dec): ?len=3 or ?len=5 for the longer ones; the 1-minute call is the default.
   const [len, setLen] = useState<CallLen>(1);
   useEffect(() => {

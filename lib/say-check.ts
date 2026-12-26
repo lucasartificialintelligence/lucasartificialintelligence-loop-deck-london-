@@ -17,7 +17,8 @@ export function score(model: string, heard: string, pass = 0.6): Omit<SayResult,
 }
 
 export const micOk = () => canRecognise();
-export const recLang = (course: "en" | "es") => (course === "es" ? "es-ES" : "en-GB");
+/** The recogniser's language for a course or interface language: the one place it is decided (#13). */
+export const recLang = (lang: string) => (lang === "es" ? "es-ES" : "en-GB");
 
 /** Listen once and score against the model. Falls back to an empty result if the browser can't hear. */
 export async function sayCheck(model: string, course: "en" | "es", o: { signal: AbortSignal; ms?: number; onWords?: (w: string) => void; pass?: number }): Promise<SayResult> {

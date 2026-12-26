@@ -1,4 +1,5 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 /**
  * Directions (18 Dec, the owner: "go straight ahead, the first right… the third left… on the map, you need to learn how
  * to say how to get there"). A moving town map with traffic. Two games on every level:
@@ -795,7 +796,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
     ctl.current = c;
     setListening(true);
     try {
-      const h = await listen({ ms, signal: c.signal, lang: course === "es" ? "es-ES" : "en-GB", expect });
+      const h = await listen({ ms, signal: c.signal, lang: recLang(course), expect });
       if (h.error && ["not-allowed", "service-not-allowed", "audio-capture", "network"].includes(h.error)) {
         setNote(micReason(h.error, ui));
         return "";
@@ -933,7 +934,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
     // Listen for «¡No!» / «para» while the car drives (the directions have finished, so it doesn't hear itself).
     if (rec) {
       void primeMic();
-      void listen({ ms: wrongRun.path.length * 900 + 1500, signal: c.signal, lang: course === "es" ? "es-ES" : "en-GB", expect: 8, onWords: (w) => void (isStop(w, course) && stopRef.current?.()) })
+      void listen({ ms: wrongRun.path.length * 900 + 1500, signal: c.signal, lang: recLang(course), expect: 8, onWords: (w) => void (isStop(w, course) && stopRef.current?.()) })
         .catch(() => {})
         .finally(() => releaseMic());
     }
@@ -1021,7 +1022,7 @@ export default function DirectionsGame({ course }: { course: Lang }) {
     const c = new AbortController();
     ctl.current = c;
     try {
-      const h = await listen({ ms: 16000, signal: c.signal, lang: course === "es" ? "es-ES" : "en-GB", expect: words.join(" ").split(/\s+/).length });
+      const h = await listen({ ms: 16000, signal: c.signal, lang: recLang(course), expect: words.join(" ").split(/\s+/).length });
       if (h.error && ["not-allowed", "service-not-allowed", "audio-capture", "network"].includes(h.error)) setNote(micReason(h.error, ui));
       else if (h.text) await tryWords(h.text);
       else setNote(t.nothing);

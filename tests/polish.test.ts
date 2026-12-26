@@ -35,6 +35,7 @@ describe("polish pass (18 Dec): progress, resume, next step, mic hygiene", () =>
     const live = readFileSync("lib/live-listen.ts", "utf8");
     expect(live).toContain('window.addEventListener("pagehide", () => typeof speechSynthesis !== "undefined" && speechSynthesis.cancel())');
     expect(live).toContain('document.addEventListener("visibilitychange", onHide)');
-    expect(readFileSync("components/HotSeat.tsx", "utf8")).toContain('document.addEventListener("visibilitychange", onHide)');
+    // 26 Dec (#13): the hot seat now uses the shared long-answer listener, which does this.
+    expect(readFileSync("components/HotSeat.tsx", "utf8")).toContain("liveListen(");
   });
 });

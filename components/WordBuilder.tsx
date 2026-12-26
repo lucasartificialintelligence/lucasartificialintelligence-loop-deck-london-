@@ -1,4 +1,5 @@
 "use client";
+import { recLang } from "@/lib/say-check";
 import "@/styles/feat-wbuild.css";
 /**
  * Build the sentence (the owner, 17 Dec: yes to Gemini's word-tile idea; our own design and words). The sentence to
@@ -71,7 +72,7 @@ export default function WordBuilder({ items, lang, ui }: { items: Item[]; lang: 
     setSaid("listening");
     chime();
     try {
-      const h = await listen({ ms: 7000, signal: new AbortController().signal, lang: lang === "en" ? "en-GB" : "es-ES" });
+      const h = await listen({ ms: 7000, signal: new AbortController().signal, lang: recLang(lang) });
       const text = h.text.trim();
       setSaid({ text, score: text ? spokenMatch(text, item.answer) : 0 });
     } catch {
