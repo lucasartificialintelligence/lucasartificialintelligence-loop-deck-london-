@@ -8,6 +8,7 @@ import { dueCards, grade, readCards, removeCard, type Card } from "@/lib/review"
 import { MIC_NOTE, micOk, sayCheck, type SayResult } from "@/lib/say-check";
 import { primeMic, releaseMic, micReason } from "@/lib/listen";
 import { speak, chime, ding } from "@/lib/audio";
+import HearYourself from "./HearYourself";
 
 const T = {
   en: { title: "Your review", lead: "Lines you missed in the Classroom, phrases from the films and replies from the radar come back here — sooner if they were hard, later once they stick.", none: "Nothing due right now.", nonePlus: (n: number) => `${n} more line${n === 1 ? "" : "s"} will come back on later days.`, empty: "Nothing here yet. Miss a question in the Classroom, watch a film or try the radar, and the lines come here.", say: "🎙️ Say it", show: "Show me", hear: "🔊 Hear it", got: "✓ Got it", again: "↺ Again tomorrow", drop: "Remove", left: (n: number) => `${n} to go`, reply: "Reply to:", meaning: "Say this:", from: "From", heard: "Heard", done: "All done for today. 🌟", listening: "Listening…" },
@@ -105,6 +106,7 @@ export default function ReviewQueue({ course }: { course: "en" | "es" }) {
                     ))
                   : c.model}
               </p>
+              <HearYourself model={c.model} course={course} />
               <p className="rvq-actions">
                 <button type="button" className="btn ghost" onClick={() => hear(c.model)}>
                   {t.hear}

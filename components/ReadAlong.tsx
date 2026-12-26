@@ -5,6 +5,8 @@
  * its words; otherwise the whole line lights up), then from memory (your language hidden until you check). Tap any
  * line to hear it. Prints as a handout, with your language or with blank lines to fill in.
  */
+import ShadowToggle, { useShadow } from "./ShadowToggle";
+import { shadowGap } from "@/lib/shadow";
 import { useEffect, useRef, useState } from "react";
 import StoryScene from "./StoryScene";
 import { chime, ding, speak, wait } from "@/lib/audio";
@@ -24,6 +26,7 @@ type SR = { lang: string; continuous: boolean; interimResults: boolean; maxAlter
 
 export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en" }) {
   const ui = learn === "es" ? "en" : "es";
+  const [, shadowRef] = useShadow();
   const src = ui;
   const t = T[ui];
   // Opens straight on the page, like a book (18 Dec); guessing the words first is one tap away.
@@ -246,8 +249,10 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
     setLine(i);
     setPos(i);
     setWord(-1);
-    await speak(text, { lang: learn, voice: "b", flavour: "spain", rate, signal, onWord: (ch) => setWord(wordAtChar(text, ch)) });
+    await speak(text, { lang: learn, voice: "b", sex: "f", flavour: learn === "es" ? "spain" : "neutral", rate, signal, onWord: (ch) => setWord(wordAtChar(text, ch)) });
     setWord(-1);
+    // 26 Dec (#17): Shadow mode, a pause to say the line back.
+    if (shadowRef.current && !signal.aborted) await wait(shadowGap(text, rate), signal).catch(() => {});
   };
   const playFrom = async (i: number, all: boolean) => {
     ctl.current?.abort();
@@ -275,7 +280,7 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
     stop();
     const c = new AbortController();
     ctl.current = c;
-    void speak(w.replace(/[^\p{L}\p{N}' ]/gu, ""), { lang: learn, voice: "b", flavour: "spain", rate: slow ? 0.75 : rate, signal: c.signal }).catch(() => {});
+    void speak(w.replace(/[^\p{L}\p{N}' ]/gu, ""), { lang: learn, voice: "b", sex: "f", flavour: learn === "es" ? "spain" : "neutral", rate: slow ? 0.75 : rate, signal: c.signal }).catch(() => {});
   };
 
   const look = (r.id.length % 2) as 0 | 1;
@@ -522,6 +527,7 @@ export default function ReadAlong({ r, learn }: { r: Reading; learn: "es" | "en"
             <option value={1.05}>1×</option>
           </select>
         </label>
+        <ShadowToggle ui={ui} />
       </div>
       <p className="note noprint read-tip" lang={ui}>
         {step === 0 ? t.guess : step === 1 ? t.tapLine : step === 2 ? t.memory : step === 4 ? t.gapTip : rec ? `${t.followTip} ${t.legend} ${t.tapWord}` : t.noMic}

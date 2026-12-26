@@ -35,7 +35,7 @@ export type Film = {
   /** Where it happens: each film has its own place (20 Dec). */
   set: "oldtown" | "london" | "cafe" | "market" | "plaza" | "riverside" | "park" | "hotel" | "home";
   summary: string;
-  cast: { local: Look & { voice: "a" | "b" }; visitor: Look & { voice: "a" | "b" } };
+  cast: { local: Look & { voice: "a" | "b"; sex: "f" | "m" }; visitor: Look & { voice: "a" | "b"; sex: "f" | "m" } };
   /** Four phrases to listen out for. */
   phrases: { phrase: string; meaning: string }[];
   beats: Beat[];
@@ -44,23 +44,23 @@ export type Film = {
   hot: HotPrompt[];
 };
 
-const LUCIA: Look & { voice: "a" | "b" } = { name: "Lucía", skin: "#e3a77c", hair: "#3b2416", hairStyle: "bob", jacket: "#2a9d8f", trousers: "#264653", glasses: true, voice: "a" };
-const TOM: Look & { voice: "a" | "b" } = { name: "Tom", skin: "#f2c9a6", hair: "#c4622d", hairStyle: "short", jacket: "#e76f51", trousers: "#3d5a80", backpack: true, voice: "b" };
-const PRIYA: Look & { voice: "a" | "b" } = { name: "Priya", skin: "#b9825a", hair: "#1c1414", hairStyle: "ponytail", jacket: "#9d2449", trousers: "#2b2d42", voice: "a" };
-const DIEGO: Look & { voice: "a" | "b" } = { name: "Diego", skin: "#d9a066", hair: "#2a1a10", hairStyle: "curly", jacket: "#588157", trousers: "#344e41", beard: true, backpack: true, voice: "b" };
+const LUCIA: Look & { voice: "a" | "b"; sex: "f" | "m" } = { name: "Lucía", skin: "#e3a77c", hair: "#3b2416", hairStyle: "bob", jacket: "#2a9d8f", trousers: "#264653", glasses: true, voice: "a", sex: "f" };
+const TOM: Look & { voice: "a" | "b"; sex: "f" | "m" } = { name: "Tom", skin: "#f2c9a6", hair: "#c4622d", hairStyle: "short", jacket: "#e76f51", trousers: "#3d5a80", backpack: true, voice: "b", sex: "m" };
+const PRIYA: Look & { voice: "a" | "b"; sex: "f" | "m" } = { name: "Priya", skin: "#b9825a", hair: "#1c1414", hairStyle: "ponytail", jacket: "#9d2449", trousers: "#2b2d42", voice: "a", sex: "f" };
+const DIEGO: Look & { voice: "a" | "b"; sex: "f" | "m" } = { name: "Diego", skin: "#d9a066", hair: "#2a1a10", hairStyle: "curly", jacket: "#588157", trousers: "#344e41", beard: true, backpack: true, voice: "b", sex: "m" };
 
 // 20 Dec (the owner: "it says short films, but there's only one film"): five more each, the same everyday stories in
 // both courses, so a class can watch them side by side. More faces, so it isn't always the same two people.
-const CARMEN: Look & { voice: "a" | "b" } = { name: "Carmen", skin: "#c68a5c", hair: "#1b1b1b", hairStyle: "ponytail", jacket: "#e9c46a", trousers: "#264653", voice: "a" };
-const BEN: Look & { voice: "a" | "b" } = { name: "Ben", skin: "#f1c9a5", hair: "#e3b860", hairStyle: "short", jacket: "#457b9d", trousers: "#2b2d42", glasses: true, voice: "b" };
-const PACO: Look & { voice: "a" | "b" } = { name: "Paco", skin: "#d9a066", hair: "#6b4423", hairStyle: "short", jacket: "#bc6c25", trousers: "#283618", beard: true, voice: "a" };
-const SAM: Look & { voice: "a" | "b" } = { name: "Sam", skin: "#8d5a3b", hair: "#120c09", hairStyle: "short", jacket: "#06d6a0", trousers: "#344e41", backpack: true, voice: "b" };
-const EMMA: Look & { voice: "a" | "b" } = { name: "Emma", skin: "#ffdbac", hair: "#a0522d", hairStyle: "bob", jacket: "#8338ec", trousers: "#22223b", voice: "b" };
-const OLLIE: Look & { voice: "a" | "b" } = { name: "Ollie", skin: "#ffdbac", hair: "#e3b860", hairStyle: "short", jacket: "#264653", trousers: "#2b2d42", voice: "a" };
-const SOFIA: Look & { voice: "a" | "b" } = { name: "Sofía", skin: "#e0ac69", hair: "#2b1b12", hairStyle: "curly", jacket: "#f4a261", trousers: "#3d405b", backpack: true, voice: "b" };
-const MATEO: Look & { voice: "a" | "b" } = { name: "Mateo", skin: "#c68a5c", hair: "#120c09", hairStyle: "short", jacket: "#0077b6", trousers: "#344e41", backpack: true, voice: "b" };
-const GRACE: Look & { voice: "a" | "b" } = { name: "Grace", skin: "#6f4e37", hair: "#1b1b1b", hairStyle: "curly", jacket: "#2a9d8f", trousers: "#3d405b", outfit: "apron", apron: "#e9edc9", hat: "cap", hatColour: "#d62828", height: 1.06, voice: "a" };
-const MARTA: Look & { voice: "a" | "b" } = { name: "Marta", skin: "#a1665e", hair: "#3b2416", hairStyle: "curly", jacket: "#f15bb5", trousers: "#3d405b", voice: "b" };
+const CARMEN: Look & { voice: "a" | "b"; sex: "f" | "m" } = { name: "Carmen", skin: "#c68a5c", hair: "#1b1b1b", hairStyle: "ponytail", jacket: "#e9c46a", trousers: "#264653", voice: "a", sex: "f" };
+const BEN: Look & { voice: "a" | "b"; sex: "f" | "m" } = { name: "Ben", skin: "#f1c9a5", hair: "#e3b860", hairStyle: "short", jacket: "#457b9d", trousers: "#2b2d42", glasses: true, voice: "b", sex: "m" };
+const PACO: Look & { voice: "a" | "b"; sex: "f" | "m" } = { name: "Paco", skin: "#d9a066", hair: "#6b4423", hairStyle: "short", jacket: "#bc6c25", trousers: "#283618", beard: true, voice: "a", sex: "m" };
+const SAM: Look & { voice: "a" | "b"; sex: "f" | "m" } = { name: "Sam", skin: "#8d5a3b", hair: "#120c09", hairStyle: "short", jacket: "#06d6a0", trousers: "#344e41", backpack: true, voice: "b", sex: "m" };
+const EMMA: Look & { voice: "a" | "b"; sex: "f" | "m" } = { name: "Emma", skin: "#ffdbac", hair: "#a0522d", hairStyle: "bob", jacket: "#8338ec", trousers: "#22223b", voice: "b", sex: "f" };
+const OLLIE: Look & { voice: "a" | "b"; sex: "f" | "m" } = { name: "Ollie", skin: "#ffdbac", hair: "#e3b860", hairStyle: "short", jacket: "#264653", trousers: "#2b2d42", voice: "a", sex: "m" };
+const SOFIA: Look & { voice: "a" | "b"; sex: "f" | "m" } = { name: "Sofía", skin: "#e0ac69", hair: "#2b1b12", hairStyle: "curly", jacket: "#f4a261", trousers: "#3d405b", backpack: true, voice: "b", sex: "f" };
+const MATEO: Look & { voice: "a" | "b"; sex: "f" | "m" } = { name: "Mateo", skin: "#c68a5c", hair: "#120c09", hairStyle: "short", jacket: "#0077b6", trousers: "#344e41", backpack: true, voice: "b", sex: "m" };
+const GRACE: Look & { voice: "a" | "b"; sex: "f" | "m" } = { name: "Grace", skin: "#6f4e37", hair: "#1b1b1b", hairStyle: "curly", jacket: "#2a9d8f", trousers: "#3d405b", outfit: "apron", apron: "#e9edc9", hat: "cap", hatColour: "#d62828", height: 1.06, voice: "a", sex: "f" };
+const MARTA: Look & { voice: "a" | "b"; sex: "f" | "m" } = { name: "Marta", skin: "#a1665e", hair: "#3b2416", hairStyle: "curly", jacket: "#f15bb5", trousers: "#3d405b", voice: "b", sex: "f" };
 
 export const FILMS: Film[] = [
   {

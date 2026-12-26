@@ -10,6 +10,9 @@
  * you, showing the words you were heard saying; the four phrases become a catcher while it plays. Device voices only
  * (a recorded file plays straight through). Nothing is scored, kept or sent.
  */
+import ShadowToggle, { useShadow } from "./ShadowToggle";
+import { shadowGap } from "@/lib/shadow";
+import { sexOf } from "@/lib/cast";
 import { useEffect, useRef, useState } from "react";
 import HotSeat from "./HotSeat";
 import MicWave from "./MicWave";
@@ -18,7 +21,7 @@ import { JOIN, REACT, catchable, heardNow, type Ask } from "@/content/podcast-jo
 import { canRecognise, listen } from "@/lib/listen";
 import { modelHits } from "@/lib/talk";
 import PodcastStudio from "./PodcastStudio";
-import { speak, ding, chime } from "@/lib/audio";
+import { speak, ding, chime, wait } from "@/lib/audio";
 import { lineAt, markDone, mmss, skipTo, loadProgress, type Episode, type Progress } from "@/lib/podcasts";
 
 const T = {
@@ -31,6 +34,7 @@ type Turn = { kind: "ask"; ask: Ask; words: string; heard?: string } | { kind: "
 
 export default function PodcastPlayer({ e }: { e: Episode }) {
   const ui = e.lang === "es" ? "en" : "es";
+  const [, shadowRef] = useShadow();
   const t = T[ui];
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -109,13 +113,13 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
     const pick = a0.withSide && join && side !== null ? join.side.options[side]!.say : null;
     const a = pick ? { ...a0, q: `${e.lang === "es" ? `Tú elegiste «${pick.toLowerCase()}».` : `You went for "${pick.toLowerCase()}".`} ${a0.q}` } : a0;
     setTurn({ kind: "ask", ask: a, words: "" });
-    await speak(a.q, { lang: e.lang, voice: voiceOf(a.by), flavour, rate: rateRef.current, signal }).catch(() => {});
+    await speak(a.q, { lang: e.lang, voice: voiceOf(a.by), sex: sexOf(a.by), flavour, rate: rateRef.current, signal }).catch(() => {});
     if (signal.aborted) return;
     const heard = await hearMe(9000, a.model.split(/\s+/).length, signal, (w) => setTurn((x) => (x?.kind === "ask" ? { ...x, words: w } : x)));
     if (signal.aborted) return;
     setTurn((x) => (x?.kind === "ask" ? { ...x, heard } : x));
     const r = REACT[e.lang === "es" ? "es" : "en"];
-    await speak(heard ? r.heard[Math.floor(Math.random() * r.heard.length)]! : r.quiet, { lang: e.lang, voice: voiceOf(a.by), flavour, rate: rateRef.current, signal }).catch(() => {});
+    await speak(heard ? r.heard[Math.floor(Math.random() * r.heard.length)]! : r.quiet, { lang: e.lang, voice: voiceOf(a.by), sex: sexOf(a.by), flavour, rate: rateRef.current, signal }).catch(() => {});
     await new Promise((res) => setTimeout(res, 500));
     if (!signal.aborted) setTurn(null);
   };
@@ -130,7 +134,7 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
     const heard = await hearMe(Math.max(4500, n * 650 + 2500), n, signal, (w) => setTurn((x) => (x?.kind === "role" ? { ...x, words: w } : x)));
     if (signal.aborted) return;
     setTurn((x) => (x?.kind === "role" ? { ...x, heard, done: true } : x));
-    if (!heard) await speak(text, { lang: e.lang, voice: voiceOf(who), flavour, rate: rateRef.current, signal }).catch(() => {});
+    if (!heard) await speak(text, { lang: e.lang, voice: voiceOf(who), sex: sexOf(who), flavour, rate: rateRef.current, signal }).catch(() => {});
     await new Promise((res) => setTimeout(res, heard ? 1400 : 400));
     if (!signal.aborted) setTurn(null);
   };
@@ -160,7 +164,11 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
       setI(n);
       const l = e.transcript[n]!;
       if (modeRef.current === l.speaker) await myLine(l.text, l.speaker, ac.signal);
-      else await speak(l.text, { lang: e.lang, voice: e.speakers[l.speaker] ?? "a", flavour, rate: rateRef.current, signal: ac.signal }).catch(() => {});
+      else {
+        await speak(l.text, { lang: e.lang, voice: e.speakers[l.speaker] ?? "a", sex: sexOf(l.speaker), flavour, rate: rateRef.current, signal: ac.signal }).catch(() => {});
+        // 26 Dec (#17): Shadow mode, a pause to say the line back.
+        if (shadowRef.current && !ac.signal.aborted) await wait(shadowGap(l.text, rateRef.current), ac.signal).catch(() => {});
+      }
       if (ac.signal.aborted) return;
       const ask = modeRef.current === "join" ? join?.asks.find((a) => a.after === n) : undefined;
       if (ask) await askMe(ask, ac.signal);
@@ -249,7 +257,7 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
                 if (playing && !turn && catchable(e.transcript, k.phrase)) return catchIt(k.phrase);
                 setOpen((o) => ({ ...o, [k.phrase]: true }));
                 const ac = new AbortController();
-                void speak(k.phrase, { lang: e.lang, voice: Object.values(e.speakers)[0] ?? "a", flavour, rate: 0.85, signal: ac.signal }).catch(() => {});
+                void speak(k.phrase, { lang: e.lang, voice: Object.values(e.speakers)[0] ?? "a", sex: sexOf(Object.keys(e.speakers)[0]), flavour, rate: 0.85, signal: ac.signal }).catch(() => {});
               }}
             >
               <b lang={e.lang}>{k.phrase}</b>
@@ -376,6 +384,7 @@ export default function PodcastPlayer({ e }: { e: Episode }) {
           <button className={`rp-chip small ${rate === 1 ? "on" : ""}`} aria-pressed={rate === 1} aria-label={t.naturalL} title={t.naturalL} onClick={() => setSpeed(1)}>
             {t.natural}
           </button>
+          <ShadowToggle ui={ui} />
           <button className={`rp-chip small ${showT ? "on" : ""}`} aria-pressed={showT} title={ui === "en" ? "Transcript" : "Transcripción"} onClick={() => setShowT((v) => !v)}>
             {t.trans}
           </button>

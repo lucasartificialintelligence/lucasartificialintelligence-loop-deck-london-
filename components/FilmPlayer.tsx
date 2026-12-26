@@ -6,13 +6,15 @@
  * three quick questions (each can replay the line that answers it) and the 60-second hot seat, as with the podcasts.
  * Nothing is recorded or sent; progress stays on this device.
  */
+import ShadowToggle, { useShadow } from "./ShadowToggle";
+import { shadowGap } from "@/lib/shadow";
 import { addCards } from "@/lib/review";
 import { whyNot } from "@/lib/why-not";
 import { useEffect, useRef, useState } from "react";
 import FilmStage, { STAGING, type Actor } from "./FilmStage";
 import HotSeat from "./HotSeat";
 import VoiceTip from "./VoiceTip";
-import { speak, chime, ding } from "@/lib/audio";
+import { speak, chime, ding, wait } from "@/lib/audio";
 import { loadFilms, markFilm, type Film, type FilmProgress } from "@/content/films";
 
 const T = {
@@ -37,7 +39,7 @@ const T = {
     score: (r: number, n: number) => `${r} of ${n} right.`,
     hot: "🔥 60-second hot seat",
     hotWhy: "Now you talk: a topic from the film, ten seconds to think, a minute to talk.",
-    voices: "Voices: your device's own. Nothing you say is recorded or sent.",
+    voices: "Voices: your device's own. Loop Deck keeps no recordings of your voice.",
     watched: "✓ Watched",
     hotDone: "🔥 Hot seat done",
   },
@@ -62,7 +64,7 @@ const T = {
     score: (r: number, n: number) => `${r} de ${n} bien.`,
     hot: "🔥 Reto de 60 segundos",
     hotWhy: "Ahora hablas tú: un tema de la película, diez segundos para pensar y un minuto hablando.",
-    voices: "Voces: las de tu dispositivo. No se graba ni se envía nada de lo que dices.",
+    voices: "Voces: las de tu dispositivo. Loop Deck no guarda grabaciones de tu voz.",
     watched: "✓ Vista",
     hotDone: "🔥 Reto hecho",
   },
@@ -83,6 +85,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function FilmPlayer({ f }: { f: Film }) {
   const ui = f.lang === "es" ? "en" : "es";
+  const [, shadowRef] = useShadow();
   const t = T[ui];
   const flavour = f.lang === "es" ? "spain" : "neutral";
   const S = startOf(f);
@@ -129,8 +132,10 @@ export default function FilmPlayer({ f }: { f: Film }) {
     other((a) => ({ ...a, pose: "idle", talking: false }));
     me((a) => ({ ...a, pose: b.pose ?? "idle", talking: true }));
     if (b.fx === "flash") setTimeout(() => !signal.aborted && (setFlash(true), setTimeout(() => setFlash(false), 450)), 1400);
-    await speak(b.text, { lang: f.lang, voice: f.cast[b.who].voice, flavour, rate: rateRef.current, signal }).catch(() => {});
+    await speak(b.text, { lang: f.lang, voice: f.cast[b.who].voice, sex: f.cast[b.who].sex, flavour, rate: rateRef.current, signal }).catch(() => {});
     me((a) => ({ ...a, talking: false }));
+    // 26 Dec (#17): Shadow mode, a pause to say the line back.
+    if (shadowRef.current && !signal.aborted) await wait(shadowGap(b.text, rateRef.current), signal).catch(() => {});
   };
 
   const ending = async (signal: AbortSignal) => {
@@ -240,7 +245,7 @@ export default function FilmPlayer({ f }: { f: Film }) {
               lang={f.lang}
               onClick={() => {
                 const ac = new AbortController();
-                void speak(p.phrase, { lang: f.lang, voice: "a", flavour, rate: rateRef.current, signal: ac.signal }).catch(() => {});
+                void speak(p.phrase, { lang: f.lang, voice: "a", sex: "f", flavour, rate: rateRef.current, signal: ac.signal }).catch(() => {});
               }}
             >
               🔊 {p.phrase} <small>{p.meaning}</small>
@@ -281,6 +286,7 @@ export default function FilmPlayer({ f }: { f: Film }) {
         >
           {rate === 0.85 ? t.slow : t.normal}
         </button>
+        <ShadowToggle ui={ui} />
         <button className={`btn ghost ${showTr ? "on" : ""}`} aria-pressed={showTr} onClick={() => setShowTr((v) => !v)}>
           {t.trOn}
         </button>

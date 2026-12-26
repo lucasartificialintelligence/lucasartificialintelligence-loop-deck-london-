@@ -111,6 +111,7 @@ export default function StoryBook({ b, lang }: { b: Book; lang: "es" | "en" }) {
     await speak(text, {
       lang: say,
       voice: "a",
+      sex: "f",
       flavour,
       rate: 0.8,
       signal,
@@ -180,13 +181,13 @@ export default function StoryBook({ b, lang }: { b: Book; lang: "es" | "en" }) {
     stop();
     const ac = new AbortController();
     ctl.current = ac;
-    void speak(x, { lang: say, voice: "a", flavour, rate: 0.75, signal: ac.signal }).catch(() => {});
+    void speak(x, { lang: say, voice: "a", sex: "f", flavour, rate: 0.75, signal: ac.signal }).catch(() => {});
   };
   const chip = (x: Two) => {
     stop();
     const ac = new AbortController();
     ctl.current = ac;
-    void speak(x[say], { lang: say, voice: "a", flavour, rate: 0.75, signal: ac.signal }).catch(() => {});
+    void speak(x[say], { lang: say, voice: "a", sex: "f", flavour, rate: 0.75, signal: ac.signal }).catch(() => {});
   };
   const woof = () => {
     setJump(true);

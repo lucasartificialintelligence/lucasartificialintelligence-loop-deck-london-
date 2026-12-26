@@ -142,7 +142,7 @@ export const GROUPS: Group[] = [
           t("The full GCSE Spanish speaking and listening practice", "Toda la práctica oral y de comprensión del GCSE de español"),
           t("A report of what to practise next", "Un informe de qué practicar después"),
           t("Helping at home, for parents who don't speak Spanish", "Ayuda en casa, para padres que no hablan español"),
-          t("No AI, and nothing your child says is recorded", "Sin IA, y no se graba nada de lo que dice"),
+          t("No AI, and Loop Deck keeps no recordings of what your child says", "Sin IA, y Loop Deck no guarda grabaciones de lo que dice"),
         ],
       },
     ],

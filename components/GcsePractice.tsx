@@ -762,7 +762,7 @@ export default function GcsePractice() {
         />
       )}
 
-      <p className="note gc-foot">Practice in the shape of the GCSE Spanish speaking and listening tests, written for Loop Deck. It's the phone&apos;s estimate of what it heard: only your teacher or the examiner gives marks. Nothing is recorded or sent anywhere.</p>
+      <p className="note gc-foot">Practice in the shape of the GCSE Spanish speaking and listening tests, written for Loop Deck. It's the phone&apos;s estimate of what it heard: only your teacher or the examiner gives marks. Loop Deck keeps no recordings of your voice.</p>
     </div>
   );
 }

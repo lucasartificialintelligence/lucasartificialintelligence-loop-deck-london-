@@ -3056,3 +3056,26 @@ main:has(.wk) { max-width: min(900px, 94vw); }
 /* 26 Dec (#10): the advanced skill intro. */
 .advintro { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.4rem 0 1rem; }
 .advintro-text { flex-basis: 100%; max-width: 75ch; background: var(--soft, #f4f1ea); border-radius: 14px; padding: 0.8rem 1rem; margin: 0; line-height: 1.5; }
+
+/* 26 Dec (#11): sound mix-ups. */
+main:has(.mix) { max-width: min(1400px, 96vw); }
+.mix-game { border: 1px solid var(--line, #e3e0d8); border-radius: 18px; padding: 1rem 1.2rem; margin: 1rem 0; background: var(--card, #fff); }
+.mix-game h2 { margin-top: 0; }
+.mix-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0.8rem; }
+.mix-card { border: 1px solid var(--line, #e3e0d8); border-radius: 16px; padding: 0.9rem; background: var(--card, #fff); }
+.mix-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.mix-word { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.7rem; border-radius: 14px; border: 1px solid var(--line, #ddd); background: var(--soft, #f4f1ea); cursor: pointer; font-size: 1.15rem; }
+.mix-word small { font-size: 0.8rem; color: var(--muted, #666); }
+.mix-tip { font-size: 0.9rem; line-height: 1.45; }
+
+/* 26 Dec (#14): the listening room. */
+main:has(.lroom) { max-width: min(1000px, 94vw); }
+.lroom-bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 0.8rem 0; }
+.lroom-bar select { padding: 0.35rem 0.6rem; border-radius: 10px; }
+.lroom-line { font-size: 1.35rem; line-height: 2.1; }
+.lroom-gap { font-size: 1.1rem; padding: 0.1rem 0.3rem; border: 0; border-bottom: 2px solid #1f3b57; background: var(--soft, #f4f1ea); border-radius: 6px 6px 0 0; text-align: center; }
+
+/* 26 Dec (#16): question or statement. */
+main:has(.tune) { max-width: min(900px, 94vw); }
+.tune-words { font-size: 1.5rem; font-weight: 600; }
+.shadow-tog.on { background: #e6f6ee; border-color: #9fd6bb; }

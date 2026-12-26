@@ -95,6 +95,9 @@ export default function SiteHeader() {
               <a href="/leer?c=es"><LineIcon name="book" />📖 Read along</a>
               <span className="navgroup">Practice</span>
               <a href="/sounds/es"><LineIcon name="ear" />Sounds</a>
+              <a href="/mixups?c=es"><LineIcon name="ear" />👂 Sound mix-ups (pero / perro)</a>
+              <a href="/listen?c=es"><LineIcon name="ear" />🎧 Listening room (3 speeds, accents)</a>
+              <a href="/tune?c=es"><LineIcon name="ear" />❓ Question or statement?</a>
               <a href="/alphabet/es"><LineIcon name="alphabet" />Alphabet</a>
               <a href="/direcciones?c=es"><LineIcon name="compass" />Directions</a>
               <a href="/calle?c=es"><LineIcon name="chat" />La Calle (walk and talk)</a>
@@ -147,6 +150,9 @@ export default function SiteHeader() {
             <a href="/leer"><LineIcon name="book" />📖 Lee a la vez</a>
             <span className="navgroup">Práctica</span>
             <a href="/practice"><LineIcon name="target" />Práctica</a>
+            <a href="/mixups"><LineIcon name="ear" />👂 Sonidos que se confunden (ship / sheep)</a>
+            <a href="/listen"><LineIcon name="ear" />🎧 Sala de escucha (3 velocidades)</a>
+            <a href="/tune"><LineIcon name="ear" />❓ ¿Pregunta o afirmación?</a>
             <a href="/direcciones"><LineIcon name="compass" />Indicaciones</a>
             <a href="/calle"><LineIcon name="chat" />La calle de Londres (pasea y habla)</a>
             <a href="/aeropuerto"><LineIcon name="globe" />Control de pasaportes</a>

@@ -9,8 +9,13 @@ export function envBool(raw: string | undefined, fallback: boolean): boolean {
   return ["1", "true", "yes", "on"].includes(raw.trim().toLowerCase());
 }
 
-export type Features = { musicTools: boolean };
+/**
+ * hearYourself (26 Dec, #12): play your own take straight after the model's, held in the page's memory only, never
+ * saved or sent, gone when you leave. OFF until the owner says yes: set NEXT_PUBLIC_LOOP_DECK_HEAR_YOURSELF=true in
+ * Vercel and redeploy. Even then it never appears for pupil seat codes (no pupil audio recordings).
+ */
+export type Features = { musicTools: boolean; hearYourself: boolean };
 
 export function features(env: Record<string, string | undefined> = process.env): Features {
-  return { musicTools: envBool(env.LOOP_DECK_ENABLE_MUSIC_TOOLS, false) };
+  return { musicTools: envBool(env.LOOP_DECK_ENABLE_MUSIC_TOOLS, false), hearYourself: envBool(env.NEXT_PUBLIC_LOOP_DECK_HEAR_YOURSELF, false) };
 }

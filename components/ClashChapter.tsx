@@ -28,7 +28,7 @@ const T = {
     count: (a: string, b: string) => `${a} and ${b} in this story`,
     back: "← Back to the lesson",
     done: "The end. Try it again in Shadow, or go back to the lesson's questions.",
-    note: "The phone's own voice. Nothing is recorded: the pause is just for you.",
+    note: "The phone's own voice. The phone doesn't listen here: the pause is just for you.",
   },
   es: {
     listen: "🎧 Escuchar",
@@ -46,7 +46,7 @@ const T = {
     count: (a: string, b: string) => `${a} y ${b} en esta historia`,
     back: "← Volver a la clase",
     done: "Fin. Prueba otra vez en modo Repetir, o vuelve a las preguntas de la clase.",
-    note: "La voz es la de tu móvil. No se graba nada: la pausa es solo para ti.",
+    note: "La voz es la de tu móvil. Aquí el móvil no escucha: la pausa es solo para ti.",
   },
 };
 

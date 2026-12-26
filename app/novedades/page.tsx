@@ -9,6 +9,12 @@ const NEWS: { date: { en: string; es: string }; items: Item[] }[] = [
       { en: "Pattern index: every pattern on the course, searchable, with where it's taught.", es: "Índice de frases: todas las frases modelo del curso, con buscador y dónde se enseñan.", href: "/patterns" },
       { en: "Your review: lines you missed, film phrases and radar replies come back on a widening schedule.", es: "Tu repaso: las frases que fallaste, las de los cortos y las del radar vuelven cada vez más espaciadas.", href: "/review" },
       { en: "Weekly check: “Can you now…?” — six lines and one goal, five minutes.", es: "Repaso semanal: «¿Ya sabes…?», seis frases y una meta, cinco minutos.", href: "/weekly" },
+      { en: "Every Classroom explanation rebuilt: one question to ask yourself, one line at a time, and «now say one of your own» at the end.", es: "Todas las explicaciones de la clase, rehechas: una pregunta que hacerte, frase a frase, y al final «ahora di una tuya».", href: "/classroom" },
+      { en: "Sound mix-ups: pero/perro and friends, with tips, an ear test and a say-it check.", es: "Sonidos que se confunden: ship/sheep y compañía, con trucos, prueba de oído y prueba de voz.", href: "/mixups" },
+      { en: "Listening room: film lines at three speeds with gaps to fill, and Spanish accents from Spain to Argentina.", es: "Sala de escucha: frases de los cortos a tres velocidades, con huecos para rellenar.", href: "/listen" },
+      { en: "Question or statement? Hear and say the rise at the end.", es: "¿Pregunta o afirmación? Oye y di la subida del final.", href: "/tune" },
+      { en: "Shadow mode on films, podcasts and Read along: a pause after each line to say it back.", es: "Modo Repetir en cortos, pódcasts y Lee a la vez: una pausa tras cada frase para repetirla.", href: "/cine" },
+      { en: "Advanced speaking: a one-minute intro from your teacher on every skill.", es: "Inglés avanzado: una introducción de un minuto de tu profesora en cada habilidad.", href: "/advanced" },
     ],
   },
   {
