@@ -393,7 +393,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
     [browser, lesson.id, s, sayLine, shadow, stems],
   );
 
-  /** The Michel Thomas bridge: no scolding, just the first bricks of the answer to start from. */
+  /** The bridge: no scolding, just the first bricks of the answer to start from. */
   const bridge = useCallback(
     async (answer: string, signal: AbortSignal, meaningEs?: string) => {
       if (meaningEs) await sayLine({ id: "bridge.means", text: meaningEs, lang: "es", voice: "guide" }, signal);

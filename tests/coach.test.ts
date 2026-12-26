@@ -103,7 +103,8 @@ describe("London Mate scaffolding", () => {
     expect(sys).toMatch(/bridgeEs/);
     expect(sys).toMatch(/stretchEs/);
     expect(sys).toMatch(/did I lose you/);
-    expect(sys).toMatch(/Michel Thomas/);
+    expect(sys).toMatch(/no pressure/);
+    expect(sys).not.toMatch(/Michel Thomas/);
   });
   it("ranks where learners got lost", () => {
     expect(lostSpots([{ lesson_id: "l01", segment_id: "p03" }, { lesson_id: "l01", segment_id: "p03" }, { lesson_id: "l02", segment_id: "x01" }])[0]).toEqual({ lesson: "l01", segment: "p03", count: 2 });

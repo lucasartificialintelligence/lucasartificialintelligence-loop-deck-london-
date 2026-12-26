@@ -6,14 +6,15 @@
  */
 import CanDoPanel from "@/components/CanDoPanel";
 import { useEffect, useRef, useState } from "react";
-import { capsuleKeys, firstAndLast, getCapsule, loadAttempts, loadSettings, putCapsule, type Capsule, type CapsuleKey } from "@/lib/store";
+import { firstAndLast, getCapsule, loadAttempts, loadSettings, putCapsule, type Capsule } from "@/lib/store";
 import { speak } from "@/lib/audio";
 import CoachFace from "@/components/CoachFace";
 import { canRecognise, listen, releaseMic } from "@/lib/listen";
 import { readiness, type Readiness } from "@/lib/placement";
-import { isBackup, mergeLocal, type BackupFile } from "@/lib/backup";
+import { downloadBackup, openBackup } from "@/lib/backup-io";
+import { BACKUP_NOTE } from "@/components/BackupBox";
 import { makeClip } from "@/lib/clip";
-import { hashPin, isSealed, pinMatches, seal, unseal } from "@/lib/crypto";
+import { hashPin, pinMatches } from "@/lib/crypto";
 import { newDeviceId, wipeEverything } from "@/lib/store";
 import { envelopeOf, scoreAttempt } from "@/lib/score";
 import type { PromptSegment } from "@/lib/types";
@@ -126,68 +127,17 @@ export default function CapsulePage() {
     setRecognises(canRecognise());
   }, []);
 
-  /** Everything this app keeps on the phone, in one file. */
+  /** Everything this app keeps on the phone, in one file (lib/backup-io.ts). */
   const exportFile = async () => {
-    const local: Record<string, unknown> = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i)!;
-      if (!k.startsWith("loopdeck.")) continue;
-      try {
-        local[k] = JSON.parse(localStorage.getItem(k) || "null");
-      } catch {
-        /* not ours */
-      }
-    }
-    const asData = (b: Blob) => new Promise<string>((res) => {
-      const r = new FileReader();
-      r.onload = () => res(String(r.result));
-      r.readAsDataURL(b);
-    });
-    const capsules: BackupFile["capsules"] = {};
-    for (const k of await capsuleKeys()) {
-      const c = await getCapsule(k);
-      if (c) capsules[k] = { at: c.at, scores: c.scores, target: c.target, data: await asData(c.blob) };
-    }
-    const file: BackupFile = { app: "loopdeck-london", v: 1, at: new Date().toISOString(), local, capsules };
-    // With a passphrase, the whole file (recordings included) is encrypted on the phone before it's saved.
-    const body = pass ? JSON.stringify(await seal(JSON.stringify(file), pass)) : JSON.stringify(file);
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([body], { type: "application/json" }));
-    a.download = `loopdeck-progreso-${file.at.slice(0, 10)}.loopdeck`;
-    a.click();
+    await downloadBackup(pass);
     setNote("Copia descargada. Ábrela en el móvil nuevo, en esta misma página.");
   };
 
   /** Bring a backup in: scores and recall merged with what's here; recordings only where this phone has none. */
   const importFile = async (f: File) => {
-    try {
-      let b: unknown = JSON.parse(await f.text());
-      if (isSealed(b)) {
-        const open = await unseal(b, pass);
-        if (open === null) return setNote("Esta copia tiene contraseña: escríbela arriba y vuelve a abrirla.");
-        b = JSON.parse(open);
-      }
-      if (!isBackup(b)) return setNote("Ese archivo no es una copia de Loop Deck.");
-      const mine: Record<string, unknown> = {};
-      for (const k of Object.keys(b.local)) {
-        const v = localStorage.getItem(k);
-        if (v !== null) mine[k] = JSON.parse(v);
-      }
-      for (const [k, v] of Object.entries(mergeLocal(mine, b.local))) if (k.startsWith("loopdeck.")) localStorage.setItem(k, JSON.stringify(v));
-      // A first take keeps the earlier one; a latest take keeps the newer one.
-      for (const [key, c] of Object.entries(b.capsules)) {
-        if (!/^(day1|latest|first:[\w.-]+|last:[\w.-]+)$/.test(key)) continue;
-        const k = key as CapsuleKey;
-        const here = await getCapsule(k);
-        const earliest = k === "day1" || k.startsWith("first:");
-        if (here && (earliest ? here.at <= c.at : here.at >= c.at)) continue;
-        await putCapsule(k, { at: c.at, scores: c.scores as Capsule["scores"], target: c.target, blob: await (await fetch(c.data)).blob() });
-      }
-      setNote("Progreso recuperado.");
-      refresh();
-    } catch {
-      setNote("No se pudo leer el archivo.");
-    }
+    const r = await openBackup(f, pass);
+    setNote(BACKUP_NOTE.es[r]);
+    if (r === "ok") refresh();
   };
 
   const take = async () => {

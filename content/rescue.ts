@@ -2,7 +2,7 @@ import type { Lesson } from "@/lib/types";
 
 /**
  * Rescate rápido: two to three minutes, one tap, for when you're about to walk through the door. Three phrases built
- * up Michel Thomas style, then two fast London replies to answer, so you walk in calm.
+ * up gently, brick by brick, then two fast London replies to answer, so you walk in calm.
  */
 const rescue = (id: string, title: string, titleEs: string, goalEs: string, segments: Lesson["segments"]): Lesson => ({ id, module: 0, track: "rescue", title, titleEs, goalEs, minutes: 3, segments });
 

@@ -1,4 +1,6 @@
 "use client";
+import { goodEnough } from "@/lib/good-enough";
+import "@/styles/feat-cold.css";
 import "@/styles/feat-alpha.css";
 /**
  * The player for the English → Spanish track (lib/spanish.ts). The Guide speaks English; you answer in Spanish, out
@@ -433,6 +435,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
       {done && avg !== null && (
         <section className="card">
           <strong className="bigstat">{avg}%</strong>
+          {goodEnough(avg, "en") && <p className="good-enough">{goodEnough(avg, "en")}</p>}
           <p>
             <strong>
               Locked in: {lockedN} of {rows.length}

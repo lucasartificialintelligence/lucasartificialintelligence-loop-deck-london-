@@ -2,12 +2,19 @@
 /**
  * 60 seconds, no prep (17 Dec): rapid-fire B1–B2 sentences. Tap Speak, say it, it moves on by itself after a beat; when
  * the minute's up you see how many you got and the ones to look at. ?c=es for the Spanish course.
+ * Cold start (26 Dec, late, Gemini): every hack mixed, no warning of the topic, the mic opens by itself and there are
+ * 4 seconds to answer. Misses from either mode go to the review queue.
  */
 import { useEffect, useRef, useState } from "react";
 import { chime, ding } from "@/lib/audio";
 import { canRecognise, listen } from "@/lib/listen";
 import { spokenMatch } from "@/lib/wordbank";
 import { quickRound, type QuickItem } from "@/lib/quickdrill";
+import { addCards } from "@/lib/review";
+import "@/styles/feat-cold.css";
+
+const COLD_KEY = "loopdeck.cold-start";
+const COLD_MS = 4000;
 
 export default function Sesenta() {
   const [course, setCourse] = useState<"en" | "es" | null>(null);
@@ -19,14 +26,41 @@ export default function Sesenta() {
   const [flash, setFlash] = useState<null | { ok: boolean; answer: string }>(null);
   const [log, setLog] = useState<{ cue: string; answer: string; ok: boolean }[]>([]);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [cold, setCold] = useState(false);
+  const [tick, setTick] = useState(0);
   useEffect(() => {
     const c = new URLSearchParams(location.search).get("c") === "es" ? "es" : "en";
     setCourse(c);
-    setItems(quickRound(c));
+    let k = false;
+    try {
+      k = localStorage.getItem(COLD_KEY) === "1";
+    } catch {
+      /* private mode */
+    }
+    setCold(k);
+    setItems(quickRound(c, 20, Date.now(), k));
     return () => {
       if (timer.current) clearInterval(timer.current);
     };
   }, []);
+  // Cold start: the mic opens by itself for every new sentence, with a 4-second countdown.
+  useEffect(() => {
+    if (!cold || phase !== "on" || busy || flash) return;
+    const t = setTimeout(() => void speakRef.current?.(), 350);
+    return () => clearTimeout(t);
+  }, [cold, phase, i, busy, flash]);
+  useEffect(() => {
+    if (!cold || !busy) return setTick(0);
+    const t0 = Date.now();
+    const iv = setInterval(() => setTick(Math.max(0, Math.ceil((COLD_MS - (Date.now() - t0)) / 1000))), 200);
+    setTick(COLD_MS / 1000);
+    return () => clearInterval(iv);
+  }, [cold, busy, i]);
+  useEffect(() => {
+    if (phase !== "done" || !course) return;
+    addCards(log.filter((x) => !x.ok).map((x) => ({ course, prompt: x.cue, model: x.answer, from: course === "en" ? "60 segundos" : "60 seconds", href: course === "es" ? "/sesenta?c=es" : "/sesenta", src: "quick" as const })));
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  const speakRef = useRef<(() => Promise<void>) | null>(null);
   if (!course) return null;
   const es = course === "en"; // English course: Spanish labels
   const it = items[i % Math.max(1, items.length)];
@@ -48,7 +82,7 @@ export default function Sesenta() {
     if (!it || busy) return;
     setBusy(true);
     chime();
-    const h = await listen({ ms: 6000, signal: new AbortController().signal, lang: course === "en" ? "en-GB" : "es-ES", expect: it.answers[0]!.split(/\s+/).length }).catch(() => null);
+    const h = await listen({ ms: cold ? COLD_MS : 6000, signal: new AbortController().signal, lang: course === "en" ? "en-GB" : "es-ES", expect: it.answers[0]!.split(/\s+/).length }).catch(() => null);
     const heard = h?.text.trim() ?? "";
     const ok = !!heard && Math.max(...it.answers.map((a) => spokenMatch(heard, a))) >= 0.75;
     if (ok) ding();
@@ -59,6 +93,17 @@ export default function Sesenta() {
       setI((n) => n + 1);
       setBusy(false);
     }, 1200);
+  };
+  speakRef.current = speakNow;
+  const toggleCold = () => {
+    const k = !cold;
+    setCold(k);
+    setItems(quickRound(course, 20, Date.now(), k));
+    try {
+      localStorage.setItem(COLD_KEY, k ? "1" : "0");
+    } catch {
+      /* private mode */
+    }
   };
   const right = log.filter((x) => x.ok).length;
   return (
@@ -83,6 +128,17 @@ export default function Sesenta() {
       </header>
       {!canRecognise() && <p className="flag">{es ? "Este navegador no puede oírte: ábrelo en Chrome o Safari." : "This browser can't hear you: open it in Chrome or Safari."}</p>}
       {phase === "ready" && (
+        <div className="cold-pick" role="group" aria-label={es ? "Modo" : "Mode"}>
+          <button className={`rp-chip${!cold ? " on" : ""}`} aria-pressed={!cold} onClick={() => cold && toggleCold()}>
+            ⚡ {es ? "Normal: trucos de B1–B2, tocas Hablar" : "Normal: B1–B2 hacks, you tap Speak"}
+          </button>
+          <button className={`rp-chip${cold ? " on" : ""}`} aria-pressed={cold} onClick={() => !cold && toggleCold()}>
+            🧊 {es ? "En frío: todos los trucos mezclados, el micro se abre solo, 4 segundos" : "Cold start: every hack mixed, the mic opens by itself, 4 seconds"}
+          </button>
+          {cold && <p className="cold-note">{es ? "Sin tema ni pista: como en la vida real, la frase llega sin avisar. Lo que falles vuelve en tu repaso." : "No topic, no clue: like real life, the sentence arrives unannounced. What you miss comes back in your review."}</p>}
+        </div>
+      )}
+      {phase === "ready" && (
         <button className="earcheck-bar" onClick={start}>
           <span>⚡ {es ? "Empezar el minuto" : "Start the minute"}</span>
         </button>
@@ -93,6 +149,7 @@ export default function Sesenta() {
             <span className="quick-clock" aria-live="polite">
               ⏱️ {left}s
             </span>
+            {cold && busy && <span className="cold-tick">🧊 {tick}</span>}
             <span>✓ {right}</span>
           </div>
           <p className="quick-cue" lang={es ? "es" : "en"}>
@@ -103,6 +160,8 @@ export default function Sesenta() {
               {flash.ok ? "✓ " : "→ "}
               <span lang={course}>{flash.answer}</span>
             </p>
+          ) : cold ? (
+            <p className="cold-listen" role="status">{busy ? (es ? "🎙️ Te escucho… ¡dilo ya!" : "🎙️ Listening… say it now!") : "…"}</p>
           ) : (
             <button className="btn big-step" onClick={() => void speakNow()} disabled={busy}>
               {busy ? (es ? "Te escucho…" : "Listening…") : es ? "🎙️ Hablar" : "🎙️ Speak"}
@@ -118,7 +177,7 @@ export default function Sesenta() {
           <h2>
             ⚡ {right} / {log.length}
           </h2>
-          <p>{es ? "Las que conviene repasar:" : "The ones to look at:"}</p>
+          <p>{es ? "Las que conviene repasar (ya están en tu repaso):" : "The ones to look at (already in your review):"}</p>
           <ul className="quick-miss">
             {log
               .filter((x) => !x.ok)
@@ -129,7 +188,7 @@ export default function Sesenta() {
                 </li>
               ))}
           </ul>
-          <button className="earcheck-bar" onClick={() => (setItems(quickRound(course)), setI(0), setLog([]), setPhase("ready"))}>
+          <button className="earcheck-bar" onClick={() => (setItems(quickRound(course, 20, Date.now(), cold)), setI(0), setLog([]), setPhase("ready"))}>
             <span>↺ {es ? "Otro minuto" : "Another minute"}</span>
           </button>
         </section>

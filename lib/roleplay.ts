@@ -131,3 +131,8 @@ export function withCutIn<T>(turns: T[], cut: { staff: T; back: T; phone: T }, h
   out.splice(2, 0, ...(hasStaff ? [cut.staff, cut.back] : [cut.phone]));
   return out;
 }
+
+/** The turns that weren't right first time (26 Dec, late: they go to the review queue by themselves). Repairs don't count. */
+export function missedTurns<T extends { answers: string[] }>(play: { turns: T[] }, results: ({ first: boolean } | null | undefined)[]): T[] {
+  return results.flatMap((r, i) => (r && !r.first && play.turns[i] && play.turns[i]!.answers.length ? [play.turns[i]!] : []));
+}

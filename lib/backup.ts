@@ -1,7 +1,13 @@
 /**
  * Moving progress to a new phone without an account: one file (.loopdeck) with the settings, scores, recall queue and
  * the Day 1 recording, made on the phone and opened on the other. No email, no password, nothing on a server.
+ *
+ * Versions (26 Dec, late; docs/STORAGE.md): every file says which version made it (v). This version writes v1 and reads
+ * v1, plus older files that had no capsules part. A file from a newer Loop Deck is not half-read: the learner is told
+ * to reload the page (which brings the newer version) and open it again. An optional passphrase seals the whole file
+ * on the phone (lib/crypto.ts, AES-GCM); without it, nobody else can open the file anyway unless they have the file.
  */
+export const BACKUP_VERSION = 1;
 export type BackupFile = {
   app: "loopdeck-london";
   v: 1;
@@ -27,6 +33,13 @@ export function mergeLocal(mine: Record<string, unknown>, theirs: Record<string,
     for (const a of [...((theirs[A] as Kept[]) || []), ...((mine[A] as Kept[]) || [])]) seen.set(`${a.at}|${a.segmentId}`, a);
     out[A] = [...seen.values()].sort((x, y) => x.at.localeCompare(y.at)).slice(-500);
   }
+  // The review queue (lib/review.ts): both, by card; this phone's own card wins for the same line.
+  const Q = "loopdeck.more-review";
+  if (Array.isArray(theirs[Q]) || Array.isArray(mine[Q])) {
+    const by = new Map<string, { id: string }>();
+    for (const c of [...((theirs[Q] as { id: string }[]) || []), ...((mine[Q] as { id: string }[]) || [])]) by.set(c.id, c);
+    out[Q] = [...by.values()];
+  }
   if (Array.isArray(theirs[R]) || Array.isArray(mine[R])) {
     const by = new Map<string, Due>();
     for (const d of [...((mine[R] as Due[]) || []), ...((theirs[R] as Due[]) || [])]) by.set(d.prompt.id, d);
@@ -39,4 +52,16 @@ export function mergeLocal(mine: Record<string, unknown>, theirs: Record<string,
 export function isBackup(x: unknown): x is BackupFile {
   const b = x as BackupFile;
   return !!b && b.app === "loopdeck-london" && b.v === 1 && typeof b.local === "object" && !!b.local && typeof b.capsules === "object";
+}
+
+/**
+ * Read any backup: brings an older shape up to this version, and says plainly why not when it can't.
+ * "newer": made by a newer Loop Deck. "not": not a Loop Deck backup at all.
+ */
+export function readBackup(x: unknown): { ok: true; file: BackupFile } | { ok: false; why: "newer" | "not" } {
+  const b = x as Partial<BackupFile> & { v?: number };
+  if (!b || typeof b !== "object" || b.app !== "loopdeck-london" || typeof b.local !== "object" || !b.local) return { ok: false, why: "not" };
+  if (typeof b.v === "number" && b.v > BACKUP_VERSION) return { ok: false, why: "newer" };
+  const file: BackupFile = { app: "loopdeck-london", v: 1, at: typeof b.at === "string" ? b.at : new Date(0).toISOString(), local: b.local, capsules: b.capsules && typeof b.capsules === "object" ? b.capsules : {} };
+  return { ok: true, file };
 }

@@ -1,0 +1,15 @@
+/* Cold start in /sesenta, noise check, regional words (26 Dec, late). Theme variables only. */
+.cold-pick { display: grid; gap: 8px; margin: 12px 0; }
+.cold-pick .rp-chip { justify-self: stretch; text-align: left; }
+.cold-note { margin: 2px 0 0; color: var(--soft); font-size: 15px; }
+.cold-tick { font-weight: 800; font-variant-numeric: tabular-nums; }
+.cold-listen { font-size: 20px; font-weight: 800; text-align: center; padding: 14px 0; }
+.noise-flag { margin: 8px 0; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, #f59e0b 50%, transparent); background: color-mix(in srgb, #f59e0b 14%, transparent); color: var(--ink); }
+.noise-ok { color: var(--soft); font-size: 14px; }
+.reg-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+.reg-card { padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); display: grid; gap: 4px; }
+.reg-card b { font-size: 18px; }
+.reg-card small { color: var(--soft); }
+.reg-card button { justify-self: start; }
+.reg-note { margin: 6px 0 0; font-size: 14px; color: var(--soft); }
+.good-enough { margin: 6px 0; font-size: 15px; color: var(--soft); }

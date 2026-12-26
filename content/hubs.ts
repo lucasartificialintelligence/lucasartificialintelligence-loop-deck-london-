@@ -43,6 +43,7 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     lead: { en: "Films, podcasts, stories and books: real language at real speed, then say it back.", es: "Cortos, pódcasts, historias y cuentos: idioma real a velocidad real, y luego lo repites." },
     items: [
       i("🎞️", "/cine?c=es", "/cine", "Short films", "Cortos", "Twelve drawn films, each in its own place, with questions.", "Doce cortos dibujados, cada uno en su sitio, con preguntas."),
+      i("🌍", "/regional?c=es", "/regional", "Same thing, other places", "Lo mismo, en otros sitios", "Spain says ordenador, Mexico computadora: the words you'll hear from elsewhere.", "Londres dice lift, Nueva York elevator: las palabras que oirás a gente de otros sitios."),
       i("🎙️", "/podcasts?c=es", "/podcasts", "Podcasts", "Pódcasts", "Two hosts talk; you take a side and join in.", "Dos presentadores hablan; tú eliges bando y participas."),
       i("🎧", "/listen?c=es", "/listen", "Listening room", "Sala de escucha", "Film lines at three speeds, with gaps to fill.", "Frases de los cortos a tres velocidades, con huecos."),
       i("📻", "/chapters?c=es", "/chapters", "Audio stories", "Historias en audio", "A short story for every Classroom pair, to listen to and repeat.", "Una historia para cada par de la clase, para escuchar y repetir."),
@@ -71,6 +72,7 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
       i("☀️", "/today?c=es", "/today", "Today", "Hoy", "Your 15-minute plan for today.", "Tu plan de 15 minutos para hoy."),
       i("🧗", "/start?learn=es", "/start?learn=en", "Your path", "Tu camino", "Your steps, in order, for your level and goal.", "Tus pasos, en orden, para tu nivel y tu meta."),
       i("🗺️", "/map?c=es", "/map", "Course map (A1–C1)", "Mapa del curso (A1–C1)", "What you can do, stage by stage.", "Lo que sabes hacer, etapa a etapa."),
+      i("📲", "/backup?c=es", "/backup", "New phone", "Móvil nuevo", "Move all your progress to another phone with one file. No account.", "Lleva todo tu progreso a otro móvil con un archivo. Sin cuenta."),
       i("🔁", "/review?c=es", "/review", "Your review", "Tu repaso", "Lines you missed, back at the right time.", "Las frases que fallaste, de vuelta en el momento justo."),
       i("🗓️", "/weekly?c=es", "/weekly", "Weekly check", "Repaso semanal", "Can you now…? Five minutes a week.", "¿Ya sabes…? Cinco minutos a la semana."),
       i("⭐", "/stars?c=es", "/stars", "My stars", "Mis estrellas", "Everything you've finished, as stars.", "Todo lo que has terminado, en estrellas."),

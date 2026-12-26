@@ -1,10 +1,11 @@
 /**
  * One review queue (26 Dec, #5): Classroom misses, film phrases and subtext-radar replies come back here on a
  * widening schedule (today, 1, 3, 7, 16, 35 days). Each card is a prompt and the line to say. On this phone only.
+ * 26 Dec (late, Gemini): scene turns not right first time and 60-second misses come here by themselves too.
  * Lesson prompts keep their own queue (lib/recall.ts); /review shows both.
  */
 export const REVIEW_KEY = "loopdeck.more-review";
-export type Source = "class" | "film" | "radar";
+export type Source = "class" | "film" | "radar" | "scene" | "quick";
 export type Card = { id: string; course: "en" | "es"; prompt: string; model: string; from: string; href: string; src: Source; box: number; due: string; added: string };
 export const GAPS = [0, 1, 3, 7, 16, 35];
 const DAY = 86_400_000;

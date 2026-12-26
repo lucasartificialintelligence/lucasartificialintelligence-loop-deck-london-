@@ -15,7 +15,7 @@ describe("the 10-second mic test (19 Dec)", () => {
     expect(m).toContain("if (!wordsOnlyByDefault()) setWordsOnly(false)");
     // Nothing heard is kept: only whether it worked, the way that worked and the phone's reason.
     expect(m).toContain('saveMicTest(t: MicTest)');
-    expect(readFileSync("components/MicTest.tsx", "utf8")).toContain("saveMicTest({ at: r.at, ok: r.ok, path: r.path, reason: r.reason })");
+    expect(readFileSync("components/MicTest.tsx", "utf8")).toContain("saveMicTest({ at: r.at, ok: r.ok, path: r.path, reason: r.reason, ...(n ? { noise: n.level } : {}) })");
     expect(readFileSync("lib/listen.ts", "utf8")).toContain("export function setWordsOnly(on: boolean)");
   });
   it("appears before the call, the hot seat and the path, and on the sound check, in both courses", () => {

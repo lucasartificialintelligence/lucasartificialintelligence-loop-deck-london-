@@ -9,6 +9,8 @@ import { recLang } from "@/lib/say-check";
 import { useEffect, useRef, useState } from "react";
 import { chime } from "@/lib/audio";
 import { inAppBrowser, micReason } from "@/lib/listen";
+import "@/styles/feat-cold.css";
+import { measureNoise, type Noise } from "@/lib/noise";
 import { loadMicTest, needsMicTest, noteEarphones, runMicTest, saveMicTest, TEST_LINE, type MicTest as Result } from "@/lib/mic-test";
 
 const T = {
@@ -28,6 +30,12 @@ const T = {
     retry: "Try again",
     ears: "Are you wearing earphones?",
     yes: "Yes",
+    noiseCheck: "Checking the noise around you (one second, stay quiet)…",
+    noiseBusy: "It’s a bit noisy around you. The phone may miss a word or two: speak a little closer, or try earphones with a mic.",
+    noiseLoud: "It’s loud around you (a train or a street?). The phone will probably mishear you. Earphones with a mic help most; or, for now, switch to the listening room, which needs no speaking.",
+    room: "Open the listening room",
+    tap: "Open Tap mode",
+    noiseQuiet: "Quiet around you: good for listening.",
     no: "No",
     earsTip: "Without earphones the speaker can reach the mic. It still works (the app ignores its own voice), but earphones work best.",
     done: "Done",
@@ -49,6 +57,12 @@ const T = {
     retry: "Probar otra vez",
     ears: "¿Llevas auriculares?",
     yes: "Sí",
+    noiseCheck: "Compruebo el ruido de alrededor (un segundo, sin hablar)…",
+    noiseBusy: "Hay algo de ruido. Puede que el móvil no oiga alguna palabra: habla un poco más cerca, o usa auriculares con micro.",
+    noiseLoud: "Hay mucho ruido (¿un tren, la calle?). Es probable que el móvil te oiga mal. Lo que más ayuda son unos auriculares con micro; o, por ahora, pasa al modo Tocar, que no necesita hablar.",
+    room: "Abrir la sala de escucha",
+    noiseQuiet: "Hay silencio alrededor: bien para escucharte.",
+    tap: "Abrir el modo Tocar",
     no: "No",
     earsTip: "Sin auriculares el altavoz puede llegar al micro. Funciona igual (la app ignora su propia voz), pero con auriculares va mejor.",
     done: "Listo",
@@ -63,7 +77,8 @@ export default function MicTest({ ui, learn, first = false }: { ui: "en" | "es";
   const t = T[ui];
   const line = TEST_LINE[learn];
   const [show, setShow] = useState(!first);
-  const [stage, setStage] = useState<"idle" | "first" | "retry" | "done">("idle");
+  const [stage, setStage] = useState<"idle" | "noise" | "first" | "retry" | "done">("idle");
+  const [noise, setNoise] = useState<Noise | null>(null);
   const [words, setWords] = useState("");
   const [res, setRes] = useState<(Result & { heard?: string }) | null>(null);
   const [ears, setEars] = useState<boolean | null>(null);
@@ -94,11 +109,15 @@ export default function MicTest({ ui, learn, first = false }: { ui: "en" | "es";
     setWords("");
     setRes(null);
     setRetried(false);
+    setStage("noise");
+    const n = await measureNoise();
+    if (c.signal.aborted) return;
+    setNoise(n?.level ?? null);
     chime();
     const r = await runMicTest(recLang(learn), c.signal, setWords, (st) => (setStage(st), st === "retry" && (setRetried(true), chime())));
     setStage("done");
     setRes(r);
-    saveMicTest({ at: r.at, ok: r.ok, path: r.path, reason: r.reason });
+    saveMicTest({ at: r.at, ok: r.ok, path: r.path, reason: r.reason, ...(n ? { noise: n.level } : {}) });
   };
   const answerEars = (v: boolean) => {
     setEars(v);
@@ -131,6 +150,20 @@ export default function MicTest({ ui, learn, first = false }: { ui: "en" | "es";
           </div>
         </>
       )}
+      {stage === "noise" && <p className="note" aria-live="polite">{t.noiseCheck}</p>}
+      {noise && stage !== "noise" && (noise === "quiet" ? (
+        <p className="noise-ok">🔈 {t.noiseQuiet}</p>
+      ) : (
+        <p className="noise-flag" role="status">
+          🔊 {noise === "loud" ? t.noiseLoud : t.noiseBusy}
+          {noise === "loud" && (
+            <>
+              {" "}
+              <a href={learn === "es" ? "/listen?c=es" : "/tap"}>{learn === "es" ? t.room : t.tap}</a>
+            </>
+          )}
+        </p>
+      ))}
       {(stage === "first" || stage === "retry") && (
         <>
           <p className="mictest-say" lang={learn}>

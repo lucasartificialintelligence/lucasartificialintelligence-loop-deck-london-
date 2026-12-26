@@ -80,3 +80,18 @@ test("sound mix-ups: A, B and X, and a slower speed", async ({ page }) => {
   await expect(page.getByRole("button", { name: /Which one\? \(X\)/ })).toBeVisible();
   await page.getByRole("button", { name: /Slower/ }).click();
 });
+
+test("26 Dec late: regional words, new phone, cold start and where things live", async ({ page }) => {
+  await page.goto("/regional?c=es");
+  await expect(page.getByRole("heading", { name: "Same thing, other places" })).toBeVisible();
+  await expect(page.getByText("computadora").first()).toBeVisible();
+  await page.goto("/backup?c=es");
+  await expect(page.getByRole("button", { name: /Save a copy/ })).toBeVisible();
+  await page.goto("/backup");
+  await expect(page.getByRole("button", { name: /Descargar una copia/ })).toBeVisible();
+  await page.goto("/sesenta?c=es");
+  await page.getByRole("button", { name: /Cold start/ }).click();
+  await expect(page.getByText(/No topic, no clue/)).toBeVisible();
+  await page.goto("/pricing?c=es");
+  await expect(page.getByRole("heading", { name: /Where each thing lives/ })).toBeVisible();
+});

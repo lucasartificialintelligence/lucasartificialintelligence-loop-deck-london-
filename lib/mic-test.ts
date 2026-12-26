@@ -7,7 +7,7 @@
 import { canRecognise, inAppBrowser, listen, releaseMic, audioSession, setWordsOnly, speechOnly, wordsOnlyByDefault } from "./listen";
 
 export const MICTEST_KEY = "loopdeck.mictest";
-export type MicTest = { at: string; ok: boolean; path: "meter" | "words" | "none"; reason?: string; earphones?: boolean };
+export type MicTest = { at: string; ok: boolean; path: "meter" | "words" | "none"; reason?: string; earphones?: boolean; /** 26 Dec (late): how noisy it was when tested. */ noise?: "quiet" | "busy" | "loud" };
 
 export function loadMicTest(): MicTest | null {
   try {

@@ -2,6 +2,8 @@
  * The word-tile builder's logic (components/WordBuilder.tsx): the sentence's words as tiles, shuffled, plus a couple
  * of words from the lesson's other sentences as traps; and the check. Punctuation never becomes a tile.
  */
+import { EN_REGIONAL, ES_REGIONAL } from "@/content/regional";
+
 export type Tile = { id: number; w: string };
 
 /** The words of a sentence as they'd go on tiles: no punctuation, case kept (I, London, Natalia). */
@@ -37,7 +39,7 @@ export function makeTiles(answer: string, others: string[], traps = 2, rnd = Mat
 export const isRight = (built: string[], answer: string): boolean => built.map(norm).join(" ") === tileWords(answer).map(norm).join(" ");
 
 /** How much of the sentence a spoken attempt contains, 0–1 (for the say-it check after building). */
-export function spokenMatch(heard: string, answer: string): number {
+function matchOnce(heard: string, answer: string): number {
   const want = tileWords(answer).map(norm);
   const gotList = tileWords(heard).map(norm);
   const got = new Set(gotList);
@@ -53,6 +55,48 @@ export function spokenMatch(heard: string, answer: string): number {
     else if (w.length >= 4 && gotList.some((g) => g.length >= 3 && oneOff(g, w))) hit += weight * 0.85;
   }
   return total ? hit / total : 0;
+}
+
+/**
+ * How much of `answer` was heard (0–1). 26 Dec (late): a word from another place (computadora for ordenador, elevator
+ * for lift) counts as the home word, but only where the answer has that home word (content/regional.ts).
+ */
+export function spokenMatch(heard: string, answer: string): number {
+  const base = matchOnce(heard, answer);
+  if (base >= 1) return base;
+  const swapped = regionalSwap(heard, answer);
+  return swapped ? Math.max(base, matchOnce(swapped.text, answer)) : base;
+}
+
+const flat = (s: string) => ` ${s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}' -]/gu, " ").replace(/\s+/g, " ").trim()} `;
+
+/** The heard line with other-place words put back to the home word the answer expects; null if nothing changed. */
+export function regionalSwap(heard: string, answer: string): { text: string; swaps: { said: string; home: string }[] } | null {
+  const a = flat(answer);
+  let h = flat(heard);
+  const swaps: { said: string; home: string }[] = [];
+  for (const p of [...ES_REGIONAL, ...EN_REGIONAL]) {
+    const home = flat(p.home);
+    if (!a.includes(home) || h.includes(home)) continue;
+    for (const o of p.other) {
+      const v = flat(o);
+      if (h.includes(v) && !a.includes(v)) {
+        h = h.replace(v, home);
+        swaps.push({ said: o, home: p.home });
+        break;
+      }
+    }
+  }
+  return swaps.length ? { text: h.trim(), swaps } : null;
+}
+
+/** "«computadora» is Latin American: in Spain, «ordenador». Counted as right." In the screen's language. */
+export function regionNote(heard: string, answer: string, ui: "en" | "es"): string | null {
+  const s = regionalSwap(heard, answer)?.swaps[0];
+  if (!s) return null;
+  const spanish = ES_REGIONAL.some((p) => p.home === s.home);
+  if (ui === "en") return spanish ? `🌍 «${s.said}» is what many Latin Americans say; in Spain you'll hear «${s.home}». It counts.` : `🌍 «${s.said}» is American English; in London you'll hear «${s.home}». It counts.`;
+  return spanish ? `🌍 «${s.said}» se dice mucho en Latinoamérica; en España, «${s.home}». Vale igual.` : `🌍 «${s.said}» es inglés americano; en Londres se dice «${s.home}». Te vale igual.`;
 }
 
 /** True when two words differ by one letter: changed, added or missing. */

@@ -3,6 +3,8 @@
  * The optional glance: the scores as rings, the words coloured (green crisp, amber nearly, red missed), "Hear me" next to
  * "Hear London", the habits spotted, a share card, and the raw numbers for anyone who wants them.
  */
+import { goodEnough } from "@/lib/good-enough";
+import "@/styles/feat-cold.css";
 import { useState } from "react";
 import type { Attempt } from "@/lib/types";
 import { MISS_ES, whyMissed } from "@/lib/smart-coach";
@@ -92,6 +94,7 @@ export default function ScoreCard({ a, lessonTitle, onStar, starred }: { a: Atte
         Oí: “{a.heard}”{a.confidence !== undefined && a.confidence < 0.5 ? " (el móvil no estaba muy seguro: puede que dijeras otra cosa)" : ""}
       </p>
       <Deductions a={a} />
+      {goodEnough(a.scores.overall, "es") && <p className="good-enough">{goodEnough(a.scores.overall, "es")}</p>}
       {onStar && (
         <button className="btn ghost" onClick={onStar} disabled={starred}>
           {starred ? "★ Guardada para repasar" : "☆ Guardar para repasar"}

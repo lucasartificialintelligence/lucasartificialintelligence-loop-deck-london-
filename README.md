@@ -72,7 +72,7 @@ you answer out loud, the phone scores it and says one thing back. No notes, no r
 
 - **The whole core course**: modules 9–12 written (British understatement at work, "what I mean is…" in a job interview,
   telling a story after the match, and the Brixton night-out simulation), and street test 3.
-- **Michel Thomas scaffolding**: freeze, say "no sé" or "what does that mean?" and the Guide whispers what was asked
+- **Gentle scaffolding**: freeze, say "no sé" or "what does that mean?" and the Guide whispers what was asked
   and the first words to start with; "más despacio" replays slowly; short good answers in street scenes get a nudge to
   stretch them ("añade «because I'm knackered»"). Stallers ("let me think", "hold on, how do you say…", "the thing is")
   are set aside before scoring, never counted as mistakes. London Mate does the same, plus comprehension check-ins.
