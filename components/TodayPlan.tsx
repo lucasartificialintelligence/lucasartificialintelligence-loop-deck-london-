@@ -1,0 +1,84 @@
+"use client";
+/**
+ * Today (26 Dec, #29): one page, a 15-minute plan. Your next path step, your review, one thing to listen to and one to
+ * say, picked from what you've done on this phone. Nothing is sent anywhere.
+ */
+import { useEffect, useState } from "react";
+import { PROFILE_KEY, pathFor, type Profile } from "@/lib/profile";
+import { doneSteps } from "@/lib/where";
+import { dueCards } from "@/lib/review";
+import { FILMS } from "@/content/films";
+import { talksFor } from "@/content/natural";
+import { readLabs, labKey } from "@/lib/lab-progress";
+
+type Card = { icon: string; mins: number; kind: string; title: string; href: string; why: string };
+const T = {
+  en: { title: "Today", lead: "About fifteen minutes. Do them in order, or pick one.", path: "Next on your path", review: "Your review", listen: "Listen", say: "Say it", nopath: "Choose your path first: it takes a minute.", reviewN: (n: number) => `${n} line${n === 1 ? "" : "s"} waiting`, reviewNone: "Nothing waiting — a quick weekly check instead.", total: (m: number) => `≈ ${m} minutes`, why: { film: "A film you haven't watched yet.", talk: "A conversation to answer in your own words.", path: "The next step for your level and goal." } },
+  es: { title: "Hoy", lead: "Unos quince minutos. Hazlo en orden, o elige uno.", path: "Lo siguiente en tu camino", review: "Tu repaso", listen: "Escucha", say: "Habla", nopath: "Primero elige tu camino: es un minuto.", reviewN: (n: number) => `${n} frase${n === 1 ? "" : "s"} esperando`, reviewNone: "No hay nada pendiente: mejor un repaso semanal rápido.", total: (m: number) => `≈ ${m} minutos`, why: { film: "Un corto que aún no has visto.", talk: "Una conversación para contestar con tus palabras.", path: "El siguiente paso para tu nivel y tu meta." } },
+};
+
+export default function TodayPlan({ course }: { course: "en" | "es" }) {
+  const ui = course === "es" ? "en" : "es";
+  const t = T[ui];
+  const q = course === "es" ? "?c=es" : "";
+  const [cards, setCards] = useState<Card[] | null>(null);
+  useEffect(() => {
+    const out: Card[] = [];
+    let level = "beginner";
+    try {
+      const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null") as Profile | null;
+      if (p && p.learn === course) {
+        level = p.level;
+        const steps = pathFor(p);
+        const done = doneSteps(steps.map((s) => s.href));
+        const next = steps.find((s) => !done.has(s.href)) ?? steps[0];
+        if (next) out.push({ icon: "🧗", mins: 5, kind: t.path, title: next.title, href: next.href, why: t.why.path });
+      } else out.push({ icon: "🧗", mins: 2, kind: t.path, title: t.nopath, href: `/placement${q}`, why: "" });
+    } catch {
+      out.push({ icon: "🧗", mins: 2, kind: t.path, title: t.nopath, href: `/placement${q}`, why: "" });
+    }
+    const due = dueCards(course).length;
+    out.push({ icon: "🔁", mins: 3, kind: t.review, title: due ? t.reviewN(due) : t.reviewNone, href: due ? `/review${q}` : `/weekly${q}`, why: "" });
+    let films: Record<string, { watched?: string }> = {};
+    try {
+      films = JSON.parse(localStorage.getItem("loopdeck.films") || "{}");
+    } catch {
+      /* none */
+    }
+    const pool = FILMS.filter((f) => f.lang === course && (level === "beginner" ? f.level.startsWith("A") : !f.level.startsWith("A1")));
+    const film = pool.find((f) => !films[f.id]?.watched) ?? pool[new Date().getDate() % pool.length]!;
+    out.push({ icon: "🎞️", mins: 4, kind: t.listen, title: film.title, href: `/cine/${film.id}${q}`, why: t.why.film });
+    const labs = readLabs();
+    const talks = talksFor(course);
+    const talk = talks.find((c) => !labs[labKey(`/natural${q}`)]) ?? talks[new Date().getDate() % talks.length]!;
+    out.push({ icon: "💬", mins: 3, kind: t.say, title: level === "beginner" ? (ui === "en" ? "Say one of your own: the Classroom" : "Di una tuya: la clase") : talk.title, href: level === "beginner" ? `/classroom${q}` : `/natural${q}`, why: level === "beginner" ? "" : t.why.talk });
+    setCards(out);
+  }, [course, q, t]);
+  if (!cards) return null;
+  return (
+    <section className="today">
+      <h1>☀️ {t.title}</h1>
+      <p>
+        {t.lead} <b>{t.total(cards.reduce((a, c) => a + c.mins, 0))}</b>
+      </p>
+      <ol className="today-list">
+        {cards.map((c, k) => (
+          <li key={k}>
+            <a href={c.href} className="today-card">
+              <span className="hub-pic" aria-hidden>
+                {c.icon}
+              </span>
+              <span>
+                <small>
+                  {k + 1}. {c.kind} · {c.mins} min
+                </small>
+                <b>{c.title}</b>
+                {c.why && <small className="muted">{c.why}</small>}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

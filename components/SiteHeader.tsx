@@ -82,41 +82,59 @@ export default function SiteHeader() {
           <details className="navmore">
             <summary>More</summary>
             <span>
-              <a href="/start?learn=es"><LineIcon name="path" />Your path</a>
-              <a href="/map?c=es"><LineIcon name="path" />🗺️ Course map (A1–C1)</a>
-              <a href="/placement?c=es"><LineIcon name="path" />📍 Where should I start? (5 min)</a>
-              <a href="/patterns?c=es"><LineIcon name="path" />🔎 Pattern index</a>
-              <a href="/review?c=es"><LineIcon name="path" />🔁 Your review</a>
-              <a href="/weekly?c=es"><LineIcon name="path" />🗓️ Weekly check: can you now…?</a>
-              {/* 21 Dec, the owner couldn't find them: their own group, near the top, in the words he uses */}
-              <span className="navgroup">Books and audio</span>
-              <a href="/cuentos?c=es"><LineIcon name="book" />📚 Animated storybooks (read with a child)</a>
-              <a href="/chapters?c=es"><LineIcon name="ear" />🎧 Audio stories (listen and repeat)</a>
-              <a href="/leer?c=es"><LineIcon name="book" />📖 Read along</a>
-              <span className="navgroup">Practice</span>
-              <a href="/sounds/es"><LineIcon name="ear" />Sounds</a>
-              <a href="/mixups?c=es"><LineIcon name="ear" />👂 Sound mix-ups (pero / perro)</a>
-              <a href="/listen?c=es"><LineIcon name="ear" />🎧 Listening room (3 speeds, accents)</a>
-              <a href="/tune?c=es"><LineIcon name="ear" />❓ Question or statement?</a>
-              <a href="/natural?c=es"><LineIcon name="chat" />💬 Natural conversations (B1+)</a>
-              <a href="/alphabet/es"><LineIcon name="alphabet" />Alphabet</a>
-              <a href="/direcciones?c=es"><LineIcon name="compass" />Directions</a>
-              <a href="/calle?c=es"><LineIcon name="chat" />La Calle (walk and talk)</a>
-              <a href="/aeropuerto?c=es"><LineIcon name="globe" />Passport control</a>
-              <a href="/citizenship?c=es"><LineIcon name="globe" />Living in Spain for good (CCSE, A2)</a>
-              <a href="/podcasts?c=es"><LineIcon name="ear" />Podcasts</a>
-              <a href="/cine?c=es"><LineIcon name="ear" />Short films</a>
-              <a href="/classroom?c=es"><LineIcon name="ear" />Classroom</a>
-              <a href="/karaoke?c=es"><LineIcon name="ear" />Karaoke</a>
-              <a href="/gcse"><LineIcon name="path" />GCSE Spanish speaking &amp; listening</a>
-              <a href="/stars?c=es"><LineIcon name="path" />⭐ My stars</a>
-              <a href="/novedades?c=es"><LineIcon name="path" />What's new</a>
-              <a href="/revision?c=es"><LineIcon name="path" />Revision timetable</a>
-              <a href="/terminaciones?c=es"><LineIcon name="relay" />Word switch (-tion → -ción)</a>
-              <a href="/frases?c=es"><LineIcon name="bookmark" />Clutch phrases</a>
-              {/* 21 Dec, the owner: one module with depth, not eleven loose labs */}
-              {/* 21 Dec, the owner: one folder, not four entries: the units live inside the module page */}
-              <a href="/advanced?c=es" className="nav-module"><LineIcon name="ladder" />🎓 Advanced speaking (C1–C2)</a>
+              <a href="/today?c=es" className="nav-today"><LineIcon name="path" />☀️ Today: your 15 minutes</a>
+              {/* 26 Dec (#28): five hubs instead of one long list */}
+              <details className="navhub">
+                <summary>🏫 Learn</summary>
+                <a href="/patterns?c=es"><LineIcon name="path" />🔎 Pattern index</a>
+                <a href="/sounds/es"><LineIcon name="ear" />Sounds</a>
+                <a href="/alphabet/es"><LineIcon name="alphabet" />Alphabet</a>
+                <a href="/classroom?c=es"><LineIcon name="ear" />Classroom</a>
+                <a href="/terminaciones?c=es"><LineIcon name="relay" />Word switch (-tion → -ción)</a>
+                <a href="/frases?c=es"><LineIcon name="bookmark" />Clutch phrases</a>
+                <a href="/hub/learn?c=es" className="nav-hub-all">All of it →</a>
+              </details>
+              <details className="navhub">
+                <summary>🗣️ Speak</summary>
+                <a href="/outandabout?c=es" className="nav-module"><LineIcon name="compass" />🧭 Out and about (module)</a>
+                <a href="/mixups?c=es"><LineIcon name="ear" />👂 Sound mix-ups (pero / perro)</a>
+                <a href="/tune?c=es"><LineIcon name="ear" />❓ Question or statement?</a>
+                <a href="/natural?c=es"><LineIcon name="chat" />💬 Natural conversations (B1+)</a>
+                <a href="/direcciones?c=es"><LineIcon name="compass" />Directions</a>
+                <a href="/calle?c=es"><LineIcon name="chat" />La Calle (walk and talk)</a>
+                <a href="/aeropuerto?c=es"><LineIcon name="globe" />Passport control</a>
+                <a href="/advanced?c=es" className="nav-module"><LineIcon name="ladder" />🎓 Advanced speaking (C1–C2)</a>
+                <a href="/hub/speak?c=es" className="nav-hub-all">All of it →</a>
+              </details>
+              <details className="navhub">
+                <summary>🎧 Listen and read</summary>
+                <a href="/cuentos?c=es"><LineIcon name="book" />📚 Animated storybooks (read with a child)</a>
+                <a href="/chapters?c=es"><LineIcon name="ear" />🎧 Audio stories (listen and repeat)</a>
+                <a href="/leer?c=es"><LineIcon name="book" />📖 Read along</a>
+                <a href="/listen?c=es"><LineIcon name="ear" />🎧 Listening room (3 speeds, accents)</a>
+                <a href="/podcasts?c=es"><LineIcon name="ear" />Podcasts</a>
+                <a href="/cine?c=es"><LineIcon name="ear" />Short films</a>
+                <a href="/karaoke?c=es"><LineIcon name="ear" />Karaoke</a>
+                <a href="/hub/listen?c=es" className="nav-hub-all">All of it →</a>
+              </details>
+              <details className="navhub">
+                <summary>📝 Exams and tests</summary>
+                <a href="/placement?c=es"><LineIcon name="path" />📍 Where should I start? (5 min)</a>
+                <a href="/citizenship?c=es"><LineIcon name="globe" />Living in Spain for good (CCSE, A2)</a>
+                <a href="/gcse"><LineIcon name="path" />GCSE Spanish speaking &amp; listening</a>
+                <a href="/revision?c=es"><LineIcon name="path" />Revision timetable</a>
+                <a href="/hub/exams?c=es" className="nav-hub-all">All of it →</a>
+              </details>
+              <details className="navhub">
+                <summary>📈 Your progress</summary>
+                <a href="/start?learn=es"><LineIcon name="path" />Your path</a>
+                <a href="/map?c=es"><LineIcon name="path" />🗺️ Course map (A1–C1)</a>
+                <a href="/review?c=es"><LineIcon name="path" />🔁 Your review</a>
+                <a href="/weekly?c=es"><LineIcon name="path" />🗓️ Weekly check: can you now…?</a>
+                <a href="/stars?c=es"><LineIcon name="path" />⭐ My stars</a>
+                <a href="/novedades?c=es"><LineIcon name="path" />What's new</a>
+                <a href="/hub/progress?c=es" className="nav-hub-all">All of it →</a>
+              </details>
             </span>
           </details>
         </nav>
@@ -139,36 +157,58 @@ export default function SiteHeader() {
         <details className="navmore">
           <summary>Más</summary>
           <span>
-            <a href="/start?learn=en"><LineIcon name="path" />Tu camino</a>
-            <a href="/map"><LineIcon name="path" />🗺️ Mapa del curso (A1–C1)</a>
-            <a href="/placement"><LineIcon name="path" />📍 ¿Por dónde empiezo? (5 min)</a>
-            <a href="/patterns"><LineIcon name="path" />🔎 Índice de frases</a>
-            <a href="/review"><LineIcon name="path" />🔁 Tu repaso</a>
-            <a href="/weekly"><LineIcon name="path" />🗓️ Repaso semanal: ¿ya sabes…?</a>
-            <span className="navgroup">Libros y audio</span>
-            <a href="/cuentos"><LineIcon name="book" />📚 Cuentos animados (para leer con niños)</a>
-            <a href="/chapters"><LineIcon name="ear" />🎧 Historias en audio (escucha y repite)</a>
-            <a href="/leer"><LineIcon name="book" />📖 Lee a la vez</a>
-            <span className="navgroup">Práctica</span>
-            <a href="/practice"><LineIcon name="target" />Práctica</a>
-            <a href="/mixups"><LineIcon name="ear" />👂 Sonidos que se confunden (ship / sheep)</a>
-            <a href="/listen"><LineIcon name="ear" />🎧 Sala de escucha (3 velocidades)</a>
-            <a href="/tune"><LineIcon name="ear" />❓ ¿Pregunta o afirmación?</a>
-            <a href="/natural"><LineIcon name="chat" />💬 Conversaciones naturales (B1+)</a>
-            <a href="/direcciones"><LineIcon name="compass" />Indicaciones</a>
-            <a href="/calle"><LineIcon name="chat" />La calle de Londres (pasea y habla)</a>
-            <a href="/aeropuerto"><LineIcon name="globe" />Control de pasaportes</a>
-            <a href="/citizenship"><LineIcon name="globe" />Vivir en el Reino Unido (Life in the UK, B1)</a>
-            <a href="/podcasts"><LineIcon name="ear" />Pódcasts</a>
-            <a href="/cine"><LineIcon name="ear" />Cortos</a>
-            <a href="/classroom"><LineIcon name="ear" />Clase</a>
-            <a href="/karaoke"><LineIcon name="ear" />Karaoke</a>
-            <a href="/stars"><LineIcon name="path" />⭐ Mis estrellas</a>
-            <a href="/revision"><LineIcon name="path" />Plan de repaso</a>
-            <a href="/terminaciones"><LineIcon name="relay" />Cambia la palabra (-ción → -tion)</a>
-            <a href="/frases"><LineIcon name="bookmark" />Frases clave</a>
-            {mate && <a href="/mate"><LineIcon name="chat" />London Mate</a>}
-            <a href="/advanced" className="nav-module"><LineIcon name="ladder" />🎓 Inglés avanzado (C1–C2)</a>
+            <a href="/today" className="nav-today"><LineIcon name="path" />☀️ Hoy: tus 15 minutos</a>
+            {/* 26 Dec (#28): five hubs instead of one long list */}
+            <details className="navhub">
+              <summary>🏫 Aprender</summary>
+              <a href="/patterns"><LineIcon name="path" />🔎 Índice de frases</a>
+              <a href="/practice"><LineIcon name="target" />Práctica</a>
+              <a href="/classroom"><LineIcon name="ear" />Clase</a>
+              <a href="/terminaciones"><LineIcon name="relay" />Cambia la palabra (-ción → -tion)</a>
+              <a href="/frases"><LineIcon name="bookmark" />Frases clave</a>
+              <a href="/hub/learn" className="nav-hub-all">Todo →</a>
+            </details>
+            <details className="navhub">
+              <summary>🗣️ Hablar</summary>
+              <a href="/outandabout" className="nav-module"><LineIcon name="compass" />🧭 Por ahí (módulo)</a>
+              <a href="/mixups"><LineIcon name="ear" />👂 Sonidos que se confunden (ship / sheep)</a>
+              <a href="/tune"><LineIcon name="ear" />❓ ¿Pregunta o afirmación?</a>
+              <a href="/natural"><LineIcon name="chat" />💬 Conversaciones naturales (B1+)</a>
+              <a href="/direcciones"><LineIcon name="compass" />Indicaciones</a>
+              <a href="/calle"><LineIcon name="chat" />La calle de Londres (pasea y habla)</a>
+              <a href="/aeropuerto"><LineIcon name="globe" />Control de pasaportes</a>
+              {mate && <a href="/mate"><LineIcon name="chat" />London Mate</a>}
+              <a href="/advanced" className="nav-module"><LineIcon name="ladder" />🎓 Inglés avanzado (C1–C2)</a>
+              <a href="/hub/speak" className="nav-hub-all">Todo →</a>
+            </details>
+            <details className="navhub">
+              <summary>🎧 Escuchar y leer</summary>
+              <a href="/cuentos"><LineIcon name="book" />📚 Cuentos animados (para leer con niños)</a>
+              <a href="/chapters"><LineIcon name="ear" />🎧 Historias en audio (escucha y repite)</a>
+              <a href="/leer"><LineIcon name="book" />📖 Lee a la vez</a>
+              <a href="/listen"><LineIcon name="ear" />🎧 Sala de escucha (3 velocidades)</a>
+              <a href="/podcasts"><LineIcon name="ear" />Pódcasts</a>
+              <a href="/cine"><LineIcon name="ear" />Cortos</a>
+              <a href="/karaoke"><LineIcon name="ear" />Karaoke</a>
+              <a href="/hub/listen" className="nav-hub-all">Todo →</a>
+            </details>
+            <details className="navhub">
+              <summary>📝 Exámenes y pruebas</summary>
+              <a href="/placement"><LineIcon name="path" />📍 ¿Por dónde empiezo? (5 min)</a>
+              <a href="/citizenship"><LineIcon name="globe" />Vivir en el Reino Unido (Life in the UK, B1)</a>
+              <a href="/revision"><LineIcon name="path" />Plan de repaso</a>
+              <a href="/hub/exams" className="nav-hub-all">Todo →</a>
+            </details>
+            <details className="navhub">
+              <summary>📈 Tu progreso</summary>
+              <a href="/start?learn=en"><LineIcon name="path" />Tu camino</a>
+              <a href="/map"><LineIcon name="path" />🗺️ Mapa del curso (A1–C1)</a>
+              <a href="/review"><LineIcon name="path" />🔁 Tu repaso</a>
+              <a href="/weekly"><LineIcon name="path" />🗓️ Repaso semanal: ¿ya sabes…?</a>
+              <a href="/stars"><LineIcon name="path" />⭐ Mis estrellas</a>
+              <a href="/novedades"><LineIcon name="path" />Novedades</a>
+              <a href="/hub/progress" className="nav-hub-all">Todo →</a>
+            </details>
           </span>
         </details>
       </nav>

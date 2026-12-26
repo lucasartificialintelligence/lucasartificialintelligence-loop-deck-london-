@@ -3091,3 +3091,38 @@ main:has(.nat) { max-width: min(1300px, 96vw); }
 .nat-face { font-size: 2.2rem; }
 .nat-line { display: flex; flex-direction: column; gap: 0.2rem; font-size: 1.15rem; }
 .nat-model { font-size: 1.05rem; }
+
+/* 26 Dec (#28): five hubs in the menu, and a page for each. */
+.navhub { border-top: 1px solid var(--line, #e3e0d8); }
+.navhub > summary { cursor: pointer; font-weight: 700; padding: 0.45rem 0.2rem; list-style: none; }
+.navhub > summary::-webkit-details-marker { display: none; }
+.navhub > summary::after { content: " ▸"; opacity: 0.5; }
+.navhub[open] > summary::after { content: " ▾"; }
+.nav-hub-all { font-weight: 600; opacity: 0.8; }
+.nav-today { font-weight: 700; }
+main:has(.hubpage) { max-width: min(1400px, 96vw); }
+.hub-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+.hub-tabs a { padding: 0.35rem 0.8rem; border-radius: 999px; border: 1px solid var(--line, #ddd); text-decoration: none; }
+.hub-tabs a[aria-current="page"] { background: #1f3b57; color: #fff; border-color: #1f3b57; }
+.hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin: 1rem 0 2rem; }
+.hub-card { display: flex; flex-direction: column; gap: 0.35rem; padding: 1.1rem; border-radius: 18px; border: 1px solid var(--line, #e3e0d8); background: var(--card, #fff); text-decoration: none; color: inherit; transition: transform 0.2s, box-shadow 0.2s; }
+.hub-card:hover, .hub-card:focus-visible { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08); }
+@media (prefers-reduced-motion: reduce) { .hub-card { transition: none; } .hub-card:hover { transform: none; } }
+.hub-pic { font-size: 3rem; line-height: 1; width: 76px; height: 76px; display: grid; place-items: center; border-radius: 20px; background: var(--soft, #f4f1ea); }
+.hub-card small { color: var(--muted, #666); line-height: 1.4; }
+
+/* 26 Dec (#29): Today. */
+main:has(.today) { max-width: min(1100px, 94vw); }
+.today-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.today-card { display: flex; gap: 0.9rem; align-items: center; padding: 1rem; border-radius: 18px; border: 1px solid var(--line, #e3e0d8); background: var(--card, #fff); text-decoration: none; color: inherit; height: 100%; }
+.today-card > span:last-child { display: flex; flex-direction: column; gap: 0.2rem; }
+
+/* 26 Dec (#30): Out and about. */
+main:has(.outmod) { max-width: min(1400px, 96vw); }
+.out-units { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+.out-unit { border: 1px solid var(--line, #e3e0d8); border-radius: 18px; padding: 1rem 1.1rem; background: var(--card, #fff); }
+.out-unit h2 { display: flex; align-items: center; gap: 0.6rem; font-size: 1.15rem; }
+.out-steps { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.out-steps a { display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; padding: 0.6rem 0.8rem; border-radius: 12px; background: var(--soft, #f4f1ea); text-decoration: none; color: inherit; }
+.out-steps small { flex-basis: 100%; color: var(--muted, #666); }
+.out-final a { background: #fff1de; border: 1px dashed #e08a1e; }
