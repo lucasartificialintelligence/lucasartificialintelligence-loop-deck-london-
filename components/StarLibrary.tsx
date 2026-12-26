@@ -93,6 +93,8 @@ export default function StarLibrary({ course }: { course: Course }) {
   const [stars, setStars] = useState<Star[] | null>(null);
   const [fresh, setFresh] = useState(0);
   const [page, setPage] = useState(0);
+  // 27 Dec (review #31): the big printable map is folded away on screen; it still prints in full.
+  const [showMap, setShowMap] = useState(false);
   const [range, setRange] = useState<"all" | "week" | "month">("all");
   const [back, setBack] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
@@ -154,7 +156,7 @@ export default function StarLibrary({ course }: { course: Course }) {
             <span style={{ width: `${(100 * into) / PER_REWARD}%` }} />
           </span>
           <small>
-            {into}/{PER_REWARD} · {t.toNext(nextAt - n)} · {rewardAt(nextAt).icon} {rewardAt(nextAt)[ui]}
+            {into}/{PER_REWARD}
           </small>
         </div>
         {totals.length > 0 && (
@@ -167,6 +169,9 @@ export default function StarLibrary({ course }: { course: Course }) {
           </div>
         )}
         <div className="row stars-actions">
+          <button className="btn ghost" aria-expanded={showMap} onClick={() => setShowMap((v) => !v)}>
+            {showMap ? (ui === "en" ? "Hide the star map" : "Ocultar el mapa") : ui === "en" ? "⭐ Show my star map" : "⭐ Ver mi mapa de estrellas"}
+          </button>
           <button className="btn ghost" onClick={() => window.print()}>
             {t.print}
           </button>
@@ -197,7 +202,7 @@ export default function StarLibrary({ course }: { course: Course }) {
         </section>
       )}
 
-      <section className="sm-map" aria-label={t.map}>
+      <section className={`sm-map${showMap ? "" : " sm-folded"}`} aria-label={t.map}>
         <div className="sm-banner">
           <span aria-hidden>⭐</span>
           <h2>{t.map}</h2>

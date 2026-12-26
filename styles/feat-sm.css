@@ -31,3 +31,7 @@
   .sm-map { margin: 0; break-inside: avoid; }
   .sm-row { break-inside: avoid; }
 }
+
+/* 27 Dec (review #31): folded on screen, always printed. */
+.sm-map.sm-folded { display: none; }
+@media print { .sm-map.sm-folded { display: block; } }

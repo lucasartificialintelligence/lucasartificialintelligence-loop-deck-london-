@@ -55,10 +55,28 @@ test("review: a missed line comes back", async ({ page }) => {
   await expect(page.getByText("Estoy cansado").first()).toBeVisible();
 });
 
-test("board mode moves on with the arrow key and picks a seat number", async ({ page }) => {
+test("board mode moves on and picks a seat number", async ({ page }) => {
   await page.goto("/board/es_hay_esta");
-  await page.keyboard.press("ArrowRight");
+  await page.getByRole("button", { name: /Pick a seat/ }).waitFor();
+  await page.getByRole("button", { name: "→" }).click();
   await expect(page.getByText(/2 \/ /)).toBeVisible();
   await page.getByRole("button", { name: /Pick a seat/ }).click();
   await expect(page.locator(".bm-seat")).toHaveText(/#\d+/);
+});
+
+test("course map: goals fold away and open to show their activities", async ({ page }) => {
+  await page.goto("/map?c=es");
+  const first = page.locator(".cmap-goals details").first();
+  await expect(first.locator(".cmap-links")).toBeHidden();
+  await first.locator("summary").click();
+  await expect(first.locator(".cmap-links a").first()).toBeVisible();
+  await expect(page.locator(".cmap-proof").first()).toContainText("Exit task");
+});
+
+test("sound mix-ups: A, B and X, and a slower speed", async ({ page }) => {
+  await page.goto("/mixups?c=es");
+  await page.getByRole("button", { name: "Play one" }).click();
+  await expect(page.getByRole("button", { name: /^🔊 A:/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Which one\? \(X\)/ })).toBeVisible();
+  await page.getByRole("button", { name: /Slower/ }).click();
 });

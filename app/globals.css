@@ -2188,10 +2188,13 @@ main:has(.cmap) { max-width: min(1500px, 96vw); }
 .cmap-bar { flex: 1; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--acc) 16%, var(--card)); overflow: hidden; }
 .cmap-bar span { display: block; height: 100%; background: var(--ok); }
 .cmap-goals { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
-.cmap-goals b { display: block; font-size: 0.9rem; line-height: 1.3; }
-.cmap-ok b { color: var(--ok); }
+.cmap-goals summary { cursor: pointer; font-weight: 700; font-size: 0.95rem; line-height: 1.35; list-style: none; }
+.cmap-goals summary::-webkit-details-marker { display: none; }
+.cmap-n { display: block; font-weight: 400; color: var(--soft); font-size: 0.8rem; }
+.cmap-goals details[open] summary { margin-bottom: 0.3rem; }
+.cmap-ok summary { color: var(--ok); }
 .cmap-links { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
-.cmap-links a { font-size: 0.78rem; padding: 0.15rem 0.5rem; border-radius: 999px; border: 1px solid var(--line, #ddd); text-decoration: none; }
+.cmap-links a { font-size: 0.86rem; color: var(--ink); padding: 0.15rem 0.5rem; border-radius: 999px; border: 1px solid var(--line, #ddd); text-decoration: none; }
 .cmap-links a.cmap-did { background: color-mix(in srgb, var(--ok) 18%, var(--card)); border-color: var(--ok); }
 @media (max-width: 1100px) { .cmap-road { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cmap-road::before { display: none; } }
 @media (max-width: 640px) { .cmap-road { grid-template-columns: 1fr; } }
@@ -2415,3 +2418,18 @@ main:has(.scheme), main:has(.teach) { max-width: min(1300px, 96vw); }
 
 /* 26 Dec (#42): the storybook buttons had dark text on a mid lilac. */
 .storybook .btn:not(.ghost) { background: var(--acc-ink); color: #fff; }
+
+/* 27 Dec (Gemini review): segmented stage progress, exit task, carry-on pill, bigger secondary text. */
+.cmap-segs { display: flex; gap: 3px; flex: 1; }
+.cmap-segs i { flex: 1; height: 7px; border-radius: 3px; background: color-mix(in srgb, var(--soft) 30%, var(--card)); }
+.cmap-segs i.on { background: var(--ok); }
+.cmap-count { font-size: 0.85rem; color: var(--soft); }
+.cmap-stage > .muted { font-size: 0.92rem; color: var(--ink); opacity: 0.85; }
+.cmap-proof { margin-top: auto; padding-top: 0.6rem; border-top: 1px dashed var(--line); font-size: 0.86rem; }
+.cmap-links small { color: var(--soft); }
+.cmap-resume { display: inline-block; }
+@media (max-width: 640px) { .cmap-road { gap: 0.6rem; } .cmap-badge { width: 52px; height: 52px; font-size: 1.5rem; } }
+.mix-hint { background: color-mix(in srgb, var(--near) 14%, var(--card)); border: 1px solid var(--near); border-radius: 12px; padding: 0.6rem 0.8rem; }
+.today-quiet { display: inline-flex; gap: 0.4rem; align-items: center; }
+/* 27 Dec (review #6): the placement link is a clear button that wraps cleanly on a phone. */
+.cmap-head .btn { display: inline-block; text-decoration: none; white-space: normal; line-height: 1.3; border-radius: 14px; text-align: left; }

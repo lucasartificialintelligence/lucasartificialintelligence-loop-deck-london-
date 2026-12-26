@@ -23,6 +23,25 @@ export default function TodayPlan({ course }: { course: "en" | "es" }) {
   const t = T[ui];
   const q = course === "es" ? "?c=es" : "";
   const [cards, setCards] = useState<Card[] | null>(null);
+  // 27 Dec (review #38): on a train or in public, no microphone tasks. Remembered on this phone.
+  const [quiet, setQuiet] = useState(false);
+  useEffect(() => {
+    try {
+      setQuiet(localStorage.getItem("loopdeck.today.quiet") === "1");
+    } catch {
+      /* none */
+    }
+  }, []);
+  const toggleQuiet = () => {
+    setQuiet((v) => {
+      try {
+        localStorage.setItem("loopdeck.today.quiet", v ? "0" : "1");
+      } catch {
+        /* none */
+      }
+      return !v;
+    });
+  };
   useEffect(() => {
     const out: Card[] = [];
     let level = "beginner";
@@ -37,12 +56,12 @@ export default function TodayPlan({ course }: { course: "en" | "es" }) {
         const done = doneSteps(steps.map((s) => s.href));
         const next = steps.find((s) => !done.has(s.href)) ?? steps[0];
         if (next) out.push({ icon: "🧗", mins: 5, kind: t.path, title: next.title, href: next.href, why: t.why.path });
-      } else out.push({ icon: "🧗", mins: 2, kind: t.path, title: t.nopath, href: `/placement${q}`, why: "" });
+      } else out.push({ icon: "🧗", mins: 2, kind: t.path, title: t.nopath, href: `/placement${q}`, why: ui === "en" ? "Finds where you start." : "Para saber por dónde empiezas." });
     } catch {
-      out.push({ icon: "🧗", mins: 2, kind: t.path, title: t.nopath, href: `/placement${q}`, why: "" });
+      out.push({ icon: "🧗", mins: 2, kind: t.path, title: t.nopath, href: `/placement${q}`, why: ui === "en" ? "Finds where you start." : "Para saber por dónde empiezas." });
     }
     const due = dueCards(course).length;
-    out.push({ icon: "🔁", mins: 3, kind: t.review, title: due ? t.reviewN(due) : t.reviewNone, href: due ? `/review${q}` : `/weekly${q}`, why: "" });
+    out.push({ icon: "🔁", mins: 3, kind: t.review, title: due ? t.reviewN(due) : t.reviewNone, href: due ? `/review${q}` : `/weekly${q}`, why: due ? (ui === "en" ? "Due to come back today." : "Toca repasarlas hoy.") : ui === "en" ? "Keeps it fresh." : "Para que no se olvide." });
     let films: Record<string, { watched?: string }> = {};
     try {
       films = JSON.parse(localStorage.getItem("loopdeck.films") || "{}");
@@ -55,15 +74,25 @@ export default function TodayPlan({ course }: { course: "en" | "es" }) {
     const labs = readLabs();
     const talks = talksFor(course);
     const talk = talks.find((c) => !labs[labKey(`/natural${q}`)]) ?? talks[new Date().getDate() % talks.length]!;
+    if (quiet) {
+      out.push({ icon: "🎧", mins: 3, kind: t.listen, title: ui === "en" ? "Listening room: three lines, fill the gaps" : "Sala de escucha: tres frases, rellena los huecos", href: `/listen${q}`, why: ui === "en" ? "No mic needed." : "Sin micrófono." });
+      setCards(out);
+      return;
+    }
     out.push({ icon: "💬", mins: 3, kind: t.say, title: level === "beginner" ? (ui === "en" ? "Say one of your own: the Classroom" : "Di una tuya: la clase") : talk.title, href: level === "beginner" ? `/classroom${q}` : `/natural${q}`, why: level === "beginner" ? "" : t.why.talk });
     setCards(out);
-  }, [course, q, t, ui]);
+  }, [course, q, t, ui, quiet]);
   if (!cards) return null;
   return (
     <section className="today">
       <h1>☀️ {t.title}</h1>
       <p>
         {t.lead} <b>{t.total(cards.reduce((a, c) => a + c.mins, 0))}</b>
+      </p>
+      <p>
+        <label className="today-quiet">
+          <input type="checkbox" checked={quiet} onChange={toggleQuiet} /> {ui === "en" ? "🚆 No microphone (on a train, or in public)" : "🚆 Sin micrófono (en el tren o en público)"}
+        </label>
       </p>
       <ol className="today-list">
         {cards.map((c, k) => (

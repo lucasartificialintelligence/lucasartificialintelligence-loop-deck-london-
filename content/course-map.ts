@@ -8,7 +8,7 @@
  */
 export type Two = { en: string; es: string };
 export type CanDo = { id: string; goal: Two; links: { href: string; label: Two }[] };
-export type Stage = { id: string; cefr: string; title: Two; blurb: Two; cando: CanDo[] };
+export type Stage = { id: string; cefr: string; title: Two; blurb: Two; cando: CanDo[]; proof?: Two };
 
 const t = (en: string, es: string): Two => ({ en, es });
 const L = (href: string, en: string, es: string) => ({ href, label: t(en, es) });
@@ -141,5 +141,32 @@ const EN: Stage[] = [
   },
 ];
 
+/**
+ * The exit task for each stage (27 Dec, review #7): one 30-second thing to say out loud, no notes. If you can do it,
+ * you're ready for the next stage. A guide for you, not a test anyone marks.
+ */
+const PROOF: Two[] = [
+  t("Say hello, your name and where you're from, then order a coffee. Thirty seconds, no notes.", "Saluda, di tu nombre y de dónde eres y pide un café. Treinta segundos, sin apuntes."),
+  t("Ask the way to a chemist's, repeat the directions back, then say what hurts and since when.", "Pregunta cómo llegar a una farmacia, repite las indicaciones y di qué te duele y desde cuándo."),
+  t("Tell a 30-second story about last weekend, with one thing that went wrong.", "Cuenta en 30 segundos qué hiciste el fin de semana pasado, con algo que salió mal."),
+  t("Talk for a minute on a topic, and keep going when someone cuts in.", "Habla un minuto sobre un tema y sigue aunque alguien te interrumpa."),
+  t("Pass on what two people said, and say no politely without saying no.", "Cuenta lo que dijeron dos personas y di que no con educación, sin decir no."),
+];
+for (const c of [ES, EN]) c.forEach((s, i) => (s.proof = PROOF[i]));
+
 export const COURSE_MAP: Record<"en" | "es", Stage[]> = { es: ES, en: EN };
+/** What kind of activity a link is, for the badge (27 Dec, review #9). */
+export function kindOf(href: string, ui: "en" | "es"): { icon: string; label: string } {
+  const p = href.split("?")[0]!;
+  const L = (icon: string, en: string, es: string) => ({ icon, label: ui === "en" ? en : es });
+  if (p.startsWith("/cine/")) return L("🎞️", "Film", "Corto");
+  if (p.startsWith("/chapters/")) return L("📻", "Audio story", "Historia");
+  if (p.startsWith("/cuentos/")) return L("📚", "Storybook", "Cuento");
+  if (p.startsWith("/classroom/")) return L("👩‍🏫", "Class", "Clase");
+  if (/^\/(spanish|lesson)\//.test(p)) return L("📘", "Lesson", "Lección");
+  if (/^\/(sounds|alphabet)\//.test(p)) return L("🔤", "Sounds", "Sonidos");
+  if (p.startsWith("/roleplay/")) return L("🎬", "Scene", "Escena");
+  if (/^\/(podcasts|leer)/.test(p)) return L("🎧", "Listen", "Escucha");
+  return L("🗣️", "Speak", "Habla");
+}
 export const allLinks = (c: "en" | "es") => COURSE_MAP[c].flatMap((s) => s.cando.flatMap((d) => d.links.map((l) => l.href)));

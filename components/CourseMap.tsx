@@ -5,12 +5,13 @@
  * Nothing is sent anywhere. An estimate of where you are, never a certificate.
  */
 import { useEffect, useState } from "react";
-import { COURSE_MAP } from "@/content/course-map";
+import { COURSE_MAP, kindOf } from "@/content/course-map";
+import { lastPlace } from "@/lib/resume";
 import { doneSteps } from "@/lib/where";
 
 const T = {
-  en: { title: "Your course map", lead: "Five stages from your first words to fine shades of meaning. Each goal says what you'll be able to do, and links to the activities that teach it.", goal: "goals done", here: "You're about here", note: "Ticks come from what you've finished on this phone. It's a guide to where you are, not a certificate.", none: "Nothing ticked yet: start anywhere on the first stage.", check: "Not sure where you are? Take the 5-minute check" },
-  es: { title: "El mapa de tu curso", lead: "Cinco etapas, de tus primeras palabras a los matices. Cada meta dice lo que sabrás hacer y lleva a las actividades que lo enseñan.", goal: "metas hechas", here: "Vas por aquí", note: "Los ✓ salen de lo que has terminado en este móvil. Es una guía de por dónde vas, no un certificado.", none: "Aún no hay nada marcado: empieza por cualquier actividad de la primera etapa.", check: "¿No sabes por dónde vas? Haz la prueba de 5 minutos" },
+  en: { title: "Your course map", lead: "Five stages from your first words to fine shades of meaning. Each goal says what you'll be able to do, and links to the activities that teach it.", goal: "goals done", here: "You're about here", note: "Ticks come from what you've finished on this phone. It's a guide to where you are, not a certificate.", none: "Nothing ticked yet: start anywhere on the first stage.", voices: "The voices speak Spanish from Spain (z and ce sound like th). Latin American Spanish is accepted in every answer, and you can hear it in the Listening room.", exit: "Exit task", goals: (n: number) => `${n} activities`, check: "Not sure where you are? Take the 5-minute check" },
+  es: { title: "El mapa de tu curso", lead: "Cinco etapas, de tus primeras palabras a los matices. Cada meta dice lo que sabrás hacer y lleva a las actividades que lo enseñan.", goal: "metas hechas", here: "Vas por aquí", note: "Los ✓ salen de lo que has terminado en este móvil. Es una guía de por dónde vas, no un certificado.", none: "Aún no hay nada marcado: empieza por cualquier actividad de la primera etapa.", voices: "", exit: "Prueba de salida", goals: (n: number) => `${n} actividades`, check: "¿No sabes por dónde vas? Haz la prueba de 5 minutos" },
 };
 const ICON = ["🌱", "🏙️", "🧭", "🗣️", "🎭"];
 
@@ -19,6 +20,8 @@ export default function CourseMap({ course }: { course: "en" | "es" }) {
   const t = T[ui];
   const stages = COURSE_MAP[course];
   const [done, setDone] = useState<Set<string>>(new Set());
+  const [resume, setResume] = useState<{ path: string; label: string } | null>(null);
+  useEffect(() => setResume(lastPlace(course)), [course]);
   useEffect(() => setDone(doneSteps(stages.flatMap((s) => s.cando.flatMap((d) => d.links.map((l) => l.href))))), [stages]);
   const goalDone = (links: { href: string }[]) => links.some((l) => done.has(l.href));
   const counts = stages.map((s) => s.cando.filter((d) => goalDone(d.links)).length);
@@ -31,6 +34,14 @@ export default function CourseMap({ course }: { course: "en" | "es" }) {
         <h1>🗺️ {t.title}</h1>
         <p>{t.lead}</p>
         <p className="muted">{any ? t.note : t.none}</p>
+        {resume && (
+          <p>
+            <a className="btn cmap-resume" href={resume.path}>
+              ↪ {ui === "en" ? "Carry on" : "Sigue con"}: {resume.label}
+            </a>
+          </p>
+        )}
+        {course === "es" && <p className="muted small">{t.voices}</p>}
         <p>
           <a className="btn ghost" href={`/placement${course === "es" ? "?c=es" : ""}`}>📍 {t.check}</a>
         </p>
@@ -47,9 +58,11 @@ export default function CourseMap({ course }: { course: "en" | "es" }) {
             {i === here && <p className="cmap-you">📍 {t.here}</p>}
             <p className="muted">{s.blurb[ui]}</p>
             <p className="cmap-count" aria-label={`${counts[i]} / ${s.cando.length} ${t.goal}`}>
-              <span className="cmap-bar">
-                <span style={{ width: `${(counts[i]! / s.cando.length) * 100}%` }} />
-              </span>{" "}
+              <span className="cmap-segs" aria-hidden>
+                {s.cando.map((d) => (
+                  <i key={d.id} className={goalDone(d.links) ? "on" : ""} />
+                ))}
+              </span>
               {counts[i]}/{s.cando.length} {t.goal}
             </p>
             <ul className="cmap-goals">
@@ -57,22 +70,33 @@ export default function CourseMap({ course }: { course: "en" | "es" }) {
                 const ok = goalDone(d.links);
                 return (
                   <li key={d.id} className={ok ? "cmap-ok" : ""}>
-                    <b>
-                      <span aria-hidden>{ok ? "✓" : "○"}</span> {d.goal[ui]}
-                      {ok && <span className="sr-only"> ({ui === "es" ? "hecho" : "done"})</span>}
-                    </b>
-                    <span className="cmap-links">
-                      {d.links.map((l) => (
-                        <a key={l.href} href={l.href} className={done.has(l.href) ? "cmap-did" : ""}>
-                          {done.has(l.href) ? "✓ " : ""}
-                          {l.label[ui]}
-                        </a>
-                      ))}
-                    </span>
+                    {/* 27 Dec (review #1): goals fold away; the activities show when you open one. */}
+                    <details>
+                      <summary>
+                        <span aria-hidden>{ok ? "✓" : "○"}</span> {d.goal[ui]}
+                        {ok && <span className="sr-only"> ({ui === "es" ? "hecho" : "done"})</span>}
+                        <small className="cmap-n">{t.goals(d.links.length)}</small>
+                      </summary>
+                      <span className="cmap-links">
+                        {d.links.map((l) => {
+                          const k = kindOf(l.href, ui);
+                          return (
+                            <a key={l.href} href={l.href} className={done.has(l.href) ? "cmap-did" : ""}>
+                              <span aria-hidden>{done.has(l.href) ? "✓" : k.icon}</span> <small>{k.label}</small> {l.label[ui]}
+                            </a>
+                          );
+                        })}
+                      </span>
+                    </details>
                   </li>
                 );
               })}
             </ul>
+            {s.proof && (
+              <p className="cmap-proof">
+                <b>🎯 {t.exit}:</b> {s.proof[ui]}
+              </p>
+            )}
           </li>
         ))}
       </ol>

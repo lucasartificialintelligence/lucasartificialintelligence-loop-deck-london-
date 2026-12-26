@@ -8,10 +8,11 @@ import { MIXUPS, type Mix } from "@/content/mixups";
 import { speak, chime, ding } from "@/lib/audio";
 import { MIC_NOTE, micOk, hearFree } from "@/lib/say-check";
 import { primeMic, releaseMic, micReason } from "@/lib/listen";
+import { addCards } from "@/lib/review";
 
 const T = {
-  en: { title: "Sound mix-ups", lead: "One sound can turn «but» into «dog». Hear each pair, read the tip, then test your ear and your voice.", game: "🎧 Which one did you hear?", play: "Play one", again: "🔊 Again", right: "✓ Yes", wrong: (w: string) => `It was «${w}».`, say: (w: string) => `🎙️ Say «${w}»`, heard: (w: string) => `The phone heard «${w}».`, both: "The phone heard something else: try again, a little slower.", score: (r: number, n: number) => `${r} of ${n}`, listening: "Listening…", tip: "Tip" },
-  es: { title: "Sonidos que se confunden", lead: "Un sonido puede convertir «barco» en «oveja». Escucha cada pareja, lee el truco y pon a prueba tu oído y tu voz.", game: "🎧 ¿Cuál has oído?", play: "Pon una", again: "🔊 Otra vez", right: "✓ Sí", wrong: (w: string) => `Era «${w}».`, say: (w: string) => `🎙️ Di «${w}»`, heard: (w: string) => `El móvil ha oído «${w}».`, both: "El móvil ha oído otra cosa: prueba otra vez, un poco más despacio.", score: (r: number, n: number) => `${r} de ${n}`, listening: "Te escucho…", tip: "Truco" },
+  en: { title: "Sound mix-ups", lead: "One sound can turn «but» into «dog». Hear each pair, read the tip, then test your ear and your voice.", game: "🎧 Which one did you hear?", play: "Play one", again: "🔊 Again", right: "✓ Yes", wrong: (w: string) => `It was «${w}».`, say: (w: string) => `🎙️ Say «${w}»`, heard: (w: string) => `The phone heard «${w}».`, both: "The phone heard something else: try again, a little slower.", score: (r: number, n: number) => `${r} of ${n}`, listening: "Listening…", tip: "Tip", a: "🔊 A", b: "🔊 B", x: "🔊 Which one? (X)", slow: "🐢 Slower", normal: "Normal speed", hard: "Can't hear it yet? That's normal. Watch the mouth: ", hardAfter: "Listen to A and B a few times, then try X again." },
+  es: { title: "Sonidos que se confunden", lead: "Un sonido puede convertir «barco» en «oveja». Escucha cada pareja, lee el truco y pon a prueba tu oído y tu voz.", game: "🎧 ¿Cuál has oído?", play: "Pon una", again: "🔊 Otra vez", right: "✓ Sí", wrong: (w: string) => `Era «${w}».`, say: (w: string) => `🎙️ Di «${w}»`, heard: (w: string) => `El móvil ha oído «${w}».`, both: "El móvil ha oído otra cosa: prueba otra vez, un poco más despacio.", score: (r: number, n: number) => `${r} de ${n}`, listening: "Te escucho…", tip: "Truco", a: "🔊 A", b: "🔊 B", x: "🔊 ¿Cuál es? (X)", slow: "🐢 Más despacio", normal: "Velocidad normal", hard: "¿Aún no oyes la diferencia? Es normal. Fíjate en la boca: ", hardAfter: "Escucha A y B varias veces y vuelve a probar con X." },
 };
 
 const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -25,6 +26,9 @@ export default function MixupTable({ course }: { course: "en" | "es" }) {
   const [score, setScore] = useState({ r: 0, n: 0 });
   const [said, setSaid] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState("");
+  // 27 Dec (Gemini review): slower speed, two voices, and a hint after two misses on the same pair.
+  const [slow, setSlow] = useState(false);
+  const [misses, setMisses] = useState<Record<string, number>>({});
   useEffect(() => () => (ctl.current?.abort(), releaseMic()), []);
   const fresh = () => {
     ctl.current?.abort();
@@ -32,13 +36,13 @@ export default function MixupTable({ course }: { course: "en" | "es" }) {
     ctl.current = a;
     return a;
   };
-  const hear = (w: string) => void speak(w, { lang: course, voice: "a", sex: "f", flavour: course === "es" ? "spain" : "neutral", rate: 0.85, signal: fresh().signal }).catch(() => {});
+  const hear = (w: string, alt = false) => void speak(w, { lang: course, voice: alt ? "b" : "a", sex: alt ? "m" : "f", flavour: course === "es" ? "spain" : "neutral", rate: slow ? 0.65 : 0.85, signal: fresh().signal }).catch(() => {});
   const next = () => {
     const game = pairs.filter((m) => !m.same);
     const m = game[Math.floor(Math.random() * game.length)]!;
     const which = Math.random() < 0.5 ? "a" : "b";
     setQ({ m, which });
-    hear(m[which]);
+    hear(m[which], Math.random() < 0.5);
   };
   const pick = (p: "a" | "b") => {
     if (!q || q.pick) return;
@@ -46,6 +50,11 @@ export default function MixupTable({ course }: { course: "en" | "es" }) {
     (ok ? chime : ding)();
     setScore((s) => ({ r: s.r + (ok ? 1 : 0), n: s.n + 1 }));
     setQ({ ...q, pick: p });
+    if (!ok) {
+      setMisses((x) => ({ ...x, [q.m.id]: (x[q.m.id] ?? 0) + 1 }));
+      // The pair you mixed up comes back in your review (27 Dec, review #26).
+      addCards([{ course, prompt: `${q.m.am} / ${q.m.bm}`, model: `${q.m.a}, ${q.m.b}`, from: t.title, href: `/mixups${course === "es" ? "?c=es" : ""}`, src: "class" }], { again: true });
+    }
   };
   const sayIt = async (m: Mix, w: "a" | "b") => {
     setBusy(m.id + w);
@@ -74,9 +83,20 @@ export default function MixupTable({ course }: { course: "en" | "es" }) {
         ) : (
           <>
             <p className="rvq-actions">
-              <button type="button" className="btn ghost" onClick={() => hear(q.m[q.which])}>
-                {t.again}
+              <button type="button" className="btn ghost small" onClick={() => hear(q.m.a)}>
+                {t.a}: {q.m.a}
               </button>
+              <button type="button" className="btn ghost small" onClick={() => hear(q.m.b)}>
+                {t.b}: {q.m.b}
+              </button>
+              <button type="button" className="btn small" onClick={() => hear(q.m[q.which], Math.random() < 0.5)}>
+                {t.x}
+              </button>
+              <button type="button" className="btn ghost small" aria-pressed={slow} onClick={() => setSlow((v) => !v)}>
+                {slow ? t.normal : t.slow}
+              </button>
+            </p>
+            <p className="rvq-actions">
               {(["a", "b"] as const).map((k) => (
                 <button key={k} type="button" className={`btn ${q.pick ? (k === q.which ? "plc-good" : k === q.pick ? "plc-bad" : "") : ""}`} onClick={() => pick(k)} lang={course}>
                   {q.m[k]} <small>({k === "a" ? q.m.am : q.m.bm})</small>
@@ -89,6 +109,12 @@ export default function MixupTable({ course }: { course: "en" | "es" }) {
                 <button type="button" className="btn small" onClick={next}>
                   {t.play}
                 </button>
+              </p>
+            )}
+            {(misses[q.m.id] ?? 0) >= 2 && (
+              <p className="mix-hint">
+                {t.hard}
+                {q.m.tip} {t.hardAfter}
               </p>
             )}
             <p className="muted">{t.score(score.r, score.n)}</p>
