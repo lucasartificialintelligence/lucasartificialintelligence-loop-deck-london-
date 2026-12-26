@@ -39,3 +39,10 @@ describe("Clash chapters (21 Dec)", () => {
     expect(readFileSync("components/Classroom.tsx", "utf8")).toContain("chapterFor(l.id)");
   });
 });
+
+describe("a story chapter for every Classroom pair (26 Dec, #19)", () => {
+  it("every Classroom lesson has its chapter", async () => {
+    const { LESSONS } = await import("../content/classroom");
+    for (const l of LESSONS) expect(chapterFor(l.id), l.id).toBeTruthy();
+  });
+});
