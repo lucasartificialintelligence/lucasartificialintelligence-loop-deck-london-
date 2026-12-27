@@ -109,8 +109,8 @@ export default function CourseGoal({ course, compact = false }: { course: "en" |
       {!compact && (
         <p className="muted small">
           {en
-            ? "Extra labs, podcasts, films and songs earn stars too, but aren't needed for the badges. Badges are this phone's own record of what you've done, never taken away, and not a certificate."
-            : "Los laboratorios extra, pódcasts, cortos y canciones también dan estrellas, pero no hacen falta para las insignias. Las insignias son el registro de este móvil de lo que has hecho: nunca se pierden y no son un certificado."}
+            ? "Extra labs, podcasts, films and songs earn stars too, but aren't needed for the badges. Badges are this device's own record of what you've done, never taken away, and not a certificate."
+            : "Los laboratorios extra, pódcasts, cortos y canciones también dan estrellas, pero no hacen falta para las insignias. Las insignias son el registro de este dispositivo de lo que has hecho: nunca se pierden y no son un certificado."}
         </p>
       )}
     </section>

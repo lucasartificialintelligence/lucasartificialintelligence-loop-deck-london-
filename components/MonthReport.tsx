@@ -122,7 +122,7 @@ export default function MonthReport({ course }: { course: "en" | "es" }) {
             <a href={course === "es" ? "/review?c=es" : "/review"}>{en ? "Open your review →" : "Abre tu repaso →"}</a>{" "}
             · <a href={course === "es" ? "/level?c=es" : "/level"}>{en ? "Your level report →" : "Tu informe de nivel →"}</a>
           </p>
-          <p className="note">{en ? "Built on this phone from your own scores. Scores are the phone's estimate, not a certificate." : "Hecho en este móvil con tus notas. Las notas son una estimación del móvil, no un certificado."}</p>
+          <p className="note">{en ? "Built on this device from your own scores. Scores are your device's estimate, not a certificate." : "Hecho en este dispositivo con tus notas. Las notas son una estimación de tu dispositivo, no un certificado."}</p>
         </>
       )}
     </section>

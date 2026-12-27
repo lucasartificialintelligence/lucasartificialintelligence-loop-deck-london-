@@ -87,7 +87,7 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
           {nx ? (
             <>
               <p className="lr-kicker">{en ? `To reach ${nx.cefr} · ${nx.title.en}` : `Para llegar a ${nx.cefr} · ${nx.title.es}`}</p>
-              <Meter ui={ui} kind="done" value={nx.pct} mark={pass} label={en ? `${nx.done} of ${nx.total} activities (badge at ${nx.need})` : `${nx.done} de ${nx.total} actividades (insignia con ${nx.need})`} />
+              <Meter ui={ui} kind="done" value={nx.pct} mark={pass} label={en ? `${nx.done} of ${nx.total} activities · ${nx.left ? `${nx.left} more for the badge (at ${nx.need})` : "badge reached"}` : `${nx.done} de ${nx.total} actividades · ${nx.left ? `faltan ${nx.left} para la insignia (con ${nx.need})` : "insignia conseguida"}`} />
               <Meter ui={ui} kind="scores" value={nx.accuracy} mark={AIM} label={en ? `Average score (aim ${AIM}%)` : `Nota media (objetivo ${AIM} %)`} />
               <p className="lr-verdict">{verdict(nx, ui)}</p>
             </>
@@ -121,7 +121,7 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
             </span>
           </summary>
           <div className="lr-body">
-            <Meter ui={ui} kind="done" value={s.pct} mark={pass} label={en ? `${s.done} of ${s.total} activities (badge at ${s.need})` : `${s.done} de ${s.total} actividades (insignia con ${s.need})`} />
+            <Meter ui={ui} kind="done" value={s.pct} mark={pass} label={en ? `${s.done} of ${s.total} activities · ${s.left ? `${s.left} more for the badge (at ${s.need})` : "badge reached"}` : `${s.done} de ${s.total} actividades · ${s.left ? `faltan ${s.left} para la insignia (con ${s.need})` : "insignia conseguida"}`} />
             <Meter ui={ui} kind="scores" value={s.accuracy} mark={AIM} label={en ? `Average score${s.scored ? ` over ${s.scored} answers` : ""} (aim ${AIM}%)` : `Nota media${s.scored ? ` en ${s.scored} respuestas` : ""} (objetivo ${AIM} %)`} />
             <p className="lr-verdict">{verdict(s, ui)}</p>
             <h3>{en ? "Skills in this stage" : "Lo que se aprende en esta etapa"}</h3>

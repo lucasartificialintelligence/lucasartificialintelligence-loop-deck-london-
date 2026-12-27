@@ -73,7 +73,15 @@ main:has(.lr) { max-width: min(1240px, 96vw); }
   main:has(.lr) { max-width: none; }
   .lr-printhead { display: block; font-weight: 700; border-bottom: 2px solid #333; padding-bottom: 6px; color: #111; }
   .lr, .lr * { color: #111 !important; }
-  .lr .card, .lr-stage { background: #fff !important; border: 1px solid #999 !important; break-inside: avoid; }
+  .lr .card, .lr-stage { background: #fff !important; border: 1px solid #999 !important; }
+  .lr-top, .lr-later { break-inside: avoid; }
+  .lr-stage { break-inside: auto; }
+  .lr-body > *, .lr-stage summary { break-inside: avoid; }
+  .lr-body h3 { break-after: avoid; }
+  .lr, .lr-body { display: block !important; }
+  .lr > *, .lr-body > * { margin: 8px 0; }
+  .lr-stage summary { break-after: avoid; }
+  .lr-meter { display: grid !important; }
   .lr-bar { background: #ddd !important; }
   .lr-bar span { background: #444 !important; }
   .lr a { text-decoration: none; }
