@@ -140,3 +140,17 @@ test("27 Dec: phrase pages", async ({ page }) => {
   await page.goto("/como-se-dice/tengo-hambre");
   await expect(page.getByText("I'm hungry.")).toBeVisible();
 });
+
+test("27 Dec: add-to-home-screen nudge on an iPhone's third visit", async ({ browser }) => {
+  const ctx = await browser.newContext({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" });
+  const page = await ctx.newPage();
+  await page.goto("/spanish");
+  await page.evaluate(() => (localStorage.setItem("loopdeck.sessions", "2"), sessionStorage.clear()));
+  await page.reload();
+  await expect(page.getByText("Put Loop Deck on your home screen")).toBeVisible();
+  await page.getByRole("button", { name: "No thanks" }).click();
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload();
+  await expect(page.getByText("Put Loop Deck on your home screen")).toHaveCount(0);
+  await ctx.close();
+});

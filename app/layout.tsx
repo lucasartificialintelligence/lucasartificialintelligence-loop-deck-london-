@@ -3,6 +3,7 @@ import { englishTitle } from "@/lib/brand";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import RegisterSW from "@/components/RegisterSW";
+import InstallNudge from "@/components/InstallNudge";
 import SiteHeader from "@/components/SiteHeader";
 import StarToast from "@/components/StarToast";
 import WhereAmI from "@/components/WhereAmI";
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <UsageCount />
         </main>
         <RegisterSW />
+        <InstallNudge />
         <StarToast />
       </body>
     </html>
