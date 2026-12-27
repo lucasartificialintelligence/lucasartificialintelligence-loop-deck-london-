@@ -43,6 +43,7 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     lead: { en: "Films, podcasts, stories and books: real language at real speed, then say it back.", es: "Cortos, pódcasts, historias y cuentos: idioma real a velocidad real, y luego lo repites." },
     items: [
       i("🎞️", "/cine?c=es", "/cine", "Short films", "Cortos", "Twelve drawn films, each in its own place, with questions.", "Doce cortos dibujados, cada uno en su sitio, con preguntas."),
+      i("📖", "/how-to-say", "/como-se-dice", "Spanish phrasebook", "Frases en inglés", "Hundreds of everyday phrases, each with audio and a lesson to say it out loud.", "Cientos de frases del día a día, con audio y una lección para decirlas en voz alta."),
       i("🌍", "/regional?c=es", "/regional", "Same thing, other places", "Lo mismo, en otros sitios", "Spain says ordenador, Mexico computadora: the words you'll hear from elsewhere.", "Londres dice lift, Nueva York elevator: las palabras que oirás a gente de otros sitios."),
       i("🎙️", "/podcasts?c=es", "/podcasts", "Podcasts", "Pódcasts", "Two hosts talk; you take a side and join in.", "Dos presentadores hablan; tú eliges bando y participas."),
       i("🎧", "/listen?c=es", "/listen", "Listening room", "Sala de escucha", "Film lines at three speeds, with gaps to fill.", "Frases de los cortos a tres velocidades, con huecos."),

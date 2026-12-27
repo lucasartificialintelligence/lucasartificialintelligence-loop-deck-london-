@@ -2,6 +2,7 @@ import { READINGS } from "@/content/readings";
 import { EXTENSIONS, ROLEPLAYS } from "@/content/roleplays";
 import type { MetadataRoute } from "next";
 import { ALL_LESSONS } from "@/lib/lessons-list";
+import { phrasesFor } from "@/lib/phrase-pages";
 
 const PAISES = ["mexico", "colombia", "argentina", "uruguay", "peru", "chile", "venezuela", "ecuador", "bolivia", "republica-dominicana", "cuba", "espana"];
 
@@ -18,6 +19,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/sounds/es` },
     { url: `${base}/alphabet/es` },
     ...["esf4", "esf5", "esf6", "esf7", "es01", "esrs", "es10", "es02", "es11", "es03", "es12", "esh1", "esh2", "esh3", "esh4", "esh5", "esh6", "esh7", "esh8", "esh9", "esh10", "esh11", "esh12", "esh13", "esh14", "esh15", "esh16", "esh17", "esh18", "esh19", "esh20", "esh21", "esh22", "esh23", "esh24", "esh25", "esh26", "esh27", "esh28", "esh29", "esh30", "esh31", "esh32", "esh33", "esh34", "esh35", "esh36", "esh37", "esh38", "esh39", "esh40", "esh41", "esh42", "esh43", "esh44", "esh45", "esh46", "esh47", "esh48", "esh49", "esh50", "esh51", "esh52", "esh53", "esh54", "esh55", "esh56", "esh57", "esh58", "esh59", "esh60", "esh61", "esh62", "esh63", "eslife1", "eslife2", "eslife3", "eslife4"].map((id) => ({ url: `${base}/spanish/${id}` })),
+    // 27 Dec: the phrasebooks, one page per phrase, plus regional words, gifts and the weekly challenge.
+    { url: `${base}/how-to-say` },
+    { url: `${base}/como-se-dice` },
+    ...phrasesFor("es").map((p) => ({ url: `${base}/how-to-say/${p.slug}` })),
+    ...phrasesFor("en").map((p) => ({ url: `${base}/como-se-dice/${p.slug}` })),
+    { url: `${base}/regional` },
+    { url: `${base}/regional?c=es` },
+    { url: `${base}/gift` },
+    { url: `${base}/gift?c=es` },
+    { url: `${base}/sesenta?semana=1` },
+    { url: `${base}/sesenta?c=es&semana=1` },
     { url: `${base}/escenas` },
     { url: `${base}/escenas?c=es` },
     { url: `${base}/frases` },

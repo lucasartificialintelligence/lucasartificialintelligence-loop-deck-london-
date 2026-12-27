@@ -130,3 +130,13 @@ test("27 Dec: weekly challenge from a friend's link", async ({ page }) => {
   await page.getByRole("button", { name: /Cold start/ }).click();
   await expect(page.getByRole("button", { name: /Weekly challenge/ })).toHaveAttribute("aria-pressed", "false");
 });
+
+test("27 Dec: phrase pages", async ({ page }) => {
+  await page.goto("/how-to-say");
+  await page.getByRole("link", { name: "I want to try the food." }).first().click();
+  await expect(page.getByRole("heading", { name: "How to say “I want to try the food” in Spanish" })).toBeVisible();
+  await expect(page.getByText("Quiero probar la comida.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Practise it out loud/ })).toHaveAttribute("href", /^\/spanish\//);
+  await page.goto("/como-se-dice/tengo-hambre");
+  await expect(page.getByText("I'm hungry.")).toBeVisible();
+});
