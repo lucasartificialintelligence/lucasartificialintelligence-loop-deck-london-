@@ -86,3 +86,31 @@ main:has(.lr) { max-width: min(1240px, 96vw); }
   .lr-bar span { background: #444 !important; }
   .lr a { text-decoration: none; }
 }
+/* Level report, round three (27 Dec). */
+.lr-headline { margin: 8px 0 2px; font-size: clamp(22px, 3vw, 32px); line-height: 1.2; }
+.lr-strip { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) { .lr-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.lr-strip > div { display: grid; gap: 4px; align-content: start; padding: 14px 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.lr-strip .lr-level { font-size: 34px; margin: 0; }
+.lr-stat { font-size: 24px; line-height: 1.15; }
+.lr-stat.small { font-size: 17px; }
+.lr-pill { justify-self: start; font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--soft); cursor: help; }
+.lr-toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+.lr-recency { margin: 0; }
+.lr-status { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); }
+.lr-status.won { color: var(--ok); border-color: var(--ok); }
+.lr-status.part { color: var(--near); border-color: var(--near); }
+.lr-status.none { color: var(--soft); }
+.lr-quick, .lr-recover { margin: 2px 0 4px; }
+.lr-quick small { color: var(--soft); }
+@media print {
+  .lr-pill::after { content: " — " attr(title); }
+  .lr-strip > div { background: #fff !important; border: 1px solid #999 !important; }
+  .lr, .lr small, .lr .small { font-size: 10pt !important; }
+  .lr-headline { font-size: 16pt !important; }
+  .lr-strip .lr-level { font-size: 20pt !important; }
+  .lr-stat { font-size: 13pt !important; }
+  body.lr-print-summary .lr-stage, body.lr-print-summary .lr-later { display: none !important; }
+}
+.lr-top.lr-one { grid-template-columns: 1fr !important; }
+@media print { .lr-pill { border: 0 !important; padding: 0 !important; border-radius: 0 !important; } }

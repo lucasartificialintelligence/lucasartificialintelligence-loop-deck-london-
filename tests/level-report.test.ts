@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { levelReport, verdict, AIM } from "@/lib/level-report";
+import { levelReport, verdict, AIM, headline, minutesFor, aboutMinutes } from "@/lib/level-report";
 import { COURSE_MAP } from "@/content/course-map";
 
 const hrefs = (c: "en" | "es", i: number) => [...new Set(COURSE_MAP[c][i]!.cando.flatMap((d) => d.links.map((l) => l.href)))];
@@ -45,5 +45,37 @@ describe("level report (27 Dec)", () => {
     const s = levelReport("es", new Set(a1), new Map([[id, [40]]])).stages[0]!;
     expect(verdict(s, "en")).toMatch(/Stage done, but your scores average 40%/);
     expect(verdict(s, "es")).toMatch(/Etapa hecha, pero tu nota media es 40 %/);
+  });
+});
+
+describe("level report, round three: one headline, time to the badge, what's holding you back", () => {
+  it("leads with the single bottleneck and a time", () => {
+    const r = levelReport("es", new Set(), new Map());
+    expect(headline(r, "en")).toMatch(new RegExp(`^${r.next!.left} more activities to unlock A1 · about \\d+ min$`));
+    expect(r.next!.minutesLeft).toBeGreaterThan(0);
+    expect(aboutMinutes(2)).toBe(5);
+    expect(aboutMinutes(37)).toBe(35);
+  });
+  it("time per activity: a lesson's own minutes, else a typical length", () => {
+    expect(minutesFor("/spanish/es01")).toBeGreaterThan(0);
+    expect(minutesFor("/cine/x")).toBe(4);
+  });
+  it("names the blocker: doing more, the scores, or both", () => {
+    const a1 = hrefs("es", 0);
+    const id = a1.find((h) => h.startsWith("/spanish/"))!.split("/").pop()!;
+    expect(levelReport("es", new Set(), new Map([[id, [90]]])).next!.blocker).toBe("volume");
+    expect(levelReport("es", new Set(), new Map([[id, [40]]])).next!.blocker).toBe("both");
+    expect(levelReport("es", new Set(a1), new Map([[id, [40]]])).stages[0]!.blocker).toBe("accuracy");
+  });
+  it("the weakest point: the lowest-scoring lesson, else the first skill not started", () => {
+    const a1 = hrefs("es", 0);
+    const id = a1.find((h) => h.startsWith("/spanish/"))!.split("/").pop()!;
+    expect(levelReport("es", new Set(), new Map([[id, [40]]])).weakest).toMatchObject({ why: "score", avg: 40 });
+    expect(levelReport("es", new Set(), new Map()).weakest).toMatchObject({ why: "unstarted" });
+  });
+  it("quickest wins: three, shortest first", () => {
+    const q = levelReport("es", new Set(), new Map()).next!.quick;
+    expect(q.length).toBe(3);
+    expect(q[0]!.min).toBeLessThanOrEqual(q[2]!.min);
   });
 });
