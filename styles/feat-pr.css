@@ -36,3 +36,4 @@ span.pr-buy { opacity: 0.6; cursor: default; }
 .pr-where-rows dt { font-weight: 800; }
 .pr-where-rows dd { margin: 0; color: var(--soft); }
 @media (min-width: 760px) { .pr-where-rows > div { grid-template-columns: 11em 1fr; } }
+.pr-save { margin: -4px 0 8px; font-size: 14px; font-weight: 700; color: var(--ok); }

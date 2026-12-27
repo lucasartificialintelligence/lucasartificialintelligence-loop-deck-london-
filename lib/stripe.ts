@@ -28,6 +28,7 @@ export const LABELS: Record<string, { en: string; es: string }> = {
   "credits-150": { en: "150 credits for London Mate (AI conversation)", es: "150 créditos para London Mate (conversación con IA)" },
   "cohort-25": { en: "A class of 25: a tutor code and 25 pupil codes", es: "Una clase de 25: un código de profesor y 25 de alumno" },
   "complete-bundle": { en: "Every pack", es: "Todos los packs" },
+  "family-bundle": { en: "Family: every pack on up to 5 phones in one home", es: "Familia: todos los packs en hasta 5 móviles de una casa" },
   ...Object.fromEntries(PAID_PACKS.map((p) => [`pack-${p.id}`, p.label])),
 };
 
@@ -48,17 +49,19 @@ export async function onSale() {
 }
 
 /** A Stripe Checkout page for one sku. targetHash: the key to top up (its hash only). */
-export async function checkoutUrl(sku: string, origin: string, targetHash?: string): Promise<string | null> {
+/** gift (27 Dec): the buyer lands on a printable gift card instead of switching the key on for their own phone. */
+export async function checkoutUrl(sku: string, origin: string, targetHash?: string, gift = false): Promise<string | null> {
   const price = process.env[priceEnv(sku)];
   if (!price) return null;
   const s = await stripe<{ url: string }>("checkout/sessions", {
     mode: "payment",
     "line_items[0][price]": price,
     "line_items[0][quantity]": "1",
-    success_url: `${origin}/unlock?session_id={CHECKOUT_SESSION_ID}`,
+    success_url: gift ? `${origin}/gift/card?session_id={CHECKOUT_SESSION_ID}` : `${origin}/unlock?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/unlock`,
     "metadata[sku]": sku,
     ...(targetHash ? { "metadata[target_hash]": targetHash } : {}),
+    ...(gift ? { "metadata[gift]": "1" } : {}),
   });
   return s?.url ?? null;
 }

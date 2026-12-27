@@ -26,6 +26,8 @@ export const CREDIT_PACK_SIZE = 150;
 export const COHORT_SEATS = 25;
 /** A solo licence works on this many devices (a phone, a tablet, a laptop). */
 export const SOLO_DEVICES = 3;
+/** A family key (27 Dec): the same packs on up to 5 phones in one home. Keep equal to FAMILY_PHONES in content/pricing.ts. */
+export const FAMILY_DEVICES = 5;
 
 const matches = (path: string, r: string) => (r.endsWith("*") ? path.startsWith(r.slice(0, -1)) : path === r);
 

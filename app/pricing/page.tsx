@@ -1,6 +1,6 @@
 import "@/styles/feat-pr.css";
 import type { Metadata } from "next";
-import { FREE, money, plansFor } from "@/content/pricing";
+import { FREE, money, plansFor, yearSaving } from "@/content/pricing";
 import { paidOn } from "@/lib/paid";
 
 export const metadata: Metadata = { title: "Prices · Loop Deck" };
@@ -97,6 +97,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
                 <p className="pr-price">
                   <b>{money(p.price, ui)}</b> <span>{p.exVat ? `${tx.exVat} · ` : ""}{p.per[ui]}</span>
                 </p>
+                {yearSaving(p, ui) && <p className="pr-save">{yearSaving(p, ui)}</p>}
                 <ul>
                   {p.includes.map((i) => (
                     <li key={i.en}>{i[ui]}</li>
@@ -111,6 +112,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
                   <span className="btn ghost pr-buy" aria-disabled="true">
                     {tx.soon}
                   </span>
+                )}
+                {p.more && (
+                  <a className="btn ghost pr-buy" href={`${p.more.href}${c === "es" ? "?c=es" : ""}`}>
+                    {p.more.label[ui]} →
+                  </a>
                 )}
               </article>
             ))}

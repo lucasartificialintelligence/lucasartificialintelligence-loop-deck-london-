@@ -56,7 +56,7 @@ describe("licence keys without accounts (19 Dec)", () => {
     expect(grantFor("complete-bundle", PACKS)).toEqual({ kind: "solo", packs: ["uk-survival", "workplace"], credits: 30, maxDevices: 3 });
     expect(grantFor("cohort-25", PACKS)).toEqual({ kind: "cohort", packs: ["uk-survival", "workplace"], seats: 25 });
     expect(grantFor("pack-nope", PACKS)).toBeNull();
-    expect(skus(PACKS)).toEqual(["credits-150", "cohort-25", "pack-uk-survival", "pack-workplace", "complete-bundle"]);
+    expect(skus(PACKS)).toEqual(["credits-150", "cohort-25", "pack-uk-survival", "pack-workplace", "complete-bundle", "family-bundle"]);
     expect(priceEnv("pack-uk-survival")).toBe("STRIPE_PRICE_PACK_UK_SURVIVAL");
     expect(readFileSync("lib/stripe.ts", "utf8")).not.toMatch(/unit_amount:\s*\d|£\s*\d/);
   });

@@ -25,6 +25,10 @@ export type Plan = {
   exVat?: boolean;
   /** Highlighted as the pick of its group. */
   pick?: boolean;
+  /** 27 Dec: the monthly plan's price, so a yearly plan can show what it saves. */
+  monthly?: number;
+  /** 27 Dec: a page of its own (the gift page), shown as a second button. */
+  more?: { href: string; label: Text };
 };
 
 export type Group = { id: string; title: Text; intro: Text; plans: Plan[] };
@@ -34,6 +38,10 @@ const t = (en: string, es: string): Text => ({ en, es });
 const YEAR = t("a year", "al año");
 const MONTH = t("a month", "al mes");
 const ONCE = t("once, for 12 months", "un pago, para 12 meses");
+/** Plus, month by month (pounds). The yearly plan shows its saving against this. */
+export const PLUS_MONTH = 4.99;
+/** How many phones a family key covers (27 Dec). */
+export const FAMILY_PHONES = 5;
 
 /** What stays free, by course: the page shows the learner's own course. */
 export const FREE: Record<Course, Text[]> = {
@@ -68,7 +76,7 @@ export const GROUPS: Group[] = [
     intro: t("More to learn, for adults (18+). Cancel any time.", "Más para aprender, para adultos (18+). Cancelas cuando quieras."),
     plans: [
       {
-        id: "plus-year", icon: "⭐", name: t("Plus", "Plus"), price: 39, per: YEAR, pick: true,
+        id: "plus-year", icon: "⭐", name: t("Plus", "Plus"), price: 39, per: YEAR, pick: true, monthly: PLUS_MONTH,
         who: t("Learners who want more", "Para quien quiere más"),
         includes: [
           t("Everything free", "Todo lo gratis"),
@@ -83,7 +91,7 @@ export const GROUPS: Group[] = [
         course: "en",
       },
       {
-        id: "plus-year", icon: "⭐", name: t("Plus", "Plus"), price: 39, per: YEAR, pick: true,
+        id: "plus-year", icon: "⭐", name: t("Plus", "Plus"), price: 39, per: YEAR, pick: true, monthly: PLUS_MONTH,
         who: t("Learners who want more", "Para quien quiere más"),
         includes: [
           t("Everything free", "Todo lo gratis"),
@@ -96,7 +104,7 @@ export const GROUPS: Group[] = [
         course: "es",
       },
       {
-        id: "plus-month", icon: "🗓️", name: t("Plus, monthly", "Plus, mensual"), price: 4.99, per: MONTH,
+        id: "plus-month", icon: "🗓️", name: t("Plus, monthly", "Plus, mensual"), price: PLUS_MONTH, per: MONTH,
         who: t("Try Plus a month at a time", "Prueba Plus mes a mes"),
         includes: [t("Everything in Plus", "Todo lo de Plus")],
       },
@@ -104,6 +112,35 @@ export const GROUPS: Group[] = [
         id: "bundle", icon: "🎁", name: t("Complete", "Completo"), price: 59, per: YEAR,
         who: t("Plus and the exam practice together", "Plus y la práctica de exámenes juntos"),
         includes: [t("Everything in Plus", "Todo lo de Plus"), t("Every exam pass for your course", "Todos los pases de examen de tu curso")],
+      },
+    ],
+  },
+  {
+    id: "gifts",
+    title: t("Families and gifts", "Familias y regalos"),
+    intro: t(
+      "One key for the whole household, or a year of Plus wrapped up for someone else. Keys are for adults (18+); a family key can be shared with anyone at home.",
+      "Una clave para toda la casa, o un año de Plus para regalar. Las claves son para adultos (18+); la clave familiar se comparte con quien viva en casa.",
+    ),
+    plans: [
+      {
+        id: "family-year", icon: "🏠", name: t("Family", "Familia"), price: 69, per: YEAR, pick: true,
+        who: t(`Plus on up to ${FAMILY_PHONES} phones in one home`, `Plus en hasta ${FAMILY_PHONES} móviles de la misma casa`),
+        includes: [
+          t("Everything in Plus, on every phone", "Todo lo de Plus, en cada móvil"),
+          t("Each phone keeps its own progress: nobody sees anyone else's", "Cada móvil guarda su propio progreso: nadie ve el de los demás"),
+          t("Both courses: learn English or Spanish, whoever wants which", "Los dos cursos: inglés o español, cada uno el que quiera"),
+        ],
+      },
+      {
+        id: "gift-year", icon: "🎁", name: t("Gift a year of Plus", "Regala un año de Plus"), price: 39, per: t("once", "un pago"),
+        who: t("For a friend, a partner, a colleague", "Para un amigo, tu pareja, un compañero"),
+        includes: [
+          t("A gift card to print or send, with the key on it", "Una tarjeta para imprimir o enviar, con la clave"),
+          t("They type the key on their phone: no account, no email", "Escriben la clave en su móvil: sin cuenta, sin correo"),
+          t("The key waits until they're ready to start", "La clave espera hasta que quieran empezar"),
+        ],
+        more: { href: "/gift", label: t("See the gift card", "Ver la tarjeta") },
       },
     ],
   },
@@ -217,4 +254,14 @@ export function money(p: number | null, lang: "en" | "es"): string {
   if (p === null) return lang === "es" ? "Precio próximamente" : "Price to come";
   const n = Number.isInteger(p) ? String(p) : p.toFixed(2);
   return lang === "es" ? `${n.replace(".", ",")} £` : `£${n}`;
+}
+
+/** "£3.25 a month · 35% less than monthly" for a yearly plan with a monthly price; null otherwise. */
+export function yearSaving(p: Plan, lang: "en" | "es"): string | null {
+  if (!p.monthly || !p.price || p.per.en !== "a year") return null;
+  const perMonth = p.price / 12;
+  const pct = Math.round((1 - p.price / (p.monthly * 12)) * 100);
+  if (pct <= 0) return null;
+  const m = money(Math.round(perMonth * 100) / 100, lang);
+  return lang === "es" ? `${m} al mes · un ${pct} % menos que pagando mes a mes` : `${m} a month · ${pct}% less than paying monthly`;
 }

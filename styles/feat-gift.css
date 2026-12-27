@@ -1,0 +1,24 @@
+/* Gifts (27 Dec). */
+.gift-wrap { display: grid; gap: 18px; align-items: start; }
+@media (min-width: 900px) { .gift-wrap { grid-template-columns: minmax(0, 460px) 1fr; } }
+.gift-card { background: #fffaf0; color: #1b1540; border-radius: 20px; padding: 18px 20px 20px; box-shadow: 0 10px 30px rgb(0 0 0 / .3); max-width: 460px; position: relative; }
+.gift-card[data-example] .gift-key { color: #5f5a80; }
+.gift-art { width: 100%; height: auto; display: block; border-radius: 14px; }
+.gift-card h2 { margin: 14px 0 4px; font-size: 24px; }
+.gift-sub { margin: 0 0 12px; color: #4b4372; }
+.gift-lines { display: grid; grid-template-columns: auto 1fr; gap: 10px 8px; align-items: end; margin: 6px 0 14px; font-weight: 700; }
+.gift-line { border-bottom: 2px dotted #8b84b8; height: 22px; }
+.gift-key-label { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #6b6596; }
+.gift-key { margin: 2px 0 10px; font: 800 30px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; }
+.gift-example { margin: -6px 0 10px; font-size: 13px; color: #b45309; }
+.gift-how { margin: 0 0 8px; padding-left: 20px; }
+.gift-how li { margin: 2px 0; }
+.gift-small { margin: 0; font-size: 12px; color: #6b6596; }
+.gift-buy ol { padding-left: 20px; }
+.gift-items { display: grid; gap: 8px; }
+.gift-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+@media print {
+  body * { visibility: hidden !important; }
+  .gift-card, .gift-card * { visibility: visible !important; }
+  .gift-card { position: absolute; left: 0; top: 0; box-shadow: none; }
+}

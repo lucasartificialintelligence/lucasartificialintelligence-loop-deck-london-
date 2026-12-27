@@ -99,3 +99,15 @@ test("26 Dec late: regional words, new phone, cold start and where things live",
   await page.goto("/pricing?c=es");
   await expect(page.getByRole("heading", { name: /Where each thing lives/ })).toBeVisible();
 });
+
+test("27 Dec: yearly saving, family and gift plans, the gift card", async ({ page }) => {
+  await page.goto("/pricing?c=es");
+  await expect(page.getByText(/£3.25 a month · 35% less than paying monthly/).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Family" })).toBeVisible();
+  await page.getByRole("link", { name: /See the gift card/ }).click();
+  await expect(page).toHaveURL(/\/gift\?c=es/);
+  await expect(page.getByText("A year of Loop Deck Plus")).toBeVisible();
+  await expect(page.getByText("On sale soon").first()).toBeVisible();
+  await page.goto("/gift/card");
+  await expect(page.getByText(/No gift to show here yet|Aquí todavía no hay/)).toBeVisible();
+});

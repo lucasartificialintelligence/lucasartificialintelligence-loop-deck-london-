@@ -4,7 +4,7 @@
  * password is stored by Loop Deck: Stripe keeps the receipt. The database keeps only a hash of each key.
  * Shared, pure helpers (also used by the tests); the database side is lib/licence-server.ts.
  */
-import { COHORT_SEATS, CREDIT_PACK_SIZE, PACK_STARTER_CREDITS, PAID_PACKS, SOLO_DEVICES, type PaidPack } from "./paid-packs";
+import { COHORT_SEATS, CREDIT_PACK_SIZE, FAMILY_DEVICES, PACK_STARTER_CREDITS, PAID_PACKS, SOLO_DEVICES, type PaidPack } from "./paid-packs";
 
 /** No 0/O, 1/I/L: easy to read out and type. */
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -74,12 +74,14 @@ export type Grant =
 
 /** The things that can be bought: credits, a cohort, and one per paid pack. */
 export function skus(packs: PaidPack[] = PAID_PACKS): string[] {
-  return ["credits-150", "cohort-25", ...packs.map((p) => `pack-${p.id}`), ...(packs.length > 1 ? ["complete-bundle"] : [])];
+  return ["credits-150", "cohort-25", ...packs.map((p) => `pack-${p.id}`), ...(packs.length > 1 ? ["complete-bundle", "family-bundle"] : [])];
 }
 
 export function grantFor(sku: string, packs: PaidPack[] = PAID_PACKS): Grant | null {
   if (sku === "credits-150") return { kind: "topup", credits: CREDIT_PACK_SIZE };
   if (sku === "cohort-25") return { kind: "cohort", packs: packs.map((p) => p.id), seats: COHORT_SEATS };
+  // 27 Dec: everything, on up to 5 phones in one home. Each phone keeps its own progress (it lives on the phone).
+  if (sku === "family-bundle" && packs.length > 1) return { kind: "solo", packs: packs.map((p) => p.id), credits: PACK_STARTER_CREDITS * 2, maxDevices: FAMILY_DEVICES };
   if (sku === "complete-bundle" && packs.length > 1) return { kind: "solo", packs: packs.map((p) => p.id), credits: PACK_STARTER_CREDITS * 2, maxDevices: SOLO_DEVICES };
   const p = packs.find((x) => sku === `pack-${x.id}`);
   return p ? { kind: "solo", packs: [p.id], credits: PACK_STARTER_CREDITS, maxDevices: SOLO_DEVICES } : null;
