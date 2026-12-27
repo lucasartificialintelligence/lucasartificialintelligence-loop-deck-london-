@@ -119,7 +119,8 @@ export default function MonthReport({ course }: { course: "en" | "es" }) {
           <h3>➡️ {en ? "Next" : "Lo siguiente"}</h3>
           <p>
             {r.due > 0 ? (en ? `${r.due} lines are waiting in your review. ` : `Tienes ${r.due} frases esperando en tu repaso. `) : ""}
-            <a href={course === "es" ? "/review?c=es" : "/review"}>{en ? "Open your review →" : "Abre tu repaso →"}</a>
+            <a href={course === "es" ? "/review?c=es" : "/review"}>{en ? "Open your review →" : "Abre tu repaso →"}</a>{" "}
+            · <a href={course === "es" ? "/level?c=es" : "/level"}>{en ? "Your level report →" : "Tu informe de nivel →"}</a>
           </p>
           <p className="note">{en ? "Built on this phone from your own scores. Scores are the phone's estimate, not a certificate." : "Hecho en este móvil con tus notas. Las notas son una estimación del móvil, no un certificado."}</p>
         </>

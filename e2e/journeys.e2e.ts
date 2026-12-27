@@ -184,3 +184,10 @@ test("27 Dec: course goal, badge earned and shown in the library", async ({ page
   await page.goto("/stars?c=es");
   await expect(page.getByRole("heading", { name: /Your course goal/ })).toBeVisible();
 });
+
+test("27 Dec: level report", async ({ page }) => {
+  await page.goto("/level?c=es");
+  await expect(page.getByText("Starting out")).toBeVisible();
+  await expect(page.getByText(/To reach A1/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Next, for the A1 badge" })).toBeVisible();
+});

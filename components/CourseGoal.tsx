@@ -102,6 +102,9 @@ export default function CourseGoal({ course, compact = false }: { course: "en" |
         <a className="btn ghost" href={`/stars${q}`}>
           ⭐ {en ? "Your library" : "Tu biblioteca"}
         </a>
+        <a className="btn ghost" href={`/level${q}`}>
+          📋 {en ? "Your level report" : "Tu informe de nivel"}
+        </a>
       </p>
       {!compact && (
         <p className="muted small">
