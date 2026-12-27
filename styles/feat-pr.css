@@ -30,3 +30,9 @@
 .pr-plan ul { flex: 1; }
 .pr-buy { margin-top: 0.9rem; text-align: center; }
 span.pr-buy { opacity: 0.6; cursor: default; }
+/* Where each thing lives (27 Dec): four short rows, label beside text on wide screens. */
+.pr-where-rows { display: grid; gap: 10px; margin: 8px 0; }
+.pr-where-rows > div { display: grid; gap: 2px 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+.pr-where-rows dt { font-weight: 800; }
+.pr-where-rows dd { margin: 0; color: var(--soft); }
+@media (min-width: 760px) { .pr-where-rows > div { grid-template-columns: 11em 1fr; } }

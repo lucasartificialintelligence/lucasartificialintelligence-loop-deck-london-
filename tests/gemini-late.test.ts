@@ -27,10 +27,11 @@ describe("regional words (26 Dec, late)", () => {
     expect(regionNote("tengo celular", "Tengo móvil", "en")).toMatch(/Latin Americans.*móvil/);
     expect(regionNote("where's the lift", "Where's the lift?", "es")).toBeNull();
   });
-  it("each pair has meanings in both languages and no home word repeated", () => {
+  it("each pair has meanings in both languages, no pair repeated, and no word that's also used at home", () => {
     for (const c of ["en", "es"] as const) {
-      const homes = REGIONAL[c].map((p) => p.home);
-      expect(new Set(homes).size).toBe(homes.length);
+      const keys = REGIONAL[c].map((p) => `${p.home}|${p.other.join(",")}`);
+      expect(new Set(keys).size).toBe(keys.length);
+      expect(REGIONAL.es.flatMap((p) => p.other)).not.toContain("bus");
       for (const p of REGIONAL[c]) expect(p.other.length && p.means.en && p.means.es).toBeTruthy();
     }
   });
@@ -60,6 +61,10 @@ describe("backup versions", () => {
   it("refuses a newer file plainly, and anything else", () => {
     expect(readBackup({ app: "loopdeck-london", v: BACKUP_VERSION + 1, at: "x", local, capsules: {} })).toEqual({ ok: false, why: "newer" });
     expect(readBackup({ hello: 1 })).toEqual({ ok: false, why: "not" });
+  });
+  it("a bought key goes to a new phone with the file (the prices page says so)", () => {
+    const out = mergeLocal({}, { "loopdeck.licence": { key: "LD-AAAA-BBBB" } });
+    expect(out["loopdeck.licence"]).toEqual({ key: "LD-AAAA-BBBB" });
   });
   it("combines the review queue card by card, this phone's card winning", () => {
     const out = mergeLocal({ "loopdeck.more-review": [{ id: "a", box: 3 }] }, { "loopdeck.more-review": [{ id: "a", box: 0 }, { id: "b", box: 1 }] });

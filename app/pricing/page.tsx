@@ -23,11 +23,12 @@ const T = {
       "La práctica de exámenes es independiente: no tiene relación con el Home Office ni con ningún organismo oficial, y no promete un aprobado. Tu nivel de preparación es una estimación de Loop Deck, no un certificado. Las compras son para mayores de 18 años, y el pago lo gestiona Stripe.",
     whereH: "Dónde vive cada cosa",
     where: [
-      "En tu móvil: tu progreso, tus notas, tu repaso y tus frases guardadas. Para cambiar de móvil, una copia en un archivo (Móvil nuevo).",
-      "Si algún día compras: tu clave (LD-…) se guarda en el móvil. Nuestro servidor guarda una versión cifrada de la clave (no la clave), qué desbloquea, los créditos de IA que te quedan, la referencia del pago de Stripe y hasta 3 identificadores al azar de los aparatos que la usan. Ningún nombre ni correo en ese registro.",
-      "Los datos de tu tarjeta los gestiona Stripe; Loop Deck nunca los ve.",
-      "Lo gratis sigue siendo generoso: todo lo de la lista «Gratis, para siempre» de arriba, sin tarjeta.",
-    ],
+      ["En tu móvil", "Tu progreso, tus notas, tu repaso y tus frases guardadas."],
+      ["Si compras", "Tu clave (LD-…) se guarda en el móvil. El servidor guarda la clave cifrada, qué desbloquea y los créditos que te quedan. Ningún nombre ni correo."],
+      ["Tu tarjeta", "La gestiona Stripe. Loop Deck nunca la ve."],
+      ["Móvil nuevo", "Un toque guarda todo en un archivo; lo abres en el móvil nuevo. Tu clave y tus créditos van con él."],
+    ] as [string, string][],
+    freeNote: "Lo gratis sigue siendo generoso: todo lo de «Gratis, para siempre», sin tarjeta.",
   },
   en: {
     h: "Prices",
@@ -46,11 +47,12 @@ const T = {
       "The exam practice is independent: it isn't connected to the Instituto Cervantes, the Spanish government or any exam board, and it doesn't promise a pass. Your readiness is Loop Deck's estimate, not a certificate. Purchases are for adults (18+), and payment is handled by Stripe.",
     whereH: "Where each thing lives",
     where: [
-      "On your phone: your progress, scores, review and saved phrases. To change phones, one copy in one file (New phone).",
-      "If you ever buy: your key (LD-…) is kept on the phone. Our server keeps a scrambled version of the key (not the key itself), what it unlocks, the AI credits you have left, the Stripe payment reference and up to 3 random ids of the devices using it. No name or email in that record.",
-      "Your card details are handled by Stripe; Loop Deck never sees them.",
-      "The free part stays generous: everything in the “Free, for good” list above, with no card.",
-    ],
+      ["On your phone", "Your progress, scores, review and saved phrases."],
+      ["If you buy", "Your key (LD-…) stays on the phone. The server keeps a scrambled copy of the key, what it unlocks and the credits you have left. No name or email."],
+      ["Your card", "Handled by Stripe. Loop Deck never sees it."],
+      ["New phone", "One tap saves everything to a file; open it on the new phone. Your key and credits go with it."],
+    ] as [string, string][],
+    freeNote: "The free part stays generous: everything under “Free, for good”, with no card.",
   },
 };
 
@@ -118,11 +120,23 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
 
       <section className="card pr-where">
         <h2>🔐 {tx.whereH}</h2>
-        <ul>
-          {tx.where.map((w, k) => (
-            <li key={k}>{k === 0 ? <a href={c === "es" ? "/backup?c=es" : "/backup"}>{w}</a> : w}</li>
+        <dl className="pr-where-rows">
+          {tx.where.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>
+                {v}
+                {k === tx.where[3]![0] && (
+                  <>
+                    {" "}
+                    <a href={c === "es" ? "/backup?c=es" : "/backup"}>{ui === "es" ? "Ir a Móvil nuevo →" : "Go to New phone →"}</a>
+                  </>
+                )}
+              </dd>
+            </div>
           ))}
-        </ul>
+        </dl>
+        <p className="note">{tx.freeNote}</p>
       </section>
 
       <p className="note pr-honest">{tx.honest}</p>

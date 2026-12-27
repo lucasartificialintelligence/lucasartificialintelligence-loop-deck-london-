@@ -1,47 +1,74 @@
 "use client";
 /**
- * Same thing, other places (26 Dec, late): the home word and the words people use for it elsewhere, each with a
- * button to hear it. Spanish course: Spain and Latin America. English course: London and American English.
+ * Same thing, other places (26 Dec, late; 27 Dec after Gemini's look): the home word and the words people use for it
+ * elsewhere. Tap a word to hear it. The home word is read by the course's own voice; the other place's word by a Latin
+ * American (or American English) voice when the device has one, and the page says honestly which it is.
  */
-import { useRef } from "react";
-import { speak } from "@/lib/audio";
+import { useEffect, useRef, useState } from "react";
+import { otherPlaceVoice, speak, speakOther } from "@/lib/audio";
 import { REGIONAL } from "@/content/regional";
 import "@/styles/feat-cold.css";
 
 export default function RegionalWords({ course }: { course: "en" | "es" }) {
   const ui = course === "en" ? "es" : "en";
+  const en = ui === "en";
   const ctl = useRef<AbortController | null>(null);
-  const hear = (text: string) => {
+  const [other, setOther] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (typeof speechSynthesis === "undefined") return setOther(null);
+    const look = () => setOther(otherPlaceVoice(course)?.name ?? null);
+    look();
+    speechSynthesis.addEventListener?.("voiceschanged", look);
+    return () => speechSynthesis.removeEventListener?.("voiceschanged", look);
+  }, [course]);
+  const fresh = () => {
     ctl.current?.abort();
     const c = new AbortController();
     ctl.current = c;
-    void speak(text, { lang: course, voice: "a", flavour: "spain", rate: 0.85, signal: c.signal, sex: "f" }).catch(() => {});
+    return c.signal;
   };
-  const home = course === "es" ? (ui === "en" ? "In Spain" : "En España") : ui === "es" ? "En Londres" : "In London";
-  const away = course === "es" ? (ui === "en" ? "Often in Latin America" : "A menudo en Latinoamérica") : ui === "es" ? "En inglés americano" : "In American English";
+  const hearHome = (w: string) => void speak(w, { lang: course, voice: "a", flavour: "spain", rate: 0.85, signal: fresh(), sex: "f" }).catch(() => {});
+  const hearOther = (w: string) => void speakOther(w, course, 0.85, fresh()).catch(() => {});
+  const home = course === "es" ? (en ? "Spain" : "España") : en ? "London" : "Londres";
+  const away = course === "es" ? (en ? "Latin America" : "Latinoamérica") : en ? "American English" : "Inglés americano";
+  const voiceNote =
+    other === undefined
+      ? ""
+      : other
+        ? en
+          ? `The Latin American words are read by a Latin American voice from your device (${other}).`
+          : `Las palabras americanas las lee una voz estadounidense de tu dispositivo (${other}).`
+        : en
+          ? "Your device has no Latin American voice, so the course's Spain voice reads every word here: listen for the word, not the accent."
+          : "Tu dispositivo no tiene una voz estadounidense, así que la voz británica del curso lee todas las palabras: fíjate en la palabra, no en el acento.";
   return (
     <section className="card">
       <p className="note">
-        {ui === "en"
-          ? "Loop Deck teaches Spain Spanish. If you say the Latin American word in an answer, it still counts, and the scene tells you the Spain one. The other words are heard by a Spain voice here: the accent is not the point, the word is."
-          : "Loop Deck enseña el inglés de Londres. Si en una respuesta dices la palabra americana, te vale igual, y la escena te dice la de Londres. Las otras palabras las lee aquí una voz británica: lo que importa es la palabra, no el acento."}
+        {en
+          ? "Loop Deck teaches Spain Spanish. If you say the Latin American word in an answer, it still counts, and the scene tells you the Spain one. Tap a word to hear it."
+          : "Loop Deck enseña el inglés de Londres. Si en una respuesta dices la palabra americana, te vale igual, y la escena te dice la de Londres. Toca una palabra para oírla."}{" "}
+        {voiceNote}
       </p>
       <div className="reg-grid">
         {REGIONAL[course].map((p) => (
           <div className="reg-card" key={p.home + p.other[0]}>
-            <small>{ui === "en" ? p.means.en : p.means.es}</small>
-            <span>
-              {home}: <b lang={course}>{p.home}</b>{" "}
-              <button className="rp-chip small" onClick={() => hear(p.home)} aria-label={`${ui === "en" ? "Hear" : "Oír"} ${p.home}`}>
-                🔊
+            <small>{en ? p.means.en : p.means.es}</small>
+            <div className="reg-row">
+              <span className="reg-place">{home}</span>
+              <button className="reg-word home" lang={course} onClick={() => hearHome(p.home)} aria-label={`${en ? "Hear" : "Oír"} ${p.home}`}>
+                {p.home} <span aria-hidden="true">🔊</span>
               </button>
-            </span>
-            <span>
-              {away}: <i lang={course}>{p.other.join(", ")}</i>{" "}
-              <button className="rp-chip small" onClick={() => hear(p.other[0]!)} aria-label={`${ui === "en" ? "Hear" : "Oír"} ${p.other[0]}`}>
-                🔊
-              </button>
-            </span>
+            </div>
+            <div className="reg-row">
+              <span className="reg-place">{away}</span>
+              <span className="reg-others">
+                {p.other.map((o) => (
+                  <button key={o} className="reg-word" lang={course} onClick={() => hearOther(o)} aria-label={`${en ? "Hear" : "Oír"} ${o}`}>
+                    {o}
+                  </button>
+                ))}
+              </span>
+            </div>
           </div>
         ))}
       </div>

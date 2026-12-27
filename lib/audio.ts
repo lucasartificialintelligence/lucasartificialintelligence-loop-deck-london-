@@ -495,3 +495,30 @@ export function warmVoice(lang: Lang, voice: Voice = "a", flavour: Flavour = "sp
   if (idle) idle(go, { timeout: 1500 });
   else setTimeout(go, 600);
 }
+
+/**
+ * A voice from the other place (26–27 Dec, "Same thing, other places"): Latin American Spanish or American English,
+ * from the device's own voices, a woman's first. null when the device has none, and the page says so honestly.
+ */
+export function otherPlaceVoice(lang: Lang): SpeechSynthesisVoice | null {
+  const all = typeof speechSynthesis !== "undefined" ? speechSynthesis.getVoices() : [];
+  const tags = lang === "es" ? ["es-419", "es-MX", "es-US", "es-CO", "es-AR", "es-CL", "es-PE", "es-VE"] : ["en-US"];
+  const pool = all.filter((v) => !NOVELTY.test(v.name) && tags.some((t) => v.lang.toLowerCase().replace("_", "-").startsWith(t.toLowerCase())));
+  return pool.find((v) => genderOf(v) === "f") ?? pool.find((v) => genderOf(v) !== "m") ?? pool[0] ?? null;
+}
+
+/** Say a word with the other place's voice if the device has one, else the course's own woman's voice. */
+export function speakOther(text: string, lang: Lang, rate: number, signal: AbortSignal): Promise<void> {
+  const v = otherPlaceVoice(lang);
+  if (!v) return speak(text, { lang, voice: "a", flavour: "spain", rate, signal, sex: "f" });
+  return new Promise((res) => {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = v;
+    u.lang = v.lang;
+    u.rate = rate;
+    u.onend = u.onerror = () => res();
+    signal.addEventListener("abort", () => (speechSynthesis.cancel(), res()), { once: true });
+    speechSynthesis.speak(u);
+  });
+}

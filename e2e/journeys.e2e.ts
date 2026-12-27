@@ -91,7 +91,7 @@ test("26 Dec late: regional words, new phone, cold start and where things live",
   await expect(page.getByRole("button", { name: /Descargar una copia/ })).toBeVisible();
   await page.goto("/sesenta?c=es");
   await page.getByRole("button", { name: /Cold start/ }).click();
-  await expect(page.getByText(/No topic, no clue/)).toBeVisible();
+  await expect(page.getByText(/you have 4 seconds for each/)).toBeVisible();
   await page.goto("/pricing?c=es");
   await expect(page.getByRole("heading", { name: /Where each thing lives/ })).toBeVisible();
 });

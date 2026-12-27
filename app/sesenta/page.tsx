@@ -118,24 +118,36 @@ export default function Sesenta() {
           </span>
           <div>
             <div className="lhero-kicker">
-              <span>B1–B2</span>
-              <span>{es ? "Sin preparación" : "No prep"}</span>
+              <span>{cold ? (es ? "Todo el curso" : "Whole course") : "B1–B2"}</span>
+              <span>{cold ? (es ? "En frío" : "Cold start") : es ? "Sin preparación" : "No prep"}</span>
             </div>
             <h1>{es ? "60 segundos" : "60 seconds"}</h1>
-            <p>{es ? "Frases rápidas de los trucos de nivel intermedio: ganar tiempo, quejarte con educación, cambiar planes, contar historias. Di todas las que puedas en un minuto." : "Rapid-fire sentences from the intermediate hacks: buying time, polite pushback, changing plans, telling stories. Say as many as you can in a minute."}</p>
+            <p>
+              {cold
+                ? es
+                  ? "Frases de todo el curso, mezcladas y sin aviso. El micro se abre solo: tienes 4 segundos para cada una. Di todas las que puedas en un minuto."
+                  : "Sentences from the whole course, mixed and unannounced. The mic opens by itself: you have 4 seconds for each. Say as many as you can in a minute."
+                : es
+                  ? "Frases rápidas del nivel intermedio: ganar tiempo, quejarte con educación, cambiar planes, contar historias. Di todas las que puedas en un minuto."
+                  : "Rapid-fire sentences from the intermediate lessons: buying time, polite pushback, changing plans, telling stories. Say as many as you can in a minute."}
+            </p>
           </div>
         </div>
       </header>
       {!canRecognise() && <p className="flag">{es ? "Este navegador no puede oírte: ábrelo en Chrome o Safari." : "This browser can't hear you: open it in Chrome or Safari."}</p>}
       {phase === "ready" && (
         <div className="cold-pick" role="group" aria-label={es ? "Modo" : "Mode"}>
-          <button className={`rp-chip${!cold ? " on" : ""}`} aria-pressed={!cold} onClick={() => cold && toggleCold()}>
-            ⚡ {es ? "Normal: trucos de B1–B2, tocas Hablar" : "Normal: B1–B2 hacks, you tap Speak"}
+          <button className={`cold-mode${!cold ? " on" : ""}`} aria-pressed={!cold} onClick={() => cold && toggleCold()}>
+            <span className="cold-ico" aria-hidden="true">⚡</span>
+            <b>{es ? "Normal" : "Normal"}</b>
+            <span>{es ? "Frases de nivel intermedio. Tocas Hablar cuando estés listo." : "Intermediate sentences. You tap Speak when you're ready."}</span>
           </button>
-          <button className={`rp-chip${cold ? " on" : ""}`} aria-pressed={cold} onClick={() => !cold && toggleCold()}>
-            🧊 {es ? "En frío: todos los trucos mezclados, el micro se abre solo, 4 segundos" : "Cold start: every hack mixed, the mic opens by itself, 4 seconds"}
+          <button className={`cold-mode${cold ? " on" : ""}`} aria-pressed={cold} onClick={() => !cold && toggleCold()}>
+            <span className="cold-ico" aria-hidden="true">🧊</span>
+            <b>{es ? "En frío" : "Cold start"}</b>
+            <span>{es ? "Todo el curso mezclado. Sin tema ni pista: el micro se abre solo y tienes 4 segundos." : "The whole course, mixed. No topic, no clue: the mic opens by itself and you have 4 seconds."}</span>
           </button>
-          {cold && <p className="cold-note">{es ? "Sin tema ni pista: como en la vida real, la frase llega sin avisar. Lo que falles vuelve en tu repaso." : "No topic, no clue: like real life, the sentence arrives unannounced. What you miss comes back in your review."}</p>}
+          <p className="cold-note">{es ? "Lo que falles vuelve solo a tu repaso." : "Whatever you miss comes back in your review by itself."}</p>
         </div>
       )}
       {phase === "ready" && (
