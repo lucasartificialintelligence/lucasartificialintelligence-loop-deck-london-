@@ -153,7 +153,7 @@ changes once shipped. Regenerate with `npx tsx scripts/gen-ids.ts > docs/MODULE-
 | 144 | boss-s | Boss battle: s without e |
 | 145 | boss-schwa | Boss battle: schwa |
 
-## Spanish course (Spain Spanish, English screens) (82)
+## Spanish course (Spain Spanish, English screens) (97)
 
 | # | ID | Title |
 |---|---|---|
@@ -239,3 +239,18 @@ changes once shipped. Regenerate with `npx tsx scripts/gen-ids.ts > docs/MODULE-
 | 80 | eslife2 | Life in Spain: the health centre |
 | 81 | eslife3 | Life in Spain: a job interview |
 | 82 | eslife4 | Life in Spain: the town hall |
+| 83 | esr1 | Rescue: at the chemist's |
+| 84 | esr2 | Rescue: lost phone, lost bag |
+| 85 | esr3 | Rescue: your round at the bar |
+| 86 | esr4 | Rescue: calling 112 |
+| 87 | esr5 | Rescue: the train's been cancelled |
+| 88 | espack1 | Pack: arriving and getting around |
+| 89 | espack2 | Pack: flatmates and house rules |
+| 90 | espack3 | Pack: making plans and going out |
+| 91 | espack4 | Pack: small talk and the weather |
+| 92 | espack5 | Pack: shops and the checkout |
+| 93 | espack6 | Pack: the office and video calls |
+| 94 | espack7 | Pack: overhear and join in |
+| 95 | esc1 | Street test 1: street survival |
+| 96 | esc2 | Street test 2: life in Spain and politeness |
+| 97 | esc3 | Street test 3: the full flow |

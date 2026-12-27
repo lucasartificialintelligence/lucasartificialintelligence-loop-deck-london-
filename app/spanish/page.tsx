@@ -8,6 +8,7 @@ import { ES_SPEECH } from "@/content/spanish-conversations";
 import WideScene, { wideKindFor } from "@/components/WideScene";
 import { ES_TIPS, ES_TIP_CHAPTERS } from "@/content/spanish-tips";
 import { ES_LIFE } from "@/content/spanish-life";
+import { ES_PACKS, ES_RESCUES, ES_STREET_TESTS } from "@/content/spanish-rescue-packs";
 import { sceneFor } from "@/content/roleplays";
 import TipList from "@/components/TipList";
 
@@ -196,6 +197,16 @@ export default function SpanishHome() {
       <h2 id="life">Life in Spain</h2>
       <p className="note">Renting a flat, the health centre, a job interview and the town hall: what to say in each moment.</p>
       <div className="convolist">{ES_LIFE.map((l, i) => convo(l, i + 1))}</div>
+      {/* 27 Dec (growth #9): the Spanish course catches up with the English one */}
+      <h2 id="packs">Life packs</h2>
+      <p className="note">Arriving, flatmates, making plans, small talk, shops, video calls and joining in a conversation you overhear.</p>
+      <div className="convolist">{ES_PACKS.map((l, i) => convo(l, i + 1))}</div>
+      <h2 id="rescue">Rescue lessons</h2>
+      <p className="note">For the moments that go wrong: the chemist's, a lost bag, your round at the bar, calling 112 and a cancelled train.</p>
+      <div className="convolist">{ES_RESCUES.map((l, i) => convo(l, i + 1))}</div>
+      <h2 id="street-tests">Street tests</h2>
+      <p className="note">Twelve moments in a row with no tips. See what sticks.</p>
+      <div className="convolist">{ES_STREET_TESTS.map((l, i) => convo(l, i + 1))}</div>
       <Horizon lang="es" />
     </div>
   );

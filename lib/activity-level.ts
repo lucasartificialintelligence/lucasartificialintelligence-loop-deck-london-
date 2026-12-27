@@ -92,6 +92,12 @@ export function levelOf(href: string): Span | null {
   if (path === "/spanish/trayecto") return span("beginner");
   // 26 Dec (#27): the Life in Spain packs.
   if (/^\/spanish\/eslife\d+$/.test(path)) return span("beginner", "intermediate", "A2–B1");
+  // 27 Dec (growth #9): rescues, packs and street tests like the English course's; labs for all levels; bosses as labs.
+  if (/^\/spanish\/(esr|espack)\d+$/.test(path)) return span("beginner", "intermediate", "A2–B1");
+  if (path === "/spanish/esc1") return span("beginner");
+  if (/^\/spanish\/esc[23]$/.test(path)) return span("beginner", "intermediate", "A2–B1");
+  if (/^\/spanish\/(eslab|esboss)\d+$/.test(path)) return ALL;
+  if (/^\/spanish\/esx\d+$/.test(path)) return span("beginner", "intermediate", "A2–B1");
   return null;
 }
 
