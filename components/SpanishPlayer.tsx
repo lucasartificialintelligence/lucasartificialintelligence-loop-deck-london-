@@ -17,7 +17,7 @@ import type { EsLesson, EsPrompt, EsResult } from "@/lib/spanish";
 import { feedbackEs, gradeEs, type EsAttempt } from "@/lib/spanish";
 import { missedBit } from "@/lib/missed";
 import { audioSession, canRecognise, isMobile, listen, primeMic, releaseMic } from "@/lib/listen";
-import { warmVoice } from "@/lib/audio";
+import { playStem, warmVoice } from "@/lib/audio";
 import { isEcho } from "@/lib/echo";
 import { chime, ding, speak, wait } from "@/lib/audio";
 import { PHRASE, count, cue, fresh, locked, tierOf, voiceCommand, wrapPick, type Mastery, type Rep, type Tier } from "@/lib/drill";
@@ -116,10 +116,43 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
   // page that seems frozen.
   const voiceUp = useRef(false);
   useEffect(() => warmVoice("es"), []);
+  // 27 Dec (growth #11): real recordings, where the owner has recorded a line in the studio, by the line's text.
+  const recorded = useRef<Map<string, string>>(new Map());
+  useEffect(() => {
+    let gone = false;
+    void fetch(`/api/stems?lesson=${encodeURIComponent(lesson.id)}`)
+      .then((r) => (r.ok ? r.json() : { stems: {} }))
+      .then((j: { stems?: Record<string, string> }) => {
+        if (gone || !j.stems) return;
+        const m = new Map<string, string>();
+        for (const seg of lesson.segments) {
+          const url = j.stems[seg.id];
+          if (url) m.set(seg.kind === "say" ? seg.text : seg.answers[0]!, url);
+        }
+        recorded.current = m;
+      })
+      .catch(() => {});
+    return () => {
+      gone = true;
+    };
+  }, [lesson]);
   const say = async (text: string, lang: "en" | "es", signal: AbortSignal, rate = speed) => {
     lastSaid.current = text;
     setPhase(voiceUp.current ? "listen" : "prep");
     setLine(lang === "en" ? { en: text } : { es: text });
+    const stem = recorded.current.get(text);
+    if (stem) {
+      voiceUp.current = true;
+      setPhase("listen");
+      try {
+        await playStem(stem, { rate, signal });
+        await wait(250, signal);
+        return;
+      } catch {
+        if (signal.aborted) return;
+        // A recording that won't play falls back to the device voice.
+      }
+    }
     await speak(text, { lang, voice: lang === "en" ? "guide" : "a", flavour: "spain", rate, signal, onStart: () => ((voiceUp.current = true), setPhase("listen")) });
     // A device whose voice never starts (no voices, or an error) still moves on: never stuck on "getting ready".
     voiceUp.current = true;

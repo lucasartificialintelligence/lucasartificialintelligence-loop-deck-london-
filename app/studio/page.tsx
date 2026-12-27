@@ -410,7 +410,7 @@ export default function Studio() {
       </label>
       {msg && <p className="flag">{msg}</p>}
       <p className="note">
-        <a href="/studio/insights">Ver lo más difícil del curso →</a> · <a href="/studio/calibrate">Calibrar las notas →</a>
+        <a href="/studio/insights">Ver lo más difícil del curso →</a> · <a href="/studio/calibrate">Calibrar las notas →</a> · <a href="/studio/record-first">Graba esto primero →</a>
       </p>
       <Block1 pin={pin} current={lessonId} onPick={setLessonId} />
       <section className="card">
