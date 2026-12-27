@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { COURSE_MAP, kindOf } from "@/content/course-map";
 import { lastPlace } from "@/lib/resume";
 import { doneSteps } from "@/lib/where";
+import { courseProgress, readBadges, PASS } from "@/lib/course-progress";
 
 const T = {
   en: { title: "Your course map", lead: "Five stages from your first words to fine shades of meaning. Each goal says what you'll be able to do, and links to the activities that teach it.", goal: "goals done", here: "You're about here", note: "Ticks come from what you've finished on this phone. It's a guide to where you are, not a certificate.", none: "Nothing ticked yet: start anywhere on the first stage.", voices: "The voices speak Spanish from Spain (z and ce sound like th). Latin American Spanish is accepted in every answer, and you can hear it in the Listening room.", exit: "Exit task", goals: (n: number) => `${n} activities`, check: "Not sure where you are? Take the 5-minute check" },
@@ -24,6 +25,9 @@ export default function CourseMap({ course }: { course: "en" | "es" }) {
   useEffect(() => setResume(lastPlace(course)), [course]);
   useEffect(() => setDone(doneSteps(stages.flatMap((s) => s.cando.flatMap((d) => d.links.map((l) => l.href))))), [stages]);
   const goalDone = (links: { href: string }[]) => links.some((l) => done.has(l.href));
+  const [earned, setEarned] = useState<Record<string, string>>({});
+  useEffect(() => setEarned(readBadges()), [done]);
+  const prog = courseProgress(course, done, earned);
   const counts = stages.map((s) => s.cando.filter((d) => goalDone(d.links)).length);
   // "About here": the first stage with fewer than half its goals ticked.
   const here = Math.max(0, counts.findIndex((n, i) => n < Math.ceil(stages[i]!.cando.length / 2)));
@@ -48,7 +52,7 @@ export default function CourseMap({ course }: { course: "en" | "es" }) {
       </header>
       <ol className="cmap-road">
         {stages.map((s, i) => (
-          <li key={s.id} className={`cmap-stage${counts[i]! >= Math.ceil(s.cando.length / 2) ? " cmap-lit" : ""}${i === here ? " cmap-here" : ""}`}>
+          <li key={s.id} id={s.id} className={`cmap-stage${counts[i]! >= Math.ceil(s.cando.length / 2) ? " cmap-lit" : ""}${i === here ? " cmap-here" : ""}`}>
             <div className="cmap-badge" aria-hidden>
               <span>{ICON[i]}</span>
             </div>
@@ -65,6 +69,21 @@ export default function CourseMap({ course }: { course: "en" | "es" }) {
               </span>
               {counts[i]}/{s.cando.length} {t.goal}
             </p>
+            {(() => {
+              // 27 Dec: the badge rule on every stage (lib/course-progress.ts): 80% of the stage's activities.
+              const sp = prog.stages[i]!;
+              return (
+                <p className="cmap-badge-rule">
+                  {sp.complete
+                    ? ui === "en"
+                      ? `🏅 Stage badge earned · ${sp.done}/${sp.total} activities`
+                      : `🏅 Insignia de la etapa conseguida · ${sp.done}/${sp.total} actividades`
+                    : ui === "en"
+                      ? `🔒 Badge at ${Math.round(PASS * 100)}%: ${sp.done}/${sp.total} activities (${sp.pct}%) · ${sp.left} more to go`
+                      : `🔒 Insignia al ${Math.round(PASS * 100)} %: ${sp.done}/${sp.total} actividades (${sp.pct} %) · faltan ${sp.left}`}
+                </p>
+              );
+            })()}
             <ul className="cmap-goals">
               {s.cando.map((d) => {
                 const ok = goalDone(d.links);

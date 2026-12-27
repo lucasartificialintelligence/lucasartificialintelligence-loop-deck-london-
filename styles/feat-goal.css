@@ -1,0 +1,24 @@
+/* Your course goal (27 Dec). Theme variables only. */
+.cgoal { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; margin: 18px 0; display: grid; gap: 12px; }
+.cgoal h2 { margin: 0 0 4px; font-size: 22px; }
+.cgoal-rule { margin: 0; color: var(--ink); max-width: 80ch; }
+.cgoal-new { margin: 0; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--ok) 18%, transparent); font-weight: 700; }
+.cgoal-total p { margin: 6px 0 0; color: var(--soft); }
+.cgoal-total b { color: var(--ink); font-size: 22px; }
+.cgoal-bar { height: 14px; border-radius: 999px; background: color-mix(in srgb, var(--soft) 22%, transparent); overflow: hidden; }
+.cgoal-bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--acc), var(--ok)); }
+.cgoal-stages { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 700px) { .cgoal-stages { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .cgoal-stages { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.cgoal-stages li { display: grid; gap: 6px; align-content: start; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); }
+.cgoal-stages li.next { border-color: var(--acc); }
+.cgoal-stages li.won { border-color: color-mix(in srgb, var(--ok) 60%, transparent); }
+.cgoal-stages li.trophy.won { border-color: var(--near); }
+.cgoal-stages small { color: var(--soft); }
+.cgoal-badge { font-size: 30px; line-height: 1; }
+@media (max-width: 699px) { .cgoal-stages li { padding: 10px; } .cgoal-badge { font-size: 24px; } .cgoal-stages b { font-size: 14px; } }
+.cgoal-mini { position: relative; display: block; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--soft) 22%, transparent); }
+.cgoal-mini span { display: block; height: 100%; border-radius: 999px; background: var(--acc); }
+.cgoal-mini i { position: absolute; top: -3px; width: 2px; height: 14px; background: var(--near); }
+.cgoal-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+

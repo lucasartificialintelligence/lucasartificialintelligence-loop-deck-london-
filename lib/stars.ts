@@ -26,8 +26,12 @@ const read = <T,>(k: string, fallback: T): T => {
     return fallback;
   }
 };
-/** Which course an id belongs to: the Spanish course's things start es_ / es0 / esh, or carry ?c=es. */
-export const courseOf = (id: string): Course => (/^es[_0-9h]/.test(id) || /[?&]c=es\b/.test(id) || id.startsWith("es:") ? "es" : "en");
+/**
+ * Which course an id belongs to: every Spanish-course id starts with "es" (es_, es01, esh, esf, eslife, eslab…) or
+ * carries ?c=es. 27 Dec: was /^es[_0-9h]/, which counted esf…, eslife… and the newer Spanish lessons as English.
+ * No English-course id starts with "es" (tests/course-progress.test.ts checks).
+ */
+export const courseOf = (id: string): Course => (id.startsWith("es") || /[?&]c=es\b/.test(id) ? "es" : "en");
 
 type Attempt = { lessonId: string; segmentId?: string; promptId?: string; at: string };
 

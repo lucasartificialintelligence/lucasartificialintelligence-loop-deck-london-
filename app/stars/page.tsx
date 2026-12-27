@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import StarLibrary from "@/components/StarLibrary";
 import CanDoPanel from "@/components/CanDoPanel";
+import CourseGoal from "@/components/CourseGoal";
 
 export const metadata: Metadata = { title: "My stars · Loop Deck" };
 
@@ -9,6 +10,8 @@ export default async function StarsPage({ searchParams }: { searchParams: Promis
   const course = (await searchParams).c === "es" ? "es" : "en";
   return (
     <div className="stars-page">
+      {/* 27 Dec: the course badges and trophy come first: what you're working towards, and what you've earned */}
+      <CourseGoal course={course} />
       {/* 26 Dec (#33): what you can do comes before the counts */}
       <CanDoPanel course={course} />
       <StarLibrary course={course} />

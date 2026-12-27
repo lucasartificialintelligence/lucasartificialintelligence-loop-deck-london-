@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CourseGoal from "@/components/CourseGoal";
 import { listLessons } from "@/lib/lessons";
 import Continue from "@/components/Continue";
 import DirectionSwitch from "@/components/DirectionSwitch";
@@ -70,6 +71,7 @@ export default async function Home() {
           <span>Gratis, sin cuenta</span>
         </div>
       </section>
+      <CourseGoal course="en" compact />
       <TroubleCard lang="en" />
       <div className="sechead" id="base">
         <span className="sechead-icon">🗺️</span>

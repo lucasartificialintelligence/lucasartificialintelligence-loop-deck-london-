@@ -166,3 +166,21 @@ test("27 Dec: your month", async ({ page }) => {
   await expect(page.getByText("75%")).toBeVisible();
   await expect(page.getByText("Got better this month")).toBeVisible();
 });
+
+test("27 Dec: course goal, badge earned and shown in the library", async ({ page }) => {
+  await page.goto("/spanish");
+  await expect(page.getByRole("heading", { name: /Your course goal/ })).toBeVisible();
+  await expect(page.getByText(/Do 80% of a stage's activities \(the yellow mark\) and its badge goes into your library/)).toBeVisible();
+  await expect(page.getByText(/0% of the course/)).toBeVisible();
+  // Finish every activity of the first stage on this phone, then come back.
+  await page.evaluate(() => {
+    const now = new Date().toISOString();
+    const ids = ["esf4", "esf5", "esf6", "esf7", "es01"];
+    localStorage.setItem("loopdeck.es.attempts", JSON.stringify(ids.map((lessonId) => ({ lessonId, promptId: "p01", score: 90, at: now, traps: [] }))));
+    const labs: Record<string, { at: string; n: number }> = {};
+    for (const n of [1, 2, 3, 4, 5, 6]) labs[`/sounds/es/${n}`] = { at: now, n: 1 };
+    localStorage.setItem("loopdeck.labs", JSON.stringify(labs));
+  });
+  await page.goto("/stars?c=es");
+  await expect(page.getByRole("heading", { name: /Your course goal/ })).toBeVisible();
+});

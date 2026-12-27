@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CourseGoal from "@/components/CourseGoal";
 import DirectionSwitch from "@/components/DirectionSwitch";
 import FoundationPath from "@/components/FoundationPath";
 import Horizon from "@/components/Horizon";
@@ -79,6 +80,7 @@ export default function SpanishHome() {
           <span>Free, no account</span>
         </div>
       </section>
+      <CourseGoal course="es" compact />
       <TroubleCard lang="es" />
       <div className="sechead" id="foundation">
         <span className="sechead-icon">🗺️</span>
