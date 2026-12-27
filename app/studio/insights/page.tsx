@@ -13,6 +13,8 @@ import type { Tag } from "@/lib/types";
 type Matrix = { lessons: string[]; tags: string[]; cell: Record<string, Record<string, number>> };
 const heat = (n: number, max: number) => (n ? `color-mix(in srgb, var(--bad) ${Math.round(15 + (n / Math.max(1, max)) * 70)}%, transparent)` : "transparent");
 
+type Pilot = { role: string; size: string; course: string; term: string; email: string; note: string | null; created_at: string };
+
 export default function Insights() {
   const [pin, setPin] = useState("");
   const [data, setData] = useState<{ total: number; rows: Insight[]; lost: { lesson: string; segment: string; count: number }[]; matrix: Matrix | null } | null>(null);
@@ -25,7 +27,10 @@ export default function Insights() {
     setData({ total: j.total || 0, rows: j.rows || [], lost: j.lost || [], matrix: j.matrix || null });
     const q = (await (await fetch("/api/requests", { headers: { "x-studio-pin": pin } })).json().catch(() => ({}))) as { requests?: { text: string; context: string | null; created_at: string }[] };
     setAsks(q.requests || []);
+    const pl = (await (await fetch("/api/pilot", { headers: { "x-studio-pin": pin } })).json().catch(() => ({}))) as { pilots?: Pilot[] };
+    setPilots(pl.pilots || []);
   };
+  const [pilots, setPilots] = useState<Pilot[]>([]);
   const [asks, setAsks] = useState<{ text: string; context: string | null; created_at: string }[]>([]);
   const rows = data ? (byImpact ? [...data.rows].sort((a, b) => impact(b) - impact(a)) : data.rows) : [];
   const m = data?.matrix;
@@ -125,6 +130,27 @@ export default function Insights() {
                 {q.context && <small className="note">{q.context}</small>}
               </div>
               <small>{q.created_at.slice(0, 10)}</small>
+            </div>
+          ))}
+        </section>
+      )}
+      {data && (
+        <section className="card">
+          <h3>Colegios que piden un piloto</h3>
+          <p className="note">Responde por correo y borra la fila en Supabase (pilot_requests) cuando se decida.</p>
+          {!pilots.length && <p className="note">Ninguno todavía.</p>}
+          {pilots.map((p, i) => (
+            <div key={i} className="seg">
+              <div>
+                <div>
+                  {p.role} · {p.size} · {p.course} · {p.term}
+                </div>
+                <small className="note">
+                  {p.email}
+                  {p.note ? ` · ${p.note}` : ""}
+                </small>
+              </div>
+              <small>{p.created_at.slice(0, 10)}</small>
             </div>
           ))}
         </section>

@@ -208,8 +208,8 @@ export const GROUPS: Group[] = [
     id: "teachers",
     title: t("Tutors and schools", "Profesores y colegios"),
     intro: t(
-      "Pupils join with a numbered seat code: no names, no accounts, no AI and no recordings.",
-      "Los alumnos entran con un código numerado: sin nombres, sin cuentas, sin IA y sin grabaciones.",
+      "Pupils join with a numbered seat code: no names, no accounts, no AI and no recordings. A free pilot term is open to a few schools (see Schools).",
+      "Los alumnos entran con un código numerado: sin nombres, sin cuentas, sin IA y sin grabaciones. Hay un trimestre piloto gratis para unos pocos colegios (ver Colegios).",
     ),
     plans: [
       {

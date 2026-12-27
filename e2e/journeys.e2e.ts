@@ -111,3 +111,14 @@ test("27 Dec: yearly saving, family and gift plans, the gift card", async ({ pag
   await page.goto("/gift/card");
   await expect(page.getByText(/No gift to show here yet|Aquí todavía no hay/)).toBeVisible();
 });
+
+test("27 Dec: school pilot page", async ({ page }) => {
+  await page.goto("/schools?c=es");
+  await page.getByRole("link", { name: /free pilot term/ }).click();
+  await expect(page.getByRole("heading", { name: "A free pilot term" })).toBeVisible();
+  await page.getByRole("button", { name: "Ask for a pilot" }).click();
+  await expect(page.getByText(/Choose an answer for each question/)).toBeVisible();
+  await page.getByLabel("Weeks").fill("12");
+  await page.reload();
+  await expect(page.getByLabel("Weeks")).toHaveValue("12");
+});

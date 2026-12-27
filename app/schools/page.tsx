@@ -39,6 +39,9 @@ export default async function SchoolsPage({ searchParams }: { searchParams: Prom
         <li>{en ? "Type your scheme's topics into the matcher to see what fits each one." : "Escribe los temas de tu programa en el buscador de temas para ver qué encaja."}</li>
         <li>{en ? "Try board mode on the whiteboard before the lesson; check the sound." : "Prueba el modo pizarra antes de la clase y comprueba el sonido."}</li>
       </ol>
+      <p className="note">
+        🎁 <a href={`/schools/pilot${q}`}>{en ? "A free pilot term for a few schools →" : "Un trimestre piloto gratis para unos pocos colegios →"}</a>
+      </p>
       <h2>{en ? "Before a school uses it (for the owner)" : "Antes de que lo use un colegio (para el responsable)"}</h2>
       <ul>
         <li>{en ? "Legal check of this pack and of the privacy page." : "Revisión legal de este paquete y de la página de privacidad."}</li>

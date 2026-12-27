@@ -166,3 +166,18 @@ create or replace function release_device(p_hash text, p_device text) returns bo
   select exists (select 1 from u);
 $$;
 -- Refund or chargeback: update licences set revoked = true where stripe_session = '<cs_…>';
+
+-- School pilot requests (27 Dec). A school contact asks for a free pilot term: their role, the school's size band,
+-- the course, the term and a work email to reply to. Never anything about a pupil. Only the server (service role,
+-- behind the studio PIN) reads it; delete a request once the pilot is answered.
+create table if not exists pilot_requests (
+  id bigserial primary key,
+  role text not null,
+  size text not null,
+  course text not null,
+  term text not null,
+  email text not null,
+  note text,
+  created_at timestamptz not null default now()
+);
+alter table pilot_requests enable row level security;

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 /** Accessibility (26 Dec, #42): no serious or critical problems on the main pages. */
-for (const path of ["/", "/spanish", "/classroom/es_hay_esta", "/cine/es_cine_001_perdido?c=es", "/cuentos/pip_y_la_pelota?c=es", "/escenas?c=es", "/stars?c=es", "/listen?c=es", "/today?c=es", "/map?c=es", "/hub/speak?c=es", "/search?c=es", "/review?c=es", "/natural?c=es", "/mixups?c=es", "/teach?c=es", "/placement", "/outandabout", "/regional?c=es", "/regional", "/backup?c=es", "/backup", "/sesenta?c=es", "/pricing?c=es", "/gift", "/gift?c=es"]) {
+for (const path of ["/", "/spanish", "/classroom/es_hay_esta", "/cine/es_cine_001_perdido?c=es", "/cuentos/pip_y_la_pelota?c=es", "/escenas?c=es", "/stars?c=es", "/listen?c=es", "/today?c=es", "/map?c=es", "/hub/speak?c=es", "/search?c=es", "/review?c=es", "/natural?c=es", "/mixups?c=es", "/teach?c=es", "/placement", "/outandabout", "/regional?c=es", "/regional", "/backup?c=es", "/backup", "/sesenta?c=es", "/pricing?c=es", "/gift", "/gift?c=es", "/schools/pilot", "/schools/pilot?c=es"]) {
   test(`a11y ${path}`, async ({ page }) => {
     await page.goto(path);
     await page.locator("h1").first().waitFor();

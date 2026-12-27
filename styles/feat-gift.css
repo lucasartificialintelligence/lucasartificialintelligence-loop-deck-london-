@@ -22,3 +22,13 @@
   .gift-card, .gift-card * { visibility: visible !important; }
   .gift-card { position: absolute; left: 0; top: 0; box-shadow: none; }
 }
+/* School pilots (27 Dec). */
+.pilot-cols { display: grid; gap: 18px; align-items: start; }
+@media (min-width: 960px) { .pilot-cols { grid-template-columns: 1.2fr 1fr; } }
+.pilot-form { display: grid; gap: 10px; }
+.pilot-field { display: grid; gap: 4px; }
+.pilot-field span { font-weight: 700; font-size: 14px; }
+.pilot-field select, .pilot-field input, .pilot-field textarea { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.pilot-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); margin: 10px 0; }
+.pilot-rate { border: 1px solid var(--line); border-radius: 12px; margin: 8px 0; display: flex; gap: 14px; flex-wrap: wrap; }
+.pilot-rate legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
