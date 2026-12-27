@@ -85,6 +85,10 @@ test("26 Dec late: regional words, new phone, cold start and where things live",
   await page.goto("/regional?c=es");
   await expect(page.getByRole("heading", { name: "Same thing, other places" })).toBeVisible();
   await expect(page.getByText("computadora").first()).toBeVisible();
+  await page.getByRole("searchbox", { name: "Find a word" }).fill("coche");
+  await expect(page.getByRole("button", { name: "Hear carro" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Hear manejar" })).toHaveCount(0);
+  await expect(page.getByText(/rude slang/)).toHaveCount(0);
   await page.goto("/backup?c=es");
   await expect(page.getByRole("button", { name: /Save a copy/ })).toBeVisible();
   await page.goto("/backup");

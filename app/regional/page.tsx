@@ -19,7 +19,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
           </span>
           <div>
             <h1>{es ? "Lo mismo, en otros sitios" : "Same thing, other places"}</h1>
-            <p>{es ? "Londres dice lift; Nueva York, elevator. Las palabras que vas a oír a gente de otros sitios, para que no te pillen por sorpresa." : "Spain says ordenador; much of Latin America says computadora. The words you'll hear from people from elsewhere, so they don't catch you out."}</p>
+            <p>{es ? "Londres dice queue; Nueva York, line. Las palabras que oirás a gente de otros sitios, para que no te pillen por sorpresa." : "Spain says zumo; much of Latin America says jugo. The words you'll hear from people from elsewhere, so they don't catch you out."}</p>
           </div>
         </div>
       </header>

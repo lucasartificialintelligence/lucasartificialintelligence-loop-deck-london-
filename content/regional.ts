@@ -10,7 +10,7 @@
  * or "the line is busy" are never touched. Pairs whose meaning flips between places are left out on purpose (UK chips
  * are US fries, and US chips are UK crisps, so only the safe direction is listed).
  */
-export type RegionalPair = { home: string; other: string[]; means: { en: string; es: string } };
+export type RegionalPair = { home: string; other: string[]; means: { en: string; es: string }; /** A short heads-up shown on the card. */ tip?: { en: string; es: string }; /** Used for checking answers only, not shown as its own card (a form of a word already shown). */ quiet?: true };
 
 /** Spanish: home = Spain; other = common in Latin America (some also heard in parts of Spain). */
 export const ES_REGIONAL: RegionalPair[] = [
@@ -24,16 +24,16 @@ export const ES_REGIONAL: RegionalPair[] = [
   { home: "patatas", other: ["papas"], means: { en: "potatoes", es: "patatas" } },
   { home: "billete", other: ["boleto"], means: { en: "ticket", es: "billete" } },
   { home: "piso", other: ["departamento", "apartamento"], means: { en: "flat", es: "piso" } },
-  { home: "coger", other: ["tomar"], means: { en: "to take (a bus, a train)", es: "coger (el autobús)" } },
-  { home: "coger", other: ["agarrar"], means: { en: "to grab, to pick up", es: "coger (con la mano)" } },
+  { home: "coger", other: ["tomar"], means: { en: "to take (a bus, a train)", es: "coger (el autobús)" }, tip: { en: "In parts of Latin America coger is rude slang. There, tomar is the safe choice.", es: "En partes de Latinoamérica coger es una palabra malsonante. Allí, mejor tomar." } },
+  { home: "coger", other: ["agarrar"], means: { en: "to grab, to pick up", es: "coger (con la mano)" }, tip: { en: "Same heads-up: in much of Latin America, say agarrar.", es: "Lo mismo: en gran parte de Latinoamérica, di agarrar." } },
   { home: "autobús", other: ["colectivo", "guagua"], means: { en: "bus", es: "autobús" } },
   { home: "piscina", other: ["alberca", "pileta"], means: { en: "swimming pool", es: "piscina" } },
   { home: "nevera", other: ["heladera", "refrigerador", "refri"], means: { en: "fridge", es: "nevera" } },
   { home: "chaqueta", other: ["chamarra", "campera"], means: { en: "jacket", es: "chaqueta" } },
   { home: "melocotón", other: ["durazno"], means: { en: "peach", es: "melocotón" } },
   { home: "fresas", other: ["frutillas"], means: { en: "strawberries", es: "fresas" } },
-  { home: "enfadado", other: ["enojado"], means: { en: "angry", es: "enfadado" } },
-  { home: "enfadada", other: ["enojada"], means: { en: "angry", es: "enfadada" } },
+  { home: "enfadado", other: ["enojado"], means: { en: "angry (enfadada, enojada for a woman)", es: "enfadado/a" } },
+  { home: "enfadada", other: ["enojada"], means: { en: "angry", es: "enfadada" }, quiet: true },
   { home: "chuches", other: ["dulces", "golosinas"], means: { en: "sweets", es: "chuches" } },
   { home: "tarta", other: ["torta", "pastel"], means: { en: "cake", es: "tarta" } },
   { home: "vale", other: ["dale", "okey", "ok"], means: { en: "OK", es: "vale" } },
@@ -57,10 +57,10 @@ export const EN_REGIONAL: RegionalPair[] = [
   { home: "chips", other: ["fries", "french fries"], means: { en: "chips (hot, with fish)", es: "patatas fritas (de freidora)" } },
   { home: "crisps", other: ["chips"], means: { en: "crisps (in a bag)", es: "patatas fritas de bolsa" } },
   { home: "biscuits", other: ["cookies"], means: { en: "biscuits", es: "galletas" } },
-  { home: "biscuit", other: ["cookie"], means: { en: "biscuit", es: "galleta" } },
+  { home: "biscuit", other: ["cookie"], means: { en: "biscuit", es: "galleta" }, quiet: true },
   { home: "petrol", other: ["gas", "gasoline"], means: { en: "petrol", es: "gasolina" } },
-  { home: "toilet", other: ["restroom", "bathroom"], means: { en: "toilet", es: "baño" } },
-  { home: "loo", other: ["restroom", "bathroom"], means: { en: "loo", es: "baño" } },
+  { home: "toilet", other: ["restroom", "bathroom"], means: { en: "toilet, loo", es: "baño (toilet o loo)" } },
+  { home: "loo", other: ["restroom", "bathroom"], means: { en: "loo", es: "baño" }, quiet: true },
   { home: "trousers", other: ["pants"], means: { en: "trousers", es: "pantalones" } },
   { home: "autumn", other: ["fall"], means: { en: "autumn", es: "otoño" } },
   { home: "film", other: ["movie"], means: { en: "film", es: "película" } },

@@ -28,3 +28,8 @@
 .reg-note { margin: 6px 0 0; font-size: 14px; color: var(--soft); }
 .good-enough { margin: 6px 0; font-size: 15px; color: var(--soft); }
 .reg-row > .reg-word { justify-self: start; }
+.reg-find { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); max-width: 420px; }
+.reg-find input { flex: 1; font: inherit; color: var(--ink); background: transparent; border: 0; outline: none; min-width: 0; }
+.reg-find:focus-within { border-color: var(--acc); }
+.reg-others { gap: 4px 8px; }
+.reg-tip { margin: 6px 0 0; font-size: 13px; color: var(--soft); }
