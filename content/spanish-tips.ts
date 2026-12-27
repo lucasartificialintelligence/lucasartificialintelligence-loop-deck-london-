@@ -1,4 +1,5 @@
 import type { EsLesson, EsSegment } from "@/lib/spanish";
+import { ES_TIPS_MORE } from "./spanish-tips-more";
 
 /**
  * Hints & tips for beginners (the owner's Gemini spec, 17 Dec): quick hacks that unlock a lot with a little. Lives in the
@@ -3257,7 +3258,7 @@ export const TIP_LV_SEDICE: EsLesson = {
   ],
 };
 
-export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN, TIP_GET, TIP_FILLERS, TIP_FIX, TIP_TRACK, TIP_PLANS, TIP_FAVOURS, TIP_RESCUE, TIP_ROOM, TIP_ADMIN, TIP_PHONE, TIP_FLOW, TIP_CASE, TIP_HOOK, TIP_LV_PAST, TIP_LV_HABER, TIP_LV_PARA, TIP_LV_CMD, TIP_LV_QUE, TIP_LV_SE, TIP_LV_LOLE, TIP_LV_FOUR, TIP_LV_OPINION, TIP_LV_ASK, TIP_LV_ORDER, TIP_LV_REACT, TIP_LV_BEST, TIP_LV_PAIRS, TIP_LV_ESTA, TIP_LV_IF, TIP_LV_RULES, TIP_LV_SEDICE];
+export const ES_TIPS: EsLesson[] = [TIP_PAST, TIP_HABER, TIP_STEER, TIP_BEST, TIP_PAIRS, TIP_PARA, TIP_COMMANDS, TIP_COSA, TIP_FIVE, TIP_QUE, TIP_BEEN, TIP_GOOD, TIP_YOU, TIP_YOUARE, TIP_SELF, TIP_ASK, TIP_FOR, TIP_AL, TIP_OPINION, TIP_IT, TIP_PAIRS5, TIP_CRASH, TIP_FIVE2, TIP_WAS, TIP_SHOULD, TIP_ING3, TIP_STORY, TIP_TRY, TIP_COMBO, TIP_SE, TIP_ORDER, TIP_TEN, TIP_GET, TIP_FILLERS, TIP_FIX, TIP_TRACK, TIP_PLANS, TIP_FAVOURS, TIP_RESCUE, TIP_ROOM, TIP_ADMIN, TIP_PHONE, TIP_FLOW, TIP_CASE, TIP_HOOK, TIP_LV_PAST, TIP_LV_HABER, TIP_LV_PARA, TIP_LV_CMD, TIP_LV_QUE, TIP_LV_SE, TIP_LV_LOLE, TIP_LV_FOUR, TIP_LV_OPINION, TIP_LV_ASK, TIP_LV_ORDER, TIP_LV_REACT, TIP_LV_BEST, TIP_LV_PAIRS, TIP_LV_ESTA, TIP_LV_IF, TIP_LV_RULES, TIP_LV_SEDICE, ...ES_TIPS_MORE];
 
 /** The hints & tips, grouped into chapters for the list (the owner's review, 17 Dec: a learning map, not a wall). */
 export const ES_TIP_CHAPTERS: { title: string; tag: string; icon: string; color: string; ids: string[] }[] = [
@@ -3265,6 +3266,7 @@ export const ES_TIP_CHAPTERS: { title: string; tag: string; icon: string; color:
   { title: "Doing words and time", tag: "Verbs", icon: "⏱️", color: "#14b8a6", ids: ["esh1", "esh7", "esh9", "esh11", "esh14", "esh15", "esh22", "esh23", "esh24", "esh25", "esh27", "esh29", "esh32"] },
   { title: "The small words that matter", tag: "Key words", icon: "🔑", color: "#f59e0b", ids: ["esh2", "esh4", "esh6", "esh10", "esh12", "esh13", "esh17", "esh18", "esh20", "esh30"] },
   { title: "Word pairs not to confuse", tag: "Word pairs", icon: "🧩", color: "#8b7bff", ids: ["esh5", "esh21", "esh28"] },
+  { title: "Everyday verbs and feelings", tag: "Verbs+", icon: "🎨", color: "#f472b6", ids: ["esh64", "esh65", "esh66", "esh67", "esh68", "esh69"] },
   { title: "Conversation", tag: "Speaking", icon: "💬", color: "#38bdf8", ids: ["esh3", "esh8", "esh16", "esh19", "esh26", "esh31", "esh33", "esh34", "esh35", "esh36", "esh37", "esh38", "esh39", "esh40", "esh41", "esh42", "esh43", "esh44", "esh45"] },
 ];
 
@@ -3300,6 +3302,12 @@ const RECAPS: Record<string, import("@/lib/types").Recap> = {
   esh60: { formula: "Es listo / está listo · es aburrido / está aburrido · es rico / está rico · es malo / está malo", natural: "Fast speech: ¡qué rico está! is what you say at every Spanish table.", ojo: "Soy aburrido = I'm boring. Bored: estoy aburrido." },
   esh61: { formula: "Si lo hubiera sabido, no habría… · ojalá hubiera… · si hubieras…", natural: "Fast speech: si lo hubiera sabido runs into «silohubierasabido».", ojo: "The 'if' half takes hubiera, never habría." },
   esh62: { formula: "Cuando llegue · suelo… · vuelvo a… · al salir · ojalá", natural: "Fast speech: cuando llegue te llamo runs into «cuandollegue-tellamo».", ojo: "About later: cuando llegue, not cuando llego." },
+  esh64: { formula: "Me apetece… · ¿te apetece…? · tengo ganas de… · me da pereza…", natural: "Fast speech: ¿te apetece? runs into «teapetece».", ojo: "More than one thing: me apetecen unas patatas." },
+  esh65: { formula: "Ya · todavía (aún) · ya no · todavía no (aún no)", natural: "Fast speech: todavía no runs into «todavíano».", ojo: "Not yet is todavía no, never ya no." },
+  esh66: { formula: "Echar de menos · echar una mano · echar un vistazo · echar la culpa", natural: "Fast speech: te echo de menos runs into «teechodemenos».", ojo: "Missing a person takes a: echo de menos a mi madre." },
+  esh67: { formula: "Hace frío / calor / sol · hace + time · hace falta", natural: "Fast speech: hace falta runs into «hacefalta».", ojo: "Weather is hace, never es: hace frío." },
+  esh68: { formula: "Me pongo + feeling · me quedé + state · se hace tarde", natural: "Fast speech: me quedé dormido runs into «mekedédormío».", ojo: "Woman: me quedé dormida, me pongo nerviosa." },
+  esh69: { formula: "Me da igual · me da miedo · me da pena · ¡date prisa!", natural: "Fast speech: me da igual runs into «medaigual».", ojo: "More than one thing: me dan miedo los perros." },
   esh63: { formula: "Se dice que · se nota que · se tarda · ¿cómo se dice…? · no se sabe", natural: "Fast speech: ¿cómo se dice? runs into «comosedice».", ojo: "How long it takes: se tarda + time + en: se tarda una hora en llegar." },
   esh19: { formula: "(No) estoy de acuerdo + para mí / pienso que / en mi opinión.", natural: "Soften it: depende, or por un lado… por otro lado.", ojo: "Estoy de acuerdo, never soy de acuerdo." },
 };

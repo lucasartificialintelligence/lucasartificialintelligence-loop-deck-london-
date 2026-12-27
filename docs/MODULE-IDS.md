@@ -153,7 +153,7 @@ changes once shipped. Regenerate with `npx tsx scripts/gen-ids.ts > docs/MODULE-
 | 144 | boss-s | Boss battle: s without e |
 | 145 | boss-schwa | Boss battle: schwa |
 
-## Spanish course (Spain Spanish, English screens) (134)
+## Spanish course (Spain Spanish, English screens) (146)
 
 | # | ID | Title |
 |---|---|---|
@@ -231,63 +231,75 @@ changes once shipped. Regenerate with `npx tsx scripts/gen-ids.ts > docs/MODULE-
 | 72 | esh61 | Level up regrets: si lo hubiera sabido…, habría…, ojalá hubiera… |
 | 73 | esh62 | 5 B1 rules your teacher hasn't taught you: cuando llegue, suelo, vuelvo a, al llegar, ojalá |
 | 74 | esh63 | Level up se for people in general: se dice que, se nota que, se tarda, ¿cómo se dice…? |
-| 75 | esa1 | Same thing, three ways: friend, client, email |
-| 76 | esa2 | Saying no without saying no |
-| 77 | esa3 | Real or wished-for: que tiene or que tenga |
-| 78 | esa4 | Arguing your point: dicho esto, por mucho que, aun así |
-| 79 | eslife1 | Life in Spain: renting a flat |
-| 80 | eslife2 | Life in Spain: the health centre |
-| 81 | eslife3 | Life in Spain: a job interview |
-| 82 | eslife4 | Life in Spain: the town hall |
-| 83 | esr1 | Rescue: at the chemist's |
-| 84 | esr2 | Rescue: lost phone, lost bag |
-| 85 | esr3 | Rescue: your round at the bar |
-| 86 | esr4 | Rescue: calling 112 |
-| 87 | esr5 | Rescue: the train's been cancelled |
-| 88 | espack1 | Pack: arriving and getting around |
-| 89 | espack2 | Pack: flatmates and house rules |
-| 90 | espack3 | Pack: making plans and going out |
-| 91 | espack4 | Pack: small talk and the weather |
-| 92 | espack5 | Pack: shops and the checkout |
-| 93 | espack6 | Pack: the office and video calls |
-| 94 | espack7 | Pack: overhear and join in |
-| 95 | esc1 | Street test 1: street survival |
-| 96 | esc2 | Street test 2: life in Spain and politeness |
-| 97 | esc3 | Street test 3: the full flow |
-| 98 | eslab1 | Lab: five pure vowels |
-| 99 | eslab2 | Lab: r and rr |
-| 100 | eslab3 | Lab: the jota |
-| 101 | eslab4 | Lab: b and v sound the same |
-| 102 | eslab5 | Lab: Spain's th: z, ce and ci |
-| 103 | eslab6 | Lab: the soft d |
-| 104 | eslab7 | Lab: ll, y and ñ |
-| 105 | eslab8 | Lab: stress and written accents |
-| 106 | eslab9 | Lab: linking words together |
-| 107 | eslab10 | Lab: questions by tune alone |
-| 108 | eslab11 | Lab: false friends |
-| 109 | eslab12 | Lab: buying time out loud |
-| 110 | eslab13 | Lab: softeners |
-| 111 | eslab14 | Lab: ¿no? and ¿verdad? |
-| 112 | eslab15 | Lab: numbers, prices and phone numbers |
-| 113 | eslab16 | Lab: the phone and voicemail |
-| 114 | eslab17 | Lab: young Spain |
-| 115 | eslab18 | Lab: tenses side by side |
-| 116 | eslab19 | Lab: could have, should have, would have |
-| 117 | eslab20 | Lab: verbs with their little word |
-| 118 | eslab21 | Lab: taking turns |
-| 119 | eslab22 | Lab: hear it, answer it |
-| 120 | eslab23 | Lab: what they mean |
-| 121 | eslab24 | Lab: the trap gauntlet |
-| 122 | eslab25 | Lab: fast street speech |
-| 123 | eslab26 | Lab: little words with -ito |
-| 124 | eslab27 | Lab: me gusta and friends |
-| 125 | eslab28 | Lab: same rhythm, every syllable |
-| 126 | eslab29 | Lab: Spain words, not Latin American words |
-| 127 | eslab30 | Lab: numbers in a hurry |
-| 128 | eslab31 | Lab: shadow and groove |
-| 129 | esboss1 | Boss battle: r and rr |
-| 130 | esboss2 | Boss battle: the jota |
-| 131 | esboss3 | Boss battle: pure vowels |
-| 132 | esboss4 | Boss battle: b and v |
-| 133 | esboss5 | Boss battle: Spain's th |
-| 134 | esboss6 | Boss battle: stress |
+| 75 | esh64 | Say what you feel like: me apetece, tengo ganas de, me da pereza |
+| 76 | esh65 | Already, still, no longer, not yet: ya, todavía, ya no, todavía no |
+| 77 | esh66 | One verb, four meanings: echar de menos, echar una mano, echar un vistazo, echar la culpa |
+| 78 | esh67 | Hace: the weather, how long ago, and what's needed (hace frío, hace dos años, hace falta) |
+| 79 | esh68 | Getting and becoming: me pongo nervioso, me quedé dormido, se hace tarde |
+| 80 | esh69 | Feelings with dar: me da igual, me da miedo, me da pena, date prisa |
+| 81 | esa1 | Same thing, three ways: friend, client, email |
+| 82 | esa2 | Saying no without saying no |
+| 83 | esa3 | Real or wished-for: que tiene or que tenga |
+| 84 | esa4 | Arguing your point: dicho esto, por mucho que, aun así |
+| 85 | eslife1 | Life in Spain: renting a flat |
+| 86 | eslife2 | Life in Spain: the health centre |
+| 87 | eslife3 | Life in Spain: a job interview |
+| 88 | eslife4 | Life in Spain: the town hall |
+| 89 | esr1 | Rescue: at the chemist's |
+| 90 | esr2 | Rescue: lost phone, lost bag |
+| 91 | esr3 | Rescue: your round at the bar |
+| 92 | esr4 | Rescue: calling 112 |
+| 93 | esr5 | Rescue: the train's been cancelled |
+| 94 | espack1 | Pack: arriving and getting around |
+| 95 | espack2 | Pack: flatmates and house rules |
+| 96 | espack3 | Pack: making plans and going out |
+| 97 | espack4 | Pack: small talk and the weather |
+| 98 | espack5 | Pack: shops and the checkout |
+| 99 | espack6 | Pack: the office and video calls |
+| 100 | espack7 | Pack: overhear and join in |
+| 101 | esc1 | Street test 1: street survival |
+| 102 | esc2 | Street test 2: life in Spain and politeness |
+| 103 | esc3 | Street test 3: the full flow |
+| 104 | eslab1 | Lab: five pure vowels |
+| 105 | eslab2 | Lab: r and rr |
+| 106 | eslab3 | Lab: the jota |
+| 107 | eslab4 | Lab: b and v sound the same |
+| 108 | eslab5 | Lab: Spain's th: z, ce and ci |
+| 109 | eslab6 | Lab: the soft d |
+| 110 | eslab7 | Lab: ll, y and ñ |
+| 111 | eslab8 | Lab: stress and written accents |
+| 112 | eslab9 | Lab: linking words together |
+| 113 | eslab10 | Lab: questions by tune alone |
+| 114 | eslab11 | Lab: false friends |
+| 115 | eslab12 | Lab: buying time out loud |
+| 116 | eslab13 | Lab: softeners |
+| 117 | eslab14 | Lab: ¿no? and ¿verdad? |
+| 118 | eslab15 | Lab: numbers, prices and phone numbers |
+| 119 | eslab16 | Lab: the phone and voicemail |
+| 120 | eslab17 | Lab: young Spain |
+| 121 | eslab18 | Lab: tenses side by side |
+| 122 | eslab19 | Lab: could have, should have, would have |
+| 123 | eslab20 | Lab: verbs with their little word |
+| 124 | eslab21 | Lab: taking turns |
+| 125 | eslab22 | Lab: hear it, answer it |
+| 126 | eslab23 | Lab: what they mean |
+| 127 | eslab24 | Lab: the trap gauntlet |
+| 128 | eslab25 | Lab: fast street speech |
+| 129 | eslab26 | Lab: little words with -ito |
+| 130 | eslab27 | Lab: me gusta and friends |
+| 131 | eslab28 | Lab: same rhythm, every syllable |
+| 132 | eslab29 | Lab: Spain words, not Latin American words |
+| 133 | eslab30 | Lab: numbers in a hurry |
+| 134 | eslab31 | Lab: shadow and groove |
+| 135 | esboss1 | Boss battle: r and rr |
+| 136 | esboss2 | Boss battle: the jota |
+| 137 | esboss3 | Boss battle: pure vowels |
+| 138 | esboss4 | Boss battle: b and v |
+| 139 | esboss5 | Boss battle: Spain's th |
+| 140 | esboss6 | Boss battle: stress |
+| 141 | esx1 | At the market |
+| 142 | esx2 | At the hairdresser's |
+| 143 | esx3 | Meeting people at a party |
+| 144 | esx4 | Booking a table by phone |
+| 145 | esx5 | Opening a bank account |
+| 146 | esx6 | A day trip |
