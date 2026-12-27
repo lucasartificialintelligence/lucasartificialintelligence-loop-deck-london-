@@ -154,3 +154,15 @@ test("27 Dec: add-to-home-screen nudge on an iPhone's third visit", async ({ bro
   await expect(page.getByText("Put Loop Deck on your home screen")).toHaveCount(0);
   await ctx.close();
 });
+
+test("27 Dec: your month", async ({ page }) => {
+  await page.goto("/report?c=es");
+  await page.evaluate(() => {
+    const now = new Date().toISOString();
+    localStorage.setItem("loopdeck.es.attempts", JSON.stringify([{ lessonId: "es01", promptId: "x", score: 60, at: now, traps: [] }, { lessonId: "es01", promptId: "x", score: 90, at: now, traps: [] }]));
+  });
+  await page.reload();
+  await expect(page.getByText("sentences said out loud")).toBeVisible();
+  await expect(page.getByText("75%")).toBeVisible();
+  await expect(page.getByText("Got better this month")).toBeVisible();
+});

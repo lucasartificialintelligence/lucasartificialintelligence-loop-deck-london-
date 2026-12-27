@@ -73,6 +73,7 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
       i("☀️", "/today?c=es", "/today", "Today", "Hoy", "Your 15-minute plan for today.", "Tu plan de 15 minutos para hoy."),
       i("🧗", "/start?learn=es", "/start?learn=en", "Your path", "Tu camino", "Your steps, in order, for your level and goal.", "Tus pasos, en orden, para tu nivel y tu meta."),
       i("🗺️", "/map?c=es", "/map", "Course map (A1–C1)", "Mapa del curso (A1–C1)", "What you can do, stage by stage.", "Lo que sabes hacer, etapa a etapa."),
+      i("📈", "/report?c=es", "/report", "Your month", "Tu mes", "What you said this month, what got better and what's next. Print it or save it.", "Lo que has dicho este mes, lo que ha mejorado y lo siguiente. Imprímelo o guárdalo."),
       i("📲", "/backup?c=es", "/backup", "New phone", "Móvil nuevo", "Move all your progress to another phone with one file. No account.", "Lleva todo tu progreso a otro móvil con un archivo. Sin cuenta."),
       i("🔁", "/review?c=es", "/review", "Your review", "Tu repaso", "Lines you missed, back at the right time.", "Las frases que fallaste, de vuelta en el momento justo."),
       i("🗓️", "/weekly?c=es", "/weekly", "Weekly check", "Repaso semanal", "Can you now…? Five minutes a week.", "¿Ya sabes…? Cinco minutos a la semana."),
