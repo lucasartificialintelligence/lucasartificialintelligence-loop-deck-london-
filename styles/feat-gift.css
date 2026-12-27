@@ -18,7 +18,7 @@
 .gift-items { display: grid; gap: 8px; }
 .gift-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 @media print {
-  body * { visibility: hidden !important; }
+  body:has(.gift-card) * { visibility: hidden !important; }
   .gift-card, .gift-card * { visibility: visible !important; }
   .gift-card { position: absolute; left: 0; top: 0; box-shadow: none; }
 }
@@ -58,3 +58,8 @@
 .lgrid-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 13px; color: var(--soft); }
 .lgrid-meta b { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .lgrid-card { transition: none; } .lgrid-card:hover { transform: none; } }
+@media print {
+  header.top, .install-nudge, .lhero, .no-print { display: none !important; }
+  .month-report, .month-report * { color: #111 !important; }
+  .report-stats > div { background: #fff !important; border: 1px solid #999 !important; break-inside: avoid; }
+}

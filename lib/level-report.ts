@@ -91,8 +91,10 @@ export function verdict(s: StageReport, ui: "en" | "es"): string {
   const accOk = s.accuracy === null || s.accuracy >= AIM;
   if (s.badge && accOk) return ui === "en" ? "Stage done. Well done." : "Etapa hecha. ¡Muy bien!";
   if (s.badge) return ui === "en" ? `Stage done, but your scores average ${s.accuracy}%: go back over the lessons below to reach ${AIM}%.` : `Etapa hecha, pero tu nota media es ${s.accuracy} %: repasa las lecciones de abajo para llegar al ${AIM} %.`;
-  if (s.done === 0) return ui === "en" ? `Not started. The badge needs ${s.need} of ${s.total} activities (${pass}%).` : `Sin empezar. La insignia pide ${s.need} de ${s.total} actividades (${pass} %).`;
+  if (s.done === 0) return ui === "en" ? `Not started. The badge needs ${s.need} of the ${s.total} activities (${pass}%, rounded up).` : `Sin empezar. La insignia pide ${s.need} de las ${s.total} actividades (el ${pass} %, redondeando hacia arriba).`;
+  // 27 Dec (Gemini): say the score goal is met, so the learner knows the only thing left is doing more.
+  const met = s.accuracy !== null && s.accuracy >= AIM;
   return ui === "en"
-    ? `${s.pct}% done: ${s.left} more ${s.left === 1 ? "activity" : "activities"} for the badge (${pass}%).${accOk ? "" : ` Scores average ${s.accuracy}%: aim for ${AIM}%.`}`
-    : `${s.pct} % hecho: faltan ${s.left} ${s.left === 1 ? "actividad" : "actividades"} para la insignia (${pass} %).${accOk ? "" : ` Nota media ${s.accuracy} %: apunta al ${AIM} %.`}`;
+    ? `${s.done} of ${s.need} done: ${s.left} more ${s.left === 1 ? "activity" : "activities"} for the badge.${met ? ` Your scores are on target (${s.accuracy}%): just keep going.` : accOk ? "" : ` Scores average ${s.accuracy}%: aim for ${AIM}%.`}`
+    : `${s.done} de ${s.need} hechas: faltan ${s.left} ${s.left === 1 ? "actividad" : "actividades"} para la insignia.${met ? ` Tus notas van bien (${s.accuracy} %): solo te queda seguir.` : accOk ? "" : ` Nota media ${s.accuracy} %: apunta al ${AIM} %.`}`;
 }

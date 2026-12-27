@@ -50,3 +50,31 @@
   .lr-meter .lr-bar { grid-column: 1 / -1; grid-row: 2; }
   .lr-level { font-size: 44px; }
 }
+/* Level report, after Gemini's look (27 Dec). */
+main:has(.lr) { max-width: min(1240px, 96vw); }
+.lr-meter { grid-template-columns: minmax(12em, 18em) 1fr minmax(8em, auto); }
+.lr-meter b { white-space: nowrap; }
+.lr-meter.ok b { color: var(--ok); }
+.lr-bar { position: relative; margin-top: 12px; }
+.lr-bar em { position: absolute; top: -16px; transform: translateX(-50%); font-size: 10px; font-style: normal; color: var(--near); line-height: 1; }
+.lr-goals li.part { color: var(--ink); }
+.lr-goals small { color: var(--soft); }
+.lr-more summary { cursor: pointer; color: var(--soft); margin: 4px 0; }
+.lr-later ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.lr-later li { display: grid; gap: 2px 14px; grid-template-columns: 1fr; padding: 8px 0; border-top: 1px solid var(--line); }
+@media (min-width: 760px) { .lr-later li { grid-template-columns: 16em 1fr auto; align-items: center; } }
+.lr-later li span { color: var(--soft); font-size: 14px; }
+.lr-stage { background: color-mix(in srgb, var(--card) 88%, #fff 12%); }
+.lr-todo a:hover, .lr-todo a:focus-visible, .lr-later a:hover { text-decoration-thickness: 2px; }
+.lr-printhead { display: none; }
+@media (min-width: 860px) { .lr-top { grid-template-columns: 1fr 1.6fr; } }
+@media print {
+  header.top, .switch, .dirswitch, .install-nudge, .lhero, .no-print, .lr-more summary { display: none !important; }
+  main:has(.lr) { max-width: none; }
+  .lr-printhead { display: block; font-weight: 700; border-bottom: 2px solid #333; padding-bottom: 6px; color: #111; }
+  .lr, .lr * { color: #111 !important; }
+  .lr .card, .lr-stage { background: #fff !important; border: 1px solid #999 !important; break-inside: avoid; }
+  .lr-bar { background: #ddd !important; }
+  .lr-bar span { background: #444 !important; }
+  .lr a { text-decoration: none; }
+}

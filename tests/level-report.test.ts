@@ -9,7 +9,7 @@ describe("level report (27 Dec)", () => {
     const r = levelReport("es", new Set(), new Map());
     expect(r.level).toBeNull();
     expect(r.next?.cefr).toBe("A1");
-    expect(verdict(r.next!, "en")).toMatch(/^Not started\. The badge needs \d+ of \d+ activities \(80%\)\.$/);
+    expect(verdict(r.next!, "en")).toMatch(/^Not started\. The badge needs \d+ of the \d+ activities \(80%, rounded up\)\.$/);
     expect(r.next!.todo.length).toBeGreaterThanOrEqual(3);
   });
   it("after the A1 badge: level A1, A2 next, and the to-do list holds exactly what's left", () => {
@@ -32,6 +32,12 @@ describe("level report (27 Dec)", () => {
     expect(s.accuracy).toBe(75);
     expect(s.weak.map((w) => [w.avg, w.tries])).toEqual([[55, 2]]);
     expect(AIM).toBe(75);
+  });
+  it("in progress with good scores: says how many of how many, and that scores are on target", () => {
+    const a1 = hrefs("es", 0);
+    const id = a1.find((h) => h.startsWith("/spanish/"))!.split("/").pop()!;
+    const s = levelReport("es", new Set(a1.slice(0, 3)), new Map([[id, [83]]])).stages[0]!;
+    expect(verdict(s, "en")).toBe(`3 of ${s.need} done: ${s.need - 3} more activities for the badge. Your scores are on target (83%): just keep going.`);
   });
   it("a stage done with low scores says so, in both languages", () => {
     const a1 = hrefs("es", 0);

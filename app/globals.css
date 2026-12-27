@@ -1445,7 +1445,8 @@ main:has(.advlab){max-width:1180px}
 .dict-ok{color:#86efac;font-weight:700}
 .dict-no{font-weight:700}
 .dict-done{font-size:22px;font-weight:800}
-@media print{body *{visibility:hidden}.noprint{display:none}}
+/* 27 Dec: only pages with a class-work or pair sheet hide everything else when printed (this used to blank every other page). */
+@media print{body:has(.cw-sheet,.pair-sheet) *{visibility:hidden}.noprint{display:none}}
 .dict-tips{margin:0;padding-left:4px;list-style:none;display:grid;gap:4px}
 
 /* Class slides (19 Dec): one slide on screen, all slides when printed. */
@@ -1467,7 +1468,7 @@ main:has(.slides){max-width:1200px}
 .slides.teacher .slide{border-color:#86efac88}
 @media print{
   @page{size:landscape;margin:0}
-  body *{visibility:hidden}
+  body:has(.slides .s-all) *{visibility:hidden}
   .slides .s-all,.slides .s-all *{visibility:visible}
   .slides .s-all{display:block;position:absolute;inset:0}
   .slides .s-stage,.slides .s-bar{display:none}
