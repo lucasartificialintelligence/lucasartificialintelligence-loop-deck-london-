@@ -70,7 +70,7 @@ export default function FoundationPath({ lang, after }: { lang: AlphaLang; after
                       ) : look.kind === "letters" ? (
                         <AlphabetCover letters={look.letters} n={s.n} id={`f${lang}${s.n}`} />
                       ) : (
-                        <SceneCover setting="cafe" n={s.n} icon="☕" id={`f${lang}${s.n}`} />
+                        <SceneCover n={s.n} icon="☕" id={`f${lang}${s.n}`} title={`${s.title} ${s.note ?? ""}`} />
                       );
                     })()}
                     <span className="scene-play" aria-hidden="true">

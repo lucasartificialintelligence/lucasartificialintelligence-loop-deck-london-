@@ -308,7 +308,7 @@ export default function Start() {
                   return (
                     <a key={s.href + s.title} id={`step-${i}`} href={s.href} className={`fstep pic ${state}`} aria-current={state === "next" ? "step" : undefined}>
                       <span className="fstep-cover">
-                        {level === "advanced" && skillKey(s.href) ? <SkillCover kind={skillKey(s.href)!} id={`sk${i}`} v={variantOf(s.href)} /> : <SceneCover {...stepLook(s.href)} n={i + 1} id={`p${i}`} />}
+                        {level === "advanced" && skillKey(s.href) ? <SkillCover kind={skillKey(s.href)!} id={`sk${i}`} v={variantOf(s.href)} /> : <SceneCover {...stepLook(s.href)} n={i + 1} id={`p${i}`} title={s.href.startsWith("/roleplay/") ? undefined : s.title} />}
                         <span className="scene-play" aria-hidden="true">
                           ▶
                         </span>
@@ -364,7 +364,7 @@ export default function Start() {
                   {(es ? LEVEL_EN : LEVEL_ES).map((x) => (
                     <a key={x.href} className="fstep pic later mini" href={x.href}>
                       <span className="fstep-cover">
-                        <SceneCover {...stepLook(x.href)} n={x.href.length} id={`lu${x.href.replace(/\W/g, "")}`} />
+                        <SceneCover {...stepLook(x.href)} n={x.href.length} id={`lu${x.href.replace(/\W/g, "")}`} title={x.href.startsWith("/roleplay/") ? undefined : x.label} />
                       </span>
                       <span className="fbody">
                         <strong>{x.label}</strong>
@@ -395,7 +395,7 @@ export default function Start() {
                     return (
                       <a key={j.href} className="fstep pic later mini" href={j.href}>
                         <span className="fstep-cover">
-                          <SceneCover {...stepLook(j.href)} n={j.href.length + 2} id={`jp${j.href.replace(/\W/g, "")}`} />
+                          <SceneCover {...stepLook(j.href)} n={j.href.length + 2} id={`jp${j.href.replace(/\W/g, "")}`} title={j.href.startsWith("/roleplay/") ? undefined : j.label} />
                         </span>
                         <span className="fbody">
                           <strong>{j.label}</strong>

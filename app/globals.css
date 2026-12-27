@@ -896,6 +896,12 @@ button.bookcard.choicecard { width: 100%; border: 0; padding: 0; font: inherit; 
 .scene-cover .sc-sun { transform-box: fill-box; transform-origin: center; animation: scpulse 3s ease-in-out infinite; }
 .scene-cover .sc-flicker { transform-box: fill-box; transform-origin: 50% 100%; animation: scflicker 1.4s ease-in-out infinite; }
 .scene-cover .sc-late { animation-delay: -1.2s; }
+.scene-cover .sc-rain { animation: scrain .9s linear infinite; }
+.scene-cover .sc-twinkle { animation: sctwinkle 2.2s ease-in-out infinite; }
+.scene-cover .sc-slide { animation: scslide 6s linear infinite; }
+@keyframes scrain { from { transform: translateY(-8px); opacity: .5; } to { transform: translateY(14px); opacity: 1; } }
+@keyframes sctwinkle { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+@keyframes scslide { from { transform: translateX(30px); } to { transform: translateX(-30px); } }
 .scene-cover .sc-person { transition: transform .3s; }
 .bookcard:hover .scene-cover .sc-mouth, .bookcard:focus-visible .scene-cover .sc-mouth { transform-box: fill-box; transform-origin: center; animation: sctalk .28s ease-in-out infinite alternate; }
 .sceneshelf li:nth-child(3n+2) .sc-bubble { animation-delay: -1s; }
