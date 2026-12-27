@@ -5,6 +5,8 @@ import { FOUNDATION_LESSONS } from "./spanish-foundation";
 import { ES_CAFE, ES_SHOP, ES_SPEECH, ES_WAY } from "./spanish-conversations";
 import { ES_LIFE } from "./spanish-life";
 import { ES_PACKS, ES_RESCUES, ES_STREET_TESTS } from "./spanish-rescue-packs";
+import { ES_LABS } from "./spanish-labs";
+import { ES_BOSSES, ES_LABS_2 } from "./spanish-labs2";
 
 /**
  * Conversational Spanish for English speakers (the English → Spanish track). Spanish from Spain, as the voices are
@@ -97,5 +99,5 @@ export const ES_03: EsLesson = {
  * near the station, is the foundation's step 8, so it isn't repeated here. ES_SPEECH is the bridge to real speed.
  */
 export const ES_LESSONS: EsLesson[] = [ES_CAFE, ES_02, ES_WAY, ES_03, ES_SHOP];
-export const ES_ALL: EsLesson[] = [...FOUNDATION_LESSONS, ES_01, ES_SPEECH, ...ES_LESSONS, ...ES_TIPS, ...ES_ADVANCED, ...ES_LIFE, ...ES_RESCUES, ...ES_PACKS, ...ES_STREET_TESTS];
+export const ES_ALL: EsLesson[] = [...FOUNDATION_LESSONS, ES_01, ES_SPEECH, ...ES_LESSONS, ...ES_TIPS, ...ES_ADVANCED, ...ES_LIFE, ...ES_RESCUES, ...ES_PACKS, ...ES_STREET_TESTS, ...ES_LABS, ...ES_LABS_2, ...ES_BOSSES];
 export const esLesson = (id: string) => ES_ALL.find((l) => l.id === id) ?? null;

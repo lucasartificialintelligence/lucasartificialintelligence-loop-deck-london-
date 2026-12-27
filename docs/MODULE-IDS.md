@@ -153,7 +153,7 @@ changes once shipped. Regenerate with `npx tsx scripts/gen-ids.ts > docs/MODULE-
 | 144 | boss-s | Boss battle: s without e |
 | 145 | boss-schwa | Boss battle: schwa |
 
-## Spanish course (Spain Spanish, English screens) (97)
+## Spanish course (Spain Spanish, English screens) (134)
 
 | # | ID | Title |
 |---|---|---|
@@ -254,3 +254,40 @@ changes once shipped. Regenerate with `npx tsx scripts/gen-ids.ts > docs/MODULE-
 | 95 | esc1 | Street test 1: street survival |
 | 96 | esc2 | Street test 2: life in Spain and politeness |
 | 97 | esc3 | Street test 3: the full flow |
+| 98 | eslab1 | Lab: five pure vowels |
+| 99 | eslab2 | Lab: r and rr |
+| 100 | eslab3 | Lab: the jota |
+| 101 | eslab4 | Lab: b and v sound the same |
+| 102 | eslab5 | Lab: Spain's th: z, ce and ci |
+| 103 | eslab6 | Lab: the soft d |
+| 104 | eslab7 | Lab: ll, y and ñ |
+| 105 | eslab8 | Lab: stress and written accents |
+| 106 | eslab9 | Lab: linking words together |
+| 107 | eslab10 | Lab: questions by tune alone |
+| 108 | eslab11 | Lab: false friends |
+| 109 | eslab12 | Lab: buying time out loud |
+| 110 | eslab13 | Lab: softeners |
+| 111 | eslab14 | Lab: ¿no? and ¿verdad? |
+| 112 | eslab15 | Lab: numbers, prices and phone numbers |
+| 113 | eslab16 | Lab: the phone and voicemail |
+| 114 | eslab17 | Lab: young Spain |
+| 115 | eslab18 | Lab: tenses side by side |
+| 116 | eslab19 | Lab: could have, should have, would have |
+| 117 | eslab20 | Lab: verbs with their little word |
+| 118 | eslab21 | Lab: taking turns |
+| 119 | eslab22 | Lab: hear it, answer it |
+| 120 | eslab23 | Lab: what they mean |
+| 121 | eslab24 | Lab: the trap gauntlet |
+| 122 | eslab25 | Lab: fast street speech |
+| 123 | eslab26 | Lab: little words with -ito |
+| 124 | eslab27 | Lab: me gusta and friends |
+| 125 | eslab28 | Lab: same rhythm, every syllable |
+| 126 | eslab29 | Lab: Spain words, not Latin American words |
+| 127 | eslab30 | Lab: numbers in a hurry |
+| 128 | eslab31 | Lab: shadow and groove |
+| 129 | esboss1 | Boss battle: r and rr |
+| 130 | esboss2 | Boss battle: the jota |
+| 131 | esboss3 | Boss battle: pure vowels |
+| 132 | esboss4 | Boss battle: b and v |
+| 133 | esboss5 | Boss battle: Spain's th |
+| 134 | esboss6 | Boss battle: stress |

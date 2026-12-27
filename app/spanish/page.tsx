@@ -9,6 +9,8 @@ import WideScene, { wideKindFor } from "@/components/WideScene";
 import { ES_TIPS, ES_TIP_CHAPTERS } from "@/content/spanish-tips";
 import { ES_LIFE } from "@/content/spanish-life";
 import { ES_PACKS, ES_RESCUES, ES_STREET_TESTS } from "@/content/spanish-rescue-packs";
+import { ES_LABS } from "@/content/spanish-labs";
+import { ES_BOSSES, ES_LABS_2 } from "@/content/spanish-labs2";
 import { sceneFor } from "@/content/roleplays";
 import TipList from "@/components/TipList";
 
@@ -207,6 +209,12 @@ export default function SpanishHome() {
       <h2 id="street-tests">Street tests</h2>
       <p className="note">Twelve moments in a row with no tips. See what sticks.</p>
       <div className="convolist">{ES_STREET_TESTS.map((l, i) => convo(l, i + 1))}</div>
+      <h2 id="labs">Labs</h2>
+      <p className="note">Short, focused practice on one sound or one habit of real Spain Spanish: the r and rr, the jota, linking words, softeners, fast street speech and more.</p>
+      <div className="convolist">{[...ES_LABS, ...ES_LABS_2].map((l, i) => convo(l, i + 1))}</div>
+      <h2 id="bosses">Boss battles</h2>
+      <p className="note">One sound, harder and faster. Try one when a lab feels easy.</p>
+      <div className="convolist">{ES_BOSSES.map((l, i) => convo(l, i + 1))}</div>
       <Horizon lang="es" />
     </div>
   );
