@@ -11,6 +11,8 @@ import { canRecognise, listen } from "@/lib/listen";
 import { spokenMatch } from "@/lib/wordbank";
 import { quickRound, type QuickItem } from "@/lib/quickdrill";
 import { addCards } from "@/lib/review";
+import { BEST_KEY, challengeLink, readChallenge, recordBest, weekId, weekLabel, weekSeed, type Bests } from "@/lib/weekly-challenge";
+import ShareResult from "@/components/ShareResult";
 import "@/styles/feat-cold.css";
 
 const COLD_KEY = "loopdeck.cold-start";
@@ -28,6 +30,11 @@ export default function Sesenta() {
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const [cold, setCold] = useState(false);
   const [tick, setTick] = useState(0);
+  // 27 Dec: the weekly challenge (same set for everyone this week) and a friend's score to beat.
+  const [week, setWeek] = useState(false);
+  const [friend, setFriend] = useState<{ n: number; week: string } | null>(null);
+  const [best, setBest] = useState<{ best: number; beat: boolean } | null>(null);
+  const thisWeek = weekId();
   useEffect(() => {
     const c = new URLSearchParams(location.search).get("c") === "es" ? "es" : "en";
     setCourse(c);
@@ -37,8 +44,13 @@ export default function Sesenta() {
     } catch {
       /* private mode */
     }
+    const q = new URLSearchParams(location.search);
+    const wk = q.get("semana") === "1";
+    setFriend(readChallenge(q));
+    setWeek(wk);
+    if (wk) k = false;
     setCold(k);
-    setItems(quickRound(c, 20, Date.now(), k));
+    setItems(wk ? quickRound(c, 20, weekSeed(weekId(), c)) : quickRound(c, 20, Date.now(), k));
     return () => {
       if (timer.current) clearInterval(timer.current);
     };
@@ -56,6 +68,18 @@ export default function Sesenta() {
     setTick(COLD_MS / 1000);
     return () => clearInterval(iv);
   }, [cold, busy, i]);
+  useEffect(() => {
+    if (phase !== "done" || !course || !week) return;
+    const score = log.filter((x) => x.ok).length;
+    try {
+      const old = JSON.parse(localStorage.getItem(BEST_KEY) || "{}") as Bests;
+      const r = recordBest(old && typeof old === "object" ? old : {}, `${thisWeek}|${course}`, score);
+      localStorage.setItem(BEST_KEY, JSON.stringify(r.bests));
+      setBest({ best: r.best, beat: r.beat });
+    } catch {
+      setBest(null);
+    }
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (phase !== "done" || !course) return;
     addCards(log.filter((x) => !x.ok).map((x) => ({ course, prompt: x.cue, model: x.answer, from: course === "en" ? "60 segundos" : "60 seconds", href: course === "es" ? "/sesenta?c=es" : "/sesenta", src: "quick" as const })));
@@ -95,16 +119,17 @@ export default function Sesenta() {
     }, 1200);
   };
   speakRef.current = speakNow;
-  const toggleCold = () => {
-    const k = !cold;
-    setCold(k);
-    setItems(quickRound(course, 20, Date.now(), k));
+  const pickMode = (m: "normal" | "cold" | "week") => {
+    setCold(m === "cold");
+    setWeek(m === "week");
+    setItems(m === "week" ? quickRound(course, 20, weekSeed(thisWeek, course)) : quickRound(course, 20, Date.now(), m === "cold"));
     try {
-      localStorage.setItem(COLD_KEY, k ? "1" : "0");
+      if (m !== "week") localStorage.setItem(COLD_KEY, m === "cold" ? "1" : "0");
     } catch {
       /* private mode */
     }
   };
+  const mode: "normal" | "cold" | "week" = week ? "week" : cold ? "cold" : "normal";
   const right = log.filter((x) => x.ok).length;
   return (
     <div lang={es ? "es" : "en"}>
@@ -118,12 +143,16 @@ export default function Sesenta() {
           </span>
           <div>
             <div className="lhero-kicker">
-              <span>{cold ? (es ? "Todo el curso" : "Whole course") : "B1–B2"}</span>
-              <span>{cold ? (es ? "En frío" : "Cold start") : es ? "Sin preparación" : "No prep"}</span>
+              <span>{week ? weekLabel(thisWeek, es ? "es" : "en") : cold ? (es ? "Todo el curso" : "Whole course") : "B1–B2"}</span>
+              <span>{week ? (es ? "Reto de la semana" : "Weekly challenge") : cold ? (es ? "En frío" : "Cold start") : es ? "Sin preparación" : "No prep"}</span>
             </div>
             <h1>{es ? "60 segundos" : "60 seconds"}</h1>
             <p>
-              {cold
+              {week
+                ? es
+                  ? "Las mismas frases para todo el mundo esta semana. Di todas las que puedas en un minuto, comparte tu número y reta a un amigo."
+                  : "The same sentences for everyone this week. Say as many as you can in a minute, share your number and challenge a friend."
+                : cold
                 ? es
                   ? "Frases de todo el curso, mezcladas y sin aviso. El micro se abre solo: tienes 4 segundos para cada una. Di todas las que puedas en un minuto."
                   : "Sentences from the whole course, mixed and unannounced. The mic opens by itself: you have 4 seconds for each. Say as many as you can in a minute."
@@ -137,18 +166,34 @@ export default function Sesenta() {
       {!canRecognise() && <p className="flag">{es ? "Este navegador no puede oírte: ábrelo en Chrome o Safari." : "This browser can't hear you: open it in Chrome or Safari."}</p>}
       {phase === "ready" && (
         <div className="cold-pick" role="group" aria-label={es ? "Modo" : "Mode"}>
-          <button className={`cold-mode${!cold ? " on" : ""}`} aria-pressed={!cold} onClick={() => cold && toggleCold()}>
+          <button className={`cold-mode${mode === "normal" ? " on" : ""}`} aria-pressed={mode === "normal"} onClick={() => pickMode("normal")}>
             <span className="cold-ico" aria-hidden="true">⚡</span>
             <b>{es ? "Normal" : "Normal"}</b>
             <span>{es ? "Frases de nivel intermedio. Tocas Hablar cuando estés listo." : "Intermediate sentences. You tap Speak when you're ready."}</span>
           </button>
-          <button className={`cold-mode${cold ? " on" : ""}`} aria-pressed={cold} onClick={() => !cold && toggleCold()}>
+          <button className={`cold-mode${mode === "cold" ? " on" : ""}`} aria-pressed={mode === "cold"} onClick={() => pickMode("cold")}>
             <span className="cold-ico" aria-hidden="true">🧊</span>
             <b>{es ? "En frío" : "Cold start"}</b>
             <span>{es ? "Todo el curso mezclado. Sin tema ni pista: el micro se abre solo y tienes 4 segundos." : "The whole course, mixed. No topic, no clue: the mic opens by itself and you have 4 seconds."}</span>
           </button>
+          <button className={`cold-mode week${mode === "week" ? " on" : ""}`} aria-pressed={mode === "week"} onClick={() => pickMode("week")}>
+            <span className="cold-ico" aria-hidden="true">🏆</span>
+            <b>{es ? "Reto de la semana" : "Weekly challenge"}</b>
+            <span>{es ? "Las mismas frases para todo el mundo esta semana. Compara tu número con tus amigos." : "The same sentences for everyone this week. Compare your number with friends."}</span>
+          </button>
           <p className="cold-note">{es ? "Lo que falles vuelve solo a tu repaso." : "Whatever you miss comes back in your review by itself."}</p>
         </div>
+      )}
+      {phase === "ready" && friend && (
+        <p className="week-friend" role="status">
+          {friend.week === thisWeek
+            ? es
+              ? `🏆 Un amigo ha dicho ${friend.n} frases en el reto de esta semana. ¿Lo superas?`
+              : `🏆 A friend said ${friend.n} sentences in this week's challenge. Can you beat it?`
+            : es
+              ? `🏆 Ese reto era de otra semana (${friend.n} frases). Aquí tienes el de esta.`
+              : `🏆 That challenge was from another week (${friend.n} sentences). Here's this week's.`}
+        </p>
       )}
       {phase === "ready" && (
         <button className="earcheck-bar" onClick={start}>
@@ -187,8 +232,15 @@ export default function Sesenta() {
       {phase === "done" && (
         <section className="quick card">
           <h2>
-            ⚡ {right} / {log.length}
+            {week ? "🏆" : cold ? "🧊" : "⚡"} {right} / {log.length}
           </h2>
+          {week && best && (
+            <p className="week-best">
+              {best.beat ? (es ? `¡Tu mejor marca de la semana: ${right}!` : `Your best this week: ${right}!`) : es ? `Tu mejor marca de la semana sigue siendo ${best.best}.` : `Your best this week is still ${best.best}.`}
+              {friend && friend.week === thisWeek && (right > friend.n ? (es ? ` Has superado a tu amigo (${friend.n}).` : ` You beat your friend (${friend.n}).`) : es ? ` Tu amigo dijo ${friend.n}.` : ` Your friend said ${friend.n}.`)}
+            </p>
+          )}
+          <ShareResult ui={es ? "es" : "en"} course={course} right={right} mode={mode} week={thisWeek} link={(origin) => (week ? challengeLink(origin, course, thisWeek, right) : `${origin}/sesenta${course === "es" ? "?c=es" : ""}`)} />
           <p>{es ? "Las que conviene repasar (ya están en tu repaso):" : "The ones to look at (already in your review):"}</p>
           <ul className="quick-miss">
             {log
@@ -200,7 +252,7 @@ export default function Sesenta() {
                 </li>
               ))}
           </ul>
-          <button className="earcheck-bar" onClick={() => (setItems(quickRound(course, 20, Date.now(), cold)), setI(0), setLog([]), setPhase("ready"))}>
+          <button className="earcheck-bar" onClick={() => (setItems(week ? quickRound(course, 20, weekSeed(thisWeek, course)) : quickRound(course, 20, Date.now(), cold)), setI(0), setLog([]), setBest(null), setPhase("ready"))}>
             <span>↺ {es ? "Otro minuto" : "Another minute"}</span>
           </button>
         </section>

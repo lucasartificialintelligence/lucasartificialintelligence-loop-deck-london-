@@ -122,3 +122,11 @@ test("27 Dec: school pilot page", async ({ page }) => {
   await page.reload();
   await expect(page.getByLabel("Weeks")).toHaveValue("12");
 });
+
+test("27 Dec: weekly challenge from a friend's link", async ({ page }) => {
+  await page.goto("/sesenta?c=es&semana=1&reto=14&w=2000-W01");
+  await expect(page.getByText(/That challenge was from another week \(14 sentences\)/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /Weekly challenge/ })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /Cold start/ }).click();
+  await expect(page.getByRole("button", { name: /Weekly challenge/ })).toHaveAttribute("aria-pressed", "false");
+});
