@@ -47,3 +47,14 @@
 .report-stats > div { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: grid; gap: 2px; }
 .report-stats b { font-size: 40px; line-height: 1; }
 .report-stats small { color: var(--soft); }
+/* Lesson grid (27 Dec). */
+.lgrid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); margin: 10px 0 26px; }
+.lgrid-card { display: grid; grid-template-rows: auto 1fr; border-radius: 16px; overflow: hidden; background: var(--card); border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: transform .15s ease, border-color .15s ease; }
+.lgrid-card:hover { transform: translateY(-2px); border-color: var(--acc); }
+.lgrid-card .scene-cover { width: 100%; height: auto; aspect-ratio: 16 / 9; display: block; }
+.lgrid-body { display: grid; gap: 4px; padding: 12px 14px 14px; align-content: start; }
+.lgrid-body strong { font-size: 17px; }
+.lgrid-body small { color: var(--soft); }
+.lgrid-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 13px; color: var(--soft); }
+.lgrid-meta b { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .lgrid-card { transition: none; } .lgrid-card:hover { transform: none; } }

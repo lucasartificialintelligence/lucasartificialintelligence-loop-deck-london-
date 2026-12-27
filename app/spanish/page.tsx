@@ -11,6 +11,7 @@ import { ES_LIFE } from "@/content/spanish-life";
 import { ES_PACKS, ES_RESCUES, ES_STREET_TESTS } from "@/content/spanish-rescue-packs";
 import { ES_LABS } from "@/content/spanish-labs";
 import { ES_CONVOS_MORE } from "@/content/spanish-convos-more";
+import LessonGrid from "@/components/LessonGrid";
 import { ES_BOSSES, ES_LABS_2 } from "@/content/spanish-labs2";
 import { sceneFor } from "@/content/roleplays";
 import TipList from "@/components/TipList";
@@ -195,7 +196,8 @@ export default function SpanishHome() {
       <div className="convolist">{convo(ES_SPEECH)}</div>
       <h2 id="conversations">Conversations</h2>
       <p className="note">Real-life scenes to practise any time once you have the basics. Some turns show two or three ways to answer, so you learn to steer the conversation.</p>
-      <div className="convolist">{[...ES_LESSONS, ...ES_CONVOS_MORE].map((l, i) => convo(l, i + 1))}</div>
+      <div className="convolist">{ES_LESSONS.map((l, i) => convo(l, i + 1))}</div>
+      <LessonGrid lessons={ES_CONVOS_MORE} icon="💬" start={53} />
       {/* 26 Dec (#27): the Spanish counterparts of the London Life packs */}
       <h2 id="life">Life in Spain</h2>
       <p className="note">Renting a flat, the health centre, a job interview and the town hall: what to say in each moment.</p>
@@ -203,19 +205,19 @@ export default function SpanishHome() {
       {/* 27 Dec (growth #9): the Spanish course catches up with the English one */}
       <h2 id="packs">Life packs</h2>
       <p className="note">Arriving, flatmates, making plans, small talk, shops, video calls and joining in a conversation you overhear.</p>
-      <div className="convolist">{ES_PACKS.map((l, i) => convo(l, i + 1))}</div>
+      <LessonGrid lessons={ES_PACKS} icon="🧳" />
       <h2 id="rescue">Rescue lessons</h2>
       <p className="note">For the moments that go wrong: the chemist's, a lost bag, your round at the bar, calling 112 and a cancelled train.</p>
-      <div className="convolist">{ES_RESCUES.map((l, i) => convo(l, i + 1))}</div>
+      <LessonGrid lessons={ES_RESCUES} icon="🛟" start={8} />
       <h2 id="street-tests">Street tests</h2>
       <p className="note">Twelve moments in a row with no tips. See what sticks.</p>
-      <div className="convolist">{ES_STREET_TESTS.map((l, i) => convo(l, i + 1))}</div>
+      <LessonGrid lessons={ES_STREET_TESTS} icon="🏁" start={13} />
       <h2 id="labs">Labs</h2>
       <p className="note">Short, focused practice on one sound or one habit of real Spain Spanish: the r and rr, the jota, linking words, softeners, fast street speech and more.</p>
-      <div className="convolist">{[...ES_LABS, ...ES_LABS_2].map((l, i) => convo(l, i + 1))}</div>
+      <LessonGrid lessons={[...ES_LABS, ...ES_LABS_2]} icon="🔬" start={16} />
       <h2 id="bosses">Boss battles</h2>
       <p className="note">One sound, harder and faster. Try one when a lab feels easy.</p>
-      <div className="convolist">{ES_BOSSES.map((l, i) => convo(l, i + 1))}</div>
+      <LessonGrid lessons={ES_BOSSES} icon="👾" start={47} />
       <Horizon lang="es" />
     </div>
   );
