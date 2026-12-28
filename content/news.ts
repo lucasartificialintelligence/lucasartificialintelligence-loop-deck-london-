@@ -21,6 +21,7 @@ export const NEWS: { date: { en: string; es: string }; items: Item[] }[] = [
       {
         en: "Prices and big numbers in Spanish answers: «3 €», «1,50 €» and «1998» count when you say them in words.",
         es: "Precios y números grandes: «3 €», «1,50 €» y «1998» cuentan cuando los dices en palabras.",
+        course: "es",
       },
     ],
   },
