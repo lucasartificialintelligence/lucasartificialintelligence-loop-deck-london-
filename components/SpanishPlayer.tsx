@@ -14,7 +14,7 @@ import "@/styles/feat-alpha.css";
  */
 import { useEffect, useRef, useState } from "react";
 import type { EsLesson, EsPrompt, EsResult } from "@/lib/spanish";
-import { feedbackEs, gradeEs, type EsAttempt } from "@/lib/spanish";
+import { feedbackEs, gradeEs, whyNotYet, type EsAttempt } from "@/lib/spanish";
 import { missedBit } from "@/lib/missed";
 import { audioSession, canRecognise, isMobile, listen, primeMic, releaseMic } from "@/lib/listen";
 import { playStem, warmVoice } from "@/lib/audio";
@@ -200,7 +200,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
   /** `wrap`: the quick round from memory at the end — the cue only, one go, no retry. */
   const turn = async (p: EsPrompt, signal: AbortSignal, wrap = false) => {
     setWays([]);
-    setCueLine("");
+    (setCueLine(""), setWhy(""));
     if (p.tip && !wrap) await say(p.tip, "en", signal);
     await say(p.cue, "en", signal);
     const recognise = canRecognise() && !micDead.current && !quietRef.current;
@@ -256,13 +256,14 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
           // No words: a ding, a flash, and the next line. Other ways are shown; heard only on a tap.
           ding();
           setFlash((f) => f + 1);
-          setCueLine("");
+          (setCueLine(""), setWhy(""));
           if (p.ways?.length) setWays(p.ways);
           await wait(500, signal);
           break;
         }
         // One short cue on screen, the Spanish said properly (slower after a miss), then straight back to you.
         setCueLine(cue(feedbackEs(r)));
+        setWhy(whyNotYet(r));
         await say(r.target, "es", signal, tier === "miss" ? 0.85 : speed);
       } else {
         setStatus(quietRef.current ? "Say it to yourself, then listen." : "Say it out loud, then listen.");
@@ -296,7 +297,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
           ding();
           setFlash((f) => f + 1);
         } else if (h.text) await say(bit, "es", signal, 0.75);
-        setCueLine("");
+        (setCueLine(""), setWhy(""));
       }
     }
     if (result) saveAttempt({ lessonId: lesson.id, promptId: p.id, score: result.score, at: new Date().toISOString(), traps: result.traps.map((t) => t.tag) });
@@ -312,7 +313,28 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     for (const x of w) await say(x.text, "es", signal);
   };
 
-  const start = async () => {
+  // Pick up at the exact line (28 Dec, as on the English course): the line you stopped on, kept on this device.
+  const RESUME = `loopdeck.resume.es.${lesson.id}`;
+  const [resumeAt, setResumeAt] = useState(0);
+  useEffect(() => {
+    try {
+      const n = Number(localStorage.getItem(RESUME) || 0);
+      setResumeAt(n > 0 && n < lesson.segments.length ? n : 0);
+    } catch {
+      /* private mode */
+    }
+  }, [RESUME, lesson.segments.length]);
+  const savePlace = (n: number) => {
+    try {
+      if (n > 0 && n < lesson.segments.length) localStorage.setItem(RESUME, String(n));
+      else localStorage.removeItem(RESUME);
+    } catch {
+      /* private mode */
+    }
+  };
+  const [why, setWhy] = useState("");
+
+  const start = async (from = 0) => {
     ctl.current?.abort();
     const c = new AbortController();
     ctl.current = c;
@@ -328,18 +350,33 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     setMastery({});
     setWrapping(false);
     try {
-      for (const seg of lesson.segments) {
+      // A line you missed comes back two lines later, once, from memory (28 Dec; the English course does this too).
+      const soon: { p: EsPrompt; due: number }[] = [];
+      let promptN = 0;
+      for (let i = from; i < lesson.segments.length; i++) {
+        const seg = lesson.segments[i]!;
         if (c.signal.aborted) break;
+        savePlace(i);
         await playWays(c.signal);
         if (seg.kind === "say") await say(seg.text, seg.lang, c.signal, seg.rate ?? speed);
-        else
+        else {
           for (;;) {
             await turn(seg, c.signal);
             if (modeRef.current !== "step") break;
             // Step by step: nothing moves on until you say so.
             if ((await waitForYou(c.signal)) === "next") break;
           }
+          promptN++;
+          if ((bestRef.current[seg.id] ?? 0) < PHRASE.near && !soon.some((x) => x.p.id === seg.id)) soon.push({ p: seg, due: promptN + 2 });
+          const back = soon.find((x) => x.due === promptN);
+          if (back && !c.signal.aborted) {
+            await say("Back to this one.", "en", c.signal, 1);
+            await turn(back.p, c.signal, true);
+          }
+        }
       }
+      savePlace(0);
+      setResumeAt(0);
       await playWays(c.signal);
       // The last minute: up to three phrases not locked in yet, from memory, so you leave on a win.
       const prompts = lesson.segments.filter((x): x is EsPrompt => x.kind !== "say");
@@ -362,7 +399,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
       setRunning(false);
       setStatus("");
       setLine(null);
-      setCueLine("");
+      (setCueLine(""), setWhy(""));
       setWrapping(false);
     }
   };
@@ -405,9 +442,16 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
             ■ Stop
           </button>
         ) : (
-          <button className="btn" onClick={() => void start()}>
-            ▶ {rows.length ? "Start again" : "Start"}
-          </button>
+          <>
+            {resumeAt > 0 && !rows.length && (
+              <button className="btn" onClick={() => void start(resumeAt)}>
+                ▶ Pick up at line {resumeAt + 1}
+              </button>
+            )}
+            <button className={resumeAt > 0 && !rows.length ? "btn ghost" : "btn"} onClick={() => void start()}>
+              ▶ {rows.length || resumeAt > 0 ? "Start from the beginning" : "Start"}
+            </button>
+          </>
         )}
         <VoicePicker lang="es" role="model" label="Spanish voice" auto="Automatic" sample="Hola, ¿qué tal?" />
         <VoicePicker lang="en" role="guide" label="Guide's voice" auto="Automatic" sample="Hello, I'm your guide." />
@@ -459,6 +503,11 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
         </section>
       )}
       {cueLine && <p className="alpha-cue">{cueLine}</p>}
+      {cueLine && why && (
+        <p className="why-not">
+          <b>Why not yet?</b> {why}
+        </p>
+      )}
       {micNote && <p className="flag">🎙️ {micNote}</p>}
       {status && <p className="flag">{status}</p>}
       {ways.length > 0 && (
@@ -494,6 +543,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
       {done && avg !== null && (
         <section className="card">
           <strong className="bigstat">{avg}%</strong>
+          <p className="note est-note">The phone's estimate, not a mark.</p>
           {goodEnough(avg, "en") && <p className="good-enough">{goodEnough(avg, "en")}</p>}
           <p>
             <strong>

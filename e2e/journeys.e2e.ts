@@ -205,3 +205,12 @@ test("28 Dec: sample level report, labelled, one page to print", async ({ page }
   await expect(page.getByText(/rounded up to 13/)).toBeVisible();
 });
 
+
+test("28 Dec: a Spanish lesson picks up at the exact line, with quiet mode one tap away", async ({ page }) => {
+  await page.goto("/spanish/es01");
+  await page.evaluate(() => localStorage.setItem("loopdeck.resume.es.es01", "3"));
+  await page.reload();
+  await expect(page.getByRole("button", { name: "▶ Pick up at line 4" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "▶ Start from the beginning" })).toBeVisible();
+  await expect(page.getByRole("switch", { name: /Quiet/ })).toBeVisible();
+});

@@ -53,3 +53,19 @@ describe("sample report for people deciding (never anyone's own data)", async ()
     }
   });
 });
+
+describe("28 Dec sprint", async () => {
+  const { lockState } = await import("@/lib/report-extras");
+  const { whyNotYet } = await import("@/lib/spanish");
+  it("locked in = last two answers clean; everything else is still settling", () => {
+    expect(lockState([A("a:1", 90, 3), A("a:1", 88, 1), A("a:2", 95, 2), A("a:3", 50, 2), A("a:3", 90, 1)])).toEqual({ locked: 1, settling: 2 });
+  });
+  it("why not yet: grammar, a missing word, close on sound, or not heard", () => {
+    const base = { score: 60, target: "quiero un café", heard: "quiero café", traps: [] };
+    expect(whyNotYet({ ...base, heard: "", words: [] })).toMatch(/Nothing came through/);
+    expect(whyNotYet({ ...base, words: [{ word: "quiero", status: "ok" }, { word: "un", status: "missed" }, { word: "café", status: "ok" }] })).toMatch(/missing or not heard: un/);
+    expect(whyNotYet({ ...base, words: [{ word: "quiero", status: "near" }, { word: "un", status: "ok" }, { word: "café", status: "ok" }] })).toMatch(/Every word was there; quiero/);
+    expect(whyNotYet({ ...base, words: [], traps: [{ tag: "ser-estar", fix: "" }] })).toMatch(/grammar slipped: ser or estar/);
+    expect(whyNotYet({ ...base, score: 90, words: [] })).toBe("");
+  });
+});

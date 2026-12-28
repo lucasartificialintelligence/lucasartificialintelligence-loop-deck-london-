@@ -140,3 +140,12 @@ export function bySkill(hrefs: string[], done: Set<string>) {
   }
   return [...m.entries()].map(([skill, v]) => ({ skill, ...v, pct: Math.round((v.done / v.total) * 100) })).sort((a, b) => b.pct - a.pct);
 }
+
+/** Locked in vs still settling (28 Dec): a line is locked in when its last two answers were clean (85+), as in lessons. */
+export function lockState(answers: Answer[], clean = 85): { locked: number; settling: number } {
+  const by = new Map<string, number[]>();
+  for (const a of answers) by.set(a.key, [...(by.get(a.key) ?? []), a.score]);
+  let locked = 0;
+  for (const xs of by.values()) if (xs.length >= 2 && xs.slice(-2).every((n) => n >= clean)) locked++;
+  return { locked, settling: by.size - locked };
+}

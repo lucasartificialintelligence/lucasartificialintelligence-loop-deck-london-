@@ -80,6 +80,7 @@ export default function ScoreCard({ a, lessonTitle, onStar, starred }: { a: Atte
         {RING("Fluidez", a.scores.flow)}
         {RING("Ritmo", a.scores.rhythm)}
       </div>
+      <p className="note est-note">Es la estimación del móvil, no una nota.</p>
       <p className="words">
         {a.words.map((w, k) => (
           // A mark as well as a colour, for colour-blind learners: ✓ said, ~ nearly, × missed.

@@ -157,6 +157,22 @@ export function gradeEs(p: EsPrompt, readings: string[]): EsResult {
 }
 
 /** What the Guide says after an answer, in English. */
+/**
+ * "Why not yet?" (28 Dec): after a miss, one plain line on what kind of miss it was, so a near miss teaches rather than
+ * stings. Grammar (a named trap), a word missing, close on sound (every word there, one or two not quite), or not heard.
+ * The words heard are the phone's estimate.
+ */
+export function whyNotYet(r: EsResult): string {
+  if (r.score >= 85) return "";
+  if (!r.heard) return "Nothing came through to the phone. Try again a little louder, or closer to the mic.";
+  if (r.traps[0]) return `Understood, but the grammar slipped: ${TRAP_EN[r.traps[0].tag]}.`;
+  const missed = r.words.filter((w) => w.status === "missed").map((w) => w.word);
+  const near = r.words.filter((w) => w.status === "near").map((w) => w.word);
+  if (missed.length) return `A word was missing or not heard: ${missed.slice(0, 3).join(", ")}. The rest was there.`;
+  if (near.length) return `Every word was there; ${near.slice(0, 2).join(" and ")} sounded a little off to the phone.`;
+  return "Close. Say it once more at your own pace.";
+}
+
 export function feedbackEs(r: EsResult): string {
   if (r.traps[0]) return `Careful: ${TRAP_EN[r.traps[0].tag]}. ${r.traps[0].fix}`;
   if (r.score >= 85) return "Spot on.";

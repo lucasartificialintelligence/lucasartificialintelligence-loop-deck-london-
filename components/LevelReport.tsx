@@ -10,7 +10,7 @@ import { courseHrefs, readBadges, PASS } from "@/lib/course-progress";
 import { doneSteps } from "@/lib/where";
 import { COURSE_MAP } from "@/content/course-map";
 import { enIndex, esIndex } from "@/lib/traps";
-import { band, bySkill, improved, milestones, practiceDays, readAnswers, readConfidence, saveConfidence, SKILL_NAME, trend, type Answer, type Confidence } from "@/lib/report-extras";
+import { band, bySkill, improved, lockState, milestones, practiceDays, readAnswers, readConfidence, saveConfidence, SKILL_NAME, trend, type Answer, type Confidence } from "@/lib/report-extras";
 import { demoData } from "@/lib/demo-report";
 import "@/styles/feat-goal.css";
 
@@ -155,6 +155,7 @@ export default function LevelReport({ course, demo = false }: { course: "en" | "
   const canNow = goalsSoFar.filter((g) => g.total > 0 && g.done === g.total).map((g) => g.goal);
   const nearly = goalsSoFar.filter((g) => g.done > 0 && g.done < g.total).map((g) => g.goal).slice(0, 3);
   const WEEK_TARGET = 4;
+  const locks = lockState(answers);
   const weekDays = new Set(answers.filter((a) => Date.parse(a.at) > Date.now() - 7 * 86_400_000).map((a) => a.at.slice(0, 10))).size;
   const minutesDone = [...done].filter((h) => stagesMap.some((st) => st.cando.some((d) => d.links.some((l) => l.href === h)))).reduce((t, h) => t + minutesFor(h), 0);
   const pctFmt = (n: number | null) => (n === null ? "—" : `${n}%`);
@@ -412,6 +413,10 @@ export default function LevelReport({ course, demo = false }: { course: "en" | "
               <span className="cgoal-mini lr-bar" role="progressbar" aria-valuemin={0} aria-valuemax={WEEK_TARGET} aria-valuenow={Math.min(weekDays, WEEK_TARGET)} aria-label={en ? "Practice days this week" : "Días de práctica esta semana"}>
                 <span style={{ width: `${(Math.min(weekDays, WEEK_TARGET) / WEEK_TARGET) * 100}%` }} />
               </span>
+            </p>
+            <p className="small">
+              {en ? `Lines locked in: ${locks.locked} · still settling: ${locks.settling}` : `Frases fijadas: ${locks.locked} · aún asentándose: ${locks.settling}`}{" "}
+              <span className="muted">{en ? "(locked in = the last two answers were clean, 85%+)" : "(fijada = las dos últimas respuestas limpias, 85 % o más)"}</span>
             </p>
             <p className="muted small">
               {en

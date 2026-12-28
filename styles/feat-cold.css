@@ -42,3 +42,6 @@
 .share-result { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 12px 0; }
 .share-result img { border-radius: 16px; box-shadow: 0 8px 24px rgb(0 0 0 / .35); width: 220px; height: auto; }
 .share-actions { display: grid; gap: 8px; }
+/* "Why not yet?" after a miss (28 Dec). */
+.why-not { margin: 4px 0 8px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); font-size: 15px; }
+.est-note { margin: 2px 0 6px; }
