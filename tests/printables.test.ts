@@ -63,8 +63,8 @@ describe("cut and make, round three: a speaking loop", async () => {
       expect(p.sound.length).toBeGreaterThan(5);
       if (p.kind === "cube") for (const [, f] of p.faces) expect(f.length).toBeGreaterThan(1);
       if (p.kind === "tents") for (const c of p.cards) expect(c.goal).toMatch(/Done when|Lo has hecho/);
-      if (p.kind === "spinner") expect(p.script.length).toBeGreaterThanOrEqual(3);
-      if (p.kind === "slider") expect(p.map.places).toHaveLength(6);
+      if (p.kind === "spinner" && p.topic === "cafe") expect(p.script?.length).toBeGreaterThanOrEqual(3);
+      if (p.kind === "slider" && p.map) expect(p.map.places).toHaveLength(6);
     }
     expect(RULES.en).toMatch(/full sentence/);
   });
@@ -75,5 +75,61 @@ describe("cut and make, round three: a speaking loop", async () => {
     expect(miss.tip).toMatch(/son/);
     expect(checkLine("en", "Could I have a coffee, please?", ["could i have a coffee please"]).score).toBe(100);
     expect(checkLine("en", "Could I have a coffee, please?", ["a coffee"]).tip).toMatch(/No se oyó/);
+  });
+});
+
+describe("cut and make thumbnails", async () => {
+  const { readFileSync, existsSync } = await import("node:fs");
+  const { thumbSvg } = await import("@/lib/make-thumb");
+  it("every piece has an up-to-date thumbnail (run: npx tsx scripts/gen-make-thumbs.ts)", () => {
+    for (const p of [...PRINTABLES.es, ...PRINTABLES.en]) {
+      const f = `public/make/thumbs/${p.id}.svg`;
+      expect(existsSync(f), f).toBe(true);
+      expect(readFileSync(f, "utf8") === thumbSvg(p), `${f} is out of date`).toBe(true);
+    }
+  });
+});
+
+describe("cut and make, everything (28 Dec)", async () => {
+  const { TOPICS, phrasesOf, pagesOf, HOW } = await import("@/content/printables");
+  const { lessonPlan } = await import("@/components/MakeSheet");
+  const { qrMatrix } = await import("@/lib/qr");
+  const all = [...PRINTABLES.es, ...PRINTABLES.en];
+  it("both courses have the same pieces, in the same order", () => {
+    expect(PRINTABLES.es.map((p) => p.kind + p.topic + p.level)).toEqual(PRINTABLES.en.map((p) => p.kind + p.topic + p.level));
+    expect(PRINTABLES.es.length).toBeGreaterThanOrEqual(55);
+  });
+  it("every piece has a known topic, a level, and the right number of parts", () => {
+    for (const p of all) {
+      expect(TOPICS.some((t) => t.id === p.topic), p.id).toBe(true);
+      expect(["A1", "A2"]).toContain(p.level);
+      if (p.kind === "fortune") expect(p.questions).toHaveLength(8);
+      if (p.kind === "flipbook") for (const c of p.cols) expect(c).toHaveLength(6);
+      if (p.kind === "bingo") expect(p.words.length).toBeGreaterThanOrEqual(12);
+      if (p.kind === "faces") expect(p.people.length).toBe(p.mode === "guess" ? 12 : 4);
+      if (p.kind === "body") expect(p.parts.length).toBeLessThanOrEqual(10);
+      if (p.kind === "grid") expect(p.cards.length).toBeLessThanOrEqual(p.cols * p.rows);
+      expect(pagesOf(p)).toBeGreaterThanOrEqual(1);
+    }
+  });
+  it("every speaking piece has phrases for the on-screen voice (board squares and the sounds poster are read, not spoken)", () => {
+    for (const p of all) if (!(p.kind === "board" || (p.kind === "poster" && p.speak === false) || p.id.endsWith("timers"))) expect(phrasesOf(p).length, p.id).toBeGreaterThan(2);
+  });
+  it("a lesson plan for every piece: five steps and a cover note", () => {
+    for (const p of all) expect(lessonPlan(p, p.id.startsWith("es-") ? "en" : "es", HOW[p.kind])).toHaveLength(6);
+  });
+  it("every piece's QR code fits (version 10 at most)", () => {
+    for (const p of all) expect(qrMatrix(`https://lucasartificialintelligence-loop-de.vercel.app/make/${p.id}?c=es#play`).length).toBeLessThanOrEqual(57);
+  });
+  it("play money, tickets and check-in cards say they aren't real; no invented card asks for a real name", () => {
+    for (const p of all) {
+      if (p.kind === "money") expect(p.coins.length).toBeGreaterThan(0);
+      if (p.kind === "grid" && (p.style === "ticket" || p.style === "passport") && !p.id.includes("exit")) for (const c of p.cards) expect(c.foot ?? "", p.id).toMatch(/not a real|no es un/);
+      if (p.kind === "grid" && p.style === "passport") for (const c of p.cards) expect(c.lines.join(" ")).toMatch(/invented|inventado/);
+    }
+  });
+  it("no medical doses anywhere", () => {
+    const text = JSON.stringify(all).toLowerCase();
+    expect(text).not.toMatch(/\b\d+\s?(mg|ml)\b|cada \d+ horas|every \d+ hours|pastillas al día|tablets a day/);
   });
 });

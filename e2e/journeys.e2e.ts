@@ -241,11 +241,35 @@ test("28 Dec: cut and make: from For teachers to a printable piece", async ({ pa
   await page.goto("/teach?c=es");
   await page.getByRole("link", { name: /Cut and make/ }).click();
   await expect(page.getByRole("heading", { name: /Cut and make/ })).toBeVisible();
-  await page.getByRole("link", { name: /Question cube/ }).click();
+  await page.getByRole("link", { name: /Question cube: getting to know you/ }).first().click();
   await expect(page).toHaveURL(/\/make\/es-cube-meet\?c=es/);
   await expect(page.getByRole("button", { name: /Print the pieces/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /teacher.s key/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /cover pack/ })).toBeVisible();
   await page.getByRole("button", { name: "🎲 Roll" }).click();
   await expect(page.getByText("Your turn: answer out loud.")).toBeVisible();
   await expect(page.getByRole("img", { name: "Question cube: getting to know you" })).toBeVisible();
+});
+
+test("28 Dec: cut and make, everything: topics, a whole topic, make your own, the class wall, play modes", async ({ page }) => {
+  await page.goto("/make?c=es");
+  await expect(page.getByRole("heading", { name: /At the station/ })).toBeVisible();
+  await page.locator(".mk-filter").getByRole("link", { name: "A2", exact: true }).click();
+  await expect(page).toHaveURL(/level=A2/);
+  await page.goto("/make/topic/cafe?c=es");
+  await expect(page.getByRole("heading", { name: /At the café: the whole topic/ })).toBeVisible();
+  await page.goto("/make/create?c=es");
+  await page.getByRole("radio", { name: /Bingo/ }).click();
+  await page.locator("textarea").fill("pan\nleche\nqueso");
+  await expect(page.getByRole("img", { name: /My sheet/ })).toBeVisible();
+  await page.goto("/make/wall?c=es");
+  await page.getByRole("checkbox").first().check();
+  await expect(page.getByText(/1 ticked/)).toBeVisible();
+  await page.goto("/make/es-bingo-cafe?c=es");
+  await page.getByRole("button", { name: /Call the next one/ }).click();
+  await expect(page.getByText(/^Called:/)).toBeVisible();
+  await page.getByRole("tab", { name: /Teams/ }).click();
+  await expect(page.getByText("Team A", { exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: /Listen and point/ }).click();
+  await page.getByRole("button", { name: /Start: listen/ }).click();
+  await expect(page.locator(".mk-opt")).toHaveCount(4);
 });

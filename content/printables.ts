@@ -9,14 +9,57 @@
  */
 export type Two = { en: string; es: string };
 
-/** Shared by every piece: the one outcome to tick, and one sound to watch (both in the course's reading language). */
-type Base = { id: string; icon: string; title: Two; canNow: string; sound: string };
+export type TopicId =
+  | "meet"
+  | "cafe"
+  | "directions"
+  | "everyday"
+  | "grammar"
+  | "shopping"
+  | "doctor"
+  | "station"
+  | "hotel"
+  | "school"
+  | "weekends"
+  | "time"
+  | "weather"
+  | "feelings"
+  | "people"
+  | "seasonal"
+  | "classroom";
+
+/** Topics (28 Dec): how the index groups the pieces, and the app lesson that teaches and scores the same phrases. */
+export const TOPICS: { id: TopicId; icon: string; title: Two; practise: { es?: string; en?: string } }[] = [
+  { id: "meet", icon: "👋", title: { en: "Meeting people", es: "Conocer a gente" }, practise: { es: "/spanish/esx3", en: "/lesson/enf6" } },
+  { id: "cafe", icon: "☕", title: { en: "At the café", es: "En la cafetería" }, practise: { es: "/spanish/es10", en: "/lesson/l04" } },
+  { id: "directions", icon: "🗺️", title: { en: "Asking the way", es: "Preguntar el camino" }, practise: { es: "/spanish/es11", en: "/direcciones" } },
+  { id: "everyday", icon: "💬", title: { en: "Everyday questions", es: "Preguntas de cada día" }, practise: { es: "/spanish/esf6", en: "/lesson/enf6" } },
+  { id: "shopping", icon: "🛒", title: { en: "Shopping", es: "De compras" }, practise: { es: "/spanish/espack5", en: "/lesson/pack-checkout" } },
+  { id: "doctor", icon: "🩺", title: { en: "At the doctor's or chemist's", es: "En el médico o la farmacia" }, practise: { es: "/spanish/esr1", en: "/lesson/rescue-gp" } },
+  { id: "station", icon: "🚆", title: { en: "At the station", es: "En la estación" }, practise: { es: "/spanish/esr5", en: "/cine/en_cine_008_train" } },
+  { id: "hotel", icon: "🏨", title: { en: "At the hotel", es: "En el hotel" }, practise: {} },
+  { id: "school", icon: "🏫", title: { en: "At school", es: "En el colegio" }, practise: {} },
+  { id: "weekends", icon: "🎉", title: { en: "Weekends and free time", es: "El fin de semana y el tiempo libre" }, practise: { es: "/spanish/esh64" } },
+  { id: "time", icon: "🕒", title: { en: "Time, numbers and money", es: "La hora, los números y el dinero" }, practise: { es: "/spanish/eslab15", en: "/lesson/lab-numbers" } },
+  { id: "weather", icon: "🌦️", title: { en: "Weather and clothes", es: "El tiempo y la ropa" }, practise: { es: "/spanish/espack4", en: "/lesson/pack-smalltalk" } },
+  { id: "feelings", icon: "🙂", title: { en: "Feelings", es: "Los sentimientos" }, practise: { es: "/spanish/esh69", en: "/lesson/enh66" } },
+  { id: "people", icon: "🧑‍🤝‍🧑", title: { en: "Describing people and family", es: "Describir a personas y la familia" }, practise: {} },
+  { id: "grammar", icon: "🧩", title: { en: "Grammar out loud", es: "Gramática en voz alta" }, practise: { es: "/spanish/esh14" } },
+  { id: "seasonal", icon: "🎄", title: { en: "Seasons and festivals", es: "Fiestas y temporadas" }, practise: {} },
+  { id: "classroom", icon: "🧰", title: { en: "Classroom kit", es: "Kit para la clase" }, practise: {} },
+];
+
+/** A drawn, invented face for guess-who and stand-up characters: no photos, no real people. */
+export type Face = { name: string; hair: "short" | "long" | "curly" | "none"; glasses?: boolean; hat?: boolean; beard?: boolean; smile?: boolean; tone: 0 | 1 | 2 | 3 };
+
+/** Shared by every piece: topic, level, the one outcome to tick, and one sound to watch (both in the course's reading language). */
+type Base = { id: string; topic: TopicId; level: "A1" | "A2"; icon: string; title: Two; canNow: string; sound: string };
 
 export type Printable = Base &
   (
     | { kind: "cube"; faces: [q: string, follow: string][] }
-    | { kind: "spinner"; frame: string; items: string[]; script: [who: string, line: string][]; problem: [string, string] }
-    | { kind: "slider"; before: string; after: string; items: string[]; map: { places: string[]; phrases: string[]; here: string } }
+    | { kind: "spinner"; frame: string; items: string[]; script?: [who: string, line: string][]; problem?: [string, string] }
+    | { kind: "slider"; before: string; after: string; items: string[]; map?: { places: string[]; phrases: string[]; here: string } }
     | { kind: "dominoes"; pairs: [q: string, a: string][] }
     | { kind: "tents"; cards: { role: string; situation: string; lines: string[]; goal: string }[] }
     | {
@@ -28,6 +71,32 @@ export type Printable = Base &
         /** Optional "tricky ones": words that take both, with a different meaning each way. */
         both?: { word: string; a: string; b: string }[];
       }
+    /** Paper fortune teller: four colours on the outside, eight numbers, eight questions under the flaps. */
+    | { kind: "fortune"; colours: [string, string, string, string]; questions: string[] }
+    /** Flip book: three strips (who / does what / where or when), six each. */
+    | { kind: "flipbook"; heads: [string, string, string]; cols: [string[], string[], string[]] }
+    /** Two wheels: the outer ring (who) and the inner disc (does what); point both and say it. */
+    | { kind: "wheel2"; frame: string; outer: string[]; inner: string[]; examples: [string, string][] }
+    /** Clock face with hands to pin on, and times to say. */
+    | { kind: "clock"; times: [h: number, m: number, said: string][] }
+    /** Faces: twelve for guess-who, or four stand-up characters. */
+    | { kind: "faces"; mode: "guess" | "stand"; people: Face[]; lines: string[] }
+    /** Family tree: boxes to draw in, with the words. */
+    | { kind: "tree"; boxes: string[]; lines: string[] }
+    /** A drawn body with labels, for "it hurts". */
+    | { kind: "body"; parts: string[]; lines: string[] }
+    /** A board game: squares with challenges, a dice net and counters. */
+    | { kind: "board"; squares: string[]; start: string; finish: string }
+    /** Bingo: four 3×3 cards from the word list, and the caller's list. */
+    | { kind: "bingo"; words: string[] }
+    /** Play money (clearly marked), with price lines. */
+    | { kind: "money"; currency: "€" | "£"; notes: number[]; coins: string[]; lines: string[] }
+    /** A pocket map: places, street names, a you-are-here sticker, and the phrases. */
+    | { kind: "map"; places: string[]; streets: string[]; phrases: string[]; here: string }
+    /** Cards in a grid: tickets, labels, exit tickets, take-home cards, badges, phone scripts, menus, and more. */
+    | { kind: "grid"; style: "card" | "ticket" | "label" | "badge" | "menu" | "phone" | "passport"; cols: number; rows: number; cards: { head?: string; lines: string[]; foot?: string; say?: string }[] }
+    /** A poster for the wall: a heading and big lines with a small gloss. */
+    | { kind: "poster"; heading: string; lines: [big: string, small: string][]; speak?: false }
   );
 
 /** The rules on every sheet (28 Dec): listen first, full sentences, ask it back, say it again without looking. */
@@ -110,226 +179,189 @@ export const HOW: Record<Printable["kind"], { need: Two; make: Two[]; play: Two[
       { en: "Your partner checks with the answers at the bottom of the mat (fold them under first).", es: "Tu compañero lo comprueba con las respuestas de abajo (dóblalas hacia atrás antes)." },
     ],
   },
+
+  fortune: {
+    mins: 15,
+    need: { en: "Scissors and a square of paper (the sheet). Felt tips if you like.", es: "Tijeras y el cuadrado de papel (la hoja). Rotuladores si quieres." },
+    make: [
+      { en: "Cut out the square. Fold it in half both ways and open it again.", es: "Recorta el cuadrado. Dóblalo por la mitad en los dos sentidos y ábrelo." },
+      { en: "Fold the four corners to the middle, printed side down. Turn it over and fold the corners to the middle again.", es: "Dobla las cuatro esquinas al centro, con lo impreso hacia abajo. Dale la vuelta y vuelve a doblar las esquinas al centro." },
+      { en: "Fold in half, push your fingers under the colour flaps and open it into a point.", es: "Dóblalo por la mitad, mete los dedos bajo las solapas de colores y ábrelo en punta." },
+    ],
+    play: [
+      { en: "Your partner picks a colour: spell it out loud as you open and close it.", es: "Tu compañero elige un color: deletréalo en voz alta mientras abres y cierras." },
+      { en: "They pick a number, then another. Lift that flap and ask the question under it.", es: "Elige un número y luego otro. Levanta esa solapa y hazle la pregunta de debajo." },
+      { en: "They answer in a full sentence and ask it back.", es: "Contesta con una frase completa y te la devuelve." },
+    ],
+  },
+  flipbook: {
+    mins: 10,
+    need: { en: "Scissors and a stapler.", es: "Tijeras y una grapadora." },
+    make: [
+      { en: "Cut out the 18 cards.", es: "Recorta las 18 tarjetas." },
+      { en: "Stack each column (who / what / when) and staple the three stacks side by side at the top, on a strip of card.", es: "Apila cada columna (quién / qué / cuándo) y grapa los tres montones uno al lado del otro por arriba, sobre una tira de cartulina." },
+    ],
+    play: [
+      { en: "Flip any card to make a new sentence and say it out loud. Change the verb so it fits the person!", es: "Pasa cualquier tarjeta para hacer una frase nueva y dila en voz alta. ¡Cambia el verbo para que encaje con la persona!" },
+      { en: "Your partner asks a question about it (¿Cuándo? ¿Con quién? / When? Who with?).", es: "Tu compañero te hace una pregunta sobre ella (When? Who with? / ¿Cuándo? ¿Con quién?)." },
+    ],
+  },
+  wheel2: {
+    mins: 15,
+    need: { en: "Scissors and a paper fastener (split pin).", es: "Tijeras y un encuadernador." },
+    make: [
+      { en: "Cut out the ring and the small disc.", es: "Recorta el aro y el disco pequeño." },
+      { en: "Put the disc in the middle of the ring and pin both through the centre dot.", es: "Pon el disco en el centro del aro y sujeta los dos por el punto del centro." },
+    ],
+    play: [
+      { en: "Turn the disc. The word on the disc under the arrow and the person on the ring at the top make a sentence: say it.", es: "Gira el disco. La palabra del disco bajo la flecha y la persona del aro de arriba forman una frase: dila." },
+      { en: "Your partner checks with the examples and turns it for the next one.", es: "Tu compañero lo comprueba con los ejemplos y gira para la siguiente." },
+    ],
+  },
+  clock: {
+    mins: 10,
+    need: { en: "Scissors, a paper fastener, thin card.", es: "Tijeras, un encuadernador, cartulina fina." },
+    make: [
+      { en: "Cut out the clock and the two hands. Pin the hands through the centre.", es: "Recorta el reloj y las dos agujas. Sujétalas por el centro." },
+    ],
+    play: [
+      { en: "Set a time and ask «¿Qué hora es?» / «What time is it?». Your partner says it.", es: "Pon una hora y pregunta «What time is it?» / «¿Qué hora es?». Tu compañero la dice." },
+      { en: "Then your partner reads a time from the list for you to set.", es: "Luego tu compañero lee una hora de la lista y tú la pones." },
+    ],
+  },
+  faces: {
+    mins: 10,
+    need: { en: "Scissors. For stand-up characters: thin card.", es: "Tijeras. Para los personajes de pie: cartulina fina." },
+    make: [
+      { en: "Cut out the cards (or the characters and their stands, and fold the stand back).", es: "Recorta las tarjetas (o los personajes y su base, y dobla la base hacia atrás)." },
+    ],
+    play: [
+      { en: "Guess who: each player secretly picks a face. Take turns asking yes/no questions until someone guesses.", es: "¿Quién es?: cada uno elige una cara en secreto. Por turnos, haced preguntas de sí o no hasta adivinar." },
+      { en: "Stand-up characters: give each one a voice and act out a scene with the lines.", es: "Personajes de pie: dale voz a cada uno y representad una escena con las frases." },
+    ],
+  },
+  tree: {
+    mins: 15,
+    need: { en: "Pencils or felt tips.", es: "Lápices o rotuladores." },
+    make: [{ en: "Draw a face in each box: a real family or an invented one, as you like.", es: "Dibuja una cara en cada casilla: una familia real o inventada, como quieras." }],
+    play: [
+      { en: "Point and say who each person is and one thing about them.", es: "Señala y di quién es cada persona y una cosa sobre ella." },
+      { en: "Your partner asks one question about someone; you answer.", es: "Tu compañero pregunta algo sobre alguien y tú contestas." },
+    ],
+  },
+  body: {
+    mins: 10,
+    need: { en: "Nothing: just the sheet. Scissors if you want the word cards separate.", es: "Nada: solo la hoja. Tijeras si quieres las palabras sueltas." },
+    make: [{ en: "Optional: cut out the word cards and match them to the body.", es: "Opcional: recorta las palabras y ponlas en el cuerpo." }],
+    play: [
+      { en: "Point to a part and say it hurts, as at the doctor's. Your partner asks one question.", es: "Señala una parte y di que te duele, como en el médico. Tu compañero hace una pregunta." },
+      { en: "Swap: now you're the doctor or the pharmacist.", es: "Cambiad: ahora tú eres el médico o el farmacéutico." },
+    ],
+  },
+  board: {
+    mins: 10,
+    need: { en: "Scissors, glue for the dice, a counter each.", es: "Tijeras, pegamento para el dado, una ficha cada uno." },
+    make: [
+      { en: "Cut out and build the dice; cut out the counters.", es: "Recorta y monta el dado; recorta las fichas." },
+    ],
+    play: [
+      { en: "Roll and move. Do the challenge on your square out loud, in a full sentence.", es: "Tira y avanza. Haz en voz alta el reto de tu casilla, con una frase completa." },
+      { en: "If you can't, go back one square. First to the finish wins.", es: "Si no puedes, retrocede una casilla. Gana quien llegue primero." },
+    ],
+  },
+  bingo: {
+    mins: 5,
+    need: { en: "Scissors and a pencil each.", es: "Tijeras y un lápiz cada uno." },
+    make: [{ en: "Cut out the four bingo cards. The caller keeps the list.", es: "Recorta los cuatro cartones. Quien canta se queda la lista." }],
+    play: [
+      { en: "The caller says each word in a sentence. Cross it off if you have it.", es: "Quien canta dice cada palabra en una frase. Táchala si la tienes." },
+      { en: "Three in a row: shout it, then read your three words back out loud.", es: "Tres en raya: grítalo y luego lee tus tres palabras en voz alta." },
+    ],
+  },
+  money: {
+    mins: 10,
+    need: { en: "Scissors.", es: "Tijeras." },
+    make: [{ en: "Cut out the play notes and coins.", es: "Recorta los billetes y monedas de juguete." }],
+    play: [
+      { en: "One of you sells, one buys. Ask the price, pay, and count the change out loud.", es: "Uno vende y otro compra. Pregunta el precio, paga y cuenta el cambio en voz alta." },
+    ],
+  },
+  map: {
+    mins: 10,
+    need: { en: "Scissors. A coin or counter as you.", es: "Tijeras. Una moneda o ficha para ti." },
+    make: [{ en: "Cut out the map and fold it in four, like a real one.", es: "Recorta el mapa y dóblalo en cuatro, como uno de verdad." }],
+    play: [
+      { en: "Start on the star. Ask the way to a place; your partner gives it with the phrases.", es: "Empieza en la estrella. Pregunta cómo llegar a un sitio; tu compañero te lo explica con las frases." },
+      { en: "Move your coin as you listen. Did you get there?", es: "Mueve la moneda mientras escuchas. ¿Has llegado?" },
+    ],
+  },
+  grid: {
+    mins: 5,
+    need: { en: "Scissors.", es: "Tijeras." },
+    make: [{ en: "Cut out the cards along the dashed lines.", es: "Recorta las tarjetas por las líneas discontinuas." }],
+    play: [{ en: "Use each card out loud, as it says. Full sentences, and ask it back.", es: "Usa cada tarjeta en voz alta, como dice. Frases completas, y pregunta tú también." }],
+  },
+  poster: {
+    mins: 1,
+    need: { en: "A4 or A3 paper (print at 141% for A3).", es: "Papel A4 o A3 (imprime al 141 % para A3)." },
+    make: [{ en: "Print and put it up where everyone can see it.", es: "Imprímelo y ponlo donde todos lo vean." }],
+    play: [{ en: "Point to a line and the class says it together, then one pupil says it alone.", es: "Señala una frase: la clase la dice a la vez y luego un alumno solo." }],
+  },
 };
 
-const ES: Printable[] = [
-  {
-    id: "es-cube-meet",
-    kind: "cube",
-    icon: "🎲",
-    title: { en: "Question cube: getting to know you", es: "Cubo de preguntas: conocerse" },
-    canNow: "introduce myself and ask about someone",
-    sound: "ll in «llamas» sounds like the y in «yes»",
-    faces: [
-      ["¿Cómo te llamas?", "¿Y de dónde eres?"],
-      ["¿De dónde eres?", "¿De qué parte?"],
-      ["¿Dónde vives?", "¿En una casa o en un piso?"],
-      ["¿Qué te gusta hacer?", "¿Por qué?"],
-      ["¿Tienes hermanos?", "¿Cuántos?"],
-      ["¿Qué haces los fines de semana?", "¿Con quién?"],
-    ],
-  },
-  {
-    id: "es-spinner-cafe",
-    kind: "spinner",
-    icon: "☕",
-    title: { en: "Café spinner: ordering", es: "Ruleta del café: pedir" },
-    canNow: "order in a café, from hello to paying",
-    sound: "«¿Me pone…?» goes up at the end: a polite question",
-    frame: "¿Me pone ___, por favor?",
-    items: ["un café con leche", "un café solo", "un té", "un agua sin gas", "un zumo de naranja", "una tostada", "un cruasán", "un bocadillo"],
-    script: [
-      ["Camarero", "Aquí tiene. ¿Algo más?"],
-      ["Tú", "No, nada más, gracias. ¿Cuánto es?"],
-      ["Camarero", "Son tres euros."],
-    ],
-    problem: ["Lo siento, no nos queda.", "Vale, pues un té, entonces."],
-  },
-  {
-    id: "es-slider-places",
-    kind: "slider",
-    icon: "🗺️",
-    title: { en: "Pull-tab and map: asking the way", es: "Tira y mapa: preguntar el camino" },
-    canNow: "ask the way and follow directions",
-    sound: "«¿Está lejos?» rises at the end",
-    before: "Perdone, ¿cómo llego",
-    after: "?",
-    items: ["a la playa", "al cine", "al museo", "a la estación", "a la plaza", "al mercado"],
-    map: {
-      here: "Estás aquí",
-      places: ["la plaza", "la estación", "el museo", "el mercado", "la playa", "el cine"],
-      phrases: ["¿Está lejos? / ¿Está cerca?", "¿Puedo ir andando?", "Siga recto.", "Gire a la derecha.", "Gire a la izquierda.", "Está a la izquierda.", "Está a cinco minutos."],
-    },
-  },
-  {
-    id: "es-dominoes-basics",
-    kind: "dominoes",
-    icon: "🁫",
-    title: { en: "Question dominoes: everyday questions", es: "Dominó de preguntas: preguntas de cada día" },
-    canNow: "ask and answer everyday questions",
-    sound: "d between vowels is soft, like th in «this»: «¿Dónde?», «nada»",
-    pairs: [
-      ["¿Qué hora es?", "Son las tres."],
-      ["¿Cuántos años tienes?", "Tengo veinte años."],
-      ["¿Dónde estás?", "Estoy en casa."],
-      ["¿Qué tal estás?", "Muy bien, gracias."],
-      ["¿De dónde eres?", "Soy de Londres."],
-      ["¿Qué quieres tomar?", "Un café, por favor."],
-      ["¿Hablas inglés?", "Sí, un poco."],
-      ["¿Cómo te llamas?", "Me llamo Ana."],
-    ],
-  },
-  {
-    id: "es-tents-roles",
-    kind: "tents",
-    icon: "🎭",
-    title: { en: "Role-play tent cards: café and directions", es: "Tarjetas de rol: café e indicaciones" },
-    canNow: "handle a café and ask the way",
-    sound: "r in «por favor»: one quick tap of the tongue",
-    cards: [
-      { role: "Cliente", situation: "A table for two, a coffee, one change, then the bill.", lines: ["Una mesa para dos, por favor.", "¿Me pone un café con leche?", "¿Puede ser sin azúcar?", "La cuenta, por favor."], goal: "Done when you: order · ask for one change · ask for the bill · say thanks" },
-      { role: "Camarero", situation: "Seat them, take the order, say the price.", lines: ["¿Cuántos son?", "¿Qué le pongo?", "Claro, sin azúcar.", "Son tres euros."], goal: "Done when you: seat them · take the order · say the price" },
-      { role: "Turista", situation: "Ask the way to the station.", lines: ["Perdone, ¿dónde está la estación?", "¿Está lejos?", "¿Cómo llego?", "Vale, gracias."], goal: "Done when you: ask where · ask how far · ask how · say you understand" },
-      { role: "Vecino", situation: "Give the way; it's five minutes.", lines: ["Siga recto.", "Luego gire a la izquierda.", "No, a cinco minutos.", "De nada."], goal: "Done when you: give the way · say how far" },
-    ],
-  },
-  {
-    id: "es-sort-ser-estar",
-    kind: "sort",
-    icon: "🧩",
-    title: { en: "Sorting mat: ser or estar?", es: "Clasificar: ¿ser o estar?" },
-    canNow: "say who I am, and how and where I am",
-    sound: "clear endings: «cansadO», «cansadA»",
-    heads: ["SER", "ESTAR"],
-    frames: ["Soy…", "Estoy…"],
-    cards: [
-      ["de Londres", 0, "where you're from"],
-      ["cansado/a", 1, "how you feel right now"],
-      ["profesor/a", 0, "your job"],
-      ["en casa", 1, "where you are"],
-      ["alto/a", 0, "what you're like"],
-      ["contento/a", 1, "how you feel right now"],
-      ["simpático/a", 0, "your personality"],
-      ["enfermo/a", 1, "a state that will pass"],
-      ["inglés/inglesa", 0, "your nationality"],
-      ["en el tren", 1, "where you are"],
-      ["estudiante", 0, "what you are"],
-      ["de vacaciones", 1, "a situation for now"],
-    ],
-    both: [
-      { word: "listo/a", a: "Soy listo = I'm clever", b: "Estoy listo = I'm ready" },
-      { word: "aburrido/a", a: "Soy aburrido = I'm boring", b: "Estoy aburrido = I'm bored" },
-      { word: "rico/a", a: "Soy rico = I'm rich", b: "Está rico = It's tasty" },
-    ],
-  },
-];
 
-const EN: Printable[] = [
-  {
-    id: "en-cube-meet",
-    kind: "cube",
-    icon: "🎲",
-    title: { en: "Question cube: getting to know you", es: "Cubo de preguntas: conocerse" },
-    canNow: "presentarme y preguntar a alguien",
-    sound: "«What's your name?»: «what's» suena «wots», muy corto",
-    faces: [
-      ["What's your name?", "And where are you from?"],
-      ["Where are you from?", "Which part?"],
-      ["Where do you live?", "In a house or a flat?"],
-      ["What do you like doing?", "Why?"],
-      ["Have you got any brothers or sisters?", "How many?"],
-      ["What do you do at the weekend?", "Who with?"],
-    ],
-  },
-  {
-    id: "en-spinner-cafe",
-    kind: "spinner",
-    icon: "☕",
-    title: { en: "Café spinner: ordering", es: "Ruleta del café: pedir" },
-    canNow: "pedir en una cafetería, del saludo a pagar",
-    sound: "«Could I have…?» sube al final; «could» suena «kud»",
-    frame: "Could I have ___, please?",
-    items: ["a cup of tea", "a coffee", "a black coffee", "a sparkling water", "an orange juice", "some toast", "a croissant", "a sandwich"],
-    script: [
-      ["Waiter", "Here you go. Anything else?"],
-      ["You", "No, that's all, thanks. How much is that?"],
-      ["Waiter", "That's three pounds fifty."],
-    ],
-    problem: ["Sorry, we've run out.", "OK, a cup of tea, then."],
-  },
-  {
-    id: "en-slider-places",
-    kind: "slider",
-    icon: "🗺️",
-    title: { en: "Pull-tab and map: asking the way", es: "Tira y mapa: preguntar el camino" },
-    canNow: "preguntar el camino y seguir indicaciones",
-    sound: "«get to» se junta: «ge-tə»",
-    before: "Excuse me, how do I get to",
-    after: "?",
-    items: ["the station", "the museum", "the market", "the square", "the bank", "the cinema"],
-    map: {
-      here: "You are here",
-      places: ["the square", "the station", "the museum", "the market", "the bank", "the cinema"],
-      phrases: ["Is it far? / Is it near here?", "Can I walk there?", "Go straight on.", "Turn right.", "Turn left.", "It's on the left.", "It's about five minutes."],
-    },
-  },
-  {
-    id: "en-dominoes-basics",
-    kind: "dominoes",
-    icon: "🁫",
-    title: { en: "Question dominoes: everyday questions", es: "Dominó de preguntas: preguntas de cada día" },
-    canNow: "hacer y contestar preguntas de cada día",
-    sound: "«the»: la lengua entre los dientes",
-    pairs: [
-      ["What time is it?", "It's three o'clock."],
-      ["How old are you?", "I'm twenty."],
-      ["Where are you?", "I'm at home."],
-      ["How are you?", "Fine, thanks."],
-      ["Where are you from?", "I'm from Madrid."],
-      ["What would you like?", "A tea, please."],
-      ["Do you speak Spanish?", "Yes, a little."],
-      ["What's your name?", "I'm Ana."],
-    ],
-  },
-  {
-    id: "en-tents-roles",
-    kind: "tents",
-    icon: "🎭",
-    title: { en: "Role-play tent cards: café and directions", es: "Tarjetas de rol: café e indicaciones" },
-    canNow: "desenvolverme en una cafetería y preguntar el camino",
-    sound: "«thanks»: la th con la lengua entre los dientes",
-    cards: [
-      { role: "Customer", situation: "Una mesa para dos, un té, un cambio y la cuenta.", lines: ["A table for two, please.", "Could I have a cup of tea?", "With milk, please.", "Can I have the bill, please?"], goal: "Lo has hecho si: pides · pides un cambio · pides la cuenta · das las gracias" },
-      { role: "Waiter", situation: "Sienta a los clientes, toma nota y di el precio.", lines: ["How many of you?", "What can I get you?", "Sure, with milk.", "That's three pounds fifty."], goal: "Lo has hecho si: los sientas · tomas nota · dices el precio" },
-      { role: "Tourist", situation: "Pregunta cómo llegar a la estación.", lines: ["Excuse me, where's the station?", "Is it far?", "How do I get there?", "OK, thanks."], goal: "Lo has hecho si: preguntas dónde · si está lejos · cómo llegar · dices que lo entiendes" },
-      { role: "Local", situation: "Explica el camino: son cinco minutos.", lines: ["Go straight on.", "Then turn left.", "No, about five minutes.", "No worries."], goal: "Lo has hecho si: explicas el camino · dices a qué distancia está" },
-    ],
-  },
-  {
-    id: "en-sort-make-do",
-    kind: "sort",
-    icon: "🧩",
-    title: { en: "Sorting mat: make or do?", es: "Clasificar: ¿make o do?" },
-    canNow: "hablar de tareas y actividades",
-    sound: "«make» suena «meik»; «do» suena «du»",
-    heads: ["MAKE", "DO"],
-    frames: ["I make…", "I do…"],
-    cards: [
-      ["a cake", 0, "creas algo"],
-      ["my homework", 1, "una tarea"],
-      ["a mistake", 0, "expresión fija: make a mistake"],
-      ["the shopping", 1, "una tarea de casa"],
-      ["a phone call", 0, "expresión fija: make a call"],
-      ["the washing-up", 1, "una tarea de casa"],
-      ["friends", 0, "expresión fija: make friends"],
-      ["exercise", 1, "una actividad"],
-      ["a decision", 0, "expresión fija: make a decision"],
-      ["the cleaning", 1, "una tarea de casa"],
-      ["a noise", 0, "produces algo"],
-      ["my best", 1, "expresión fija: do your best"],
-    ],
-  },
-];
+import { EN_CORE } from "@/content/printables-en";
+import { ES_CORE } from "@/content/printables-es";
+import { EN_MORE } from "@/content/printables-en-more";
+import { ES_MORE } from "@/content/printables-es-more";
+
+const ES = [...ES_CORE, ...ES_MORE];
+const EN = [...EN_CORE, ...EN_MORE];
 export const PRINTABLES: Record<"en" | "es", Printable[]> = { es: ES, en: EN };
 export const printableById = (id: string) => [...ES, ...EN].find((p) => p.id === id) ?? null;
 export const courseOfPrintable = (id: string): "en" | "es" => (id.startsWith("es-") ? "es" : "en");
+export const topicOf = (id: TopicId) => TOPICS.find((t) => t.id === id)!;
+/** How many A4 pages a piece prints on. */
+export const pagesOf = (p: Printable) => (p.kind === "sort" || (p.kind === "slider" && p.map) || p.kind === "board" || p.kind === "wheel2" ? 2 : 1);
+/** Every phrase in the target language a piece uses: for the on-screen voice, the listening game and the key. */
+export function phrasesOf(p: Printable): string[] {
+  switch (p.kind) {
+    case "cube":
+      return p.faces.flatMap(([q, f]) => [q, f]).filter((x) => x && !/^[★✎]/.test(x));
+    case "spinner":
+      return [...p.items.map((it) => p.frame.replace("___", it)), ...(p.script ?? []).map((x) => x[1]), ...(p.problem ?? [])];
+    case "slider":
+      return [...p.items.map((it) => `${p.before} ${it}${p.after}`), ...(p.map?.phrases ?? [])];
+    case "dominoes":
+      return p.pairs.flat();
+    case "tents":
+      return p.cards.flatMap((c) => c.lines);
+    case "sort":
+      return p.cards.map((c) => `${p.frames[c[1]].replace("…", "")} ${c[0].split("/")[0]}`);
+    case "fortune":
+      return p.questions;
+    case "flipbook":
+      return p.cols[0].map((a, i) => `${a} ${p.cols[1][i]} ${p.cols[2][i]}`);
+    case "wheel2":
+      return p.examples.map((e) => e[1]);
+    case "clock":
+      return p.times.map((t) => t[2]);
+    case "faces":
+    case "tree":
+    case "body":
+    case "money":
+      return p.lines;
+    case "board":
+      return []; // the squares are instructions, in the reading language
+    case "bingo":
+      return p.words;
+    case "map":
+      return p.phrases;
+    case "grid":
+      if (p.style === "label") return p.cards.map((c) => c.lines[0] ?? "").filter(Boolean);
+      if (p.style === "menu") return p.cards.flatMap((c) => c.lines.map((l) => l.split("|")[0]!));
+      return p.cards.map((c) => c.say ?? "").filter(Boolean);
+    case "poster":
+      return p.speak === false ? [] : p.lines.map((l) => l[0]);
+  }
+}

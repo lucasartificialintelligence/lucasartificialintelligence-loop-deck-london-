@@ -41,3 +41,56 @@ main:has(.mk-index), main:has(.mk) { max-width: 1240px; }
 .mk-check { display: grid; gap: 4px; justify-items: start; }
 .mk-check p { margin: 0; }
 .mk-tip { display: block; font-size: 14px; color: var(--soft); }
+/* 28 Dec: options. Colour fills are classes on the sheet's shapes; black and white is the default. */
+.mk-meta { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.mk-level { font-weight: 800; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.mk-plan ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+body.mk-colour .mk-sheet .mk-fill0 { fill: #ffe7a8; }
+body.mk-colour .mk-sheet .mk-fill1 { fill: #cfe8ff; }
+body.mk-colour .mk-sheet .mk-fill2 { fill: #d7f5d0; }
+body.mk-colour .mk-sheet .mk-road { fill: #d9d2c5; }
+body.mk-colour .mk-sheet .mk-hair { fill: #6b4a2b; }
+body.mk-colour .mk-sheet .mk-skin0 { fill: #fde3cf; }
+body.mk-colour .mk-sheet .mk-skin1 { fill: #e8b98f; }
+body.mk-colour .mk-sheet .mk-skin2 { fill: #c68b59; }
+body.mk-colour .mk-sheet .mk-skin3 { fill: #8d5a3b; }
+body.mk-easy .mk-sheet text { font-family: Verdana, "DejaVu Sans", Arial, sans-serif !important; letter-spacing: 0.12px; word-spacing: 0.8px; }
+body.mk-easy .mk-sheet > rect:first-child { fill: #fdf8e8; }
+@page mkl { size: letter; margin: 0; }
+@media print {
+  body.mk-letter .mk-pages .mk-sheet, body.mk-letter.mk-print-key .mk-keypage .mk-sheet { page: mkl; width: 197mm !important; height: 279mm !important; margin: 0 auto; }
+}
+.mk-tools { gap: 8px; margin: 10px 0; }
+.mk-filter { gap: 6px; flex-wrap: wrap; margin: 8px 0 4px; }
+.mk-topic { margin-top: 26px; scroll-margin-top: 80px; }
+.mk-topic-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.mk-topic-head h2 { margin: 0; }
+.mk-thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.mk-contents { columns: 2; padding-left: 18px; }
+.mk-keys-all .mk-sheet + .mk-sheet { margin-top: 16px; }
+@media print { body.mk-print-key .mk-keys-all .mk-sheet { break-after: page; } }
+.mk-modes, .mk-voice { gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.mk-point { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); width: 100%; }
+.mk-opt { padding: 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); color: inherit; font: inherit; font-size: 17px; text-align: left; cursor: pointer; }
+.mk-opt.ok { border-color: var(--ok); }
+.mk-opt.no { border-color: var(--near); }
+.mk-teams { display: grid; gap: 10px; }
+.mk-score { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mk-team { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-radius: 16px; border: 2px solid var(--line); font-size: 20px; }
+.mk-team b { font-size: 36px; }
+.mk-team.on { border-color: var(--ok); }
+.mk-huge { font-size: clamp(30px, 5vw, 64px); font-weight: 800; margin: 8px 0; line-height: 1.15; }
+.mk-hear { list-style: none; padding: 0; display: grid; gap: 4px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.mk-form { display: grid; gap: 10px; max-width: 760px; }
+.mk-form label { display: grid; gap: 4px; font-weight: 700; }
+.mk-form input, .mk-form textarea { font: inherit; font-weight: 400; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: inherit; }
+.wall-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.wall-grid .card { margin: 0; }
+.wall-grid ul { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
+.wall-grid li.got { font-weight: 700; }
+@media print {
+  body:has(.wall-page) header.top, body:has(.wall-page) footer, body:has(.wall-page) .no-print { display: none !important; }
+  .wall-grid li:not(.got) { display: none; }
+  .wall-grid input { display: none; }
+  .wall-grid .card { background: #fff !important; color: #000 !important; border: 1px solid #999 !important; break-inside: avoid; }
+}

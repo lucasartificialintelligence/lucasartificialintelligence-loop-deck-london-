@@ -1,8 +1,8 @@
 /** One cut-and-make piece: what you need, how to make it, how to use it to speak, then the sheet to print. */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { HOW, PRINTABLES, courseOfPrintable, printableById } from "@/content/printables";
-import MakeSheet, { MakeKey } from "@/components/MakeSheet";
+import { HOW, PRINTABLES, courseOfPrintable, pagesOf, printableById, topicOf } from "@/content/printables";
+import MakeSheet, { MakeKey, lessonPlan } from "@/components/MakeSheet";
 import MakePlay, { MakePrint } from "@/components/MakePlay";
 import "@/styles/feat-make.css";
 
@@ -34,6 +34,24 @@ export default async function MakeOne({ params }: { params: Promise<{ id: string
         <h1>
           {p.icon} {p.title[ui]}
         </h1>
+        <p className="mk-meta">
+          <span className="mk-level">{p.level}</span>{" "}
+          <a href={`/make${q}#${p.topic}`}>
+            {topicOf(p.topic).icon} {topicOf(p.topic).title[ui]}
+          </a>{" "}
+          · {pagesOf(p) === 1 ? (en ? "1 page" : "1 página") : en ? `${pagesOf(p)} pages` : `${pagesOf(p)} páginas`}
+          {topicOf(p.topic).practise[course] && (
+            <>
+              {" "}
+              ·{" "}
+              <a href={`${topicOf(p.topic).practise[course]}${course === "es" && !topicOf(p.topic).practise[course]!.startsWith("/spanish") ? "?c=es" : ""}`}>
+                🎧 {en ? "Practise it in the app, with a score →" : "Practícalo en la app, con nota →"}
+              </a>
+            </>
+          )}{" "}
+          ·{" "}
+          <a href={`/sounds/${course}`}>🔤 {en ? `Sound to watch: ${p.sound}` : `Sonido del día: ${p.sound}`}</a>
+        </p>
         <div className="mk-how">
           <div className="card">
             <h2>{en ? "You need" : "Necesitas"}</h2>
@@ -57,6 +75,16 @@ export default async function MakeOne({ params }: { params: Promise<{ id: string
             </ol>
           </div>
         </div>
+        <details className="card mk-plan">
+          <summary>
+            <b>📋 {en ? "Lesson plan (about 25 minutes) and cover notes" : "Plan de clase (unos 25 minutos) y notas para sustitutos"}</b>
+          </summary>
+          <ul>
+            {lessonPlan(p, ui, h).map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </details>
         <MakePrint ui={ui} />
         <p className="note">{en ? "In the print window: A4, scale 100%, no headers and footers. Choose “Save as PDF” to download it." : "En la ventana de impresión: A4, escala 100 %, sin encabezados ni pies. Elige «Guardar como PDF» para descargarlo."}</p>
       </div>
@@ -65,10 +93,10 @@ export default async function MakeOne({ params }: { params: Promise<{ id: string
         <MakeSheet p={p} ui={ui} />
       </div>
       <details className="mk-keybox no-print">
-        <summary>🗝️ {en ? "Teacher's key (answers and the domino chain)" : "Clave del profesor (respuestas y la cadena del dominó)"}</summary>
+        <summary>🗝️ {en ? "Teacher's key and lesson plan (the cover pack)" : "Clave del profesor y plan de clase (el pack para sustitutos)"}</summary>
       </details>
       <div className="mk-keypage">
-        <MakeKey p={p} ui={ui} />
+        <MakeKey p={p} ui={ui} how={h} />
       </div>
     </section>
   );
