@@ -38,3 +38,6 @@ main:has(.mk-index), main:has(.mk) { max-width: 1240px; }
   body.mk-print-key .mk-keypage { display: block !important; margin: 0; max-width: none; }
   body.mk-print-key .mk-keypage .mk-sheet { page: mk; width: 210mm !important; height: 297mm !important; border-radius: 0; }
 }
+.mk-check { display: grid; gap: 4px; justify-items: start; }
+.mk-check p { margin: 0; }
+.mk-tip { display: block; font-size: 14px; color: var(--soft); }

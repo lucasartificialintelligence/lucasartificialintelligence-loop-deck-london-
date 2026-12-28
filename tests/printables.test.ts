@@ -27,7 +27,7 @@ describe("cut and make", () => {
   });
   it("text fits: no line longer than its box allows", () => {
     expect(wrap("¿Qué haces los fines de semana?", 14).every((l) => l.length <= 14)).toBe(true);
-    for (const p of [...PRINTABLES.es, ...PRINTABLES.en]) if (p.kind === "cube") for (const f of p.faces) expect(wrap(f, 14).length, f).toBeLessThanOrEqual(4);
+    for (const p of [...PRINTABLES.es, ...PRINTABLES.en]) if (p.kind === "cube") for (const [f] of p.faces) expect(wrap(f, 14).length, f).toBeLessThanOrEqual(4);
   });
   it("never shows the drink that must not appear as text", () => {
     const all = JSON.stringify(PRINTABLES).toLowerCase();
@@ -51,5 +51,29 @@ describe("cut and make, round two", () => {
     const md = PRINTABLES.en.find((p) => p.kind === "sort")!;
     if (md.kind !== "sort") throw new Error();
     expect(md.cards.some((c) => /tarea|creas|expresión/.test(c[2]))).toBe(true);
+  });
+});
+
+describe("cut and make, round three: a speaking loop", async () => {
+  const { checkLine } = await import("@/components/MakePlay");
+  const { RULES } = await import("@/content/printables");
+  it("every piece has an outcome and one sound; every cube face a follow-up; every role a goal", () => {
+    for (const p of [...PRINTABLES.es, ...PRINTABLES.en]) {
+      expect(p.canNow.length).toBeGreaterThan(5);
+      expect(p.sound.length).toBeGreaterThan(5);
+      if (p.kind === "cube") for (const [, f] of p.faces) expect(f.length).toBeGreaterThan(1);
+      if (p.kind === "tents") for (const c of p.cards) expect(c.goal).toMatch(/Done when|Lo has hecho/);
+      if (p.kind === "spinner") expect(p.script.length).toBeGreaterThanOrEqual(3);
+      if (p.kind === "slider") expect(p.map.places).toHaveLength(6);
+    }
+    expect(RULES.en).toMatch(/full sentence/);
+  });
+  it("the on-screen check: the phone's estimate and one thing to improve", () => {
+    expect(checkLine("es", "Un café, por favor.", ["un café por favor"]).score).toBeGreaterThanOrEqual(85);
+    const miss = checkLine("es", "Son las tres.", ["las tres"]);
+    expect(miss.score).toBeLessThan(85);
+    expect(miss.tip).toMatch(/son/);
+    expect(checkLine("en", "Could I have a coffee, please?", ["could i have a coffee please"]).score).toBe(100);
+    expect(checkLine("en", "Could I have a coffee, please?", ["a coffee"]).tip).toMatch(/No se oyó/);
   });
 });

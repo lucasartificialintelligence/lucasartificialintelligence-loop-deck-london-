@@ -1,12 +1,86 @@
 "use client";
 /**
  * Cut and make, on screen (28 Dec, Gemini: "turn the printables into digital companions"). The same pieces, played on a
- * phone or the whiteboard: the voice says it, you say it or answer it out loud. Nothing is scored here; the
+ * phone or the whiteboard: the voice says it, you say it or answer it out loud. Scores are estimates; the
  * lessons do the scoring. Also the two print buttons (the pieces, or the teacher's key).
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { speak } from "@/lib/audio";
 import type { Printable } from "@/content/printables";
+import { canRecognise, listen } from "@/lib/listen";
+import { recLang } from "@/lib/say-check";
+import { gradeEs, normEs, whyNotYet } from "@/lib/spanish";
+
+const normEn = (t: string) =>
+  t
+    .toLowerCase()
+    .replace(/[^a-z0-9' ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** The phone's estimate for one fixed line, and one thing to improve. */
+export function checkLine(lang: "en" | "es", target: string, readings: string[]): { score: number; tip: string } {
+  if (lang === "es") {
+    const r = gradeEs({ id: "make", kind: "prompt", cue: "", answers: [target] }, readings);
+    return { score: r.score, tip: whyNotYet(r) };
+  }
+  const want = normEn(target).split(" ").filter(Boolean);
+  let best = { score: 0, missing: want };
+  for (const h of readings) {
+    const got = new Set(normEn(h).split(" "));
+    const missing = want.filter((w) => !got.has(w));
+    const score = Math.round(((want.length - missing.length) / want.length) * 100);
+    if (score > best.score) best = { score, missing };
+  }
+  return { score: best.score, tip: best.score >= 85 ? "" : best.missing.length ? `No se oyó: ${best.missing.slice(0, 3).join(", ")}.` : "Casi. Otra vez, a tu ritmo." };
+}
+
+/**
+ * Say it, get the phone's estimate, say it again (28 Dec: "attempt → feedback → better attempt"). Listens only when you
+ * tap; Loop Deck keeps no recordings of your voice. Shows your first try against your latest.
+ */
+function SayCheck({ target, lang, ui }: { target: string; lang: "en" | "es"; ui: Ui }) {
+  const en = ui === "en";
+  const [tries, setTries] = useState<number[]>([]);
+  const [tip, setTip] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [can, setCan] = useState(false);
+  useEffect(() => setCan(canRecognise()), []);
+  if (!can) return null;
+  const go = async () => {
+    setBusy(true);
+    try {
+      const h = await listen({ ms: 6000, signal: new AbortController().signal, lang: recLang(lang), expect: target.split(" ").length });
+      const r = checkLine(lang, target, [h.text, ...h.alts]);
+      setTries((t) => [...t, r.score]);
+      setTip(r.tip);
+    } catch {
+      setTip(en ? "The microphone didn't start. Check the browser lets this page use it." : "El micrófono no arrancó. Mira si el navegador deja usarlo a esta página.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const last = tries[tries.length - 1];
+  return (
+    <div className="mk-check">
+      <button className="btn small" onClick={() => void go()} disabled={busy}>
+        🎙️ {busy ? (en ? "Listening…" : "Escuchando…") : tries.length ? (en ? "Say it again" : "Dilo otra vez") : en ? "Say it and get an estimate" : "Dilo y recibe una estimación"}
+      </button>
+      {last !== undefined && (
+        <p aria-live="polite">
+          <b>{last}%</b> <span className="muted small">{en ? "· the phone's estimate" : "· la estimación del móvil"}</span>
+          {tries.length > 1 && (
+            <span className="small">
+              {" "}
+              · {en ? "first" : "primero"} {tries[0]}% → {en ? "now" : "ahora"} {last}%
+            </span>
+          )}
+          {tip && <span className="mk-tip">{tip}</span>}
+        </p>
+      )}
+    </div>
+  );
+}
 
 type Ui = "en" | "es";
 
@@ -54,7 +128,7 @@ export default function MakePlay({ p, ui, lang }: { p: Printable; ui: Ui; lang: 
 
   let body: React.ReactNode = null;
   if (p.kind === "cube" || p.kind === "spinner" || p.kind === "slider") {
-    const list = p.kind === "cube" ? p.faces : p.items;
+    const list = p.kind === "cube" ? p.faces.map((f) => f[0]) : p.items;
     const full = (x: string) => (p.kind === "cube" ? x : p.kind === "spinner" ? p.frame.replace("___", x) : `${p.before} ${x}${p.after}`);
     const btn = p.kind === "cube" ? (en ? "🎲 Roll" : "🎲 Lanzar") : p.kind === "spinner" ? (en ? "🌀 Spin" : "🌀 Girar") : en ? "↕️ Pull" : "↕️ Tirar";
     body = (
@@ -75,6 +149,13 @@ export default function MakePlay({ p, ui, lang }: { p: Printable; ui: Ui; lang: 
               {full(shown)}
             </p>
             <p className="muted">{p.kind === "cube" ? answerIt : yourTurn}</p>
+            {p.kind === "cube" && (
+              <p className="small" lang={lang}>
+                {en ? "Then the follow-up: " : "Luego la siguiente: "}
+                <b>{p.faces.find((f) => f[0] === shown)?.[1]}</b> {en ? "· and ask it back." : "· y pregúntala tú también."}
+              </p>
+            )}
+            {p.kind !== "cube" && <SayCheck key={shown} target={full(shown)} lang={lang} ui={ui} />}
             <button className="btn ghost small" onClick={() => say(full(shown), 0.7)}>
               🐢 {en ? "Again, slowly" : "Otra vez, despacio"}
             </button>
@@ -102,6 +183,7 @@ export default function MakePlay({ p, ui, lang }: { p: Printable; ui: Ui; lang: 
               {shown}
             </p>
             <p className="muted">{answerIt}</p>
+            <SayCheck key={shown} target={p.pairs.find((x) => x[0] === shown)![1]} lang={lang} ui={ui} />
             {reveal ? (
               <p lang={lang}>
                 ✔ <b>{reveal}</b>
@@ -171,6 +253,7 @@ export default function MakePlay({ p, ui, lang }: { p: Printable; ui: Ui; lang: 
               {sortMsg.text}
             </p>
             <p className="muted">{yourTurn}</p>
+            <SayCheck key={sortAt} target={`${p.frames[card[1]].replace("…", "")} ${card[0].split("/")[0]}`} lang={lang} ui={ui} />
             <button
               className="btn ghost small"
               onClick={() => {
@@ -189,7 +272,7 @@ export default function MakePlay({ p, ui, lang }: { p: Printable; ui: Ui; lang: 
   return (
     <section className="card mk-play no-print">
       <h2>📱 {en ? "No printer? Play it on screen" : "¿Sin impresora? Juega en pantalla"}</h2>
-      <p className="muted small">{en ? "On a phone or the class whiteboard. The voice says it; you say it out loud. This doesn't use the microphone." : "En el móvil o en la pizarra digital. La voz lo dice y tú lo dices en voz alta. Esto no usa el micrófono."}</p>
+      <p className="muted small">{en ? "On a phone or the class whiteboard. The voice says it; you say it out loud. The 🎙️ button listens only when you tap it, and Loop Deck keeps no recordings of your voice." : "En el móvil o en la pizarra digital. La voz lo dice y tú lo dices en voz alta. El botón 🎙️ solo escucha cuando lo pulsas, y Loop Deck no guarda grabaciones de tu voz."}</p>
       {body}
     </section>
   );

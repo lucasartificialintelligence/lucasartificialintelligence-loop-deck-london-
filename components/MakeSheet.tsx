@@ -2,7 +2,7 @@
  * Cut-and-make sheets (28 Dec): each printable drawn as true-size A4 SVG (millimetres), black and white friendly.
  * Dashed = cut, dotted = fold. Text never sits on a picture. Server component: no script needed to print.
  */
-import type { Printable } from "@/content/printables";
+import { RULES, type Printable } from "@/content/printables";
 
 const W = 210;
 const H = 297;
@@ -11,8 +11,8 @@ const FOLD = "0.6 1.2";
 const INK = "#111";
 /** The sheet's own small words, in the language the course reads. */
 const WORDS = {
-  en: { cut: "cut", fold: "fold", glue: "glue", slit: "slit", pull: "pull", foot: "Loop Deck · lucasdeck.com · free to copy for your class", under: "Fold under ↓ answers", partner: "▲ your partner sees this side", you: "▼ you see this side", lines: "Your lines", both: "Tricky ones: both work, the meaning changes", key: "Teacher's key" },
-  es: { cut: "cortar", fold: "doblar", glue: "pegar", slit: "ranura", pull: "tira", foot: "Loop Deck · lucasdeck.com · gratis para copiar en tu clase", under: "Dobla hacia atrás ↓ respuestas", partner: "▲ esta cara la ve tu compañero", you: "▼ esta cara la ves tú", lines: "Tus frases", both: "Las difíciles: valen las dos, cambia el significado", key: "Clave para el profesor" },
+  en: { cut: "cut", fold: "fold", glue: "glue", slit: "slit", pull: "pull", foot: "Loop Deck · lucasdeck.com · speak first: this sheet supports the app; it isn't an assessment · free to copy for your class", under: "Fold under ↓ answers", partner: "▲ your partner sees this side", you: "▼ you see this side", lines: "Your lines", both: "Tricky ones: both work, the meaning changes", key: "Teacher's key", check: "Self-check:", c1: "I understood the question", c2: "I answered without reading", c3: "Full sentences, and I asked back", pnote: "Partner:", p1: "Clear", p2: "Mostly clear", p3: "Again, slower", can: "I can now", snd: "Sound to watch:", map: "The map" },
+  es: { cut: "cortar", fold: "doblar", glue: "pegar", slit: "ranura", pull: "tira", foot: "Loop Deck · lucasdeck.com · primero hablar: esta hoja acompaña a la app; no es un examen · gratis para copiar en tu clase", under: "Dobla hacia atrás ↓ respuestas", partner: "▲ esta cara la ve tu compañero", you: "▼ esta cara la ves tú", lines: "Tus frases", both: "Las difíciles: valen las dos, cambia el significado", key: "Clave para el profesor", check: "Me evalúo:", c1: "Entendí la pregunta", c2: "Contesté sin leer", c3: "Frases completas, y pregunté también", pnote: "Compañero:", p1: "Claro", p2: "Casi claro", p3: "Otra vez, más despacio", can: "Ya sé", snd: "Sonido del día:", map: "El mapa" },
 };
 type Ui = "en" | "es";
 
@@ -45,7 +45,7 @@ function T({ x, y, text, size = 4.6, max = 24, weight = 600, anchor = "middle", 
   );
 }
 
-function Page({ title, part, children, label, ui }: { title: string; part?: string; children: React.ReactNode; label: string; ui: Ui }) {
+function Page({ title, part, children, label, ui, piece }: { title: string; part?: string; children: React.ReactNode; label: string; ui: Ui; piece?: Printable }) {
   const w = WORDS[ui];
   return (
     <svg className="mk-sheet" viewBox={`0 0 ${W} ${H}`} width="210mm" height="297mm" role="img" aria-label={label} xmlns="http://www.w3.org/2000/svg">
@@ -59,10 +59,49 @@ function Page({ title, part, children, label, ui }: { title: string; part?: stri
         <text x="162" y="12.5">✂ {w.cut}</text>
         <line x1="176" y1="11.5" x2="186" y2="11.5" stroke={INK} strokeWidth="0.4" strokeDasharray={FOLD} />
         <text x="188" y="12.5">{w.fold}</text>
-        <text x="12" y={H - 7}>{w.foot}</text>
+        <text x="12" y={H - 5}>{w.foot}</text>
       </g>
       {children}
+      {piece && <Strip p={piece} ui={ui} />}
     </svg>
+  );
+}
+
+/** The speaking strip at the foot of every pupil page: the rules, a self-check, a partner note, the outcome, one sound. */
+function Strip({ p, ui }: { p: Printable; ui: Ui }) {
+  const w = WORDS[ui];
+  const box = (x: number, y: number, label: string, k: string) => (
+    <g key={k}>
+      <rect x={x} y={y - 2.4} width="3.2" height="3.2" fill="none" stroke={INK} strokeWidth="0.3" />
+      <text x={x + 4.4} y={y} fontSize="2.8" fill={INK} fontFamily="Arial, Helvetica, sans-serif">
+        {label}
+      </text>
+    </g>
+  );
+  const y = 266;
+  return (
+    <g>
+      <rect x="10" y={y - 6} width="190" height="27" rx="2" fill="#f6f6f6" stroke="#bbb" strokeWidth="0.3" />
+      <text x="14" y={y - 1.2} fontSize="2.9" fontWeight="800" fill={INK} fontFamily="Arial, Helvetica, sans-serif">
+        {RULES[ui]}
+      </text>
+      <text x="14" y={y + 4.6} fontSize="2.8" fontWeight="800" fill={INK} fontFamily="Arial, Helvetica, sans-serif">
+        {w.check}
+      </text>
+      {box(34, y + 4.6, w.c1, "c1")}
+      {box(82, y + 4.6, w.c2, "c2")}
+      {box(130, y + 4.6, w.c3, "c3")}
+      <text x="14" y={y + 10} fontSize="2.8" fontWeight="800" fill={INK} fontFamily="Arial, Helvetica, sans-serif">
+        {w.pnote}
+      </text>
+      {box(34, y + 10, w.p1, "p1")}
+      {box(58, y + 10, w.p2, "p2")}
+      {box(88, y + 10, w.p3, "p3")}
+      {box(14, y + 15.4, `${w.can} ${p.canNow}.`, "can")}
+      <text x="14" y={y + 20} fontSize="2.8" fill={INK} fontFamily="Arial, Helvetica, sans-serif">
+        <tspan fontWeight="800">{w.snd}</tspan> {p.sound}
+      </text>
+    </g>
   );
 }
 
@@ -98,9 +137,9 @@ function tab(x1: number, y1: number, x2: number, y2: number, k: string, glue: st
 
 function Cube({ p, title, ui }: { p: Extract<Printable, { kind: "cube" }>; title: string; ui: Ui }) {
   const w = WORDS[ui];
-  const s = 60;
-  const cx = 75;
-  const y0 = 24;
+  const s = 57;
+  const cx = 105 - 57 / 2;
+  const y0 = 22;
   const F: Record<string, [number, number]> = { F0: [cx, y0], F1: [cx, y0 + s], F2: [cx, y0 + 2 * s], F3: [cx, y0 + 3 * s], L: [cx - s, y0 + s], R: [cx + s, y0 + s] };
   const order = ["F0", "F1", "F2", "F3", "L", "R"];
   const inner = new Set(["F0.b", "F1.t", "F1.b", "F2.t", "F2.b", "F3.t", "L.r", "F1.l", "R.l", "F1.r"]);
@@ -125,11 +164,16 @@ function Cube({ p, title, ui }: { p: Extract<Printable, { kind: "cube" }>; title
     }
   }
   return (
-    <Page title={title} label={title} ui={ui}>
+    <Page title={title} label={title} ui={ui} piece={p}>
       {parts}
       {order.map((f, i) => {
         const [x, y] = F[f]!;
-        return <T key={f} x={x + s / 2} y={y + s / 2} text={p.faces[i]!} size={5} max={14} />;
+        return (
+          <g key={f}>
+            <T x={x + s / 2} y={y + s / 2 - 6} text={p.faces[i]![0]} size={4.8} max={14} />
+            <T x={x + s / 2} y={y + s - 10} text={`→ ${p.faces[i]![1]}`} size={3.4} max={22} weight={500} />
+          </g>
+        );
       })}
     </Page>
   );
@@ -138,13 +182,22 @@ function Cube({ p, title, ui }: { p: Extract<Printable, { kind: "cube" }>; title
 function Spinner({ p, title, ui }: { p: Extract<Printable, { kind: "spinner" }>; title: string; ui: Ui }) {
   const w = WORDS[ui];
   const cx = 105;
-  const cy = 165;
-  const r = 86;
+  const cy = 182;
+  const r = 70;
   const n = p.items.length;
   return (
-    <Page title={title} label={title} ui={ui}>
+    <Page title={title} label={title} ui={ui} piece={p}>
       <rect x="20" y="30" width="170" height="22" rx="4" fill="none" stroke={INK} strokeWidth="0.5" />
       <T x={105} y={41} text={p.frame} size={6.5} max={40} weight={800} />
+      <rect x="20" y="56" width="170" height="38" rx="3" fill="none" stroke="#999" strokeWidth="0.3" />
+      {p.script.map(([who, l], i) => (
+        <text key={i} x="25" y={63 + i * 6.5} fontSize="3.8" fill={INK} fontFamily="Arial, Helvetica, sans-serif">
+          <tspan fontWeight="800">{who}:</tspan> {l}
+        </text>
+      ))}
+      <text x="25" y={63 + p.script.length * 6.5 + 2} fontSize="3.4" fill={INK} fontFamily="Arial, Helvetica, sans-serif">
+        <tspan fontWeight="800">⚠ {p.script[0]![0]}:</tspan> {p.problem[0]} <tspan fontWeight="800">→</tspan> {p.problem[1]}
+      </text>
       <circle cx={cx} cy={cy} r={r} fill="none" stroke={INK} strokeWidth="0.4" strokeDasharray={CUT} />
       {p.items.map((it, i) => {
         const a = (i / n) * 2 * Math.PI - Math.PI / 2;
@@ -152,7 +205,7 @@ function Spinner({ p, title, ui }: { p: Extract<Printable, { kind: "spinner" }>;
         return (
           <g key={it}>
             <line x1={cx} y1={cy} x2={cx + r * Math.cos(a)} y2={cy + r * Math.sin(a)} stroke={INK} strokeWidth="0.35" />
-            <T x={cx + 56 * Math.cos(mid)} y={cy + 56 * Math.sin(mid)} text={it} size={4.6} max={12} />
+            <T x={cx + 46 * Math.cos(mid)} y={cy + 46 * Math.sin(mid)} text={it} size={4.2} max={12} />
           </g>
         );
       })}
@@ -170,7 +223,7 @@ function Slider({ p, title, ui }: { p: Extract<Printable, { kind: "slider" }>; t
   const sx = 105 - (bw - 4) / 2;
   const sy = 112;
   return (
-    <Page title={title} label={title} ui={ui}>
+    <Page title={title} label={title} ui={ui} piece={p}>
       {/* The frame. */}
       <rect x="15" y="26" width="180" height="70" rx="5" fill="none" stroke={INK} strokeWidth="0.4" strokeDasharray={CUT} />
       <T x={105} y={42} text={p.before} size={6.5} max={34} weight={800} />
@@ -199,15 +252,54 @@ function Slider({ p, title, ui }: { p: Extract<Printable, { kind: "slider" }>; t
   );
 }
 
+function SliderMap({ p, title, ui }: { p: Extract<Printable, { kind: "slider" }>; title: string; ui: Ui }) {
+  const w = WORDS[ui];
+  // A small town: a cross of streets, six places, and where you are.
+  const spots: [number, number][] = [
+    [62, 58],
+    [148, 58],
+    [62, 118],
+    [148, 118],
+    [62, 178],
+    [148, 178],
+  ];
+  return (
+    <Page title={title} part={w.map} label={`${title}: ${w.map}`} ui={ui} piece={p}>
+      <rect x="15" y="24" width="180" height="186" rx="3" fill="none" stroke={INK} strokeWidth="0.4" />
+      {[88, 148].map((y) => (
+        <rect key={y} x="15" y={y} width="180" height="12" fill="#e6e6e6" />
+      ))}
+      <rect x="99" y="24" width="12" height="186" fill="#e6e6e6" />
+      {p.map.places.map((pl, i) => {
+        const [x, y] = spots[i]!;
+        return (
+          <g key={pl}>
+            <rect x={x - 26} y={y - 12} width="52" height="24" rx="2" fill="#fff" stroke={INK} strokeWidth="0.4" />
+            <T x={x} y={y} text={pl} size={4.4} max={14} />
+          </g>
+        );
+      })}
+      <circle cx="105" cy="205" r="3" fill={INK} />
+      <T x={105} y={199} text={`★ ${p.map.here}`} size={3.6} max={30} />
+      <rect x="15" y="216" width="180" height="42" rx="3" fill="none" stroke="#999" strokeWidth="0.3" />
+      {p.map.phrases.map((ph, i) => (
+        <text key={ph} x={i < 4 ? 20 : 108} y={224 + (i % 4) * 9} fontSize="4" fill={INK} fontFamily="Arial, Helvetica, sans-serif">
+          {ph}
+        </text>
+      ))}
+    </Page>
+  );
+}
+
 function Dominoes({ p, title, ui }: { p: Extract<Printable, { kind: "dominoes" }>; title: string; ui: Ui }) {
   const w = WORDS[ui];
   const cw = 90;
-  const ch = 58;
+  const ch = 54;
   const x0 = 13;
-  const y0 = 26;
+  const y0 = 22;
   const n = p.pairs.length;
   return (
-    <Page title={title} label={title} ui={ui}>
+    <Page title={title} label={title} ui={ui} piece={p}>
       {p.pairs.map((pair, i) => {
         const x = x0 + (i % 2) * (cw + 4);
         const y = y0 + Math.floor(i / 2) * (ch + 5);
@@ -234,12 +326,12 @@ function Dominoes({ p, title, ui }: { p: Extract<Printable, { kind: "dominoes" }
 function Tents({ p, title, ui }: { p: Extract<Printable, { kind: "tents" }>; title: string; ui: Ui }) {
   const w = WORDS[ui];
   const cw = 90;
-  const ch = 124;
+  const ch = 115;
   return (
-    <Page title={title} label={title} ui={ui}>
+    <Page title={title} label={title} ui={ui} piece={p}>
       {p.cards.map((c, i) => {
         const x = 13 + (i % 2) * (cw + 4);
-        const y = 24 + Math.floor(i / 2) * (ch + 5);
+        const y = 20 + Math.floor(i / 2) * (ch + 4);
         const mid = y + ch / 2;
         return (
           <g key={i}>
@@ -253,10 +345,11 @@ function Tents({ p, title, ui }: { p: Extract<Printable, { kind: "tents" }>; tit
             <T x={x + cw / 2} y={y + ch / 4} text={c.role} size={11} max={14} weight={800} rotate={180} />
             <T x={x + cw / 2} y={mid - 7} text={w.partner} size={2.6} max={60} weight={400} rotate={180} />
             <T x={x + cw / 2} y={mid + 6} text={w.you} size={2.6} max={60} weight={400} />
-            <T x={x + cw / 2} y={mid + 13} text={`${c.role}: ${c.situation}`} size={3.4} max={44} weight={500} />
+            <T x={x + cw / 2} y={mid + 11.5} text={`${c.role}: ${c.situation}`} size={3.4} max={44} weight={500} />
             {c.lines.map((l, k) => (
-              <T key={k} x={x + 5} y={mid + 25 + k * 12} text={`${k + 1}. ${l}`} size={4.6} max={30} anchor="start" />
+              <T key={k} x={x + 5} y={mid + 22 + k * 8.2} text={`${k + 1}. ${l}`} size={3.8} max={40} anchor="start" />
             ))}
+            <T x={x + cw / 2} y={mid + 51.5} text={`✓ ${c.goal}`} size={2.6} max={62} weight={600} />
           </g>
         );
       })}
@@ -268,7 +361,7 @@ function SortMat({ p, title, part, ui }: { p: Extract<Printable, { kind: "sort" 
   const w = WORDS[ui];
   const colW = 88;
   return (
-    <Page title={title} part={part} label={`${title}: ${part}`} ui={ui}>
+    <Page title={title} part={part} label={`${title}: ${part}`} ui={ui} piece={p}>
       {p.heads.map((h, k) => {
         const x = 13 + k * (colW + 8);
         return (
@@ -277,15 +370,15 @@ function SortMat({ p, title, part, ui }: { p: Extract<Printable, { kind: "sort" 
             <T x={x + colW / 2} y={32} text={h} size={8} weight={800} />
             <T x={x + colW / 2} y={41} text={p.frames[k]} size={4} weight={500} />
             {Array.from({ length: 6 }, (_, j) => (
-              <rect key={j} x={x + 14} y={52 + j * 33} width="60" height="28" rx="2" fill="none" stroke="#aaa" strokeWidth="0.3" />
+              <rect key={j} x={x + 14} y={50 + j * 30} width="60" height="26" rx="2" fill="none" stroke="#aaa" strokeWidth="0.3" />
             ))}
           </g>
         );
       })}
-      {line(10, 254, 200, 254, FOLD, "under")}
-      <T x={105} y={258} text={w.under} size={3} weight={400} />
+      {line(10, 233, 200, 233, FOLD, "under")}
+      <T x={105} y={236.5} text={w.under} size={3} weight={400} />
       {p.heads.map((h, k) => (
-        <T key={h} x={13 + k * (colW + 8) + colW / 2} y={272} text={`${h}: ${p.cards.filter((c) => c[1] === k).map((c) => c[0]).join(", ")}`} size={3.2} max={60} weight={500} rotate={180} />
+        <T key={h} x={13 + k * (colW + 8) + colW / 2} y={249} text={`${h}: ${p.cards.filter((c) => c[1] === k).map((c) => c[0]).join(", ")}`} size={3.2} max={60} weight={500} rotate={180} />
       ))}
     </Page>
   );
@@ -296,7 +389,7 @@ function SortCards({ p, title, part, ui }: { p: Extract<Printable, { kind: "sort
   const cw = 58;
   const ch = 26;
   return (
-    <Page title={title} part={part} label={`${title}: ${part}`} ui={ui}>
+    <Page title={title} part={part} label={`${title}: ${part}`} ui={ui} piece={p}>
       {p.cards.map((c, i) => {
         const x = 15 + (i % 3) * (cw + 4);
         const y = 26 + Math.floor(i / 3) * (ch + 5);
@@ -336,7 +429,12 @@ export default function MakeSheet({ p, ui }: { p: Printable; ui: "en" | "es" }) 
     case "spinner":
       return <Spinner p={p} title={title} ui={ui} />;
     case "slider":
-      return <Slider p={p} title={title} ui={ui} />;
+      return (
+        <>
+          <Slider p={p} title={title} ui={ui} />
+          <SliderMap p={p} title={title} ui={ui} />
+        </>
+      );
     case "dominoes":
       return <Dominoes p={p} title={title} ui={ui} />;
     case "tents":
@@ -357,15 +455,15 @@ export function MakeKey({ p, ui }: { p: Printable; ui: Ui }) {
   const title = `${p.title[ui]} · ${w.key}`;
   const rows: string[] =
     p.kind === "cube"
-      ? p.faces.map((f, i) => `${i + 1}. ${f}`)
+      ? p.faces.map(([q, f], i) => `${i + 1}. ${q} → ${f}`)
       : p.kind === "spinner"
-        ? p.items.map((it) => p.frame.replace("___", it))
+        ? [...p.items.map((it) => p.frame.replace("___", it)), ...p.script.map(([who, l]) => `${who}: ${l}`), `⚠ ${p.problem[0]} → ${p.problem[1]}`]
         : p.kind === "slider"
-          ? p.items.map((it) => `${p.before} ${it}${p.after}`)
+          ? [...p.items.map((it) => `${p.before} ${it}${p.after}`), ...p.map.phrases]
           : p.kind === "dominoes"
             ? p.pairs.map(([q, a], i) => `${i + 1}. ${q} → ${a}`)
             : p.kind === "tents"
-              ? p.cards.flatMap((c) => [`${c.role} (${c.situation})`, ...c.lines.map((l) => `   ${l}`)])
+              ? p.cards.flatMap((c) => [`${c.role} (${c.situation})`, ...c.lines.map((l) => `   ${l}`), `   ✓ ${c.goal}`])
               : [
                   ...p.heads.map((h, k) => `${h} (${p.frames[k]}): ${p.cards.filter((c) => c[1] === k).map((c) => c[0]).join(", ")}`),
                   ...p.cards.map((c) => `${p.frames[c[1]].replace("…", "")} ${c[0]}: ${c[2]}`),
@@ -374,7 +472,7 @@ export function MakeKey({ p, ui }: { p: Printable; ui: Ui }) {
   const size = rows.length > 24 ? 3.4 : 4.2;
   const step = rows.length > 24 ? 7.2 : 9;
   return (
-    <Page title={title} label={title} ui={ui}>
+    <Page title={title} label={title} ui={ui} piece={p}>
       {rows.map((r, i) => (
         <text key={i} x="16" y={28 + i * step} fontSize={size} fill={INK} fontFamily="Arial, Helvetica, sans-serif">
           {r}
