@@ -39,3 +39,17 @@ describe("level report extras: where am I, what does it mean, what next", () => 
     expect(s[0]).toMatchObject({ skill: "listening", done: 1, total: 2, pct: 50 });
   });
 });
+
+describe("sample report for people deciding (never anyone's own data)", async () => {
+  const { demoData } = await import("@/lib/demo-report");
+  const { levelReport } = await import("@/lib/level-report");
+  it("an invented learner with the first badge, some A2, and a line that improved", () => {
+    for (const course of ["es", "en"] as const) {
+      const d = demoData(course, NOW);
+      const r = levelReport(course, d.done, d.scores, d.earned, d.lastAt);
+      expect(r.level, course).toBe("A1");
+      expect(r.next?.cefr).toBe("A2");
+      expect(improved(d.answers).length, course).toBeGreaterThan(0);
+    }
+  });
+});

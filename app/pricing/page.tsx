@@ -83,6 +83,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         </ul>
       </section>
 
+      {/* 28 Dec (the owner's list): show what a learner gets, not just what it costs. Practise, get feedback, see the next step. */}
+      <section className="card pr-sample">
+        <h2>📋 {ui === "en" ? "What you get: a level report that tells you what to do next" : "Lo que recibes: un informe de nivel que te dice qué hacer ahora"}</h2>
+        <p className="note">
+          {ui === "en"
+            ? "Speak, get your score line by line, and see where you are, what it means and your next three steps. Free, on every course. It's an estimate, not a certificate."
+            : "Hablas, recibes tu nota frase a frase y ves dónde estás, qué significa y tus tres próximos pasos. Gratis, en cada curso. Es una estimación, no un certificado."}
+        </p>
+        <a className="btn ghost" href={c === "es" ? "/level?c=es&demo=1" : "/level?demo=1"}>
+          {ui === "en" ? "See a sample report →" : "Ver un informe de muestra →"}
+        </a>
+      </section>
+
       {plansFor(c).map((g) => (
         <section key={g.id} className="pr-group">
           <h2>{g.title[ui]}</h2>

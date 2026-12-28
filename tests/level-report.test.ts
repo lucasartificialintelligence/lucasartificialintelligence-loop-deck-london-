@@ -37,7 +37,7 @@ describe("level report (27 Dec)", () => {
     const a1 = hrefs("es", 0);
     const id = a1.find((h) => h.startsWith("/spanish/"))!.split("/").pop()!;
     const s = levelReport("es", new Set(a1.slice(0, 3)), new Map([[id, [83]]])).stages[0]!;
-    expect(verdict(s, "en")).toBe(`3 of ${s.need} done: ${s.need - 3} more activities for the badge. Your scores are on target (83%): just keep going.`);
+    expect(verdict(s, "en")).toBe(`3 done, ${s.need} needed: ${s.need - 3} more activities for the badge. Your scores are on target (83%): just keep going.`);
   });
   it("a stage done with low scores says so, in both languages", () => {
     const a1 = hrefs("es", 0);

@@ -149,3 +149,33 @@ main:has(.lr) { max-width: min(1240px, 96vw); }
   body.lr-print-summary .lr-grid2, body.lr-print-summary .lr-miles-card, body.lr-print-summary .lr-recency { display: none !important; }
 }
 @media print { body.lr-print-summary .lr-means .card, body.lr-print-summary .lr-strip > div { padding: 8px 12px !important; } }
+/* Round five (28 Dec). */
+.lr-demo { padding: 10px 14px; border-radius: 14px; border: 1px dashed var(--near); }
+.lr-after { display: block; color: var(--soft); font-size: 13px; }
+.lr-cannow p { margin: 8px 0 0; }
+.lr-how { margin-top: 10px; }
+.lr-how summary { cursor: pointer; font-weight: 700; }
+.lr-week { display: grid; gap: 6px; margin: 10px 0 4px; }
+@media print { .lr-demo { border: 2px dashed #000 !important; } .lr-how { display: none !important; } }
+@media (max-width: 560px) {
+  .lr-skills li { grid-template-columns: 1fr auto; }
+  .lr-skills li .lr-bar { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
+}
+.lr-skills .lr-bar { min-width: 0; }
+@media print {
+  .lr-strip { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  body.lr-print-summary .lr-cannow .muted { display: none !important; }
+}
+/* Phones: the meter label above, the bar full width below (repeated after the wider rule above, which won on phones). */
+@media (max-width: 699px) {
+  .lr-meter { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+  .lr-meter .lr-bar { grid-column: 1 / -1; grid-row: 2; }
+}
+@media print {
+  body.lr-print-summary .lr .card { margin: 0 0 6px !important; padding: 8px 12px !important; }
+  body.lr-print-summary .lr-headline { font-size: 14pt !important; margin: 4px 0 !important; }
+  body.lr-print-summary .lr-plan ol { gap: 3px !important; }
+  body.lr-print-summary .lr-bands { margin-bottom: 4px !important; }
+}
+@media print { body.lr-print-summary .lr-pill::after { content: none; } }
+.lr-skills li > span:first-child { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }

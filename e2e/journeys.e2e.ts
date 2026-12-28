@@ -195,3 +195,13 @@ test("27 Dec: level report", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Do next, for the A1 badge" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Later stages" })).toBeVisible();
 });
+test("28 Dec: sample level report, labelled, one page to print", async ({ page }) => {
+  await page.goto("/level?c=es&demo=1");
+  await expect(page.getByRole("heading", { name: "Sample level report" })).toBeVisible();
+  await expect(page.getByText(/Sample report: an invented learner/)).toBeVisible();
+  await expect(page.locator(".lr-level")).toHaveText("A1");
+  await expect(page.getByText("You can now:")).toBeVisible();
+  await page.getByText("How is this worked out?").click();
+  await expect(page.getByText(/rounded up to 13/)).toBeVisible();
+});
+

@@ -11,6 +11,7 @@ import { doneSteps } from "@/lib/where";
 import { COURSE_MAP } from "@/content/course-map";
 import { enIndex, esIndex } from "@/lib/traps";
 import { band, bySkill, improved, milestones, practiceDays, readAnswers, readConfidence, saveConfidence, SKILL_NAME, trend, type Answer, type Confidence } from "@/lib/report-extras";
+import { demoData } from "@/lib/demo-report";
 import "@/styles/feat-goal.css";
 
 const ICON = ["🌱", "🏙️", "🧭", "🗣️", "🎭"];
@@ -58,7 +59,7 @@ function Meter({ value, mark, label, ui, kind }: { value: number | null; mark: n
   );
 }
 
-export default function LevelReport({ course }: { course: "en" | "es" }) {
+export default function LevelReport({ course, demo = false }: { course: "en" | "es"; demo?: boolean }) {
   const ui = course === "es" ? "en" : "es";
   const en = ui === "en";
   const [r, setR] = useState<R | null>(null);
@@ -67,12 +68,20 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
   const [conf, setConf] = useState<Confidence[]>([]);
   const [done, setDone] = useState<Set<string>>(new Set());
   useEffect(() => {
+    if (demo) {
+      const x = demoData(course);
+      setDone(x.done);
+      setAnswers(x.answers);
+      setConf(x.conf);
+      setR(levelReport(course, x.done, x.scores, x.earned, x.lastAt));
+      return;
+    }
     const d = doneSteps(courseHrefs(course));
     setDone(d);
     setAnswers(readAnswers(course));
     setConf(readConfidence());
     setR(levelReport(course, d, readScores(course), readBadges(), lastPractice(course)));
-  }, [course]);
+  }, [course, demo]);
   // Two ways to print (27 Dec): the one-page summary, or everything.
   const printAs = (mode: "summary" | "full") => {
     document.body.classList.toggle("lr-print-summary", mode === "summary");
@@ -123,11 +132,11 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
   const marks = milestones(answers, doneCount, conf);
   const fresh = !r.answers && doneCount === 0;
   // The plan: three steps at most.
-  const plan: { href: string; text: string }[] = [];
-  if (nx?.quick[0]) plan.push({ href: nx.quick[0].href, text: en ? `Do «${nx.quick[0].label.en}» (~${nx.quick[0].min} min): the quickest step to ${nx.cefr}.` : `Haz «${nx.quick[0].label.es}» (~${nx.quick[0].min} min): el paso más rápido hacia ${nx.cefr}.` });
-  if (r.weakest?.why === "score" && r.weakest.href) plan.push({ href: r.weakest.href, text: en ? `Replay «${r.weakest.label.en}» and aim for ${AIM}% (it's at ${r.weakest.avg}%).` : `Repite «${r.weakest.label.es}» y apunta al ${AIM} % (va por el ${r.weakest.avg} %).` });
+  const plan: { href: string; text: string; after?: string }[] = [];
+  if (nx?.quick[0]) plan.push({ href: nx.quick[0].href, text: en ? `Do «${nx.quick[0].label.en}» (~${nx.quick[0].min} min): the quickest step to ${nx.cefr}.` : `Haz «${nx.quick[0].label.es}» (~${nx.quick[0].min} min): el paso más rápido hacia ${nx.cefr}.`, after: en ? `Afterwards: ${Math.min(nx.done + 1, nx.need)} of ${nx.need} for the ${nx.cefr} badge.` : `Después: ${Math.min(nx.done + 1, nx.need)} de ${nx.need} para la insignia ${nx.cefr}.` });
+  if (r.weakest?.why === "score" && r.weakest.href) plan.push({ href: r.weakest.href, text: en ? `Replay «${r.weakest.label.en}» and aim for ${AIM}% (it's at ${r.weakest.avg}%).` : `Repite «${r.weakest.label.es}» y apunta al ${AIM} % (va por el ${r.weakest.avg} %).`, after: en ? "Afterwards: your average moves towards the target, and the report shows the before and after." : "Después: tu media se acerca al objetivo y el informe muestra el antes y el después." });
   else if (nx?.quick[1]) plan.push({ href: nx.quick[1].href, text: en ? `Then «${nx.quick[1].label.en}» (~${nx.quick[1].min} min).` : `Luego «${nx.quick[1].label.es}» (~${nx.quick[1].min} min).` });
-  if (r.answers) plan.push({ href: `/review${q}`, text: en ? "Finish with your review (~5 min): the lines you missed come back." : "Acaba con tu repaso (~5 min): vuelven las frases que fallaste." });
+  if (r.answers) plan.push({ href: `/review${q}`, text: en ? "Finish with your review (~5 min): the lines you missed come back." : "Acaba con tu repaso (~5 min): vuelven las frases que fallaste.", after: en ? "Afterwards: the lines you get right come back less often." : "Después: las frases que aciertas vuelven con menos frecuencia." });
   else if (nx?.quick[2]) plan.push({ href: nx.quick[2].href, text: en ? `And «${nx.quick[2].label.en}» (~${nx.quick[2].min} min).` : `Y «${nx.quick[2].label.es}» (~${nx.quick[2].min} min).` });
   const strong = skills.filter((k) => k.done > 0)[0];
   const weakSkill = [...skills].reverse()[0];
@@ -142,6 +151,12 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
         : nx.blocker === "accuracy"
           ? en ? `You've done enough for the ${nx.cefr} badge. Focus on your scores: replay what's under ${AIM}%.` : `Ya has hecho bastante para la insignia ${nx.cefr}. Céntrate en tus notas: repite lo que está por debajo del ${AIM} %.`
           : en ? `Keep going, and replay what scored under ${AIM}% as you go.` : `Sigue adelante y repite lo que sacó menos del ${AIM} %.`;
+  const goalsSoFar = r.stages.filter((_, i) => i <= nextIdx).flatMap((st) => st.goals);
+  const canNow = goalsSoFar.filter((g) => g.total > 0 && g.done === g.total).map((g) => g.goal);
+  const nearly = goalsSoFar.filter((g) => g.done > 0 && g.done < g.total).map((g) => g.goal).slice(0, 3);
+  const WEEK_TARGET = 4;
+  const weekDays = new Set(answers.filter((a) => Date.parse(a.at) > Date.now() - 7 * 86_400_000).map((a) => a.at.slice(0, 10))).size;
+  const minutesDone = [...done].filter((h) => stagesMap.some((st) => st.cando.some((d) => d.links.some((l) => l.href === h)))).reduce((t, h) => t + minutesFor(h), 0);
   const pctFmt = (n: number | null) => (n === null ? "—" : `${n}%`);
   const later = r.stages.slice(nextIdx + 1);
   const today = new Date().toLocaleDateString(en ? "en-GB" : "es-ES", { day: "numeric", month: "long", year: "numeric" });
@@ -157,6 +172,12 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
             : "Alcance: las actividades del mapa del curso, con los registros de este dispositivo. Estimación de Loop Deck, no un certificado."}
         </small>
       </p>
+      {demo && (
+        <p className="lr-demo" role="note">
+          🧪 {en ? "Sample report: an invented learner after three weeks, to show what you get. Your own report is built from your own practice." : "Informe de muestra: un alumno inventado tras tres semanas, para que veas lo que recibes. Tu informe se hace con tu propia práctica."}{" "}
+          <a href={course === "es" ? "/level?c=es" : "/level"}>{en ? "Your report →" : "Tu informe →"}</a>
+        </p>
+      )}
       <h2 className="lr-headline">{headline(r, ui)}</h2>
       <div className="lr-strip">
         <div>
@@ -225,7 +246,7 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
           </span>
         </div>
       </div>
-      {days.sinceLast !== null && days.sinceLast >= 4 && (
+      {!demo && days.sinceLast !== null && days.sinceLast >= 4 && (
         <p className="lr-nudge no-print" role="status">
           👋 {en ? `It's been ${days.sinceLast} days since your last practice. A five-minute review is the quickest way back.` : `Han pasado ${days.sinceLast} días desde tu última práctica. Un repaso de cinco minutos es la forma más rápida de volver.`}{" "}
           <a href={`/review${q}`}>{en ? "Start the review →" : "Empieza el repaso →"}</a>
@@ -246,6 +267,38 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
             ))}
           </ol>
           <p className="lr-summary">{summary}</p>
+          {(canNow.length > 0 || nearly.length > 0) && (
+            <div className="lr-cannow">
+              {canNow.length > 0 && (
+                <p>
+                  <b>{en ? "You can now: " : "Ya sabes: "}</b>
+                  {canNow.map((g) => g[ui].charAt(0).toLowerCase() + g[ui].slice(1)).join("; ")}.
+                </p>
+              )}
+              {nearly.length > 0 && (
+                <p className="muted">
+                  <b>{en ? "Nearly there: " : "Casi: "}</b>
+                  {nearly.map((g) => g[ui].charAt(0).toLowerCase() + g[ui].slice(1)).join("; ")}.
+                </p>
+              )}
+            </div>
+          )}
+          {nx && (
+            <details className="lr-how">
+              <summary>{en ? "How is this worked out?" : "¿Cómo se calcula?"}</summary>
+              <p>
+                {en
+                  ? `The ${nx.cefr} badge: ${nx.total} activities × ${pass}% = ${((nx.total * pass) / 100).toFixed(1)}, rounded up to ${nx.need}. You've done ${nx.done}, so ${nx.left} to go.`
+                  : `La insignia ${nx.cefr}: ${nx.total} actividades × ${pass} % = ${((nx.total * pass) / 100).toFixed(1).replace(".", ",")}, redondeado hacia arriba a ${nx.need}. Has hecho ${nx.done}: faltan ${nx.left}.`}
+              </p>
+              <p>
+                {en
+                  ? `Scores: the average of your ${nx.scored} scored ${nx.scored === 1 ? "answer" : "answers"} in this stage's lessons${nx.accuracy !== null ? ` = ${nx.accuracy}%` : ""}, rounded to the nearest whole number. The aim is ${AIM}%. A score doesn't stop a badge; it tells you what to replay.`
+                  : `Notas: la media de tus ${nx.scored} ${nx.scored === 1 ? "respuesta puntuada" : "respuestas puntuadas"} en las lecciones de esta etapa${nx.accuracy !== null ? ` = ${nx.accuracy} %` : ""}, redondeada al número entero más cercano. El objetivo es el ${AIM} %. Una nota no te quita la insignia: te dice qué repetir.`}
+              </p>
+              <p className="muted small">{en ? "Every report, badge and stage uses this same rule." : "Todos los informes, insignias y etapas usan esta misma regla."}</p>
+            </details>
+          )}
         </section>
         <section className="card lr-plan">
           <h3>{en ? "What to do next" : "Qué hacer ahora"}</h3>
@@ -253,6 +306,7 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
             {plan.slice(0, 3).map((p) => (
               <li key={p.href}>
                 <a href={p.href}>{p.text}</a>
+                {p.after && <small className="lr-after">{p.after}</small>}
               </li>
             ))}
           </ol>
@@ -261,7 +315,7 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
       <div className="lr-toolbar no-print">
         {nx?.quick[0] && (
           <a className="btn" href={nx.quick[0].href}>
-            ▶ {en ? "Continue" : "Sigue"}: {nx.quick[0].label[ui]}
+            ▶ {en ? "Practise this now" : "Practica ahora"}: {nx.quick[0].label[ui]}
           </a>
         )}
         <button className="btn ghost" onClick={() => printAs("summary")}>
@@ -352,7 +406,18 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
                 ))}
               </tbody>
             </table>
-            <p className="muted small">{en ? `${days.days} ${days.days === 1 ? "day" : "days"} of practice${days.run > 1 ? ` · ${days.run} days in a row` : ""}.` : `${days.days} ${days.days === 1 ? "día" : "días"} de práctica${days.run > 1 ? ` · ${days.run} días seguidos` : ""}.`}</p>
+            <p className="lr-week">
+              <b>{en ? `This week: ${Math.min(weekDays, WEEK_TARGET)} of ${WEEK_TARGET} practice days` : `Esta semana: ${Math.min(weekDays, WEEK_TARGET)} de ${WEEK_TARGET} días de práctica`}</b>
+              {weekDays >= WEEK_TARGET ? " ✓" : ""}
+              <span className="cgoal-mini lr-bar" role="progressbar" aria-valuemin={0} aria-valuemax={WEEK_TARGET} aria-valuenow={Math.min(weekDays, WEEK_TARGET)} aria-label={en ? "Practice days this week" : "Días de práctica esta semana"}>
+                <span style={{ width: `${(Math.min(weekDays, WEEK_TARGET) / WEEK_TARGET) * 100}%` }} />
+              </span>
+            </p>
+            <p className="muted small">
+              {en
+                ? `${days.days} ${days.days === 1 ? "day" : "days"} of practice in all${days.run > 1 ? ` · ${days.run} days in a row` : ""} · about ${minutesDone} min of activities finished. Missed a day? Nothing is lost: pick up where you left off.`
+                : `${days.days} ${days.days === 1 ? "día" : "días"} de práctica en total${days.run > 1 ? ` · ${days.run} días seguidos` : ""} · unos ${minutesDone} min de actividades terminadas. ¿Un día sin practicar? No se pierde nada: sigue donde lo dejaste.`}
+            </p>
           </section>
           <section className="card">
             <h3>{en ? "What improved" : "Qué ha mejorado"}</h3>
@@ -404,7 +469,7 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
         <p className="muted small">{en ? "Your own answer, kept on this device. Ask yourself once a week: feeling able to speak matters as much as the score." : "Tu propia respuesta, guardada en este dispositivo. Pregúntatelo una vez por semana: sentirte capaz cuenta tanto como la nota."}</p>
         <div className="row" role="group" aria-label={en ? "1 not at all, 5 very" : "1 nada, 5 mucho"}>
           {[1, 2, 3, 4, 5].map((n) => (
-            <button key={n} className={`rp-chip small ${conf[conf.length - 1]?.n === n ? "on" : ""}`} aria-pressed={conf[conf.length - 1]?.n === n} onClick={() => setConf(saveConfidence(n))}>
+            <button key={n} className={`rp-chip small ${conf[conf.length - 1]?.n === n ? "on" : ""}`} aria-pressed={conf[conf.length - 1]?.n === n} disabled={demo} onClick={() => setConf(saveConfidence(n))}>
               {n} {n === 1 ? (en ? "not yet" : "aún no") : n === 5 ? (en ? "very" : "mucho") : ""}
             </button>
           ))}

@@ -142,8 +142,8 @@ export function verdict(s: StageReport, ui: "en" | "es"): string {
   // 27 Dec (Gemini): say the score goal is met, so the learner knows the only thing left is doing more.
   const met = s.accuracy !== null && s.accuracy >= AIM;
   return ui === "en"
-    ? `${s.done} of ${s.need} done: ${s.left} more ${s.left === 1 ? "activity" : "activities"} for the badge.${met ? ` Your scores are on target (${s.accuracy}%): just keep going.` : accOk ? "" : ` Scores average ${s.accuracy}%: aim for ${AIM}%.`}`
-    : `${s.done} de ${s.need} hechas: faltan ${s.left} ${s.left === 1 ? "actividad" : "actividades"} para la insignia.${met ? ` Tus notas van bien (${s.accuracy} %): solo te queda seguir.` : accOk ? "" : ` Nota media ${s.accuracy} %: apunta al ${AIM} %.`}`;
+    ? `${s.done} done, ${s.need} needed: ${s.left} more ${s.left === 1 ? "activity" : "activities"} for the badge.${met ? ` Your scores are on target (${s.accuracy}%): just keep going.` : accOk ? "" : ` Scores average ${s.accuracy}%: aim for ${AIM}%.`}`
+    : `${s.done} hechas, se necesitan ${s.need}: faltan ${s.left} ${s.left === 1 ? "actividad" : "actividades"} para la insignia.${met ? ` Tus notas van bien (${s.accuracy} %): solo te queda seguir.` : accOk ? "" : ` Nota media ${s.accuracy} %: apunta al ${AIM} %.`}`;
 }
 
 /** "~35 min": rounded to 5, never under 5. */
