@@ -129,14 +129,14 @@ main:has(.lr) { max-width: min(1240px, 96vw); }
 .lr-plan ol { margin: 4px 0 0; padding-left: 22px; display: grid; gap: 8px; font-size: 16px; }
 .lr-nudge { padding: 10px 14px; border-radius: 14px; border: 1px solid var(--near); }
 .lr-skills { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 8px; }
-.lr-skills li { display: grid; grid-template-columns: minmax(200px, 1.2fr) 2fr auto; gap: 10px; align-items: center; }
+.lr-skills li { display: grid; grid-template-columns: minmax(min(100%, 170px), 1.2fr) 2fr auto; gap: 10px; align-items: center; }
 .lr-tag { white-space: nowrap; font-style: normal; font-size: 11px; font-weight: 800; margin-left: 6px; padding: 1px 7px; border-radius: 999px; border: 1px solid; }
 .lr-tag.ok { color: var(--ok); }
 .lr-tag.low { color: var(--near); }
 .lr-trend { width: 100%; border-collapse: collapse; }
 .lr-trend th, .lr-trend td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
 .lr-better { padding-left: 18px; }
-.lr-miles { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.lr-miles { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
 .lr-miles li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); opacity: 0.75; }
 .lr-miles li.got { opacity: 1; border-color: var(--ok); }
 .lr-note textarea { width: 100%; }
