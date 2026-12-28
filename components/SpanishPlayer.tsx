@@ -15,6 +15,7 @@ import "@/styles/feat-alpha.css";
 import { useEffect, useRef, useState } from "react";
 import type { EsLesson, EsPrompt, EsResult } from "@/lib/spanish";
 import { feedbackEs, gradeEs, whyNotYet, type EsAttempt } from "@/lib/spanish";
+import { lockedIn, readSkipLocked, saveSkipLocked } from "@/lib/report-extras";
 import { missedBit } from "@/lib/missed";
 import { audioSession, canRecognise, isMobile, listen, primeMic, releaseMic } from "@/lib/listen";
 import { playStem, warmVoice } from "@/lib/audio";
@@ -333,6 +334,18 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     }
   };
   const [why, setWhy] = useState("");
+  // Lines already locked in (last two answers clean): skipped when you replay, if you like; your review still has them.
+  const [lockedSet, setLockedSet] = useState<Set<string>>(new Set());
+  const [skipLocked, setSkipLocked] = useState(true);
+  const skipRef = useRef(true);
+  useEffect(() => {
+    setLockedSet(lockedIn("es", lesson.id));
+    const v = readSkipLocked();
+    setSkipLocked(v);
+    skipRef.current = v;
+  }, [lesson.id]);
+  const nPrompts = lesson.segments.filter((x) => x.kind !== "say").length;
+  const canSkip = lockedSet.size > 0 && lockedSet.size < nPrompts;
 
   const start = async (from = 0) => {
     ctl.current?.abort();
@@ -356,6 +369,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
       for (let i = from; i < lesson.segments.length; i++) {
         const seg = lesson.segments[i]!;
         if (c.signal.aborted) break;
+        if (skipRef.current && canSkip && seg.kind !== "say" && lockedSet.has(seg.id)) continue;
         savePlace(i);
         await playWays(c.signal);
         if (seg.kind === "say") await say(seg.text, seg.lang, c.signal, seg.rate ?? speed);
@@ -435,6 +449,24 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
           🤫 Quiet: no mic
         </button>
       </div>
+      {!running && canSkip && (
+        <div className="row es-mode">
+          <button
+            role="switch"
+            aria-checked={skipLocked}
+            className={`rp-chip small ${skipLocked ? "on" : ""}`}
+            onClick={() => {
+              const v = !skipLocked;
+              setSkipLocked(v);
+              skipRef.current = v;
+              saveSkipLocked(v);
+            }}
+          >
+            ⏭ Skip the {lockedSet.size} {lockedSet.size === 1 ? "line" : "lines"} you've locked in
+          </button>
+          <span className="note">They still come back in your review.</span>
+        </div>
+      )}
       {quiet && <p className="note">Quiet mode: say each answer in your head or under your breath, hear the model, then mark how it went. Nothing is listened to.</p>}
       <div className="row" style={{ alignItems: "center", gap: 12 }}>
         {running ? (

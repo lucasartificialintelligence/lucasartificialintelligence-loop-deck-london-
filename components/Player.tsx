@@ -1,4 +1,5 @@
 "use client";
+import { lockedIn, readSkipLocked, saveSkipLocked } from "@/lib/report-extras";
 import { englishTitle } from "@/lib/brand";
 /**
  * The lesson player: eyes-free, earphones in, phone in a pocket. It plays the timeline segment by segment, opens the mic
@@ -214,6 +215,15 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   // This session: when it started, each score (for the mid-lesson review and the fatigue check), the run of 90s.
   const session = useRef<{ start: number; scores: { at: number; score: number; id: string }[]; run90: number; sped: boolean; tiredSaid: boolean }>({ start: Date.now(), scores: [], run90: 0, sped: false, tiredSaid: false });
   const [shadow, setShadow] = useState(false);
+  const [lockedSet, setLockedSet] = useState<Set<string>>(new Set());
+  const [skipLocked, setSkipLocked] = useState(true);
+  const skipLockedRef = useRef(true);
+  useEffect(() => {
+    setLockedSet(lockedIn("en", lesson.id));
+    const v = readSkipLocked();
+    setSkipLocked(v);
+    skipLockedRef.current = v;
+  }, [lesson.id]);
 
   /** The thinking pause, which the earphones' "next" button ends early (I'm ready). */
   const think = (ms: number, signal: AbortSignal) =>
@@ -839,6 +849,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   );
 
   run.current = async (from: number, list = lesson.segments) => {
+    const skipNow = skipLockedRef.current && lockedSet.size > 0 && lockedSet.size < lesson.segments.filter((x) => x.kind === "prompt").length;
     ctrl.current?.abort();
     const c = new AbortController();
     ctrl.current = c;
@@ -892,6 +903,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         }
       }
       for (let k = from; k < list.length; k++) {
+        // Lines already locked in (28 Dec): skipped on a replay when the learner chooses; the review still brings them back.
+        if (skipNow && list === lesson.segments && list[k]!.kind === "prompt" && lockedSet.has(list[k]!.id)) continue;
         idx.current = k;
         setI(k);
         onSegment?.(list[k]!.id);
@@ -1153,6 +1166,22 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
           <button role="radio" aria-checked={!stepRef.current} className={`rp-chip small ${!stepRef.current ? "on" : ""}`} onClick={() => update({ stepMode: false })}>
             🎧 Manos libres: sigue solo
           </button>
+          {status === "idle" && lockedSet.size > 0 && lockedSet.size < lesson.segments.filter((x) => x.kind === "prompt").length && (
+            <button
+              role="switch"
+              aria-checked={skipLocked}
+              className={`rp-chip small ${skipLocked ? "on" : ""}`}
+              title="Siguen volviendo en tu repaso"
+              onClick={() => {
+                const v = !skipLocked;
+                setSkipLocked(v);
+                skipLockedRef.current = v;
+                saveSkipLocked(v);
+              }}
+            >
+              ⏭ Saltar {lockedSet.size === 1 ? "la frase que ya tienes fijada" : `las ${lockedSet.size} frases que ya tienes fijadas`}
+            </button>
+          )}
           {/* Quiet (28 Dec): on a crowded bus or train, no mic. Say it in your head or under your breath, hear the model, mark yourself. */}
           <button role="switch" aria-checked={!!s.shadow} className={`rp-chip small ${s.shadow ? "on" : ""}`} onClick={() => update({ shadow: !s.shadow })} title="Sin micro: dilo para ti, escucha el modelo y marca cómo te salió">
             🤫 Silencio: sin micro

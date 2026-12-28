@@ -179,3 +179,9 @@ main:has(.lr) { max-width: min(1240px, 96vw); }
 }
 @media print { body.lr-print-summary .lr-pill::after { content: none; } }
 .lr-skills li > span:first-child { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+/* First win (28 Dec). */
+.first-win { border: 2px solid var(--acc, #8b7cf6); }
+.first-win.won { border-color: var(--ok); }
+.first-phrase { font-size: 22px; margin: 4px 0 10px; }
+.first-won { font-size: 20px; font-weight: 800; color: var(--ok); }
+.first-go { font-size: 18px; padding: 12px 22px; border-radius: 999px; width: auto; height: auto; }

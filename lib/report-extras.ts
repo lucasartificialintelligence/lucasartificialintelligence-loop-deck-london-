@@ -149,3 +149,30 @@ export function lockState(answers: Answer[], clean = 85): { locked: number; sett
   for (const xs of by.values()) if (xs.length >= 2 && xs.slice(-2).every((n) => n >= clean)) locked++;
   return { locked, settling: by.size - locked };
 }
+
+/**
+ * The lines of one lesson already locked in (last two answers clean), by prompt id (28 Dec, #19: "stop learners repeating
+ * phrases they've already mastered"). Lessons skip them when the learner chooses; the review still brings them back.
+ */
+export function lockedIn(course: "en" | "es", lessonId: string, clean = 85): Set<string> {
+  const by = new Map<string, number[]>();
+  for (const a of readAnswers(course)) if (a.lessonId === lessonId) by.set(a.key, [...(by.get(a.key) ?? []), a.score]);
+  const out = new Set<string>();
+  for (const [key, xs] of by) if (xs.length >= 2 && xs.slice(-2).every((n) => n >= clean)) out.add(key.slice(lessonId.length + 1));
+  return out;
+}
+export const SKIP_LOCKED_KEY = "loopdeck.skipLocked";
+export const readSkipLocked = () => {
+  try {
+    return localStorage.getItem(SKIP_LOCKED_KEY) !== "0";
+  } catch {
+    return true;
+  }
+};
+export const saveSkipLocked = (v: boolean) => {
+  try {
+    localStorage.setItem(SKIP_LOCKED_KEY, v ? "1" : "0");
+  } catch {
+    /* private mode */
+  }
+};

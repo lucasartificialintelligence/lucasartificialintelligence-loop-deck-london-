@@ -69,3 +69,14 @@ describe("28 Dec sprint", async () => {
     expect(whyNotYet({ ...base, score: 90, words: [] })).toBe("");
   });
 });
+
+describe("first win and locked-in skipping", async () => {
+  const { firstWinHit } = await import("@/components/FirstWin");
+  it("the first phrase counts when most of its words are heard, in any reading", () => {
+    expect(firstWinHit("es", ["hola que tal"])).toBe(true);
+    expect(firstWinHit("es", ["ola", "Hola, ¿qué tal?"])).toBe(true);
+    expect(firstWinHit("es", ["buenos días"])).toBe(false);
+    expect(firstWinHit("en", ["hi how are you"])).toBe(true);
+    expect(firstWinHit("en", ["hello"])).toBe(false);
+  });
+});

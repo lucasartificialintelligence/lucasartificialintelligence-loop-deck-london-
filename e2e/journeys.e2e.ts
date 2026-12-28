@@ -214,3 +214,25 @@ test("28 Dec: a Spanish lesson picks up at the exact line, with quiet mode one t
   await expect(page.getByRole("button", { name: "▶ Start from the beginning" })).toBeVisible();
   await expect(page.getByRole("switch", { name: /Quiet/ })).toBeVisible();
 });
+
+test("28 Dec: lines already locked in can be skipped on a replay", async ({ page }) => {
+  await page.goto("/spanish/es01");
+  await page.evaluate(() => {
+    const at = new Date().toISOString();
+    localStorage.setItem("loopdeck.es.attempts", JSON.stringify([
+      { lessonId: "es01", promptId: "p01", score: 90, at, traps: [] },
+      { lessonId: "es01", promptId: "p01", score: 92, at, traps: [] },
+      { lessonId: "es01", promptId: "p02", score: 95, at, traps: [] },
+      { lessonId: "es01", promptId: "p02", score: 88, at, traps: [] },
+    ]));
+  });
+  await page.reload();
+  const chip = page.getByRole("switch", { name: "⏭ Skip the 2 lines you've locked in" });
+  await expect(chip).toBeVisible();
+  await expect(chip).toHaveAttribute("aria-checked", "true");
+});
+
+test("28 Dec: a new learner's level report starts with their first phrase", async ({ page }) => {
+  await page.goto("/level?c=es");
+  await expect(page.getByRole("link", { name: "Say your first phrase out loud (about a minute)." })).toHaveAttribute("href", "/start?learn=es");
+});

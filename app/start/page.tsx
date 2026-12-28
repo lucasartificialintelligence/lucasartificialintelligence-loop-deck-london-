@@ -21,6 +21,7 @@ import { ago, labKey, lastLab } from "@/lib/lab-progress";
 import MicTest from "@/components/MicTest";
 import LevelTabs from "@/components/LevelTabs";
 import { doneSteps } from "@/lib/where";
+import FirstWin from "@/components/FirstWin";
 
 /** A starting choice as a picture card (18 Dec), like the story covers. */
 function PicChoice({ kind, title, line, badge, onClick, lang }: { kind: ChoiceKind; title: string; line?: string; badge?: string; onClick: () => void; lang?: string }) {
@@ -251,7 +252,11 @@ export default function Start() {
         </p>
       )}
       {level === "beginner" ? (
-        <FoundationPath lang={learn} after={steps.slice(8)} />
+        <>
+          {/* 28 Dec: before the path, one real phrase said out loud: a win inside the first minute. */}
+          <FirstWin course={learn === "es" ? "es" : "en"} />
+          <FoundationPath lang={learn} after={steps.slice(8)} />
+        </>
       ) : (
         <div className={`fpath${level === "advanced" ? " pro" : ""}`}>
           {/* The skill ladder (18 Dec): the six C1–C2 skills, each ring filling as its steps are done. Tap to jump there. */}
