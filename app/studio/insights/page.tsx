@@ -17,14 +17,14 @@ type Pilot = { role: string; size: string; course: string; term: string; email: 
 
 export default function Insights() {
   const [pin, setPin] = useState("");
-  const [data, setData] = useState<{ total: number; rows: Insight[]; lost: { lesson: string; segment: string; count: number }[]; matrix: Matrix | null } | null>(null);
+  const [data, setData] = useState<{ total: number; rows: Insight[]; lost: { lesson: string; segment: string; count: number }[]; matrix: Matrix | null; funnel: { lesson: string; devices: number; drop: number | null }[] } | null>(null);
   const [msg, setMsg] = useState("");
   const [byImpact, setByImpact] = useState(true);
   const load = async () => {
     const r = await fetch("/api/studio/insights", { headers: { "x-studio-pin": pin } });
-    const j = (await r.json()) as { total?: number; rows?: Insight[]; lost?: { lesson: string; segment: string; count: number }[]; matrix?: Matrix; error?: string };
+    const j = (await r.json()) as { total?: number; rows?: Insight[]; lost?: { lesson: string; segment: string; count: number }[]; matrix?: Matrix; funnel?: { lesson: string; devices: number; drop: number | null }[]; error?: string };
     if (j.error) return setMsg(j.error);
-    setData({ total: j.total || 0, rows: j.rows || [], lost: j.lost || [], matrix: j.matrix || null });
+    setData({ total: j.total || 0, rows: j.rows || [], lost: j.lost || [], matrix: j.matrix || null, funnel: j.funnel || [] });
     const q = (await (await fetch("/api/requests", { headers: { "x-studio-pin": pin } })).json().catch(() => ({}))) as { requests?: { text: string; context: string | null; created_at: string }[] };
     setAsks(q.requests || []);
     const pl = (await (await fetch("/api/pilot", { headers: { "x-studio-pin": pin } })).json().catch(() => ({}))) as { pilots?: Pilot[] };
@@ -74,6 +74,17 @@ export default function Insights() {
                 <strong style={{ color: r.average < 60 ? "var(--bad)" : r.average < 75 ? "var(--near)" : "var(--ok)" }}>{r.average}%</strong>
               </div>
             ))}
+            <h3 style={{ marginTop: 18 }}>Dónde se paran (módulos 1–12, solo quien comparte sus notas)</h3>
+            {!data.funnel.some((f) => f.devices) && <p className="note">Nadie todavía.</p>}
+            {data.funnel.some((f) => f.devices) &&
+              data.funnel.map((f) => (
+                <div key={f.lesson} className="seg">
+                  <div>{f.lesson}</div>
+                  <strong style={{ color: f.drop !== null && f.drop >= 40 ? "var(--bad)" : undefined }}>
+                    {f.devices} {f.drop !== null && f.drop > 0 ? `· −${f.drop}%` : ""}
+                  </strong>
+                </div>
+              ))}
             <h3 style={{ marginTop: 18 }}>Dónde dicen que se perdieron</h3>
             {!data.lost.length && <p className="note">Nadie todavía.</p>}
             {data.lost.map((r) => (

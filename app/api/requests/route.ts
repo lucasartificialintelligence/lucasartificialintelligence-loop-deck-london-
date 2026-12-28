@@ -17,10 +17,11 @@ export async function POST(req: Request) {
   const ip = ipOf(req);
   const now = Date.now();
   const mine = (recent.get(ip) || []).filter((t) => now - t < 3_600_000);
-  if (mine.length >= 5) return NextResponse.json({ error: "Gracias: ya nos has enviado varias. Prueba más tarde." }, { status: 429 });
-  const body = (await req.json().catch(() => null)) as { text?: string; context?: string } | null;
+  const body = (await req.json().catch(() => null)) as { text?: string; context?: string; ui?: string } | null;
+  const en = body?.ui === "en";
+  if (mine.length >= 5) return NextResponse.json({ error: en ? "Thanks: you've sent us several already. Try again later." : "Gracias: ya nos has enviado varias. Prueba más tarde." }, { status: 429 });
   const text = scrub(body?.text, 200);
-  if (text.length < 3) return NextResponse.json({ error: "Escribe la frase" }, { status: 400 });
+  if (text.length < 3) return NextResponse.json({ error: en ? "Type the phrase" : "Escribe la frase" }, { status: 400 });
   mine.push(now);
   recent.set(ip, mine);
   if (recent.size > 5000) recent.clear();

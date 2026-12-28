@@ -23,7 +23,7 @@ describe("everything built is reachable from the menu and on the prices page", (
     for (const w of ["Advanced speaking module", "Say it without the word", "Subtext radar", "Pass it on"]) expect(plus).toContain(w);
   });
   it("What's new lists the latest work in both languages", () => {
-    const news = readFileSync("app/novedades/page.tsx", "utf8");
+    const news = readFileSync("content/news.ts", "utf8");
     for (const h of ['"/chapters"', '"/cuentos"', '"/cine"', '"/classroom"']) expect(news).toContain(h);
   });
   it("21 Dec: the eleven C1–C2 labs are one module of three units; every lab page shows where it sits", async () => {

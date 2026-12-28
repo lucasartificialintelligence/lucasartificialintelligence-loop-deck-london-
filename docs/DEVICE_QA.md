@@ -78,3 +78,9 @@ For each ✗, send:
 - the page
 - a photo
 - what you said, word for word
+
+## Quiet mode and numbers (28 Dec)
+
+- ☐ Spanish lesson: tap 🤫 Quiet. Start: no mic prompt, "Say it to yourself, then listen", then Nailed it / Almost / Again.
+- ☐ English lesson: tap 🤫 Silencio. Same, in Spanish. Reload: both choices are remembered.
+- ☐ Spanish answer with a price (e.g. «Son tres euros»): scores well whether the phone writes "3 €" or "tres euros".

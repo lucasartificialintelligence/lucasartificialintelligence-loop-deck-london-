@@ -30,3 +30,21 @@ export function lostSpots(rows: { lesson_id: string; segment_id: string }[]): { 
   for (const r of rows) c.set(`${r.lesson_id}|${r.segment_id}`, (c.get(`${r.lesson_id}|${r.segment_id}`) || 0) + 1);
   return [...c.entries()].map(([k, count]) => ({ lesson: k.split("|")[0]!, segment: k.split("|")[1]!, count })).sort((a, b) => b.count - a.count).slice(0, 30);
 }
+
+/**
+ * Where learners stop (28 Dec, Gemini: "track where beginners stall"), from scores already shared by learners who
+ * turned sharing on: for each lesson in course order, how many devices answered at least one line, and the drop from the
+ * lesson before. Numbers only: a device id is a random code, never a name.
+ */
+export function funnel(rows: { device_id: string; lesson_id: string }[], order: string[]): { lesson: string; devices: number; drop: number | null }[] {
+  const by = new Map<string, Set<string>>();
+  for (const r of rows) {
+    if (!by.has(r.lesson_id)) by.set(r.lesson_id, new Set());
+    by.get(r.lesson_id)!.add(r.device_id);
+  }
+  return order.map((lesson, i) => {
+    const devices = by.get(lesson)?.size ?? 0;
+    const before = i ? (by.get(order[i - 1]!)?.size ?? 0) : 0;
+    return { lesson, devices, drop: i && before ? Math.round(((before - devices) / before) * 100) : null };
+  });
+}

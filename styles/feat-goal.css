@@ -114,3 +114,7 @@ main:has(.lr) { max-width: min(1240px, 96vw); }
 }
 .lr-top.lr-one { grid-template-columns: 1fr !important; }
 @media print { .lr-pill { border: 0 !important; padding: 0 !important; border-radius: 0 !important; } }
+/* Recently added beside the phrase request (28 Dec). */
+.recent-row { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); margin-top: 18px; }
+.recent-added ul { margin: 6px 0; padding-left: 18px; }
+.lr-go { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--accent, #8b7cf6); font-size: 13px; font-weight: 700; text-decoration: none; }

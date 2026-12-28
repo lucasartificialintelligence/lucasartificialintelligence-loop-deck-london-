@@ -87,6 +87,28 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
       /* private mode */
     }
   };
+  // Quiet (28 Dec): on a crowded bus or train, no mic. Say it in your head or under your breath, hear the model, mark yourself.
+  const [quiet, setQuiet] = useState(false);
+  const quietRef = useRef(false);
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem("loopdeck.es.quiet") === "1";
+      setQuiet(v);
+      quietRef.current = v;
+    } catch {
+      /* private mode */
+    }
+  }, []);
+  const toggleQuiet = () => {
+    const v = !quietRef.current;
+    quietRef.current = v;
+    setQuiet(v);
+    try {
+      localStorage.setItem("loopdeck.es.quiet", v ? "1" : "0");
+    } catch {
+      /* private mode */
+    }
+  };
   const modeRef = useRef<"step" | "free">("step");
   useEffect(() => void (modeRef.current = mode), [mode]);
   // What's happening right now, in one pill: the app talking (mic off), your turn (mic on), or waiting for you.
@@ -181,7 +203,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
     setCueLine("");
     if (p.tip && !wrap) await say(p.tip, "en", signal);
     await say(p.cue, "en", signal);
-    const recognise = canRecognise() && !micDead.current;
+    const recognise = canRecognise() && !micDead.current && !quietRef.current;
     let result: EsResult | null = null;
     let commands = 0;
     for (let attempt = 0; attempt < (wrap ? 1 : 2); attempt++) {
@@ -243,7 +265,7 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
         setCueLine(cue(feedbackEs(r)));
         await say(r.target, "es", signal, tier === "miss" ? 0.85 : speed);
       } else {
-        setStatus("Say it out loud, then listen.");
+        setStatus(quietRef.current ? "Say it to yourself, then listen." : "Say it out loud, then listen.");
         await wait(((p.think ?? 4) + 3) * 1000, signal);
         await say(p.answers[0]!, "es", signal);
         setStatus("How did yours sound?");
@@ -372,7 +394,11 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
         <button role="radio" aria-checked={mode === "free"} className={`rp-chip small ${mode === "free" ? "on" : ""}`} onClick={() => pickMode("free")}>
           🎧 Hands-free: keep going
         </button>
+        <button role="switch" aria-checked={quiet} className={`rp-chip small ${quiet ? "on" : ""}`} onClick={toggleQuiet} title="No mic: say it to yourself, hear the model, mark how it went">
+          🤫 Quiet: no mic
+        </button>
       </div>
+      {quiet && <p className="note">Quiet mode: say each answer in your head or under your breath, hear the model, then mark how it went. Nothing is listened to.</p>}
       <div className="row" style={{ alignItems: "center", gap: 12 }}>
         {running ? (
           <button className="btn" onClick={stop}>

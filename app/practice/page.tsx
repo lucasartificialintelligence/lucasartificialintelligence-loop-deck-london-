@@ -1,6 +1,7 @@
 import { BOSSES, CHECKS, GRAMMAR_LESSONS, LABS, PACKS, RESCUES } from "@/lib/lessons-list";
 import { GRAMMAR_TRACK } from "@/content/curriculum";
 import PhraseRequest from "@/components/PhraseRequest";
+import RecentlyAdded from "@/components/RecentlyAdded";
 
 /**
  * Práctica: everything beside the twelve core modules. The placement check, the spoken checkpoints, the London Life
@@ -154,6 +155,7 @@ export default function Practice() {
         })}
       </ol>
 
+      <RecentlyAdded course="en" />
       <PhraseRequest />
 
       <p className="note" style={{ marginTop: 24 }}>

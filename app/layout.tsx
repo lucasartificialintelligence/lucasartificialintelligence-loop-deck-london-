@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import RegisterSW from "@/components/RegisterSW";
 import InstallNudge from "@/components/InstallNudge";
+import StorageUpgrade from "@/components/StorageUpgrade";
 import SiteHeader from "@/components/SiteHeader";
 import StarToast from "@/components/StarToast";
 import WhereAmI from "@/components/WhereAmI";
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <RegisterSW />
         <InstallNudge />
+        <StorageUpgrade />
         <StarToast />
       </body>
     </html>

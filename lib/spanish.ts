@@ -75,17 +75,31 @@ const UNITS = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete",
 const TENS = ["", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"];
 
 /** 0–99 in Spanish words, as the recogniser may write a number as digits. */
+const HUNDREDS = ["", "ciento", "doscientos", "trescientos", "cuatrocientos", "quinientos", "seiscientos", "setecientos", "ochocientos", "novecientos"];
 export function numberEs(n: number): string {
   if (n < 30) return UNITS[n]!;
   if (n < 100) return TENS[Math.floor(n / 10)]! + (n % 10 ? ` y ${UNITS[n % 10]}` : "");
+  if (n === 100) return "cien";
+  if (n < 1000) return HUNDREDS[Math.floor(n / 100)]! + (n % 100 ? ` ${numberEs(n % 100)}` : "");
+  if (n === 1000) return "mil";
+  if (n < 10000) return `${n < 2000 ? "mil" : `${numberEs(Math.floor(n / 1000))} mil`}${n % 1000 ? ` ${numberEs(n % 1000)}` : ""}`;
   return String(n);
+}
+
+/** Money as said (28 Dec): "3 €", "€3", "3€" → "tres euros"; "1,50 €" → "un euro cincuenta"; "2.50€" too. */
+export function eurosEs(s: string): string {
+  const said = (e: number, c: number) => `${e === 1 ? "un euro" : `${numberEs(e)} euros`}${c ? ` ${numberEs(c)}` : ""}`;
+  return s
+    .replace(/€\s?(\d{1,4})(?:[.,](\d{2}))?/g, (_m, e: string, c?: string) => ` ${said(+e, c ? +c : 0)} `)
+    .replace(/(\d{1,4})(?:[.,](\d{2}))?\s?(?:€|eur\b)/gi, (_m, e: string, c?: string) => ` ${said(+e, c ? +c : 0)} `);
 }
 
 /** Lower case, accents and punctuation off, numbers as words: "¿Dónde está?" = "donde esta". */
 export function normEs(s: string): string {
   return s
     .toLowerCase()
-    .replace(/\b\d{1,2}\b/g, (d) => numberEs(Number(d)))
+    .replace(/[€\d][\d€.,\s]*(?:€|eur\b)?/gi, (m) => eurosEs(m))
+    .replace(/\b\d{1,4}\b/g, (d) => numberEs(Number(d)))
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9ñ ]+/g, " ")

@@ -1153,6 +1153,10 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
           <button role="radio" aria-checked={!stepRef.current} className={`rp-chip small ${!stepRef.current ? "on" : ""}`} onClick={() => update({ stepMode: false })}>
             🎧 Manos libres: sigue solo
           </button>
+          {/* Quiet (28 Dec): on a crowded bus or train, no mic. Say it in your head or under your breath, hear the model, mark yourself. */}
+          <button role="switch" aria-checked={!!s.shadow} className={`rp-chip small ${s.shadow ? "on" : ""}`} onClick={() => update({ shadow: !s.shadow })} title="Sin micro: dilo para ti, escucha el modelo y marca cómo te salió">
+            🤫 Silencio: sin micro
+          </button>
         </div>
         {echoNote && <p className="flag">🔊 {echoNote}</p>}
         <p className={`state${listening ? " es-pill es-pill-speak" : gate === "next" ? " es-pill es-pill-wait" : ""}`}>

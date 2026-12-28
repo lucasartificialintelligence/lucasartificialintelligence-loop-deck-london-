@@ -5,7 +5,7 @@
  * Built on this phone from its own records; print or save as PDF. Loop Deck's estimate, never a certificate.
  */
 import { useEffect, useState } from "react";
-import { AIM, aboutMinutes, headline, levelReport, verdict, type LevelReport as R, type Scores } from "@/lib/level-report";
+import { AIM, aboutMinutes, headline, levelReport, minutesFor, verdict, type LevelReport as R, type Scores } from "@/lib/level-report";
 import { courseHrefs, readBadges, PASS } from "@/lib/course-progress";
 import { doneSteps } from "@/lib/where";
 import "@/styles/feat-goal.css";
@@ -300,7 +300,7 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
                   <ol className="lr-todo">
                     {s.todo.slice(0, 5).map((t) => (
                       <li key={t.href}>
-                        <a href={t.href}>{t.label[ui]} →</a>
+                        <a href={t.href}>{t.label[ui]} →</a> <small className="muted">~{minutesFor(t.href)} min</small>
                       </li>
                     ))}
                   </ol>
@@ -310,7 +310,7 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
                       <ol className="lr-todo" start={6}>
                         {s.todo.slice(5).map((t) => (
                           <li key={t.href}>
-                            <a href={t.href}>{t.label[ui]} →</a>
+                            <a href={t.href}>{t.label[ui]} →</a> <small className="muted">~{minutesFor(t.href)} min</small>
                           </li>
                         ))}
                       </ol>
@@ -335,7 +335,10 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
                         <a href={w.href}>{w.label[ui]}</a>:{" "}
                         {en
                           ? `average ${w.avg}% over ${w.tries} ${w.tries === 1 ? "answer" : "answers"}. Play it again and aim for ${AIM}%.`
-                          : `media de ${w.avg} % en ${w.tries} ${w.tries === 1 ? "respuesta" : "respuestas"}. Repítela y apunta al ${AIM} %.`}
+                          : `media de ${w.avg} % en ${w.tries} ${w.tries === 1 ? "respuesta" : "respuestas"}. Repítela y apunta al ${AIM} %.`}{" "}
+                        <a className="lr-go no-print" href={w.href}>
+                          ▶ {en ? `Replay (~${minutesFor(w.href)} min)` : `Repetir (~${minutesFor(w.href)} min)`}
+                        </a>
                       </li>
                     ))}
                   </ul>

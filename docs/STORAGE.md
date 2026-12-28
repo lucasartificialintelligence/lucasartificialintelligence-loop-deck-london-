@@ -17,6 +17,16 @@ time-capsule recordings the learner chooses to keep). This note is for whoever c
 5. **Nothing about a child.** Seat codes and numbers only, never a pupil's name, never a pupil's recording, never a
    safeguarding note.
 
+## The data version (`loopdeck.schema`)
+
+- `lib/storage-version.ts` keeps `SCHEMA_VERSION` (1 on 28 Dec 2026) and a list of steps. On every visit
+  (`components/StorageUpgrade` in the layout) any step newer than the phone's `loopdeck.schema` runs once, in order.
+- **Renaming a lesson id after release:** add `old: "new"` to `ID_RENAMES`, add a step `(s) => void renameIds(s)`, and add a
+  test. Scores move to the new id; nothing is dropped. Never rename a course-map stage id (badges are kept by stage id).
+- **Changing a rubric or pass mark:** old scores stay as they were scored. Badges already earned are never taken away
+  (`lib/course-progress.ts`).
+- A step never deletes progress, and an earlier step is never edited once released.
+
 ## The backup file (.loopdeck)
 
 - One JSON file: `{ app: "loopdeck-london", v, at, local, capsules }`. `v` is the version that made it (now 1:
