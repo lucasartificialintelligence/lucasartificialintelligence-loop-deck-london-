@@ -243,6 +243,9 @@ test("28 Dec: cut and make: from For teachers to a printable piece", async ({ pa
   await expect(page.getByRole("heading", { name: /Cut and make/ })).toBeVisible();
   await page.getByRole("link", { name: /Question cube/ }).click();
   await expect(page).toHaveURL(/\/make\/es-cube-meet\?c=es/);
-  await expect(page.getByRole("button", { name: /Print or save as PDF/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Print the pieces/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /teacher.s key/ })).toBeVisible();
+  await page.getByRole("button", { name: "🎲 Roll" }).click();
+  await expect(page.getByText("Your turn: answer out loud.")).toBeVisible();
   await expect(page.getByRole("img", { name: "Question cube: getting to know you" })).toBeVisible();
 });

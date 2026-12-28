@@ -2,8 +2,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HOW, PRINTABLES, courseOfPrintable, printableById } from "@/content/printables";
-import MakeSheet from "@/components/MakeSheet";
-import PrintButton from "@/components/PrintButton";
+import MakeSheet, { MakeKey } from "@/components/MakeSheet";
+import MakePlay, { MakePrint } from "@/components/MakePlay";
 import "@/styles/feat-make.css";
 
 export function generateStaticParams() {
@@ -57,13 +57,18 @@ export default async function MakeOne({ params }: { params: Promise<{ id: string
             </ol>
           </div>
         </div>
-        <p className="rvq-actions">
-          <PrintButton label={en ? "🖨️ Print or save as PDF" : "🖨️ Imprimir o guardar en PDF"} />
-        </p>
+        <MakePrint ui={ui} />
         <p className="note">{en ? "In the print window: A4, scale 100%, no headers and footers. Choose “Save as PDF” to download it." : "En la ventana de impresión: A4, escala 100 %, sin encabezados ni pies. Elige «Guardar como PDF» para descargarlo."}</p>
       </div>
+      <MakePlay p={p} ui={ui} lang={course} />
       <div className="mk-pages">
         <MakeSheet p={p} ui={ui} />
+      </div>
+      <details className="mk-keybox no-print">
+        <summary>🗝️ {en ? "Teacher's key (answers and the domino chain)" : "Clave del profesor (respuestas y la cadena del dominó)"}</summary>
+      </details>
+      <div className="mk-keypage">
+        <MakeKey p={p} ui={ui} />
       </div>
     </section>
   );

@@ -38,3 +38,18 @@ describe("cut and make", () => {
     for (const p of PRINTABLES.en) expect(spanishTrack(`/make/${p.id}`, null, null)).toBe(false);
   });
 });
+
+describe("cut and make, round two", () => {
+  it("every sort card has a reason, and ser/estar cards suit anyone (o/a)", () => {
+    for (const p of [...PRINTABLES.es, ...PRINTABLES.en]) if (p.kind === "sort") for (const c of p.cards) expect(c[2].length, c[0]).toBeGreaterThan(3);
+    const se = PRINTABLES.es.find((p) => p.kind === "sort")!;
+    if (se.kind !== "sort") throw new Error();
+    for (const w of ["cansado/a", "profesor/a", "contento/a"]) expect(se.cards.map((c) => c[0])).toContain(w);
+    expect(se.both?.map((b) => b.word)).toEqual(["listo/a", "aburrido/a", "rico/a"]);
+  });
+  it("the English course's reasons read in Spanish", () => {
+    const md = PRINTABLES.en.find((p) => p.kind === "sort")!;
+    if (md.kind !== "sort") throw new Error();
+    expect(md.cards.some((c) => /tarea|creas|expresión/.test(c[2]))).toBe(true);
+  });
+});

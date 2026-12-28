@@ -11,8 +11,8 @@ const FOLD = "0.6 1.2";
 const INK = "#111";
 /** The sheet's own small words, in the language the course reads. */
 const WORDS = {
-  en: { cut: "cut", fold: "fold", glue: "glue", slit: "slit", pull: "pull", foot: "Loop Deck · lucasdeck.com · free to copy for your class", under: "Fold under ↓ answers" },
-  es: { cut: "cortar", fold: "doblar", glue: "pegar", slit: "ranura", pull: "tira", foot: "Loop Deck · lucasdeck.com · gratis para copiar en tu clase", under: "Dobla hacia atrás ↓ respuestas" },
+  en: { cut: "cut", fold: "fold", glue: "glue", slit: "slit", pull: "pull", foot: "Loop Deck · lucasdeck.com · free to copy for your class", under: "Fold under ↓ answers", partner: "▲ your partner sees this side", you: "▼ you see this side", lines: "Your lines", both: "Tricky ones: both work, the meaning changes", key: "Teacher's key" },
+  es: { cut: "cortar", fold: "doblar", glue: "pegar", slit: "ranura", pull: "tira", foot: "Loop Deck · lucasdeck.com · gratis para copiar en tu clase", under: "Dobla hacia atrás ↓ respuestas", partner: "▲ esta cara la ve tu compañero", you: "▼ esta cara la ves tú", lines: "Tus frases", both: "Las difíciles: valen las dos, cambia el significado", key: "Clave para el profesor" },
 };
 type Ui = "en" | "es";
 
@@ -244,12 +244,18 @@ function Tents({ p, title, ui }: { p: Extract<Printable, { kind: "tents" }>; tit
         return (
           <g key={i}>
             <rect x={x} y={y} width={cw} height={ch} rx="3" fill="none" stroke={INK} strokeWidth="0.4" strokeDasharray={CUT} />
-            {line(x, mid, x + cw, mid, FOLD, `f${i}`)}
+            <line x1={x} y1={mid} x2={x + cw} y2={mid} stroke={INK} strokeWidth="0.6" strokeDasharray={FOLD} />
+            <rect x={x + cw / 2 - 9} y={mid - 2.6} width="18" height="5.2" rx="2.6" fill="#fff" stroke={INK} strokeWidth="0.3" />
+            <text x={x + cw / 2} y={mid + 0.1} fontSize="3" fontWeight="800" textAnchor="middle" dominantBaseline="middle" fill={INK} fontFamily="Arial, Helvetica, sans-serif">
+              {w.fold.toUpperCase()}
+            </text>
             {/* Upside down: stands the right way up for your partner once folded. */}
-            <T x={x + cw / 2} y={y + ch / 4} text={c.role} size={9} max={14} weight={800} rotate={180} />
-            <T x={x + cw / 2} y={mid + 10} text={c.situation} size={3.6} max={40} weight={500} />
+            <T x={x + cw / 2} y={y + ch / 4} text={c.role} size={11} max={14} weight={800} rotate={180} />
+            <T x={x + cw / 2} y={mid - 7} text={w.partner} size={2.6} max={60} weight={400} rotate={180} />
+            <T x={x + cw / 2} y={mid + 6} text={w.you} size={2.6} max={60} weight={400} />
+            <T x={x + cw / 2} y={mid + 13} text={`${c.role}: ${c.situation}`} size={3.4} max={44} weight={500} />
             {c.lines.map((l, k) => (
-              <T key={k} x={x + 6} y={mid + 24 + k * 11} text={`${k + 1}. ${l}`} size={4} max={34} anchor="start" />
+              <T key={k} x={x + 5} y={mid + 25 + k * 12} text={`${k + 1}. ${l}`} size={4.6} max={30} anchor="start" />
             ))}
           </g>
         );
@@ -301,6 +307,23 @@ function SortCards({ p, title, part, ui }: { p: Extract<Printable, { kind: "sort
           </g>
         );
       })}
+      {p.both && (
+        <g>
+          <T x={105} y={162} text={w.both} size={4.4} max={70} weight={800} />
+          {p.both.map((b, i) => {
+            const x = 15 + i * (cw + 4);
+            const y = 170;
+            return (
+              <g key={b.word}>
+                <rect x={x} y={y} width={cw} height={44} rx="2" fill="none" stroke={INK} strokeWidth="0.4" strokeDasharray={CUT} />
+                <T x={x + cw / 2} y={y + 9} text={b.word} size={5.2} max={16} />
+                <T x={x + cw / 2} y={y + 22} text={b.a} size={3.4} max={26} weight={500} />
+                <T x={x + cw / 2} y={y + 34} text={b.b} size={3.4} max={26} weight={500} />
+              </g>
+            );
+          })}
+        </g>
+      )}
     </Page>
   );
 }
@@ -326,4 +349,37 @@ export default function MakeSheet({ p, ui }: { p: Printable; ui: "en" | "es" }) 
         </>
       );
   }
+}
+
+/** The teacher's key (28 Dec, Gemini: "zero-prep for cover staff"): a separate page, printed only on request. */
+export function MakeKey({ p, ui }: { p: Printable; ui: Ui }) {
+  const w = WORDS[ui];
+  const title = `${p.title[ui]} · ${w.key}`;
+  const rows: string[] =
+    p.kind === "cube"
+      ? p.faces.map((f, i) => `${i + 1}. ${f}`)
+      : p.kind === "spinner"
+        ? p.items.map((it) => p.frame.replace("___", it))
+        : p.kind === "slider"
+          ? p.items.map((it) => `${p.before} ${it}${p.after}`)
+          : p.kind === "dominoes"
+            ? p.pairs.map(([q, a], i) => `${i + 1}. ${q} → ${a}`)
+            : p.kind === "tents"
+              ? p.cards.flatMap((c) => [`${c.role} (${c.situation})`, ...c.lines.map((l) => `   ${l}`)])
+              : [
+                  ...p.heads.map((h, k) => `${h} (${p.frames[k]}): ${p.cards.filter((c) => c[1] === k).map((c) => c[0]).join(", ")}`),
+                  ...p.cards.map((c) => `${p.frames[c[1]].replace("…", "")} ${c[0]}: ${c[2]}`),
+                  ...(p.both ?? []).map((b) => `${b.word}: ${b.a}; ${b.b}`),
+                ];
+  const size = rows.length > 24 ? 3.4 : 4.2;
+  const step = rows.length > 24 ? 7.2 : 9;
+  return (
+    <Page title={title} label={title} ui={ui}>
+      {rows.map((r, i) => (
+        <text key={i} x="16" y={28 + i * step} fontSize={size} fill={INK} fontFamily="Arial, Helvetica, sans-serif">
+          {r}
+        </text>
+      ))}
+    </Page>
+  );
 }

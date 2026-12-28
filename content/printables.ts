@@ -15,7 +15,18 @@ export type Printable =
   | { id: string; kind: "slider"; icon: string; title: Two; before: string; after: string; items: string[] }
   | { id: string; kind: "dominoes"; icon: string; title: Two; pairs: [q: string, a: string][] }
   | { id: string; kind: "tents"; icon: string; title: Two; cards: { role: string; situation: string; lines: string[] }[] }
-  | { id: string; kind: "sort"; icon: string; title: Two; heads: [string, string]; frames: [string, string]; cards: [text: string, side: 0 | 1][] };
+  | {
+      id: string;
+      kind: "sort";
+      icon: string;
+      title: Two;
+      heads: [string, string];
+      frames: [string, string];
+      /** text, which side, and the one-line why (in the course's reading language). */
+      cards: [text: string, side: 0 | 1, why: string][];
+      /** Optional "tricky ones": words that take both, with a different meaning each way (28 Dec). */
+      both?: { word: string; a: string; b: string }[];
+    };
 
 /** What you need, how to make it, how to play: shown above every sheet. The reading language is the course's. */
 export const HOW: Record<Printable["kind"], { need: Two; make: Two[]; play: Two[]; mins: number }> = {
@@ -150,18 +161,23 @@ const ES: Printable[] = [
     heads: ["SER", "ESTAR"],
     frames: ["Soy…", "Estoy…"],
     cards: [
-      ["de Londres", 0],
-      ["cansado", 1],
-      ["profesora", 0],
-      ["en casa", 1],
-      ["alto", 0],
-      ["contenta", 1],
-      ["simpático", 0],
-      ["enfermo", 1],
-      ["inglesa", 0],
-      ["en el tren", 1],
-      ["estudiante", 0],
-      ["de vacaciones", 1],
+      ["de Londres", 0, "where you're from"],
+      ["cansado/a", 1, "how you feel right now"],
+      ["profesor/a", 0, "your job"],
+      ["en casa", 1, "where you are"],
+      ["alto/a", 0, "what you're like"],
+      ["contento/a", 1, "how you feel right now"],
+      ["simpático/a", 0, "your personality"],
+      ["enfermo/a", 1, "a state that will pass"],
+      ["inglés/inglesa", 0, "your nationality"],
+      ["en el tren", 1, "where you are"],
+      ["estudiante", 0, "what you are"],
+      ["de vacaciones", 1, "a situation for now"],
+    ],
+    both: [
+      { word: "listo/a", a: "Soy listo = I'm clever", b: "Estoy listo = I'm ready" },
+      { word: "aburrido/a", a: "Soy aburrido = I'm boring", b: "Estoy aburrido = I'm bored" },
+      { word: "rico/a", a: "Soy rico = I'm rich", b: "Está rico = It's tasty" },
     ],
   },
 ];
@@ -227,18 +243,18 @@ const EN: Printable[] = [
     heads: ["MAKE", "DO"],
     frames: ["I make…", "I do…"],
     cards: [
-      ["a cake", 0],
-      ["my homework", 1],
-      ["a mistake", 0],
-      ["the shopping", 1],
-      ["a phone call", 0],
-      ["the washing-up", 1],
-      ["friends", 0],
-      ["exercise", 1],
-      ["a decision", 0],
-      ["the cleaning", 1],
-      ["a noise", 0],
-      ["my best", 1],
+      ["a cake", 0, "creas algo"],
+      ["my homework", 1, "una tarea"],
+      ["a mistake", 0, "expresión fija: make a mistake"],
+      ["the shopping", 1, "una tarea de casa"],
+      ["a phone call", 0, "expresión fija: make a call"],
+      ["the washing-up", 1, "una tarea de casa"],
+      ["friends", 0, "expresión fija: make friends"],
+      ["exercise", 1, "una actividad"],
+      ["a decision", 0, "expresión fija: make a decision"],
+      ["the cleaning", 1, "una tarea de casa"],
+      ["a noise", 0, "produces algo"],
+      ["my best", 1, "expresión fija: do your best"],
     ],
   },
 ];
