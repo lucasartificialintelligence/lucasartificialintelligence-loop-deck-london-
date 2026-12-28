@@ -20,6 +20,9 @@ export default async function TeachPage({ searchParams }: { searchParams: Promis
         <a className="btn" href={`/scheme${q}`}>
           📋 {en ? "Match your scheme of work" : "Cruza tu programa"}
         </a>
+        <a className="btn ghost" href={`/make${q}`}>
+          ✂️ {en ? "Cut and make: printable speaking pieces" : "Recorta y monta: piezas para hablar"}
+        </a>
         <a className="btn ghost" href={`/schools${q}`}>
           🏫 {en ? "Setting up in a school" : "Para empezar en un colegio"}
         </a>

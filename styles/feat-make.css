@@ -1,0 +1,19 @@
+/* Cut and make (28 Dec). */
+main:has(.mk-index), main:has(.mk) { max-width: 1240px; }
+.mk-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); margin: 16px 0; }
+.mk-card { display: grid; gap: 6px; text-decoration: none; color: inherit; }
+.mk-thumb { display: block; background: #fff; border-radius: 10px; overflow: hidden; aspect-ratio: 210 / 297; }
+.mk-thumb .mk-sheet, .mk-pages .mk-sheet { width: 100%; height: auto; display: block; }
+.mk-how { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.mk-how .card { margin: 0; }
+.mk-how h2 { font-size: 18px; margin: 0 0 6px; }
+.mk-pages { display: grid; gap: 20px; max-width: 760px; margin: 20px auto; }
+.mk-pages .mk-sheet { border-radius: 8px; box-shadow: 0 2px 16px #0006; }
+@page mk { size: A4; margin: 0; }
+@media print {
+  body:has(.mk) header.top, body:has(.mk) footer, body:has(.mk) nav, body:has(.mk) .no-print, body:has(.mk) .install-nudge { display: none !important; }
+  body:has(.mk), body:has(.mk) main { background: #fff !important; margin: 0 !important; padding: 0 !important; max-width: none !important; }
+  .mk-pages { display: block; margin: 0; max-width: none; }
+  .mk-pages .mk-sheet { page: mk; width: 210mm !important; height: 297mm !important; box-shadow: none; border-radius: 0; break-after: page; }
+  .mk-pages .mk-sheet:last-child { break-after: auto; }
+}

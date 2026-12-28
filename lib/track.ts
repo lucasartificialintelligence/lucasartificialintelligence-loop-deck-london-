@@ -17,4 +17,6 @@ export const spanishTrack = (path: string, learn: string | null, c: string | nul
   path.startsWith("/gcse") ||
   // 27 Dec: the Spanish phrasebook ("How to say … in Spanish") belongs to the Spanish course.
   path.startsWith("/how-to-say") ||
+  // 28 Dec: the Spanish course's cut-and-make pieces.
+  path.startsWith("/make/es-") ||
   c === "es";

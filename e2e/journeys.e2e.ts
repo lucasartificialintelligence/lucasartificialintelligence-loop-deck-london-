@@ -236,3 +236,13 @@ test("28 Dec: a new learner's level report starts with their first phrase", asyn
   await page.goto("/level?c=es");
   await expect(page.getByRole("link", { name: "Say your first phrase out loud (about a minute)." })).toHaveAttribute("href", "/start?learn=es");
 });
+
+test("28 Dec: cut and make: from For teachers to a printable piece", async ({ page }) => {
+  await page.goto("/teach?c=es");
+  await page.getByRole("link", { name: /Cut and make/ }).click();
+  await expect(page.getByRole("heading", { name: /Cut and make/ })).toBeVisible();
+  await page.getByRole("link", { name: /Question cube/ }).click();
+  await expect(page).toHaveURL(/\/make\/es-cube-meet\?c=es/);
+  await expect(page.getByRole("button", { name: /Print or save as PDF/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Question cube: getting to know you" })).toBeVisible();
+});

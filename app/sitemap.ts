@@ -1,3 +1,4 @@
+import { PRINTABLES } from "@/content/printables";
 import { READINGS } from "@/content/readings";
 import { EXTENSIONS, ROLEPLAYS } from "@/content/roleplays";
 import type { MetadataRoute } from "next";
@@ -45,7 +46,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...[...ROLEPLAYS, ...EXTENSIONS].map((r) => ({ url: `${base}/roleplay/${r.id}` })),
     ...EXTENSIONS.filter((r) => r.hack).map((r) => ({ url: `${base}/llamada/${r.hack}` })),
     // 26 Dec: the course map, placement, pattern index, review and weekly check, both courses.
-    ...["map", "placement", "patterns", "review", "weekly", "mixups", "listen", "tune", "natural", "today", "search", "teach", "outandabout", "hub/learn", "hub/speak", "hub/listen", "hub/exams", "hub/progress"].flatMap((r) => [{ url: `${base}/${r}` }, { url: `${base}/${r}?c=es` }]),
+    ...[...PRINTABLES.es, ...PRINTABLES.en].map((p) => ({ url: `${base}/make/${p.id}` })),
+    ...["map", "placement", "patterns", "review", "weekly", "mixups", "listen", "tune", "natural", "today", "search", "teach", "make", "outandabout", "hub/learn", "hub/speak", "hub/listen", "hub/exams", "hub/progress"].flatMap((r) => [{ url: `${base}/${r}` }, { url: `${base}/${r}?c=es` }]),
     { url: `${base}/leer` },
     { url: `${base}/direcciones` },
     { url: `${base}/hotseat` },

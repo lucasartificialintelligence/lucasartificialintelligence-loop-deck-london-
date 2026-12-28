@@ -59,6 +59,7 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     lead: { en: "Practice in the shape of real tests. Estimates only: the real marks come from your examiner.", es: "Práctica con la forma de pruebas reales. Solo estimaciones: la nota de verdad la pone tu examinador." },
     items: [
       i("👩‍🏫", "/teach?c=es", "/teach", "For teachers", "Para profesores", "Board mode, printable sheets, lesson plans and scheme matching. No pupil data.", "Modo pizarra, fichas, planes de clase y cruce con tu programa. Sin datos de alumnos."),
+      i("✂️", "/make?c=es", "/make", "Cut and make", "Recorta y monta", "Printable cubes, spinners, pull-tabs, dominoes and role cards for class. Free.", "Cubos, ruletas, tiras, dominós y tarjetas de rol para imprimir. Gratis."),
       i("📍", "/placement?c=es", "/placement", "Where should I start?", "¿Por dónde empiezo?", "Five minutes, hear and say, to set your path.", "Cinco minutos, oír y decir, para ajustar tu camino."),
       i("🏫", "/gcse", null, "GCSE Spanish speaking & listening", "", "Practice in the shape of the GCSE speaking and listening tests.", ""),
       i("🏛️", "/citizenship?c=es", "/citizenship", "Living in Spain for good (CCSE, A2)", "Vivir en el Reino Unido (Life in the UK, B1)", "Practice for nationality by residence.", "Práctica para la residencia permanente y la ciudadanía."),
