@@ -8,6 +8,9 @@ import { useEffect, useState } from "react";
 import { AIM, aboutMinutes, headline, levelReport, minutesFor, verdict, type LevelReport as R, type Scores } from "@/lib/level-report";
 import { courseHrefs, readBadges, PASS } from "@/lib/course-progress";
 import { doneSteps } from "@/lib/where";
+import { COURSE_MAP } from "@/content/course-map";
+import { enIndex, esIndex } from "@/lib/traps";
+import { band, bySkill, improved, milestones, practiceDays, readAnswers, readConfidence, saveConfidence, SKILL_NAME, trend, type Answer, type Confidence } from "@/lib/report-extras";
 import "@/styles/feat-goal.css";
 
 const ICON = ["🌱", "🏙️", "🧭", "🗣️", "🎭"];
@@ -41,13 +44,13 @@ function Meter({ value, mark, label, ui, kind }: { value: number | null; mark: n
   return (
     <div className={`lr-meter${ok ? " ok" : ""}`}>
       <span className="lr-meter-label">{label}</span>
-      <span className="cgoal-mini lr-bar" role="img" aria-label={`${label}: ${shown}. ${en ? "Goal" : "Meta"} ${mark}%`}>
+      <span className="cgoal-mini lr-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value ?? undefined} aria-valuetext={shown} aria-label={`${label}. ${en ? "Goal" : "Meta"} ${mark}%`}>
         <span style={{ width: `${Math.min(100, value ?? 0)}%`, background: ok ? "var(--ok)" : undefined }} />
         <i style={{ left: `${mark}%` }} />
         <em style={{ left: `${mark}%` }}>{mark}%</em>
       </span>
       <b>
-        {kind === "done" ? (en ? "Done " : "Hecho ") : en ? "Scores " : "Notas "}
+        {kind === "done" ? (en ? "Done " : "Hecho ") : value === null ? "" : en ? "Scores " : "Notas "}
         {shown}
         {ok ? " ✓" : ""}
       </b>
@@ -59,7 +62,17 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
   const ui = course === "es" ? "en" : "es";
   const en = ui === "en";
   const [r, setR] = useState<R | null>(null);
-  useEffect(() => setR(levelReport(course, doneSteps(courseHrefs(course)), readScores(course), readBadges(), lastPractice(course))), [course]);
+  const [note, setNote] = useState("");
+  const [answers, setAnswers] = useState<Answer[]>([]);
+  const [conf, setConf] = useState<Confidence[]>([]);
+  const [done, setDone] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    const d = doneSteps(courseHrefs(course));
+    setDone(d);
+    setAnswers(readAnswers(course));
+    setConf(readConfidence());
+    setR(levelReport(course, d, readScores(course), readBadges(), lastPractice(course)));
+  }, [course]);
   // Two ways to print (27 Dec): the one-page summary, or everything.
   const printAs = (mode: "summary" | "full") => {
     document.body.classList.toggle("lr-print-summary", mode === "summary");
@@ -86,6 +99,50 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
   const q = course === "es" ? "?c=es" : "";
   const nx = r.next;
   const nextIdx = nx ? r.stages.findIndex((s) => s.id === nx.id) : r.stages.length - 1;
+  // 28 Dec (the owner's 30 points): where am I, what does it mean, what do I do next.
+  const stagesMap = COURSE_MAP[course];
+  const curStage = r.level ? stagesMap.find((s) => s.cefr === r.level) : null;
+  const nextStage = nx ? stagesMap.find((s) => s.id === nx.id) : null;
+  const soFar = [...new Set(stagesMap.slice(0, nextIdx + 1).flatMap((s) => s.cando.flatMap((d) => d.links.map((l) => l.href))))];
+  const skills = bySkill(soFar, done);
+  const tr = trend(answers);
+  const days = practiceDays(answers);
+  const better = improved(answers);
+  // The line itself, else the lesson's name: never a code.
+  const lessonName = (key: string) => {
+    const id = key.split(":")[0]!;
+    const l = stagesMap.flatMap((s) => s.cando.flatMap((d) => d.links)).find((x) => x.href.split("?")[0]!.endsWith(`/${id}`));
+    return l ? l.label[ui] : en ? "a line" : "una frase";
+  };
+  const lineText = (key: string) => {
+    if (course === "es") return esIndex().get(key)?.p.answers[0] ?? lessonName(key);
+    const a = enIndex().get(key)?.p.answers[0] as { text?: string } | string | undefined;
+    return typeof a === "string" ? a : (a?.text ?? lessonName(key));
+  };
+  const doneCount = soFar.filter((h) => done.has(h)).length + stagesMap.slice(nextIdx + 1).flatMap((s) => s.cando.flatMap((d) => d.links)).filter((l) => done.has(l.href)).length;
+  const marks = milestones(answers, doneCount, conf);
+  const fresh = !r.answers && doneCount === 0;
+  // The plan: three steps at most.
+  const plan: { href: string; text: string }[] = [];
+  if (nx?.quick[0]) plan.push({ href: nx.quick[0].href, text: en ? `Do «${nx.quick[0].label.en}» (~${nx.quick[0].min} min): the quickest step to ${nx.cefr}.` : `Haz «${nx.quick[0].label.es}» (~${nx.quick[0].min} min): el paso más rápido hacia ${nx.cefr}.` });
+  if (r.weakest?.why === "score" && r.weakest.href) plan.push({ href: r.weakest.href, text: en ? `Replay «${r.weakest.label.en}» and aim for ${AIM}% (it's at ${r.weakest.avg}%).` : `Repite «${r.weakest.label.es}» y apunta al ${AIM} % (va por el ${r.weakest.avg} %).` });
+  else if (nx?.quick[1]) plan.push({ href: nx.quick[1].href, text: en ? `Then «${nx.quick[1].label.en}» (~${nx.quick[1].min} min).` : `Luego «${nx.quick[1].label.es}» (~${nx.quick[1].min} min).` });
+  if (r.answers) plan.push({ href: `/review${q}`, text: en ? "Finish with your review (~5 min): the lines you missed come back." : "Acaba con tu repaso (~5 min): vuelven las frases que fallaste." });
+  else if (nx?.quick[2]) plan.push({ href: nx.quick[2].href, text: en ? `And «${nx.quick[2].label.en}» (~${nx.quick[2].min} min).` : `Y «${nx.quick[2].label.es}» (~${nx.quick[2].min} min).` });
+  const strong = skills.filter((k) => k.done > 0)[0];
+  const weakSkill = [...skills].reverse()[0];
+  const summary = fresh
+    ? en
+      ? "Welcome. Nothing done yet on this device, so there's nothing to measure: start with step 1 below and this report fills in as you go."
+      : "Bienvenido. Aún no hay nada hecho en este dispositivo, así que no hay nada que medir: empieza por el paso 1 y este informe se irá llenando."
+    : !nx
+      ? en ? "You've finished the course. Keep your review going so it stays fresh." : "Has terminado el curso. Sigue con el repaso para no perderlo."
+      : nx.blocker === "volume"
+        ? en ? `You're progressing well: your scores are on target. Focus on doing more${weakSkill && weakSkill.pct < 50 ? `, especially ${SKILL_NAME[weakSkill.skill].en.toLowerCase()}` : ""}.` : `Vas bien: tus notas están en el objetivo. Céntrate en hacer más${weakSkill && weakSkill.pct < 50 ? `, sobre todo ${SKILL_NAME[weakSkill.skill].es.toLowerCase()}` : ""}.`
+        : nx.blocker === "accuracy"
+          ? en ? `You've done enough for the ${nx.cefr} badge. Focus on your scores: replay what's under ${AIM}%.` : `Ya has hecho bastante para la insignia ${nx.cefr}. Céntrate en tus notas: repite lo que está por debajo del ${AIM} %.`
+          : en ? `Keep going, and replay what scored under ${AIM}% as you go.` : `Sigue adelante y repite lo que sacó menos del ${AIM} %.`;
+  const pctFmt = (n: number | null) => (n === null ? "—" : `${n}%`);
   const later = r.stages.slice(nextIdx + 1);
   const today = new Date().toLocaleDateString(en ? "en-GB" : "es-ES", { day: "numeric", month: "long", year: "numeric" });
   return (
@@ -168,6 +225,39 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
           </span>
         </div>
       </div>
+      {days.sinceLast !== null && days.sinceLast >= 4 && (
+        <p className="lr-nudge no-print" role="status">
+          👋 {en ? `It's been ${days.sinceLast} days since your last practice. A five-minute review is the quickest way back.` : `Han pasado ${days.sinceLast} días desde tu última práctica. Un repaso de cinco minutos es la forma más rápida de volver.`}{" "}
+          <a href={`/review${q}`}>{en ? "Start the review →" : "Empieza el repaso →"}</a>
+        </p>
+      )}
+      <div className="lr-means">
+        <section className="card">
+          <h3>{en ? "What it means" : "Qué significa"}</h3>
+          <p className="lr-band">
+            <b>{band(r.level, ui)}</b>
+            {curStage ? ` · ${curStage.cefr}: ${curStage.blurb[ui]}` : nextStage ? (en ? ` · working towards ${nextStage.cefr}: ${nextStage.blurb.en}` : ` · camino de ${nextStage.cefr}: ${nextStage.blurb.es}`) : ""}
+          </p>
+          <ol className="lr-bands" aria-label={en ? "The path" : "El camino"}>
+            {(en ? ["Starting out", "Developing", "Confident", "Advanced"] : ["Empezando", "En desarrollo", "Con soltura", "Avanzado"]).map((b) => (
+              <li key={b} className={b === band(r.level, ui) ? "on" : ""} aria-current={b === band(r.level, ui) ? "step" : undefined}>
+                {b}
+              </li>
+            ))}
+          </ol>
+          <p className="lr-summary">{summary}</p>
+        </section>
+        <section className="card lr-plan">
+          <h3>{en ? "What to do next" : "Qué hacer ahora"}</h3>
+          <ol>
+            {plan.slice(0, 3).map((p) => (
+              <li key={p.href}>
+                <a href={p.href}>{p.text}</a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
       <div className="lr-toolbar no-print">
         {nx?.quick[0] && (
           <a className="btn" href={nx.quick[0].href}>
@@ -219,6 +309,125 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
             ? `No scored answers yet. The badge needs ${pass}% of a stage's activities, rounded up.`
             : `Aún no hay respuestas puntuadas. La insignia pide el ${pass} % de las actividades de una etapa, redondeando hacia arriba.`}
       </p>
+      {!fresh && (
+        <div className="lr-grid2">
+          <section className="card">
+            <h3>{en ? "Your practice by skill" : "Tu práctica por destreza"}</h3>
+            <p className="muted small">{en ? "Activities done, by what they mostly train (stages up to your next badge)." : "Actividades hechas, según lo que más entrenan (etapas hasta tu próxima insignia)."}</p>
+            <ul className="lr-skills">
+              {skills.map((k) => (
+                <li key={k.skill}>
+                  <span>
+                    {SKILL_NAME[k.skill].icon} {SKILL_NAME[k.skill][ui]}
+                    {k === strong && k !== weakSkill ? <em className="lr-tag ok">{en ? "strongest" : "más fuerte"}</em> : null}
+                    {k === weakSkill && k !== strong ? <em className="lr-tag low">{en ? "practise next" : "practica ahora"}</em> : null}
+                  </span>
+                  <span className="cgoal-mini lr-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={k.pct} aria-label={`${SKILL_NAME[k.skill][ui]}: ${k.done} / ${k.total}`}>
+                    <span style={{ width: `${k.pct}%` }} />
+                  </span>
+                  <b>
+                    {k.done}/{k.total}
+                  </b>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="card">
+            <h3>{en ? "Over time" : "Con el tiempo"}</h3>
+            <table className="lr-trend">
+              <thead>
+                <tr>
+                  <th />
+                  <th>{en ? "Answers" : "Respuestas"}</th>
+                  <th>{en ? "Average" : "Media"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {([["week", en ? "This week" : "Esta semana"], ["lastWeek", en ? "Last week" : "La semana pasada"], ["month", en ? "Last 30 days" : "Últimos 30 días"], ["all", en ? "Since you started" : "Desde que empezaste"]] as const).map(([k, label]) => (
+                  <tr key={k}>
+                    <th scope="row">{label}</th>
+                    <td>{tr[k].answers}</td>
+                    <td>{pctFmt(tr[k].avg)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="muted small">{en ? `${days.days} ${days.days === 1 ? "day" : "days"} of practice${days.run > 1 ? ` · ${days.run} days in a row` : ""}.` : `${days.days} ${days.days === 1 ? "día" : "días"} de práctica${days.run > 1 ? ` · ${days.run} días seguidos` : ""}.`}</p>
+          </section>
+          <section className="card">
+            <h3>{en ? "What improved" : "Qué ha mejorado"}</h3>
+            {better.length ? (
+              <ul className="lr-better">
+                {better.map((b) => (
+                  <li key={b.key}>
+                    <span lang={course}>«{lineText(b.key)}»</span>{" "}
+                    <b>
+                      {b.first}% → {b.latest}%
+                    </b>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted small">{en ? "Nothing yet: say a line again another day and any gain shows here, first try → latest." : "Aún nada: repite una frase otro día y lo que mejores sale aquí, primer intento → último."}</p>
+            )}
+          </section>
+          <section className="card">
+            <h3>{en ? "What to practise" : "Qué practicar"}</h3>
+            {nx && (nx.weak.length || nx.quick.length) ? (
+              <ul>
+                {(nx.weak.length ? nx.weak.map((w) => ({ href: w.href, label: w.label, why: `${w.avg}%` })) : nx.quick.map((x) => ({ href: x.href, label: x.label, why: `~${x.min} min` }))).map((x) => (
+                  <li key={x.href}>
+                    <a href={x.href}>{x.label[ui]}</a> <small className="muted">({x.why})</small>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted small">{en ? "Nothing to fix right now." : "Nada que arreglar ahora."}</p>
+            )}
+          </section>
+        </div>
+      )}
+      <section className="card lr-miles-card">
+        <h3>{en ? "Milestones" : "Hitos"}</h3>
+        <ul className="lr-miles">
+          {marks.map((m) => (
+            <li key={m.id} className={m.got ? "got" : ""}>
+              <span aria-hidden="true">{m.got ? m.icon : "🔒"}</span>
+              <b>{m.title[ui]}</b>
+              <small>{m.got ? (en ? "Earned" : "Conseguido") : m.how[ui]}</small>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="card no-print">
+        <h3>{en ? "How able do you feel to speak?" : "¿Cuánto te sientes capaz de hablar?"}</h3>
+        <p className="muted small">{en ? "Your own answer, kept on this device. Ask yourself once a week: feeling able to speak matters as much as the score." : "Tu propia respuesta, guardada en este dispositivo. Pregúntatelo una vez por semana: sentirte capaz cuenta tanto como la nota."}</p>
+        <div className="row" role="group" aria-label={en ? "1 not at all, 5 very" : "1 nada, 5 mucho"}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button key={n} className={`rp-chip small ${conf[conf.length - 1]?.n === n ? "on" : ""}`} aria-pressed={conf[conf.length - 1]?.n === n} onClick={() => setConf(saveConfidence(n))}>
+              {n} {n === 1 ? (en ? "not yet" : "aún no") : n === 5 ? (en ? "very" : "mucho") : ""}
+            </button>
+          ))}
+        </div>
+        {conf.length > 1 && (
+          <p className="small">
+            {en ? "Your answers so far: " : "Tus respuestas hasta ahora: "}
+            {conf.slice(-6).map((c) => c.n).join(" → ")}
+          </p>
+        )}
+      </section>
+      {conf.length > 0 && (
+        <p className="print-only small">
+          {en ? "Feels able to speak (own rating, 1–5): " : "Se siente capaz de hablar (su propia nota, 1–5): "}
+          {conf.slice(-6).map((c) => c.n).join(" → ")}
+        </p>
+      )}
+      <section className={`card lr-note${note.trim() ? "" : " no-print"}`}>
+        <h3>{en ? "Teacher's note (optional)" : "Nota del profesor (opcional)"}</h3>
+        <p className="muted small no-print">{en ? "Type a note to print with the report. It isn't saved or sent anywhere: it goes when you leave the page." : "Escribe una nota para imprimirla con el informe. No se guarda ni se envía: desaparece al salir de la página."}</p>
+        <textarea className="no-print" value={note} maxLength={600} rows={3} onChange={(e) => setNote(e.target.value)} aria-label={en ? "Teacher's note" : "Nota del profesor"} />
+        <p className="lr-note-print print-only">{note}</p>
+      </section>
       {r.stages
         .filter((_, i) => i <= nextIdx)
         .map((s, i) => (
@@ -368,6 +577,9 @@ export default function LevelReport({ course }: { course: "en" | "es" }) {
           </ul>
         </section>
       )}
+      <p className="print-only lr-foot">
+        Loop Deck · lucasdeck.com · {today} · {en ? "Loop Deck's estimate from this device's own records, not a certificate." : "Estimación de Loop Deck con los registros de este dispositivo, no un certificado."}
+      </p>
     </section>
   );
 }

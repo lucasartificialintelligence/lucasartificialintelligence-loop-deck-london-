@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { band, bySkill, improved, milestones, practiceDays, skillOf, trend, type Answer } from "@/lib/report-extras";
+
+const NOW = Date.parse("2026-12-28T12:00:00Z");
+const at = (daysAgo: number) => new Date(NOW - daysAgo * 86_400_000).toISOString();
+const A = (key: string, score: number, daysAgo: number): Answer => ({ key, lessonId: key.split(":")[0]!, score, at: at(daysAgo) });
+
+describe("level report extras: where am I, what does it mean, what next", () => {
+  it("plain-English bands for each level", () => {
+    expect(band(null, "en")).toBe("Starting out");
+    expect(band("A2", "en")).toBe("Developing");
+    expect(band("B1", "es")).toBe("Con soltura");
+    expect(band("C1", "en")).toBe("Advanced");
+  });
+  it("trend: this week, last week, since you started", () => {
+    const t = trend([A("es01:p1", 60, 10), A("es01:p1", 80, 2), A("es01:p2", 90, 1)], NOW);
+    expect(t.week).toEqual({ answers: 2, avg: 85 });
+    expect(t.lastWeek).toEqual({ answers: 1, avg: 60 });
+    expect(t.all.answers).toBe(3);
+  });
+  it("what improved: first try against latest, only real gains", () => {
+    const xs = [A("es01:p1", 40, 5), A("es01:p1", 90, 1), A("es01:p2", 70, 5), A("es01:p2", 75, 1)];
+    expect(improved(xs)).toEqual([{ key: "es01:p1", lessonId: "es01", first: 40, latest: 90 }]);
+  });
+  it("days of practice and a run of days", () => {
+    const p = practiceDays([A("x:1", 50, 3), A("x:1", 50, 1), A("x:1", 50, 0)], NOW);
+    expect(p).toEqual({ days: 3, run: 2, sinceLast: 0 });
+  });
+  it("milestones: earned from what's on the device", () => {
+    const m = milestones([A("x:1", 40, 2), A("x:1", 90, 1)], 10, [{ at: at(9), n: 2 }, { at: at(1), n: 4 }], NOW);
+    const got = Object.fromEntries(m.map((x) => [x.id, x.got]));
+    expect(got).toEqual({ week: false, hundred: false, ten: true, better: true, brave: true });
+  });
+  it("skills from the kind of activity", () => {
+    expect(skillOf("/cine/x")).toBe("listening");
+    expect(skillOf("/sounds/r")).toBe("sounds");
+    expect(skillOf("/spanish/es01")).toBe("speaking");
+    const s = bySkill(["/cine/a", "/cine/b", "/spanish/es01"], new Set(["/cine/a"]));
+    expect(s[0]).toMatchObject({ skill: "listening", done: 1, total: 2, pct: 50 });
+  });
+});

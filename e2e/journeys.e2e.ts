@@ -187,7 +187,10 @@ test("27 Dec: course goal, badge earned and shown in the library", async ({ page
 
 test("27 Dec: level report", async ({ page }) => {
   await page.goto("/level?c=es");
-  await expect(page.getByText("Starting out", { exact: true })).toBeVisible();
+  await expect(page.locator(".lr-level")).toHaveText("Starting out");
+  await expect(page.getByRole("heading", { name: "What it means" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What to do next" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Milestones" })).toBeVisible();
   await expect(page.getByText(/To reach A1/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Do next, for the A1 badge" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Later stages" })).toBeVisible();
