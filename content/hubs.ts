@@ -13,6 +13,8 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Learn", es: "Aprender" },
     lead: { en: "Where the patterns are taught: lessons, the Classroom, sounds and letters.", es: "Donde se enseñan las frases modelo: lecciones, la clase, los sonidos y las letras." },
     items: [
+      i("🧭", "/tracks?c=es", "/tracks", "Tracks for your goal", "Caminos según tu objetivo", "A holiday, moving, a job or study: a path built for it.", "Vacaciones, mudarte, un trabajo o estudiar: un camino hecho para eso."),
+      i("🧭", "/culture?c=es", "/culture", "Culture in a minute", "Cultura en un minuto", "Small habits that help you fit in, each with a line to say.", "Costumbres pequeñas para encajar, cada una con una frase."),
       i("📘", "/spanish", "/", "Lessons", "Lecciones", "The spoken course, step by step, from your first words.", "El curso hablado, paso a paso, desde tus primeras palabras."),
       i("👩‍🏫", "/classroom?c=es", "/classroom", "Classroom", "La clase", "A teacher explains one pair at a time, then you say it and check it.", "Una profesora explica un par cada vez; luego lo dices y lo compruebas."),
       i("🔤", "/sounds/es", "/sounds/en", "Sounds", "Sonidos", "Every sound of the language, slowly, with your mouth in the picture.", "Todos los sonidos del idioma, despacio, con la boca en el dibujo."),
@@ -28,6 +30,10 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Speak", es: "Hablar" },
     lead: { en: "Out loud, in real situations: streets, stations, conversations that go off-script.", es: "En voz alta y en situaciones reales: calles, estaciones, conversaciones que se salen del guion." },
     items: [
+      i("🔀", "/branch?c=es", "/branch", "Choose-your-path conversations", "Conversaciones con caminos", "You choose what to say, and the conversation goes your way.", "Tú eliges qué decir, y la conversación sigue tu camino."),
+      i("⚔️", "/boss?c=es", "/boss", "Boss levels", "Niveles finales", "Ten mixed lines from a whole stage, against the clock.", "Diez frases mezcladas de toda una etapa, contra reloj."),
+      i("🥁", "/chants?c=es", "/chants", "Chants to a beat", "Ritmos para repetir", "Original call-and-response chants: say it back on the beat.", "Ritmos originales: repítelo al compás."),
+      i("🚫", "/taboo?c=es", "/taboo", "Say it without the word", "Dilo sin la palabra", "A group game for the table or the board.", "Un juego de grupo para la mesa o la pizarra."),
       i("🌍", "/real-life?c=es", "/real-life", "Real life", "La vida real", "Problems to sort out, work, moving abroad: short spoken scenes.", "Problemas que resolver, el trabajo, mudarse: escenas habladas cortas."),
       i("🌞", "/day?c=es", "/day", "A day in the city", "Un día en la ciudad", "Eight scenes from breakfast to the evening, one after the other.", "Ocho escenas del desayuno a la noche, una detrás de otra."),
       i("🏋️", "/gym?c=es", "/gym", "Speaking gym", "Gimnasio para hablar", "Shadowing, three ways to say it, number sprints.", "Sombra, tres formas de decirlo, sprints de números."),
@@ -45,6 +51,8 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Listen and read", es: "Escuchar y leer" },
     lead: { en: "Films, podcasts, stories and books: real language at real speed, then say it back.", es: "Cortos, pódcasts, historias y cuentos: idioma real a velocidad real, y luego lo repites." },
     items: [
+      i("📻", "/series?c=es", "/series", "The flat: an audio series", "El piso: una serie de audio", "Six short episodes, then your turn to speak.", "Seis episodios cortos y luego te toca hablar."),
+      i("🔊", "/voices?c=es", "/voices", "Voice check", "Prueba de voces", "Hear every voice on your phone and pick the most natural.", "Escucha cada voz del móvil y elige la más natural."),
       i("☕", "/gym/noise?c=es", "/gym/noise", "Real speech, real noise", "Habla real, ruido real", "Hear it in a busy café, a street or a station.", "Escúchalo en una cafetería, la calle o una estación."),
       i("🔍", "/gym/spot?c=es", "/gym/spot", "Spot the difference", "Encuentra la diferencia", "Two versions of a story: say what changed.", "Dos versiones de una historia: di qué cambió."),
       i("🎞️", "/cine?c=es", "/cine", "Short films", "Cortos", "Twelve drawn films, each in its own place, with questions.", "Doce cortos dibujados, cada uno en su sitio, con preguntas."),
@@ -76,6 +84,10 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Your progress", es: "Tu progreso" },
     lead: { en: "Where you are and what's next. Kept on this phone only.", es: "Dónde estás y qué sigue. Se guarda solo en este móvil." },
     items: [
+      i("📅", "/my-week?c=es", "/my-week", "My week", "Mi semana", "Plan a little each day; print it for the fridge.", "Planea un poco cada día; imprímelo para la nevera."),
+      i("🌡️", "/slips?c=es", "/slips", "Your slip map", "Tu mapa de tropiezos", "Which habits trip you up most, from your answers.", "Qué hábitos te hacen tropezar más, según tus respuestas."),
+      i("👪", "/family?c=es", "/family", "Family profiles", "Perfiles de la familia", "Up to four people on one phone, chosen by picture.", "Hasta cuatro personas en un móvil, elegidas por dibujo."),
+      i("👵", "/together?c=es", "/together", "Learning together", "Aprender juntos", "Ideas for two generations practising at home.", "Ideas para practicar en casa entre dos generaciones."),
       i("⭐", "/my-phrases?c=es", "/my-phrases", "My phrases", "Mis frases", "Save the lines you want for your own life.", "Guarda las frases que quieres para tu vida."),
       i("🌱", "/comeback?c=es", "/comeback", "Comeback warm-up", "Calentamiento para volver", "Back after a break? Five minutes, starting with old wins.", "¿Vuelves tras un descanso? Cinco minutos, empezando por lo que ya sabías."),
       i("🎉", "/events?c=es", "/events", "Seasonal challenges", "Retos de temporada", "60 seconds with the season's phrases.", "60 segundos con las frases de la temporada."),

@@ -2458,3 +2458,4 @@ body.a11y-calm *, body.a11y-calm *::before, body.a11y-calm *::after { animation:
 body.a11y-contrast { --line: #ffffff99; --soft: #e8e8f0; }
 body.a11y-contrast .card { border-width: 2px !important; }
 body.a11y-contrast a { text-decoration-thickness: 2px; }
+.cmap-tested { color: #2f8f5b; font-weight: 600; }

@@ -45,7 +45,10 @@ export const PT_LESSONS: { title: string; lines: [en: string, pt: string][] }[] 
   },
 ];
 
-function Line({ en, pt }: { en: string; pt: string }) {
+export type LineUI = { hear: string; slow: string; speak: string; listening: string; estimate: string };
+const PT_UI: LineUI = { hear: "🔊 Ouça em inglês", slow: "🐢 Devagar", speak: "🎙️ Fale e receba uma estimativa", listening: "Ouvindo…", estimate: "a estimativa do celular" };
+
+export function Line({ en, pt, ui = PT_UI }: { en: string; pt: string; ui?: LineUI }) {
   const ctl = useRef<AbortController | null>(null);
   const [show, setShow] = useState(false);
   const [score, setScore] = useState<number | null>(null);
@@ -76,21 +79,21 @@ function Line({ en, pt }: { en: string; pt: string }) {
       </p>
       <p className="row">
         <button className="btn ghost small" onClick={() => (setShow(true), say())}>
-          🔊 Ouça em inglês
+          {ui.hear}
         </button>
         <button className="btn ghost small" onClick={() => say(0.65)}>
-          🐢 Devagar
+          {ui.slow}
         </button>
         {can && (
           <button className="btn small" onClick={() => void check()} disabled={busy}>
-            🎙️ {busy ? "Ouvindo…" : "Fale e receba uma estimativa"}
+            {busy ? ui.listening : ui.speak}
           </button>
         )}
       </p>
       {show && <p lang="en">{en}</p>}
       {score !== null && (
         <p>
-          <b>{score}%</b> <span className="muted small">· a estimativa do celular</span>
+          <b>{score}%</b> <span className="muted small">· {ui.estimate}</span>
         </p>
       )}
     </li>

@@ -27,10 +27,23 @@ export default function CourseMap({ course }: { course: "en" | "es" }) {
   const goalDone = (links: { href: string }[]) => links.some((l) => done.has(l.href));
   const [earned, setEarned] = useState<Record<string, string>>({});
   useEffect(() => setEarned(readBadges()), [done]);
+  // Second 30 #7: the placement's result. Stages before it are "tested out": open and optional, not locked.
+  const [placed, setPlaced] = useState<number | null>(null);
+  const [boss, setBoss] = useState<Record<string, string>>({});
+  useEffect(() => {
+    try {
+      const p = JSON.parse(localStorage.getItem(`loopdeck.placed.${course}`) || "null") as { stage: number } | null;
+      setPlaced(typeof p?.stage === "number" ? p.stage : null);
+      setBoss(JSON.parse(localStorage.getItem("loopdeck.boss") || "{}") as Record<string, string>);
+    } catch {
+      /* nothing saved */
+    }
+  }, [course]);
   const prog = courseProgress(course, done, earned);
   const counts = stages.map((s) => s.cando.filter((d) => goalDone(d.links)).length);
   // "About here": the first stage with fewer than half its goals ticked.
-  const here = Math.max(0, counts.findIndex((n, i) => n < Math.ceil(stages[i]!.cando.length / 2)));
+  const found = counts.findIndex((n, i) => n < Math.ceil(stages[i]!.cando.length / 2));
+  const here = Math.max(0, placed ?? 0, found);
   const any = counts.some((n) => n > 0);
   return (
     <section className="cmap" aria-label={t.title}>
@@ -60,6 +73,12 @@ export default function CourseMap({ course }: { course: "en" | "es" }) {
               <span className="cmap-cefr">{s.cefr}</span> {s.title[ui]}
             </h2>
             {i === here && <p className="cmap-you">📍 {t.here}</p>}
+            {placed !== null && i < placed && <p className="cmap-tested">✓ {ui === "en" ? "Tested out in your placement: dip in if you like." : "Superada en tu prueba de nivel: entra si quieres repasar."}</p>}
+            <p className="small">
+              <a href={`/boss/${s.id}${course === "es" ? "?c=es" : ""}`}>
+                {boss[`${course}:${s.id}`] ? "🏆" : "⚔️"} {ui === "en" ? "Boss level for this stage" : "Nivel final de esta etapa"}
+              </a>
+            </p>
             <p className="muted">{s.blurb[ui]}</p>
             <p className="cmap-count" aria-label={`${counts[i]} / ${s.cando.length} ${t.goal}`}>
               <span className="cmap-segs" aria-hidden>

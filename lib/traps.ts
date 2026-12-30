@@ -38,9 +38,9 @@ export function esIndex() {
   return esIdx;
 }
 
-type Try = { key: string; score: number; at: string; tags: string[] };
+export type Try = { key: string; score: number; at: string; tags: string[] };
 
-function tries(course: "en" | "es"): Try[] {
+export function tries(course: "en" | "es"): Try[] {
   if (course === "en") {
     const a = read<{ lessonId: string; segmentId: string; scores: { overall: number }; at: string; tags?: Tag[]; flags?: { tag: string }[] }[]>("loopdeck.attempts", []);
     return a.map((x) => ({ key: `${x.lessonId}:${x.segmentId}`, score: x.scores.overall, at: x.at, tags: [...(x.tags ?? []), ...(x.flags ?? []).map((f) => f.tag)] }));

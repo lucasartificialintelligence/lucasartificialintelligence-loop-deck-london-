@@ -10,11 +10,11 @@ export type Two = { en: string; es: string };
 /** Six half-terms. Seasonal packs sit where the season falls. */
 export const TERM_PLAN: { id: string; title: Two; topics: TopicId[]; scenes: Scene["group"][]; stage: "A1" | "A2"; seasonal?: Two }[] = [
   { id: "ht1", title: { en: "Autumn 1 · Hello", es: "Otoño 1 · Hola" }, topics: ["meet", "everyday", "classroom"], scenes: [], stage: "A1" },
-  { id: "ht2", title: { en: "Autumn 2 · Eating out and the time", es: "Otoño 2 · Comer fuera y la hora" }, topics: ["cafe", "time"], scenes: ["day"], stage: "A1", seasonal: { en: "Winter festivals (December)", es: "Fiestas de invierno (diciembre)" } },
-  { id: "ht3", title: { en: "Spring 1 · Getting around", es: "Primavera 1 · Moverse" }, topics: ["directions", "weather"], scenes: ["day"], stage: "A1" },
-  { id: "ht4", title: { en: "Spring 2 · Shopping and feelings", es: "Primavera 2 · Compras y sentimientos" }, topics: ["shopping", "feelings"], scenes: ["twist"], stage: "A1", seasonal: { en: "Spring festivals (March–April)", es: "Fiestas de primavera (marzo–abril)" } },
+  { id: "ht2", title: { en: "Autumn 2 · Eating out and the time", es: "Otoño 2 · Comer fuera y la hora" }, topics: ["cafe", "time", "food"], scenes: ["day"], stage: "A1", seasonal: { en: "Winter festivals (December)", es: "Fiestas de invierno (diciembre)" } },
+  { id: "ht3", title: { en: "Spring 1 · Getting around", es: "Primavera 1 · Moverse" }, topics: ["directions", "weather", "travel"], scenes: ["day"], stage: "A1" },
+  { id: "ht4", title: { en: "Spring 2 · Shopping and feelings", es: "Primavera 2 · Compras y sentimientos" }, topics: ["shopping", "feelings", "tech"], scenes: ["twist"], stage: "A1", seasonal: { en: "Spring festivals (March–April)", es: "Fiestas de primavera (marzo–abril)" } },
   { id: "ht5", title: { en: "Summer 1 · Travel and staying healthy", es: "Verano 1 · Viajar y la salud" }, topics: ["station", "hotel", "doctor"], scenes: ["twist"], stage: "A2" },
-  { id: "ht6", title: { en: "Summer 2 · Free time and people", es: "Verano 2 · Tiempo libre y personas" }, topics: ["weekends", "people", "school", "grammar"], scenes: ["work", "moving"], stage: "A2", seasonal: { en: "Summer (June–July)", es: "El verano (junio–julio)" } },
+  { id: "ht6", title: { en: "Summer 2 · Free time and people", es: "Verano 2 · Tiempo libre y personas" }, topics: ["weekends", "people", "school", "grammar", "sport", "music"], scenes: ["work", "moving"], stage: "A2", seasonal: { en: "Summer (June–July)", es: "El verano (junio–julio)" } },
 ];
 
 /** CPD: five short modules, read in about ten minutes each. */

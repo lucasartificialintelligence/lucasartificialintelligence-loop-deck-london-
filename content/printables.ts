@@ -26,7 +26,12 @@ export type TopicId =
   | "feelings"
   | "people"
   | "seasonal"
-  | "classroom";
+  | "classroom"
+  | "sport"
+  | "music"
+  | "food"
+  | "tech"
+  | "travel";
 
 /** Topics (28 Dec): how the index groups the pieces, and the app lesson that teaches and scores the same phrases. */
 export const TOPICS: { id: TopicId; icon: string; title: Two; practise: { es?: string; en?: string } }[] = [
@@ -47,6 +52,12 @@ export const TOPICS: { id: TopicId; icon: string; title: Two; practise: { es?: s
   { id: "grammar", icon: "🧩", title: { en: "Grammar out loud", es: "Gramática en voz alta" }, practise: { es: "/spanish/esh14" } },
   { id: "seasonal", icon: "🎄", title: { en: "Seasons and festivals", es: "Fiestas y temporadas" }, practise: {} },
   { id: "classroom", icon: "🧰", title: { en: "Classroom kit", es: "Kit para la clase" }, practise: {} },
+  // Topic packs (30 Dec, second 30 #21).
+  { id: "sport", icon: "⚽", title: { en: "Sport", es: "El deporte" }, practise: {} },
+  { id: "music", icon: "🎵", title: { en: "Music", es: "La música" }, practise: { es: "/chants", en: "/chants" } },
+  { id: "food", icon: "🍲", title: { en: "Food", es: "La comida" }, practise: {} },
+  { id: "tech", icon: "📱", title: { en: "Phones and screens", es: "Móviles y pantallas" }, practise: {} },
+  { id: "travel", icon: "✈️", title: { en: "Travel", es: "Los viajes" }, practise: { es: "/tracks", en: "/tracks" } },
 ];
 
 /** A drawn, invented face for guess-who and stand-up characters: no photos, no real people. */
@@ -314,9 +325,10 @@ import { EN_CORE } from "@/content/printables-en";
 import { ES_CORE } from "@/content/printables-es";
 import { EN_MORE } from "@/content/printables-en-more";
 import { ES_MORE } from "@/content/printables-es-more";
+import { EN_PACKS, ES_PACKS } from "@/content/printables-packs";
 
-const ES = [...ES_CORE, ...ES_MORE];
-const EN = [...EN_CORE, ...EN_MORE];
+const ES = [...ES_CORE, ...ES_MORE, ...ES_PACKS];
+const EN = [...EN_CORE, ...EN_MORE, ...EN_PACKS];
 export const PRINTABLES: Record<"en" | "es", Printable[]> = { es: ES, en: EN };
 export const printableById = (id: string) => [...ES, ...EN].find((p) => p.id === id) ?? null;
 export const courseOfPrintable = (id: string): "en" | "es" => (id.startsWith("es-") ? "es" : "en");

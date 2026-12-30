@@ -142,3 +142,47 @@ body.mk-easy .mk-sheet > rect:first-child { fill: #fdf8e8; }
 .tour-steps { list-style: none; padding: 0; display: grid; gap: 12px; }
 .tour-steps .card { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; margin: 0; }
 .tour-steps h2 { margin: 0 0 4px; font-size: 20px; }
+
+/* ---------- The second 30 (30 Dec) ---------- */
+.slip { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.slip li { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr auto; gap: 0.75rem; align-items: center; }
+.slip-bar { height: 0.9rem; border-radius: 999px; background: linear-gradient(90deg, var(--slip, #e0a400) var(--w), transparent var(--w)); outline: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+.slip .hot { --slip: #d9534f; }
+.slip .warm { --slip: #e0a400; }
+.slip .cool { --slip: #3aa76d; }
+.chant { font-size: 1.4rem; line-height: 1.8; }
+.chant li.on { font-weight: 800; color: var(--accent, #7c5cff); }
+.taboo-card { border: 3px dashed currentColor; border-radius: 1rem; padding: 1rem 1.5rem; text-align: center; margin: 0.5rem 0; }
+.fam { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 1rem 0; }
+.fam-icon { font-size: 2.4rem; width: 4.5rem; height: 4.5rem; border-radius: 50%; border: 3px solid transparent; background: color-mix(in srgb, currentColor 8%, transparent); cursor: pointer; }
+.fam-icon.on { border-color: var(--accent, #7c5cff); }
+.fam-icon.add { font-size: 1.8rem; }
+.track, .myweek { padding-left: 1.2rem; }
+.track li.on a { text-decoration: line-through; opacity: 0.7; }
+.myweek { list-style: none; padding: 0; display: grid; gap: 0.4rem; }
+.myweek li { display: grid; grid-template-columns: 3.5rem 1fr; gap: 0.5rem; align-items: center; padding: 0.3rem 0.5rem; border-radius: 0.5rem; }
+.myweek li.on { background: color-mix(in srgb, var(--accent, #7c5cff) 15%, transparent); }
+.rubric-sheet table { border-collapse: collapse; width: 100%; margin: 0.75rem 0; font-size: 0.85rem; }
+.rubric-sheet th, .rubric-sheet td { border: 1px solid #999; padding: 0.25rem 0.4rem; text-align: left; }
+.rubric-grid td { white-space: nowrap; letter-spacing: 0.3em; }
+.rubric-scroll { overflow-x: auto; }
+.rubric-grid { display: table !important; overflow: visible !important; }
+.builder { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin: 1rem 0; }
+.builder label { display: grid; gap: 0.25rem; }
+.builder select, .myweek select { max-width: 100%; }
+.log-form { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); align-items: end; }
+.log-form label { display: grid; gap: 0.2rem; }
+table.log { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+table.log td { border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); padding: 0.35rem; vertical-align: top; }
+.exchange { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); margin: 1rem 0; }
+.pack { columns: 2 20rem; padding-left: 0; list-style: none; }
+.pack li { break-inside: avoid; margin: 0.2rem 0; }
+.trial-table { border-collapse: collapse; width: 100%; }
+.trial-table th, .trial-table td { border: 1px solid #999; padding: 0.5rem; min-width: 5rem; height: 2rem; }
+.trial-box { float: right; font-size: 1.3rem; }
+.trial-lines { height: 4rem; border-bottom: 1px solid #999; background: repeating-linear-gradient(transparent 0 1.9rem, #ccc 1.9rem 2rem); margin-bottom: 0.75rem; }
+.research h2 { margin-top: 0; }
+@media print {
+  .rubric-sheet, .trial { color: #000; }
+  .myweek select { appearance: none; border: none; }
+}

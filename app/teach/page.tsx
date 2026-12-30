@@ -35,6 +35,24 @@ export default async function TeachPage({ searchParams }: { searchParams: Promis
         <a className="btn ghost" href={`/make${q}`}>
           ✂️ {en ? "Cut and make: printable speaking pieces" : "Recorta y monta: piezas para hablar"}
         </a>
+        <a className="btn ghost" href={`/teach/builder${q}`}>
+          🧱 {en ? "Lesson builder" : "Creador de clases"}
+        </a>
+        <a className="btn ghost" href={`/teach/pack${q}`}>
+          🏫 {en ? "Whole-school pack" : "Pack para todo el centro"}
+        </a>
+        <a className="btn ghost" href={`/teach/rubric${q}`}>
+          📋 {en ? "Speaking rubric (paper)" : "Rúbrica oral (papel)"}
+        </a>
+        <a className="btn ghost" href={`/teach/log${q}`}>
+          📒 {en ? "Teaching log" : "Diario de clase"}
+        </a>
+        <a className="btn ghost" href="/teach/exchange">
+          🤝 {en ? "Exchange classes" : "Clases de intercambio"}
+        </a>
+        <a className="btn ghost" href={`/taboo${q}`}>
+          🚫 {en ? "Say it without the word" : "Dilo sin la palabra"}
+        </a>
         <a className="btn ghost" href={`/schools${q}`}>
           🏫 {en ? "Setting up in a school" : "Para empezar en un colegio"}
         </a>

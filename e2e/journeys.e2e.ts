@@ -273,3 +273,34 @@ test("28 Dec: cut and make, everything: topics, a whole topic, make your own, th
   await page.getByRole("button", { name: /Start: listen/ }).click();
   await expect(page.locator(".mk-opt")).toHaveCount(4);
 });
+
+test("30 Dec, the second 30: branch, boss, tracks, week, family, teacher tools", async ({ page }) => {
+  await page.goto("/branch/es-br-cafe?c=es");
+  await page.getByRole("button", { name: /Order a juice/ }).click();
+  await page.getByRole("button", { name: /Say it and go on/ }).click();
+  await expect(page.getByText("Lo siento, no nos queda zumo.")).toBeVisible();
+  await page.goto("/boss/a1?c=es");
+  await expect(page.getByRole("button", { name: /Start the boss level/ })).toBeVisible();
+  await page.goto("/tracks?c=es");
+  await expect(page.getByRole("heading", { name: /A holiday/ })).toBeVisible();
+  await page.getByRole("checkbox").first().check();
+  await expect(page.getByText(/^1\/7/)).toBeVisible();
+  await page.goto("/my-week?c=es");
+  await expect(page.getByText(/^Today:/)).toBeVisible();
+  await page.goto("/family?c=es");
+  await page.getByRole("button", { name: "＋" }).click();
+  await expect(page.getByRole("button", { name: "Profile 2" })).toBeVisible();
+  await page.goto("/teach/builder?c=es");
+  await page.locator(".builder select").first().selectOption({ index: 1 });
+  await expect(page.getByRole("heading", { name: /Your lesson/ })).toBeVisible();
+  await page.goto("/teach/log?c=es");
+  await page.getByLabel("Group code").fill("9X2");
+  await page.getByLabel("What we did").fill("café dominoes");
+  await page.getByRole("button", { name: "Add" }).click();
+  await expect(page.getByRole("cell", { name: "9X2" })).toBeVisible();
+  await page.goto("/taboo?c=es");
+  await page.getByRole("button", { name: /Start a round/ }).click();
+  await expect(page.locator(".taboo-card")).toBeVisible();
+  await page.goto("/map?c=es");
+  await expect(page.getByRole("link", { name: /Boss level for this stage/ }).first()).toBeVisible();
+});
