@@ -12,6 +12,7 @@ const real = (h: string) => {
   if (/^\/classroom\//.test(p)) return LESSONS.some((l) => `/classroom/${l.id}` === p);
   if (/^\/(sounds|alphabet)\/(en|es)$/.test(p)) return true;
   if (/^\/spanish\//.test(p)) return !!esLesson(p.split("/")[2]!);
+  if (/^\/gym\/[\w-]+$/.test(p)) return existsSync("app/gym/[tool]/page.tsx");
   return p === "/" || existsSync(`app${p}/page.tsx`);
 };
 

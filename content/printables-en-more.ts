@@ -555,7 +555,7 @@ export const EN_MORE: Printable[] = [
     style: "card",
     cols: 2,
     rows: 4,
-    cards: ["Good night.", "Love you.", "What's for dinner?", "That's delicious!", "Thanks for everything.", "See you tomorrow.", "Can you help me?", "Well done!"].map((t) => ({ head: "🏠 Esta noche, díselo a alguien en casa:", lines: [`«${t}»`, "Y enséñale a contestarte."], say: t })),
+    cards: ["Good night.", "Love you.", "What's for dinner?", "That's delicious!", "Thanks for everything.", "See you tomorrow.", "Can you help me?", "Well done!"].map((t) => ({ head: "🏠 Esta noche, díselo a alguien en casa:", lines: [`«${t}»`, "Y enséñale a contestarte. Escanea para oírla."], say: t })),
   },
   {
     ...base({ id: "grid-pairs", topic: "classroom", icon: "🤝", en: "Find your partner: question and answer halves", es: "Encuentra a tu pareja: mitades de pregunta y respuesta", canNow: "encontrar pareja preguntando y contestando", sound: "«partner»: en Londres, la r final no suena" }),

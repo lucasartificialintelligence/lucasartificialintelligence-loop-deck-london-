@@ -5,6 +5,7 @@ import "./globals.css";
 import RegisterSW from "@/components/RegisterSW";
 import InstallNudge from "@/components/InstallNudge";
 import StorageUpgrade from "@/components/StorageUpgrade";
+import { A11yApply } from "@/components/ProductExtras";
 import SiteHeader from "@/components/SiteHeader";
 import StarToast from "@/components/StarToast";
 import WhereAmI from "@/components/WhereAmI";
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <RegisterSW />
         <InstallNudge />
         <StorageUpgrade />
+        <A11yApply />
         <StarToast />
       </body>
     </html>

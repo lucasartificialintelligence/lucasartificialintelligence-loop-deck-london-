@@ -39,7 +39,7 @@ export function checkLine(lang: "en" | "es", target: string, readings: string[])
  * Say it, get the phone's estimate, say it again (28 Dec: "attempt → feedback → better attempt"). Listens only when you
  * tap; Loop Deck keeps no recordings of your voice. Shows your first try against your latest.
  */
-function SayCheck({ target, lang, ui, onScore }: { target: string; lang: "en" | "es"; ui: Ui; onScore?: (n: number) => void }) {
+export function SayCheck({ target, lang, ui, onScore }: { target: string; lang: "en" | "es"; ui: Ui; onScore?: (n: number) => void }) {
   const en = ui === "en";
   const [tries, setTries] = useState<number[]>([]);
   const [tip, setTip] = useState("");
@@ -463,7 +463,7 @@ function Challenge({ phrases, ui, lang, say }: { phrases: string[]; ui: Ui; lang
 }
 
 /** #42/#43: two teams on the whiteboard. A line each in turn; the teacher or the phone's estimate gives the point. */
-function Teams({ phrases, ui, lang, say }: { phrases: string[]; ui: Ui; lang: "en" | "es"; say: Say }) {
+export function Teams({ phrases, ui, lang, say }: { phrases: string[]; ui: Ui; lang: "en" | "es"; say: Say }) {
   const en = ui === "en";
   const [turn, setTurn] = useState<0 | 1>(0);
   const [pts, setPts] = useState<[number, number]>([0, 0]);

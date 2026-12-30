@@ -1051,6 +1051,17 @@ function Grid({ p, title, ui }: Pp<"grid">) {
                 );
               });
             })()}
+            {p.id.endsWith("-grid-home") &&
+              (() => {
+                const { d, size } = qrPath(`${SITE_URL}/say?k=${i}${p.id.startsWith("es-") ? "&c=es" : ""}`);
+                const q = 17;
+                return (
+                  <g transform={`translate(${x + cw - q - 3} ${y + ch - q - 3}) scale(${q / size})`}>
+                    <rect width={size} height={size} fill="#fff" />
+                    <path d={d} fill="#000" shapeRendering="crispEdges" />
+                  </g>
+                );
+              })()}
             {c.foot && <T x={x + cw / 2} y={y + ch - 5} text={c.foot} size={2.6} max={60} weight={400} />}
           </g>
         );

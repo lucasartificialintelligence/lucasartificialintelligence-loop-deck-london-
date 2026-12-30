@@ -28,6 +28,9 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Speak", es: "Hablar" },
     lead: { en: "Out loud, in real situations: streets, stations, conversations that go off-script.", es: "En voz alta y en situaciones reales: calles, estaciones, conversaciones que se salen del guion." },
     items: [
+      i("🌍", "/real-life?c=es", "/real-life", "Real life", "La vida real", "Problems to sort out, work, moving abroad: short spoken scenes.", "Problemas que resolver, el trabajo, mudarse: escenas habladas cortas."),
+      i("🌞", "/day?c=es", "/day", "A day in the city", "Un día en la ciudad", "Eight scenes from breakfast to the evening, one after the other.", "Ocho escenas del desayuno a la noche, una detrás de otra."),
+      i("🏋️", "/gym?c=es", "/gym", "Speaking gym", "Gimnasio para hablar", "Shadowing, three ways to say it, number sprints.", "Sombra, tres formas de decirlo, sprints de números."),
       i("💬", "/natural?c=es", "/natural", "Natural conversations", "Conversaciones naturales", "Longer, faster talks that go off-script. B1 and up.", "Charlas más largas y rápidas que se salen del guion. B1 en adelante."),
       i("🧭", "/outandabout?c=es", "/outandabout", "Out and about", "Por ahí", "One module: directions, the street and passport control, with a final challenge.", "Un módulo: indicaciones, la calle y el control de pasaportes, con un reto final."),
       i("👂", "/mixups?c=es", "/mixups", "Sound mix-ups", "Sonidos que se confunden", "pero/perro, ship/sheep: hear the difference, then say it.", "ship/sheep, pero/perro: oye la diferencia y dila."),
@@ -42,6 +45,8 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Listen and read", es: "Escuchar y leer" },
     lead: { en: "Films, podcasts, stories and books: real language at real speed, then say it back.", es: "Cortos, pódcasts, historias y cuentos: idioma real a velocidad real, y luego lo repites." },
     items: [
+      i("☕", "/gym/noise?c=es", "/gym/noise", "Real speech, real noise", "Habla real, ruido real", "Hear it in a busy café, a street or a station.", "Escúchalo en una cafetería, la calle o una estación."),
+      i("🔍", "/gym/spot?c=es", "/gym/spot", "Spot the difference", "Encuentra la diferencia", "Two versions of a story: say what changed.", "Dos versiones de una historia: di qué cambió."),
       i("🎞️", "/cine?c=es", "/cine", "Short films", "Cortos", "Twelve drawn films, each in its own place, with questions.", "Doce cortos dibujados, cada uno en su sitio, con preguntas."),
       i("📖", "/how-to-say", "/como-se-dice", "Spanish phrasebook", "Frases en inglés", "Hundreds of everyday phrases, each with audio and a lesson to say it out loud.", "Cientos de frases del día a día, con audio y una lección para decirlas en voz alta."),
       i("🌍", "/regional?c=es", "/regional", "Same thing, other places", "Lo mismo, en otros sitios", "Spain says ordenador, Mexico computadora: the words you'll hear from elsewhere.", "Londres dice lift, Nueva York elevator: las palabras que oirás a gente de otros sitios."),
@@ -71,6 +76,12 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Your progress", es: "Tu progreso" },
     lead: { en: "Where you are and what's next. Kept on this phone only.", es: "Dónde estás y qué sigue. Se guarda solo en este móvil." },
     items: [
+      i("⭐", "/my-phrases?c=es", "/my-phrases", "My phrases", "Mis frases", "Save the lines you want for your own life.", "Guarda las frases que quieres para tu vida."),
+      i("🌱", "/comeback?c=es", "/comeback", "Comeback warm-up", "Calentamiento para volver", "Back after a break? Five minutes, starting with old wins.", "¿Vuelves tras un descanso? Cinco minutos, empezando por lo que ya sabías."),
+      i("🎉", "/events?c=es", "/events", "Seasonal challenges", "Retos de temporada", "60 seconds with the season's phrases.", "60 segundos con las frases de la temporada."),
+      i("🏅", "/certificate?c=es", "/certificate", "Certificates", "Certificados", "One for every stage badge. Not an official qualification.", "Uno por cada insignia de etapa. No es un título oficial."),
+      i("⬇️", "/offline?c=es", "/offline", "Offline", "Sin conexión", "Save the whole course on your phone.", "Guarda todo el curso en el móvil."),
+      i("♿", "/accessibility?c=es", "/accessibility", "Accessibility", "Accesibilidad", "Easy-read text, bigger buttons, calm motion, more contrast.", "Lectura fácil, botones grandes, sin movimiento, más contraste."),
       i("☀️", "/today?c=es", "/today", "Today", "Hoy", "Your 15-minute plan for today.", "Tu plan de 15 minutos para hoy."),
       i("🧗", "/start?learn=es", "/start?learn=en", "Your path", "Tu camino", "Your steps, in order, for your level and goal.", "Tus pasos, en orden, para tu nivel y tu meta."),
       i("🗺️", "/map?c=es", "/map", "Course map (A1–C1)", "Mapa del curso (A1–C1)", "What you can do, stage by stage.", "Lo que sabes hacer, etapa a etapa."),

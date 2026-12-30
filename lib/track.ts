@@ -19,4 +19,6 @@ export const spanishTrack = (path: string, learn: string | null, c: string | nul
   path.startsWith("/how-to-say") ||
   // 28 Dec: the Spanish course's cut-and-make pieces.
   path.startsWith("/make/es-") ||
+  // 30 Dec: the Spanish course's real-life scenes.
+  path.startsWith("/real-life/es-") ||
   c === "es";

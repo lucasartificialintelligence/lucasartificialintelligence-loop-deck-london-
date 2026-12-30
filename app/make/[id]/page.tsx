@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HOW, PRINTABLES, courseOfPrintable, pagesOf, printableById, topicOf } from "@/content/printables";
 import MakeSheet, { MakeKey, lessonPlan } from "@/components/MakeSheet";
+import { pieceChecked } from "@/lib/reviewed";
 import MakePlay, { MakePrint } from "@/components/MakePlay";
 import "@/styles/feat-make.css";
 
@@ -36,6 +37,7 @@ export default async function MakeOne({ params }: { params: Promise<{ id: string
         </h1>
         <p className="mk-meta">
           <span className="mk-level">{p.level}</span>{" "}
+          {pieceChecked(p) ? <span className="mk-level on">✓ {en ? "Native-checked" : "Revisado por un nativo"}</span> : <span className="mk-level">{en ? "Not yet native-checked" : "Aún sin revisar por un nativo"}</span>}{" "}
           <a href={`/make${q}#${p.topic}`}>
             {topicOf(p.topic).icon} {topicOf(p.topic).title[ui]}
           </a>{" "}

@@ -2449,3 +2449,12 @@ main:has(.scheme), main:has(.teach) { max-width: min(1300px, 96vw); }
 @media print{.install-nudge{display:none}}
 .rec-first{display:grid;gap:8px;padding-left:22px}.rec-first li>div{display:grid;gap:2px}.rec-first li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.rec-first li.ok b{color:var(--ok)}
 .cmap-badge-rule{margin:4px 0 8px;font-size:14px;color:var(--soft)}
+
+/* Accessibility settings (30 Dec, /accessibility): set on <body>, kept on the device. */
+body.a11y-easy, body.a11y-easy button, body.a11y-easy input, body.a11y-easy textarea { font-family: Verdana, "DejaVu Sans", Arial, sans-serif !important; letter-spacing: 0.03em; word-spacing: 0.12em; line-height: 1.65; }
+body.a11y-big .btn, body.a11y-big button, body.a11y-big .rp-chip { min-height: 48px; min-width: 48px; font-size: 1.08em; padding-left: 18px; padding-right: 18px; }
+body.a11y-big a { text-underline-offset: 3px; }
+body.a11y-calm *, body.a11y-calm *::before, body.a11y-calm *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+body.a11y-contrast { --line: #ffffff99; --soft: #e8e8f0; }
+body.a11y-contrast .card { border-width: 2px !important; }
+body.a11y-contrast a { text-decoration-thickness: 2px; }

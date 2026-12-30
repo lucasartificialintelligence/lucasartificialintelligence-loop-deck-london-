@@ -64,6 +64,24 @@ export default function LevelReport({ course, demo = false }: { course: "en" | "
   const en = ui === "en";
   const [r, setR] = useState<R | null>(null);
   const [note, setNote] = useState("");
+  // The learner's own weekly plan (30 Dec, #16): 3, 4 or 5 practice days.
+  const [weekTarget, setWeekTarget] = useState(4);
+  useEffect(() => {
+    try {
+      const n = Number(localStorage.getItem("loopdeck.weektarget"));
+      if (n >= 3 && n <= 5) setWeekTarget(n);
+    } catch {
+      /* private mode */
+    }
+  }, []);
+  const chooseWeek = (n: number) => {
+    setWeekTarget(n);
+    try {
+      localStorage.setItem("loopdeck.weektarget", String(n));
+    } catch {
+      /* private mode */
+    }
+  };
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [conf, setConf] = useState<Confidence[]>([]);
   const [done, setDone] = useState<Set<string>>(new Set());
@@ -155,7 +173,7 @@ export default function LevelReport({ course, demo = false }: { course: "en" | "
   const goalsSoFar = r.stages.filter((_, i) => i <= nextIdx).flatMap((st) => st.goals);
   const canNow = goalsSoFar.filter((g) => g.total > 0 && g.done === g.total).map((g) => g.goal);
   const nearly = goalsSoFar.filter((g) => g.done > 0 && g.done < g.total).map((g) => g.goal).slice(0, 3);
-  const WEEK_TARGET = 4;
+  const WEEK_TARGET = weekTarget;
   const locks = lockState(answers);
   const weekDays = new Set(answers.filter((a) => Date.parse(a.at) > Date.now() - 7 * 86_400_000).map((a) => a.at.slice(0, 10))).size;
   const minutesDone = [...done].filter((h) => stagesMap.some((st) => st.cando.some((d) => d.links.some((l) => l.href === h)))).reduce((t, h) => t + minutesFor(h), 0);
@@ -251,7 +269,7 @@ export default function LevelReport({ course, demo = false }: { course: "en" | "
       {!demo && days.sinceLast !== null && days.sinceLast >= 4 && (
         <p className="lr-nudge no-print" role="status">
           👋 {en ? `It's been ${days.sinceLast} days since your last practice. A five-minute review is the quickest way back.` : `Han pasado ${days.sinceLast} días desde tu última práctica. Un repaso de cinco minutos es la forma más rápida de volver.`}{" "}
-          <a href={`/review${q}`}>{en ? "Start the review →" : "Empieza el repaso →"}</a>
+          <a href={`/comeback${q}`}>{en ? "Start the 5-minute warm-up →" : "Empieza el calentamiento de 5 minutos →"}</a>
         </p>
       )}
       <div className="lr-means">
@@ -411,6 +429,13 @@ export default function LevelReport({ course, demo = false }: { course: "en" | "
             <p className="lr-week">
               <b>{en ? `This week: ${Math.min(weekDays, WEEK_TARGET)} of ${WEEK_TARGET} practice days` : `Esta semana: ${Math.min(weekDays, WEEK_TARGET)} de ${WEEK_TARGET} días de práctica`}</b>
               {weekDays >= WEEK_TARGET ? " ✓" : ""}
+              <span className="row no-print lr-weekpick" role="radiogroup" aria-label={en ? "My plan: days a week" : "Mi plan: días por semana"}>
+                {[3, 4, 5].map((n) => (
+                  <button key={n} role="radio" aria-checked={weekTarget === n} disabled={demo} className={`rp-chip small ${weekTarget === n ? "on" : ""}`} onClick={() => chooseWeek(n)}>
+                    {en ? `${n} days` : `${n} días`}
+                  </button>
+                ))}
+              </span>
               <span className="cgoal-mini lr-bar" role="progressbar" aria-valuemin={0} aria-valuemax={WEEK_TARGET} aria-valuenow={Math.min(weekDays, WEEK_TARGET)} aria-label={en ? "Practice days this week" : "Días de práctica esta semana"}>
                 <span style={{ width: `${(Math.min(weekDays, WEEK_TARGET) / WEEK_TARGET) * 100}%` }} />
               </span>

@@ -20,6 +20,18 @@ export default async function TeachPage({ searchParams }: { searchParams: Promis
         <a className="btn" href={`/scheme${q}`}>
           📋 {en ? "Match your scheme of work" : "Cruza tu programa"}
         </a>
+        <a className="btn ghost" href={`/teach/term${q}`}>
+          🗓️ {en ? "Term-by-term plan" : "Plan por trimestres"}
+        </a>
+        <a className="btn ghost" href={`/teach/cover${q}`}>
+          🧑‍🏫 {en ? "Cover lessons" : "Clases para sustitutos"}
+        </a>
+        <a className="btn ghost" href={`/whiteboard${q}`}>
+          🏆 {en ? "Whiteboard class mode" : "Modo pizarra digital"}
+        </a>
+        <a className="btn ghost" href={`/teach/cpd${q}`}>
+          🎓 {en ? "A short course for teachers" : "Un curso corto para profes"}
+        </a>
         <a className="btn ghost" href={`/make${q}`}>
           ✂️ {en ? "Cut and make: printable speaking pieces" : "Recorta y monta: piezas para hablar"}
         </a>
