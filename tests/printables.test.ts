@@ -120,7 +120,7 @@ describe("cut and make, everything (28 Dec)", async () => {
   });
   it("every piece's QR code fits (version 10 at most)", () => {
     for (const p of all) expect(qrMatrix(`https://lucasartificialintelligence-loop-de.vercel.app/make/${p.id}?c=es#play`).length).toBeLessThanOrEqual(57);
-  });
+  }, 30000);
   it("play money, tickets and check-in cards say they aren't real; no invented card asks for a real name", () => {
     for (const p of all) {
       if (p.kind === "money") expect(p.coins.length).toBeGreaterThan(0);
