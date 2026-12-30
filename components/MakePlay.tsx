@@ -141,7 +141,7 @@ export function MakePrint({ ui }: { ui: Ui }) {
       <p className="row mk-opts" aria-label={en ? "Print options" : "Opciones de impresión"}>
         {opt("colour", en ? "🎨 Colour" : "🎨 En color")}
         {opt("letter", en ? "📄 US Letter (94%)" : "📄 Carta EE. UU. (94 %)")}
-        {opt("easy", en ? "🔤 Easy-read (clearer font, more spacing)" : "🔤 Lectura fácil (letra más clara, más espacio)")}
+        {opt("easy", en ? "🔤 Easy-read and dyslexia-friendly (clearer font, more spacing, cream paper)" : "🔤 Lectura fácil y apta para dislexia (letra más clara, más espacio, papel crema)")}
       </p>
       <p className="rvq-actions">
         <button className="btn" onClick={() => go(false)}>

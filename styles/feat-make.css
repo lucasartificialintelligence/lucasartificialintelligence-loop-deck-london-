@@ -186,3 +186,58 @@ table.log td { border-bottom: 1px solid color-mix(in srgb, currentColor 15%, tra
   .rubric-sheet, .trial { color: #000; }
   .myweek select { appearance: none; border: none; }
 }
+
+/* ---------- The third 30 (30 Dec, evening) ---------- */
+.stress-words { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 1.5rem; }
+.stress-w { font: inherit; padding: 0.3rem 0.8rem; border-radius: 0.6rem; border: 2px solid color-mix(in srgb, currentColor 30%, transparent); background: transparent; color: inherit; cursor: pointer; }
+.stress-w.ok { border-color: #3aa76d; background: color-mix(in srgb, #3aa76d 20%, transparent); font-weight: 800; }
+.stress-w.no { border-color: #d9534f; }
+.mk-opt.ok { outline: 3px solid #3aa76d; }
+.mk-opt.no { outline: 3px solid #d9534f; }
+.swap-slot { color: var(--accent, #a68bff); }
+.fix-wrong { text-decoration: underline wavy #d9534f; text-underline-offset: 6px; }
+.msg-phone { max-width: 26rem; padding: 1rem; border-radius: 1.2rem; background: color-mix(in srgb, currentColor 6%, transparent); }
+.msg-in, .msg-out { padding: 0.6rem 0.9rem; border-radius: 1rem; margin: 0.4rem 0; max-width: 85%; }
+.msg-in { background: color-mix(in srgb, currentColor 12%, transparent); }
+.msg-out { margin-left: auto; background: color-mix(in srgb, #3aa76d 35%, transparent); }
+.spoken .mk-huge { margin: 0; }
+.milestones { list-style: none; padding: 0; display: grid; gap: 0.4rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.milestones li { padding: 0.5rem 0.75rem; border-radius: 0.6rem; background: color-mix(in srgb, currentColor 6%, transparent); opacity: 0.75; }
+.milestones li.done { opacity: 1; font-weight: 700; }
+.diary { padding-left: 1.2rem; display: grid; gap: 0.75rem; }
+.diary li span:first-child { display: block; margin-bottom: 0.25rem; }
+.diary-trend { display: flex; gap: 0.5rem; align-items: flex-end; height: 7rem; }
+.diary-bar { flex: 1; max-width: 3rem; height: max(var(--h), 4%); background: var(--accent, #7c5cff); border-radius: 0.4rem 0.4rem 0 0; position: relative; }
+.diary-bar span { position: absolute; bottom: -1.4rem; left: 0; right: 0; text-align: center; }
+.zine { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, minmax(10rem, auto)); border: 1px dashed #999; aspect-ratio: 297 / 210; max-width: 60rem; background: #fff; color: #111; }
+.zine-panel { border: 1px dashed #bbb; padding: 0.6rem; overflow: hidden; font-size: 0.8rem; }
+.zine-panel.flip { transform: rotate(180deg); }
+.zine-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+.zine-cover { display: grid; place-content: center; text-align: center; height: 100%; }
+.levels { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin: 0.75rem 0; }
+.levels h3 { margin: 0 0 0.3rem; }
+.picker label { display: grid; gap: 0.25rem; max-width: 30rem; }
+.pick-list { list-style: none; padding: 0; columns: 2 18rem; }
+.pick-list li { break-inside: avoid; margin: 0.15rem 0; }
+.qr { background: #fff; border-radius: 4px; flex: none; }
+.break { overflow-wrap: anywhere; }
+.hw-list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+.hw-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 0.75rem; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 0.5rem; }
+.hw-days { display: flex; gap: 0.5rem; font-size: 0.9rem; }
+.letters { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+.letter { background: #fff; color: #111; padding: 1.5rem; border-radius: 0.5rem; }
+.mock-setup { display: grid; gap: 0.75rem; }
+.mock-setup textarea { width: 100%; font: inherit; }
+.mock-run .speak { color: #3aa76d; }
+.club { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+@media print {
+  .zine { width: 277mm; height: 190mm; max-width: none; aspect-ratio: auto; border: none; }
+  .homework-sheet, .letter { color: #000; }
+  .hw-days { font-size: 10pt; }
+  body.mk-print-levels .mk-pages, body.mk-print-levels .mk-show, body.mk-print-levels .mk-plan, body.mk-print-levels .mk-opts, body.mk-print-levels .rvq-actions { display: none !important; }
+  body.mk-print-levels .mk-levels { display: block !important; }
+  .letters { display: block; }
+  .letter + .letter { break-before: page; }
+}
+@page zine { size: A4 landscape; margin: 10mm; }
+.zine { page: zine; }

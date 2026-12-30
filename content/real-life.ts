@@ -572,3 +572,17 @@ export const SPOT: Record<"en" | "es", { a: string; b: string; change: string }[
     { a: "It's sunny today, so we're going to the beach with friends.", b: "It's cold today, so we're going to the beach with friends.", change: "sunny → cold (el tiempo)" },
   ],
 };
+
+/**
+ * Role swap (30 Dec, the third 30 #7): you play the other side. The voice says what the learner said; you say the
+ * local's line. A scene's first step with no «them» line is left out; the hint stays in the learner's language.
+ */
+export function swapScene(s: Scene, ui: "en" | "es"): Scene {
+  const steps: Step[] = [];
+  s.steps.forEach((st, i) => {
+    if (!st.them) return;
+    const prev = s.steps[i - 1];
+    steps.push({ them: prev?.you, you: st.them, hint: ui === "en" ? "You're the local now: say their line." : "Ahora eres tú el de aquí: di su frase." });
+  });
+  return { ...s, steps: steps.length ? steps : s.steps };
+}

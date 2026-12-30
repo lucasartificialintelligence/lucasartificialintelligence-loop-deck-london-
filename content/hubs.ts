@@ -13,6 +13,8 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Learn", es: "Aprender" },
     lead: { en: "Where the patterns are taught: lessons, the Classroom, sounds and letters.", es: "Donde se enseñan las frases modelo: lecciones, la clase, los sonidos y las letras." },
     items: [
+      i("💡", "/why?c=es", "/why", "Why cards", "Tarjetas del porqué", "The slips people make most, explained plainly.", "Los tropiezos más comunes, explicados con sencillez."),
+      i("🍽️", "/work/hospitality?c=es", "/work/hospitality", "Workplace packs", "Packs para el trabajo", "Hospitality and front-desk phrases.", "Frases de hostelería y recepción."),
       i("🧭", "/tracks?c=es", "/tracks", "Tracks for your goal", "Caminos según tu objetivo", "A holiday, moving, a job or study: a path built for it.", "Vacaciones, mudarte, un trabajo o estudiar: un camino hecho para eso."),
       i("🧭", "/culture?c=es", "/culture", "Culture in a minute", "Cultura en un minuto", "Small habits that help you fit in, each with a line to say.", "Costumbres pequeñas para encajar, cada una con una frase."),
       i("📘", "/spanish", "/", "Lessons", "Lecciones", "The spoken course, step by step, from your first words.", "El curso hablado, paso a paso, desde tus primeras palabras."),
@@ -30,6 +32,12 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Speak", es: "Hablar" },
     lead: { en: "Out loud, in real situations: streets, stations, conversations that go off-script.", es: "En voz alta y en situaciones reales: calles, estaciones, conversaciones que se salen del guion." },
     items: [
+      i("🥁", "/stress?c=es", "/stress", "Where's the beat?", "¿Dónde va el golpe?", "Tap the strong word, learn what the stress means.", "Toca la palabra fuerte y aprende qué significa el acento."),
+      i("🔁", "/swap?c=es", "/swap", "Swap drills", "Ejercicios de cambio", "One frame, eight swaps, said fast.", "Una estructura, ocho cambios, rápido."),
+      i("🛠️", "/fix-it?c=es", "/fix-it", "Spot the mistake", "Encuentra el error", "Hear it wrong, say it right.", "Óyelo mal, dilo bien."),
+      i("📖", "/retell?c=es", "/retell", "Tell it back", "Cuéntalo tú", "Hear a story, retell it in your own words.", "Escucha una historia y cuéntala con tus palabras."),
+      i("🔤", "/spell?c=es", "/spell", "Spell it out loud", "Deletréalo en voz alta", "Names, postcodes and emails, letter by letter.", "Nombres, códigos postales y emails, letra a letra."),
+      i("💬", "/messages?c=es", "/messages", "Reply to a message", "Contesta un mensaje", "Everyday messages, answered out loud.", "Mensajes del día a día, contestados en voz alta."),
       i("🔀", "/branch?c=es", "/branch", "Choose-your-path conversations", "Conversaciones con caminos", "You choose what to say, and the conversation goes your way.", "Tú eliges qué decir, y la conversación sigue tu camino."),
       i("⚔️", "/boss?c=es", "/boss", "Boss levels", "Niveles finales", "Ten mixed lines from a whole stage, against the clock.", "Diez frases mezcladas de toda una etapa, contra reloj."),
       i("🥁", "/chants?c=es", "/chants", "Chants to a beat", "Ritmos para repetir", "Original call-and-response chants: say it back on the beat.", "Ritmos originales: repítelo al compás."),
@@ -84,6 +92,8 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Your progress", es: "Tu progreso" },
     lead: { en: "Where you are and what's next. Kept on this phone only.", es: "Dónde estás y qué sigue. Se guarda solo en este móvil." },
     items: [
+      i("📓", "/diary?c=es", "/diary", "My can-do diary", "Mi diario de logros", "Tick what you can do, week by week.", "Marca lo que ya sabes hacer, semana a semana."),
+      i("📒", "/phrasebook?c=es", "/phrasebook", "Pocket phrasebook", "Librito de frases", "Your saved phrases as a fold-up booklet.", "Tus frases guardadas en un librito plegable."),
       i("📅", "/my-week?c=es", "/my-week", "My week", "Mi semana", "Plan a little each day; print it for the fridge.", "Planea un poco cada día; imprímelo para la nevera."),
       i("🌡️", "/slips?c=es", "/slips", "Your slip map", "Tu mapa de tropiezos", "Which habits trip you up most, from your answers.", "Qué hábitos te hacen tropezar más, según tus respuestas."),
       i("👪", "/family?c=es", "/family", "Family profiles", "Perfiles de la familia", "Up to four people on one phone, chosen by picture.", "Hasta cuatro personas en un móvil, elegidas por dibujo."),

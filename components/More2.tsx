@@ -15,6 +15,7 @@ import { TAG_ES } from "@/lib/tags-es";
 import { COURSE_MAP } from "@/content/course-map";
 import { SCENES } from "@/content/real-life";
 import { BRANCHES, CHANTS, CULTURE, SERIES, TABOO, type Branch } from "@/content/more-2";
+import { WHY } from "@/content/more-3";
 
 type C = "en" | "es";
 const ui = (c: C) => (c === "es" ? "en" : "es");
@@ -400,7 +401,14 @@ export function SlipMap({ course }: { course: C }) {
       <ul className="slip">
         {rows.map((r) => (
           <li key={r.tag} className={r.avg < 70 ? "hot" : r.avg < 85 ? "warm" : "cool"}>
-            <span>{label(r.tag)}</span>
+            <span>
+              {label(r.tag)}{" "}
+              {WHY[course][r.tag] && (
+                <a className="small" href={`/why${course === "es" ? "?c=es" : ""}#${r.tag}`}>
+                  💡 {en ? "why?" : "¿por qué?"}
+                </a>
+              )}
+            </span>
             <span className="slip-bar" style={{ ["--w" as string]: `${(r.n / max) * 100}%` }} aria-label={`${r.n}`} />
             <b>
               {r.n}× · {r.avg}%

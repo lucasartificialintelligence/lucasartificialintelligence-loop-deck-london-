@@ -4,6 +4,7 @@ import { PRINTABLES, TOPICS } from "@/content/printables";
 import { SCENES, GROUPS } from "@/content/real-life";
 import { TERM_PLAN } from "@/content/teachers";
 import PrintButton from "@/components/PrintButton";
+import { SchemeDownload } from "@/components/TeacherMore3";
 import "@/styles/feat-make.css";
 
 export const metadata: Metadata = { title: "Term-by-term plan · Loop Deck" };
@@ -22,6 +23,7 @@ export default async function TermPlan({ searchParams }: { searchParams: Promise
       <p className="lead">{en ? "Six half-terms, each with its topics, the app lessons, the printable pieces, the real-life scenes and the level to aim for. Fit it around your own scheme." : "Seis medios trimestres, cada uno con sus temas, las lecciones de la app, las piezas para imprimir, las escenas de la vida real y el nivel al que apuntar. Adáptalo a tu propia programación."}</p>
       <p className="no-print row">
         <PrintButton label={en ? "🖨️ Print the plan" : "🖨️ Imprimir el plan"} />
+        <SchemeDownload course={course} />
         <a className="btn ghost" href={`/scheme${q}`}>
           {en ? "Match it to your own scheme of work →" : "Ajústalo a tu programación →"}
         </a>

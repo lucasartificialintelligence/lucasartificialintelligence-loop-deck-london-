@@ -1,4 +1,5 @@
 "use client";
+import { addWords } from "./spoken";
 /**
  * Listening to the learner, on the device: the microphone's loudness 50 times a second (for pace, pauses and rhythm) and,
  * where the browser has it, its speech recognition in British English (for the words). Nothing is recorded or sent:
@@ -358,8 +359,14 @@ async function listenWords(o: Opts, R: new () => Rec): Promise<Heard> {
   };
 }
 
-/** `lang`: the recogniser's language, en-GB unless the Spanish track asks for es-ES. */
+/** `lang`: the recogniser's language, en-GB unless the Spanish track asks for es-ES. Adds to the minutes-spoken tally. */
 export async function listen(o: Opts): Promise<Heard> {
+  const h = await listenOnce(o);
+  addWords(o.lang || "en-GB", h.text || "");
+  return h;
+}
+
+async function listenOnce(o: Opts): Promise<Heard> {
   if (speechOnly()) {
     const R = ((window as unknown as { SpeechRecognition?: new () => Rec }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: new () => Rec }).webkitSpeechRecognition)!;
     return listenWords(o, R);

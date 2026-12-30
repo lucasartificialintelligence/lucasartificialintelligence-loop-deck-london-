@@ -2,7 +2,7 @@
 /** One scene with its options (audio only, the speed ladder), and the day-in-the-city journey (30 Dec). */
 import { useEffect, useState } from "react";
 import SceneRun, { LADDER } from "@/components/SceneRun";
-import type { Scene } from "@/content/real-life";
+import { swapScene, type Scene } from "@/content/real-life";
 
 export function ScenePage({ scene, course }: { scene: Scene; course: "en" | "es" }) {
   const en = course === "es";
@@ -10,9 +10,14 @@ export function ScenePage({ scene, course }: { scene: Scene; course: "en" | "es"
   const [ladder, setLadder] = useState(false);
   const [rung, setRung] = useState(0);
   const [msg, setMsg] = useState("");
+  const [swap, setSwap] = useState(false);
+  const shown = swap ? swapScene(scene, en ? "en" : "es") : scene;
   return (
     <>
       <p className="row mk-voice">
+        <button role="switch" aria-checked={swap} className={`rp-chip small ${swap ? "on" : ""}`} onClick={() => setSwap((v) => !v)}>
+          🔄 {en ? "Swap roles: you play the local" : "Cambia los papeles: tú haces de local"}
+        </button>
         <button role="switch" aria-checked={audioOnly} className={`rp-chip small ${audioOnly ? "on" : ""}`} onClick={() => setAudioOnly((v) => !v)}>
           🎧 {en ? "Audio only (like a phone call)" : "Solo audio (como una llamada)"}
         </button>
@@ -31,8 +36,8 @@ export function ScenePage({ scene, course }: { scene: Scene; course: "en" | "es"
         </p>
       )}
       <SceneRun
-        key={`${ladder}-${rung}-${audioOnly}`}
-        scene={scene}
+        key={`${ladder}-${rung}-${audioOnly}-${swap}`}
+        scene={shown}
         course={course}
         audioOnly={audioOnly}
         rate={ladder ? LADDER[rung]! : 0.92}

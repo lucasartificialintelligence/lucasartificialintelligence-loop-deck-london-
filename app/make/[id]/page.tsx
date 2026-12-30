@@ -5,6 +5,7 @@ import { HOW, PRINTABLES, courseOfPrintable, pagesOf, printableById, topicOf } f
 import MakeSheet, { MakeKey, lessonPlan } from "@/components/MakeSheet";
 import { pieceChecked } from "@/lib/reviewed";
 import MakePlay, { MakePrint } from "@/components/MakePlay";
+import { LevelsCard } from "@/components/TeacherMore3";
 import "@/styles/feat-make.css";
 
 export function generateStaticParams() {
@@ -87,6 +88,7 @@ export default async function MakeOne({ params }: { params: Promise<{ id: string
             ))}
           </ul>
         </details>
+        <LevelsCard p={p} ui={ui} />
         <MakePrint ui={ui} />
         <p className="note">{en ? "In the print window: A4, scale 100%, no headers and footers. Choose “Save as PDF” to download it." : "En la ventana de impresión: A4, escala 100 %, sin encabezados ni pies. Elige «Guardar como PDF» para descargarlo."}</p>
       </div>

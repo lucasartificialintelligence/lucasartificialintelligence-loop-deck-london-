@@ -35,6 +35,24 @@ export default async function TeachPage({ searchParams }: { searchParams: Promis
         <a className="btn ghost" href={`/make${q}`}>
           ✂️ {en ? "Cut and make: printable speaking pieces" : "Recorta y monta: piezas para hablar"}
         </a>
+        <a className="btn ghost" href={`/teach/playlist${q}`}>
+          📋 {en ? "Class playlist (one QR)" : "Lista para la clase (un QR)"}
+        </a>
+        <a className="btn ghost" href={`/teach/homework${q}`}>
+          📚 {en ? "QR homework sheet" : "Hoja de deberes con QR"}
+        </a>
+        <a className="btn ghost" href={`/teach/mock${q}`}>
+          ⏱️ {en ? "Mock speaking test" : "Simulacro de examen oral"}
+        </a>
+        <a className="btn ghost" href={`/teach/letter${q}`}>
+          ✉️ {en ? "Letter to parents" : "Carta a las familias"}
+        </a>
+        <a className="btn ghost" href={`/club${q}`}>
+          ☕ {en ? "Conversation club kit (adults)" : "Kit de club de conversación (adultos)"}
+        </a>
+        <a className="btn ghost" href={`/work/hospitality${q}`}>
+          🍽️ {en ? "Workplace packs" : "Packs para el trabajo"}
+        </a>
         <a className="btn ghost" href={`/teach/builder${q}`}>
           🧱 {en ? "Lesson builder" : "Creador de clases"}
         </a>

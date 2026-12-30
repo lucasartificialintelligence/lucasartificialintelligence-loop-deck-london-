@@ -304,3 +304,27 @@ test("30 Dec, the second 30: branch, boss, tracks, week, family, teacher tools",
   await page.goto("/map?c=es");
   await expect(page.getByRole("link", { name: /Boss level for this stage/ }).first()).toBeVisible();
 });
+
+test("30 Dec, the third 30: role swap, stress, fix-it, playlist, mock test, booklet", async ({ page }) => {
+  await page.goto("/real-life/es-twist-card?c=es");
+  await page.getByRole("switch", { name: /Swap roles/ }).click();
+  await page.getByRole("button", { name: /Start the scene/ }).click();
+  await expect(page.getByText("You're the local now: say their line.").first()).toBeVisible();
+  await page.goto("/stress?c=es");
+  await page.locator(".stress-w").first().click();
+  await expect(page.getByText(/Stress on/)).toBeVisible();
+  await page.goto("/fix-it?c=es");
+  await page.getByRole("button", { name: "Show the fix" }).click();
+  await expect(page.getByText("✅ Me da vergüenza la confusión.")).toBeVisible();
+  await page.goto("/teach/playlist?c=es");
+  await page.locator(".pick-list button").first().click();
+  await expect(page.getByRole("img", { name: "QR code for the playlist" })).toBeVisible();
+  await page.goto("/teach/mock?c=es");
+  await page.getByRole("textbox").fill("Describe tu ciudad.");
+  await page.getByRole("button", { name: /Start the mock test/ }).click();
+  await expect(page.getByText(/^Seat \d+$/)).toBeVisible();
+  await page.goto("/phrasebook?c=es");
+  await expect(page.locator(".zine-panel")).toHaveCount(8);
+  await page.goto("/class?c=es&p=es-twist-card,taboo");
+  await expect(page.getByRole("link", { name: /card is declined/i })).toBeVisible();
+});
