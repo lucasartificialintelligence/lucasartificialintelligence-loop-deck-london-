@@ -356,3 +356,19 @@ test("31 Dec, the fourth set: next best, long talk, decks, debate, slides, cover
   await page.goto("/words?c=es");
   await expect(page.locator(".words li")).toHaveCount(100);
 });
+
+test("31 Dec: official exams and completion badges say completed, not certified", async ({ page }) => {
+  await page.goto("/badges?c=es");
+  await page.evaluate(() => {
+    localStorage.setItem("loopdeck.boss", JSON.stringify({ "es:a1": "2026-12-02T10:00:00Z" }));
+  });
+  await page.reload();
+  await expect(page.getByRole("img", { name: /Completed: Boss level A1/ })).toBeVisible();
+  await expect(page.getByText(/It isn't a certificate or a qualification/)).toBeVisible();
+  await page.getByRole("link", { name: /Get an official certificate/ }).click();
+  await expect(page.getByRole("heading", { name: "DELE" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "SIELE" })).toBeVisible();
+  await page.goto("/exams");
+  await expect(page.getByRole("heading", { name: "Cambridge English Qualifications" })).toBeVisible();
+  await expect(page.getByText(/no es socio de ninguna/)).toBeVisible();
+});

@@ -213,6 +213,9 @@ export default function LevelReport({ course, demo = false }: { course: "en" | "
           >
             {en ? "Estimate · not a certificate" : "Estimación · no es un certificado"}
           </span>
+          <a className="lr-pill no-print" href={`/exams${course === "es" ? "?c=es" : ""}`}>
+            🎓 {en ? "Official exams" : "Exámenes oficiales"}
+          </a>
         </div>
         <div>
           <span className="lr-kicker">{nx ? (en ? `Next badge: ${nx.cefr}` : `Próxima insignia: ${nx.cefr}`) : en ? "Course" : "Curso"}</span>

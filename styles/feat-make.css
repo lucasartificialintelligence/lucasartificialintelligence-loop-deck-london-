@@ -286,3 +286,10 @@ table.log td { border-bottom: 1px solid color-mix(in srgb, currentColor 15%, tra
   .lw-posters { display: block; }
   .primary-unit { break-inside: avoid; }
 }
+
+/* ---------- Official exams and completion badges (31 Dec) ---------- */
+.exams { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); margin: 1rem 0; }
+.exam h2 { margin: 0; }
+.badges { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); margin: 1rem 0; }
+.badge-card { margin: 0; text-align: center; }
+.badge-card img { width: 100%; height: auto; max-width: 15rem; border-radius: 1.2rem; }

@@ -295,7 +295,7 @@ export function Certificates({ course }: { course: C }) {
   if (!stages.length)
     return (
       <p>
-        {en ? "No stage badge yet. Earn your first one (80% of a stage's activities) and its certificate appears here." : "Aún no tienes ninguna insignia de etapa. Consigue la primera (el 80 % de las actividades de una etapa) y su certificado aparecerá aquí."}{" "}
+        {en ? "No stage completed yet. Complete your first one (80% of a stage's activities) and its record appears here." : "Aún no has completado ninguna etapa. Completa la primera (el 80 % de las actividades de una etapa) y su registro aparecerá aquí."}{" "}
         <a href={`/level${course === "es" ? "?c=es" : ""}`}>{en ? "Your level report →" : "Tu informe de nivel →"}</a>
       </p>
     );
@@ -314,18 +314,18 @@ export function Certificates({ course }: { course: C }) {
       </div>
       <div className="cert">
         <p className="cert-brand">Loop Deck</p>
-        <h2>{en ? "Certificate of completion" : "Certificado de etapa"}</h2>
+        <h2>{en ? "Stage completed" : "Etapa completada"}</h2>
         <p className="cert-stage">
           {st!.cefr} · {st!.title[en ? "en" : "es"]}
         </p>
-        <p>{en ? "This certifies that the learner who practised on this device completed the stage:" : "El alumno que practicó en este dispositivo ha completado la etapa:"}</p>
+        <p>{en ? "The learner who practised on this device completed the stage:" : "El alumno que practicó en este dispositivo ha completado la etapa:"}</p>
         <p className="cert-blurb">{st!.blurb[en ? "en" : "es"]}</p>
         <p className="cert-line">{en ? "Name (write it by hand): " : "Nombre (escríbelo a mano): "}______________________________</p>
         <p>
-          {en ? "Earned on " : "Conseguida el "}
+          {en ? "Completed on " : "Completada el "}
           <b>{date}</b>
         </p>
-        <p className="cert-small">{en ? "Loop Deck's estimate from practice on this device. Not an official qualification or a CEFR certificate." : "Estimación de Loop Deck con la práctica en este dispositivo. No es un título oficial ni un certificado del MCER."}</p>
+        <p className="cert-small">{en ? "A record of completion from Loop Deck, estimated from practice on this device. Not an official qualification or a CEFR certificate: for one of those, see the real exams page." : "Un registro de etapa completada de Loop Deck, estimado con la práctica en este dispositivo. No es un título oficial ni un certificado del MCER: para eso, mira la página de exámenes oficiales."}</p>
       </div>
     </div>
   );
