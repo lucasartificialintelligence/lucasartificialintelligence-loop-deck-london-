@@ -14,16 +14,8 @@ import { phraseKey } from "@/lib/phrase-key";
 type C = "en" | "es";
 
 /** Every lesson on the course map, with its page. */
-export function courseLessons(course: C) {
-  const seen = new Set<string>();
-  return COURSE_MAP[course].flatMap((s) =>
-    s.cando.flatMap((d) =>
-      d.links
-        .map((l) => ({ id: /^\/(lesson|spanish)\/([\w-]+)$/.exec(l.href.split("?")[0]!)?.[2], href: l.href, label: l.label }))
-        .filter((x): x is { id: string; href: string; label: { en: string; es: string } } => !!x.id && !seen.has(x.id) && !!seen.add(x.id)),
-    ),
-  );
-}
+export { courseLessons } from "@/lib/course-lines";
+import { courseLessons } from "@/lib/course-lines";
 
 export function OfflineCourse({ course }: { course: C }) {
   const en = course === "es";

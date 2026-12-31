@@ -16,6 +16,11 @@ export default async function Cover({ searchParams }: { searchParams: Promise<{ 
         <a href={`/teach${q}`}>{en ? "← For teachers" : "← Para profesores"}</a>
       </p>
       <h1>🧑‍🏫 {en ? "Cover lessons: ready to run" : "Clases para sustitutos: listas para usar"}</h1>
+      <p className="noprint">
+        <a className="btn" href={`/teach/cover/run${q}`}>
+          ▶ {en ? "Run a cover lesson from one screen" : "Da una clase de sustitución desde una pantalla"}
+        </a>
+      </p>
       <p className="lead">{en ? "A 30-minute lesson for every topic. No Spanish needed: the voice says every phrase. Print the topic, hand it over, done." : "Una clase de 30 minutos para cada tema. No hace falta saber inglés: la voz dice cada frase. Imprime el tema, entrégalo y listo."}</p>
       <div className="mk-grid">
         {TOPICS.filter((t) => t.id !== "classroom").map((t) => {

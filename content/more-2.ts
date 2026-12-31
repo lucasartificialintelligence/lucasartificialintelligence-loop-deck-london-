@@ -7,7 +7,7 @@ export type Two = { en: string; es: string };
 
 // ---------- #1 Branching conversations ----------
 export type BNode = { id: string; them: string; options?: { hint: string; you: string; next: string }[]; end?: string };
-export type Branch = { id: string; icon: string; level: "A1" | "A2" | "B1"; title: Two; start: string; nodes: BNode[] };
+export type Branch = { id: string; icon: string; level: "A1" | "A2" | "B1" | "B2"; title: Two; start: string; nodes: BNode[] };
 
 export const BRANCHES: Record<"en" | "es", Branch[]> = {
   es: [

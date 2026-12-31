@@ -328,3 +328,31 @@ test("30 Dec, the third 30: role swap, stress, fix-it, playlist, mock test, book
   await page.goto("/class?c=es&p=es-twist-card,taboo");
   await expect(page.getByRole("link", { name: /card is declined/i })).toBeVisible();
 });
+
+test("31 Dec, the fourth set: next best, long talk, decks, debate, slides, cover mode, workbook", async ({ page }) => {
+  await page.goto("/today?c=es");
+  await expect(page.getByRole("link", { name: /Your next best thing/ })).toBeVisible();
+  await page.goto("/long/es-long-flat?c=es");
+  await page.getByRole("button", { name: /Greet her politely/ }).click();
+  await page.getByRole("button", { name: /Say it and go on/ }).click();
+  await expect(page.getByText("Ah, hola. ¿Qué pasa?")).toBeVisible();
+  await page.goto("/decks?c=es");
+  await page.getByLabel("New deck").fill("My job");
+  await page.getByRole("button", { name: /Make it/ }).click();
+  await page.getByLabel("Phrase in Spanish").fill("Trabajo en un hospital.");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.getByText("Trabajo en un hospital.")).toBeVisible();
+  await page.goto("/debate?c=es");
+  await page.getByRole("button", { name: /Start the debate/ }).click();
+  await expect(page.getByText(/Speaker A · Open your case/)).toBeVisible();
+  await page.goto("/slides?c=es");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".slide-line")).toBeVisible();
+  await page.goto("/teach/cover/run?c=es&t=food");
+  await page.getByRole("button", { name: /Next step/ }).click();
+  await expect(page.getByRole("heading", { name: "Hear and say" })).toBeVisible();
+  await page.goto("/workbook/a1?c=es");
+  await expect(page.locator(".wb-lesson").first()).toBeVisible();
+  await page.goto("/words?c=es");
+  await expect(page.locator(".words li")).toHaveCount(100);
+});

@@ -12,17 +12,8 @@ import { CPD } from "@/content/teachers";
 type C = "en" | "es";
 
 /** The lines of one app lesson, in order. */
-export function lessonLines(course: C, lessonId: string): string[] {
-  const idx = course === "es" ? esIndex() : enIndex();
-  const out: string[] = [];
-  for (const [k, v] of idx as Map<string, { p: { answers: unknown[] } }>) {
-    if (!k.startsWith(`${lessonId}:`)) continue;
-    const a = v.p.answers[0] as { text?: string } | string | undefined;
-    const t = typeof a === "string" ? a : a?.text;
-    if (t) out.push(t);
-  }
-  return [...new Set(out)];
-}
+export { lessonLines } from "@/lib/course-lines";
+import { lessonLines } from "@/lib/course-lines";
 
 export function Whiteboard({ course }: { course: C }) {
   const en = course === "es";

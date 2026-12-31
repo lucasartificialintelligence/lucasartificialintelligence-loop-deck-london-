@@ -2,6 +2,7 @@ import { PRINTABLES, TOPICS } from "@/content/printables";
 import { SCENES } from "@/content/real-life";
 import { GYM_PAGES } from "@/content/gym";
 import { BRANCHES } from "@/content/more-2";
+import { LONG } from "@/content/more-4";
 import { READINGS } from "@/content/readings";
 import { EXTENSIONS, ROLEPLAYS } from "@/content/roleplays";
 import type { MetadataRoute } from "next";
@@ -54,8 +55,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...["real-life", "day", "gym", "tour", "accessibility", "whiteboard", "teach/term", "teach/cover", "teach/cpd"].map((p) => ({ url: `${base}/${p}` })),
     ...GYM_PAGES.map((g) => ({ url: `${base}/gym/${g}` })),
     // The second 30 (30 Dec).
-    ...["/branch", "/boss", "/culture", "/series", "/chants", "/taboo", "/tracks", "/my-week", "/together", "/voices", "/research", "/teach/pack", "/teach/rubric", "/teach/builder", "/teach/exchange", "/stress", "/swap", "/fix-it", "/retell", "/spell", "/messages", "/why", "/phrasebook", "/diary", "/club", "/work/hospitality", "/work/reception", "/teach/homework", "/teach/playlist", "/teach/letter", "/teach/mock"].map((p) => ({ url: `${base}${p}` })),
+    ...["/branch", "/boss", "/culture", "/series", "/chants", "/taboo", "/tracks", "/my-week", "/together", "/voices", "/research", "/teach/pack", "/teach/rubric", "/teach/builder", "/teach/exchange", "/stress", "/swap", "/fix-it", "/retell", "/spell", "/messages", "/why", "/phrasebook", "/diary", "/club", "/work/hospitality", "/work/reception", "/teach/homework", "/teach/playlist", "/teach/letter", "/teach/mock", "/next", "/c1", "/long", "/interpret", "/words", "/debate", "/decks", "/newcomer", "/teen", "/primary", "/audio-lesson", "/slides", "/card", "/tv", "/teach/ks3", "/teach/department", "/teach/cover/run", "/teach/language-week", "/credits", "/for/adults", "/for/teachers", "/for/schools", "/for/workplaces"].map((p) => ({ url: `${base}${p}` })),
     ...[...BRANCHES.es, ...BRANCHES.en].map((b) => ({ url: `${base}/branch/${b.id}` })),
+    ...[...LONG.es, ...LONG.en].map((b) => ({ url: `${base}/long/${b.id}` })),
     ...[...SCENES.es, ...SCENES.en].map((s) => ({ url: `${base}/real-life/${s.id}` })),
     ...["map", "placement", "patterns", "review", "weekly", "mixups", "listen", "tune", "natural", "today", "search", "teach", "make", "outandabout", "hub/learn", "hub/speak", "hub/listen", "hub/exams", "hub/progress"].flatMap((r) => [{ url: `${base}/${r}` }, { url: `${base}/${r}?c=es` }]),
     { url: `${base}/leer` },

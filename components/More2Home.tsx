@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { preferredVoice, setPreferredVoice } from "@/lib/audio";
 import { COURSE_MAP } from "@/content/course-map";
 import { TRACKS } from "@/content/more-2";
+import { weekIcs } from "@/components/TeacherMore4";
 
 type C = "en" | "es";
 const get = <X,>(k: string, d: X): X => {
@@ -113,6 +114,7 @@ export function MyWeek({ course }: { course: C }) {
   const menu = weekMenu(course);
   const [plan, setPlan] = useState<string[]>(["lesson", "scene", "lesson", "gym", "lesson", "series", "rest"]);
   const [today, setToday] = useState(-1);
+  const [hour, setHour] = useState(18);
   useEffect(() => {
     const p = get<string[] | null>(key, null);
     if (p?.length === 7) setPlan(p);
@@ -156,9 +158,36 @@ export function MyWeek({ course }: { course: C }) {
         ))}
       </ol>
       <p className="muted">{en ? `About ${mins} minutes this week. Little and often beats a long session once a week.` : `Unos ${mins} minutos esta semana. Poco y a menudo funciona mejor que una sesión larga a la semana.`}</p>
-      <button className="btn ghost noprint" onClick={() => print()}>
-        🖨️ {en ? "Print for the fridge" : "Imprímelo para la nevera"}
-      </button>
+      <p className="row noprint">
+        <button className="btn ghost" onClick={() => print()}>
+          🖨️ {en ? "Print for the fridge" : "Imprímelo para la nevera"}
+        </button>
+        {/* 31 Dec, #23: reminders as a calendar file, no email and no push */}
+        <label className="small">
+          {en ? "Remind me at" : "Avísame a las"}{" "}
+          <select value={hour} onChange={(e) => setHour(Number(e.target.value))}>
+            {[7, 8, 12, 17, 18, 19, 20, 21].map((h) => (
+              <option key={h} value={h}>
+                {h}:00
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          className="btn ghost"
+          onClick={() => {
+            const days = plan.map((id, d) => ({ d, m: menu.find((x) => x.id === id)! })).filter((x) => x.m.href);
+            const ics = weekIcs(days.map((x) => ({ day: x.d, label: x.m.label, href: x.m.href })), hour, location.origin);
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+            a.download = en ? "loop-deck-my-week.ics" : "loop-deck-mi-semana.ics";
+            a.click();
+          }}
+        >
+          📅 {en ? "Add to my calendar" : "Añadir a mi calendario"}
+        </button>
+      </p>
+      <p className="note noprint">{en ? "The calendar file repeats every week on your phone's own calendar. Nothing is sent: no email, no notifications from us." : "El archivo se repite cada semana en el calendario de tu móvil. No se envía nada: ni emails ni avisos nuestros."}</p>
     </>
   );
 }

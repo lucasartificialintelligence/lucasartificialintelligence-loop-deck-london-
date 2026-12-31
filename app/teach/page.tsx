@@ -35,6 +35,30 @@ export default async function TeachPage({ searchParams }: { searchParams: Promis
         <a className="btn ghost" href={`/make${q}`}>
           ✂️ {en ? "Cut and make: printable speaking pieces" : "Recorta y monta: piezas para hablar"}
         </a>
+        <a className="btn ghost" href={`/teach/cover/run${q}`}>
+          ▶ {en ? "Cover lesson from one screen" : "Sustitución desde una pantalla"}
+        </a>
+        <a className="btn ghost" href={`/slides${q}`}>
+          🖥️ {en ? "Lesson slides" : "Diapositivas de lecciones"}
+        </a>
+        <a className="btn ghost" href={`/workbook/a1${q}`}>
+          📗 {en ? "Printable workbooks" : "Cuadernos para imprimir"}
+        </a>
+        <a className="btn ghost" href="/teach/ks3?c=es">
+          🗓️ {en ? "Years 7–9 plan" : "Plan de 7.º a 9.º"}
+        </a>
+        <a className="btn ghost" href={`/teach/department${q}`}>
+          🧑‍💼 {en ? "Head of department pack" : "Pack para jefatura"}
+        </a>
+        <a className="btn ghost" href={`/teach/language-week${q}`}>
+          🎉 {en ? "Language week kit" : "Semana de los idiomas"}
+        </a>
+        <a className="btn ghost" href={`/primary${q}`}>
+          🧸 {en ? "Primary units" : "Unidades de primaria"}
+        </a>
+        <a className="btn ghost" href="/newcomer">
+          🎒 {en ? "Newly arrived pupils (English)" : "Alumnos recién llegados (inglés)"}
+        </a>
         <a className="btn ghost" href={`/teach/playlist${q}`}>
           📋 {en ? "Class playlist (one QR)" : "Lista para la clase (un QR)"}
         </a>

@@ -13,6 +13,11 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Learn", es: "Aprender" },
     lead: { en: "Where the patterns are taught: lessons, the Classroom, sounds and letters.", es: "Donde se enseñan las frases modelo: lecciones, la clase, los sonidos y las letras." },
     items: [
+      i("🧭", "/next?c=es", "/next", "Your next best thing", "Lo mejor que puedes hacer ahora", "One tap, picked from your progress.", "Un toque, elegido según tu progreso."),
+      i("🔠", "/words?c=es", "/words", "The words you'll meet most", "Las palabras que más vas a encontrar", "Every word in the course, ranked, each in a real line.", "Todas las palabras del curso, ordenadas, cada una en una frase real."),
+      i("📇", "/decks?c=es", "/decks", "My decks", "Mis barajas", "Your own phrases, read aloud and drilled.", "Tus propias frases, leídas y practicadas."),
+      i("🎧", "/teen?c=es", "/teen", "The teen pack", "El pack para adolescentes", "Gaming, going out, school and feelings.", "Videojuegos, salir, el insti y emociones."),
+      i("🎧", "/audio-lesson?c=es", "/audio-lesson", "Audio-only lesson", "Lección solo audio", "For screen readers: sound and keyboard only.", "Para lectores de pantalla: solo sonido y teclado."),
       i("💡", "/why?c=es", "/why", "Why cards", "Tarjetas del porqué", "The slips people make most, explained plainly.", "Los tropiezos más comunes, explicados con sencillez."),
       i("🍽️", "/work/hospitality?c=es", "/work/hospitality", "Workplace packs", "Packs para el trabajo", "Hospitality and front-desk phrases.", "Frases de hostelería y recepción."),
       i("🧭", "/tracks?c=es", "/tracks", "Tracks for your goal", "Caminos según tu objetivo", "A holiday, moving, a job or study: a path built for it.", "Vacaciones, mudarte, un trabajo o estudiar: un camino hecho para eso."),
@@ -32,6 +37,10 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Speak", es: "Hablar" },
     lead: { en: "Out loud, in real situations: streets, stations, conversations that go off-script.", es: "En voz alta y en situaciones reales: calles, estaciones, conversaciones que se salen del guion." },
     items: [
+      i("🗣️", "/long?c=es", "/long", "Long conversations", "Conversaciones largas", "Ten turns, several endings and a mood meter.", "Diez turnos, varios finales y un medidor de ánimo."),
+      i("🔄", "/interpret?c=es", "/interpret", "Interpreting practice", "Práctica de interpretación", "Hear one language, say it in the other.", "Óyelo en un idioma y dilo en el otro."),
+      i("🎤", "/debate?c=es", "/debate", "Debate club", "Club de debate", "Four timed turns and the frames to argue with.", "Cuatro turnos con tiempo y frases para argumentar."),
+      i("🪶", "/c1?c=es", "/c1", "The C1 nuance lab", "Laboratorio de matices C1", "Softening, register, irony and real idioms.", "Suavizar, registro, ironía y expresiones reales."),
       i("🥁", "/stress?c=es", "/stress", "Where's the beat?", "¿Dónde va el golpe?", "Tap the strong word, learn what the stress means.", "Toca la palabra fuerte y aprende qué significa el acento."),
       i("🔁", "/swap?c=es", "/swap", "Swap drills", "Ejercicios de cambio", "One frame, eight swaps, said fast.", "Una estructura, ocho cambios, rápido."),
       i("🛠️", "/fix-it?c=es", "/fix-it", "Spot the mistake", "Encuentra el error", "Hear it wrong, say it right.", "Óyelo mal, dilo bien."),
@@ -92,6 +101,8 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Your progress", es: "Tu progreso" },
     lead: { en: "Where you are and what's next. Kept on this phone only.", es: "Dónde estás y qué sigue. Se guarda solo en este móvil." },
     items: [
+      i("🖼️", "/card?c=es", "/card", "Weekly progress card", "Tarjeta de progreso semanal", "A picture of your week, no name or photo.", "Una imagen de tu semana, sin nombre ni foto."),
+      i("📺", "/tv?c=es", "/tv", "Big-screen mode", "Modo pantalla grande", "Scenes and chants for a TV.", "Escenas y ritmos para la tele."),
       i("📓", "/diary?c=es", "/diary", "My can-do diary", "Mi diario de logros", "Tick what you can do, week by week.", "Marca lo que ya sabes hacer, semana a semana."),
       i("📒", "/phrasebook?c=es", "/phrasebook", "Pocket phrasebook", "Librito de frases", "Your saved phrases as a fold-up booklet.", "Tus frases guardadas en un librito plegable."),
       i("📅", "/my-week?c=es", "/my-week", "My week", "Mi semana", "Plan a little each day; print it for the fridge.", "Planea un poco cada día; imprímelo para la nevera."),

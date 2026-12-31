@@ -82,6 +82,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         ))}
       </ol>
       <p className="note">{en ? "Two weeks is too short to prove a method works, and the phone's estimates aren't exam results. This kit is for honest first impressions, not a study." : "Dos semanas son poco para demostrar que un método funciona, y las estimaciones del móvil no son resultados de examen. Este kit es para primeras impresiones sinceras, no un estudio."}</p>
+      {/* 31 Dec, #28: running a round with several testers */}
+      <section className="card noprint">
+        <h2>{en ? "Running a round with several testers" : "Cómo organizar una ronda con varios probadores"}</h2>
+        <ol>
+          {(en
+            ? ["Find 5–10 adult volunteers (18+), ideally a mix of levels, ages and phones.", "Give each one this sheet on day 1. Don't coach them: you want first impressions.", "On day 14, meet each tester for 15 minutes and go through their answers together. Take notes on paper.", "Sort what you heard into three piles: broken (fix now), confusing (rewrite), wished for (consider).", "Fix the broken pile first, then run a second, smaller round to check the fixes worked."]
+            : ["Busca 5–10 voluntarios adultos (18+), si puede ser de niveles, edades y móviles distintos.", "Dale a cada uno esta hoja el día 1. No les guíes: quieres primeras impresiones.", "El día 14, queda 15 minutos con cada uno y repasad sus respuestas. Toma notas en papel.", "Clasifica lo que oíste en tres montones: roto (arreglar ya), confuso (reescribir), deseado (estudiar).", "Arregla primero lo roto y haz una segunda ronda más pequeña para comprobarlo."]
+          ).map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ol>
+        <p className="small">{en ? "Nobody's answers go into Loop Deck. Keep the sheets only as long as you need them, and ask before quoting anyone." : "Las respuestas de nadie entran en Loop Deck. Guarda las hojas solo el tiempo necesario y pide permiso antes de citar a alguien."}</p>
+      </section>
       <p className="noprint">
         <PrintNow label={en ? "Print the kit" : "Imprime el kit"} />
       </p>

@@ -241,3 +241,48 @@ table.log td { border-bottom: 1px solid color-mix(in srgb, currentColor 15%, tra
 }
 @page zine { size: A4 landscape; margin: 10mm; }
 .zine { page: zine; }
+
+/* ---------- The fourth set (31 Dec) ---------- */
+.next-wrap { max-width: 72rem; margin: 1rem auto 0; padding: 0 1rem; }
+.next-best { display: flex; gap: 1rem; align-items: center; text-decoration: none; color: inherit; border: 2px solid var(--accent, #7c5cff); }
+.next-best .mk-huge { margin: 0; }
+.mood { display: flex; gap: 0.75rem; align-items: center; font-size: 1.6rem; }
+.mood-bar { flex: 1; max-width: 16rem; height: 0.8rem; border-radius: 999px; background: linear-gradient(90deg, #3aa76d var(--w), color-mix(in srgb, currentColor 15%, transparent) var(--w)); }
+.words { columns: 2 22rem; padding-left: 2.2rem; }
+.words li { break-inside: avoid; margin: 0 0 0.6rem; }
+.frames { font-size: 1.3rem; line-height: 1.7; }
+.slides .slide { min-height: 60vh; display: grid; place-items: center; text-align: center; border-radius: 1rem; background: color-mix(in srgb, currentColor 6%, transparent); padding: 2rem; }
+.slide-kicker { opacity: 0.7; }
+.slide-title { font-size: clamp(2rem, 5vw, 4rem); }
+.slide-line { font-size: clamp(2rem, 6vw, 5rem); font-weight: 800; line-height: 1.15; }
+:fullscreen .slides .slide, :fullscreen .tv { min-height: 100vh; }
+.progress-card { width: 100%; max-width: 32rem; aspect-ratio: 1; border-radius: 1rem; }
+.tv { min-height: 70vh; display: grid; align-content: center; gap: 1rem; text-align: center; }
+.tv-head { font-size: 1.6rem; opacity: 0.8; }
+.tv-line { font-size: clamp(2.5rem, 7vw, 6rem); font-weight: 800; line-height: 1.1; }
+.tv .row { justify-content: center; }
+.pics { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.pics li { text-align: center; }
+.pic { display: block; font-size: 3rem; }
+.song { font-size: 1.15rem; font-style: italic; }
+.wb-cover { text-align: center; padding: 3rem 1rem; }
+.wb-lesson { margin: 1.5rem 0; }
+.wb-table { width: 100%; border-collapse: collapse; }
+.wb-table th, .wb-table td { border: 1px solid #999; padding: 0.4rem; text-align: left; vertical-align: top; }
+.wb-table td:nth-child(2) { width: 35%; }
+.wb-table td:nth-child(3) { width: 6rem; white-space: nowrap; }
+.cover-lines { font-size: 1.3rem; line-height: 1.8; list-style: none; padding: 0; }
+.lw-posters { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 1rem 0; }
+.lw-poster { border: 3px solid currentColor; border-radius: 1rem; padding: 1.5rem; text-align: center; }
+.rk { padding-left: 2.5rem; display: grid; gap: 0.6rem; }
+.rk li.ok { opacity: 0.7; }
+.rk li.fix > span:first-child { text-decoration: underline wavy #e0a400; }
+.rk input { min-width: 14rem; }
+.aud-points { list-style: none; padding: 0; font-size: 1.15rem; line-height: 1.8; }
+@media print {
+  .wb-cover { break-after: page; }
+  .wb-lesson { break-inside: avoid; color: #000; }
+  .lw-poster { break-before: page; min-height: 90vh; display: grid; place-content: center; }
+  .lw-posters { display: block; }
+  .primary-unit { break-inside: avoid; }
+}
