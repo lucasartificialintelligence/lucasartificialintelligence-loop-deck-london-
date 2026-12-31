@@ -67,7 +67,7 @@ export function OfflineCourse({ course }: { course: C }) {
 
 /** Accessibility settings for the whole app (#27): classes on <body>, kept on this device. */
 export const A11Y_KEY = "loopdeck.a11y";
-export type A11y = { easy: boolean; big: boolean; calm: boolean; contrast: boolean };
+export type A11y = { easy: boolean; big: boolean; calm: boolean; contrast: boolean; tint?: boolean };
 export const readA11y = (): A11y => {
   try {
     return { easy: false, big: false, calm: false, contrast: false, ...(JSON.parse(localStorage.getItem(A11Y_KEY) || "{}") as Partial<A11y>) };
@@ -81,6 +81,7 @@ export function applyA11y(a: A11y) {
   b.toggle("a11y-big", a.big);
   b.toggle("a11y-calm", a.calm);
   b.toggle("a11y-contrast", a.contrast);
+  b.toggle("a11y-tint", !!a.tint);
 }
 
 export function A11yApply() {
@@ -119,18 +120,20 @@ export function A11ySettings({ course }: { course: C }) {
         ["big", "👆 Bigger buttons", "Larger buttons and links, easier to tap."],
         ["calm", "🧘 Calm motion", "No animations or moving effects."],
         ["contrast", "🌗 Higher contrast", "Stronger colours and borders."],
+        ["tint", "🟨 Tinted page", "A soft cream page with dark text, which some readers with dyslexia find easier."],
       ]
     : [
         ["easy", "🔤 Lectura fácil", "Una letra más clara y más espacio entre letras, palabras y líneas."],
         ["big", "👆 Botones más grandes", "Botones y enlaces más grandes, más fáciles de pulsar."],
         ["calm", "🧘 Sin movimiento", "Sin animaciones ni efectos en movimiento."],
         ["contrast", "🌗 Más contraste", "Colores y bordes más marcados."],
+        ["tint", "🟨 Página tintada", "Una página color crema con texto oscuro, que a algunas personas con dislexia les resulta más fácil."],
       ];
   return (
     <div className="a11y-set">
       {rows.map(([k, label, line]) => (
         <label key={k} className="card">
-          <input type="checkbox" role="switch" checked={a[k]} onChange={() => set(k)} /> <b>{label}</b>
+          <input type="checkbox" role="switch" checked={!!a[k]} onChange={() => set(k)} /> <b>{label}</b>
           <span className="muted small">{line}</span>
         </label>
       ))}

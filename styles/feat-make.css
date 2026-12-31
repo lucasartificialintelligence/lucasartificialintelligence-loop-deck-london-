@@ -339,3 +339,12 @@ table.log td { border-bottom: 1px solid color-mix(in srgb, currentColor 15%, tra
 .poster-grid li { border: 1px solid currentColor; border-radius: 0.6rem; padding: 0.5rem; }
 .poster-grid b { display: block; font-size: 1.15rem; }
 @media print { .pack-card .card, .pack-poster { box-shadow: none; } }
+
+/* The sixth set (31 Dec) */
+.unit-page { break-after: page; page-break-after: always; }
+.heat td, .heat th { padding: 2px; text-align: center; }
+.heat-cell { min-width: 36px; min-height: 36px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; font-weight: 800; cursor: pointer; }
+.heat-cell.m1 { background: #166534; color: #fff; }
+.heat-cell.m2 { background: #854d0e; color: #fff; }
+.heat-cell.m3 { background: #991b1b; color: #fff; }
+.amb-poster { text-align: center; padding: 40px 20px; }

@@ -19,7 +19,7 @@ const read = <T,>(k: string, d: T): T => {
   }
 };
 
-function rowsFor(course: "en" | "es"): Row[] {
+export function rowsFor(course: "en" | "es"): Row[] {
   if (course === "en") {
     const titles = new Map(ALL_LESSONS.map((l) => [l.id, (l as { titleEs?: string }).titleEs ?? l.title]));
     return read<{ lessonId: string; target: string; at: string; scores?: { overall: number } }[]>("loopdeck.attempts", [])

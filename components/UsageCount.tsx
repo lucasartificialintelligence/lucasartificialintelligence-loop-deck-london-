@@ -11,6 +11,9 @@ export default function UsageCount() {
     if (!usageOn() || loadEntitlement()?.kind === "student_voucher") return;
     try {
       navigator.sendBeacon?.("/api/usage", JSON.stringify({ page: pageOf(location.pathname, location.search) }));
+      // 31 Dec, the sixth set #29: a visit from a teacher's ambassador link counts as a number for that random code.
+      const ref = new URLSearchParams(location.search).get("ref");
+      if (ref && /^[a-z2-9]{4}$/.test(ref)) navigator.sendBeacon?.("/api/usage", JSON.stringify({ page: `/ref/${ref}` }));
     } catch {
       /* nothing */
     }

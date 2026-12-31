@@ -20,6 +20,7 @@
     { "name": "Hoy", "url": "/today", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
     { "name": "Mi semana", "url": "/my-week", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
     { "name": "Spanish course", "url": "/today?c=es", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Gimnasio", "url": "/gym", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Gimnasio", "url": "/gym", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "La frase del día", "url": "/phrase-of-the-day", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
   ]
 }

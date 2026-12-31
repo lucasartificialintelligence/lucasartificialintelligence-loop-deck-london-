@@ -39,9 +39,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </nav>
         )}
+        <a className="skip-link" href="#main">
+          Saltar al contenido · Skip to content
+        </a>
         <SiteHeader />
         <WhereAmI />
-        <main>
+        <main id="main" tabIndex={-1}>
           <PackGate>{children}</PackGate>
           <UsageCount />
         </main>

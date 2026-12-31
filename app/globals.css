@@ -2463,3 +2463,16 @@ body.a11y-contrast a { text-decoration-thickness: 2px; }
 /* Lite mode (31 Dec, #26): fewer pictures and no motion, for slow connections and old phones. Content stays. */
 body.lite img:not(.keep):not(.qr), body.lite .rl-icon, body.lite .pic, body.lite .progress-card, body.lite .zine { display: none !important; }
 body.lite *, body.lite *::before, body.lite *::after { animation: none !important; transition: none !important; background-image: none !important; box-shadow: none !important; }
+
+/* 31 Dec, the sixth set #24 and #30: skip link, one focus ring everywhere, a tinted page, shared tokens, calmer by default
+   when the phone asks for less motion, and long lists that skip off-screen layout work on cheap phones. */
+:root { --r-sm: 10px; --r-md: 18px; --gap-1: 8px; --gap-2: 14px; --gap-3: 24px; --focus: #ffd84d; }
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 1000; background: var(--focus); color: #120f2a; padding: 10px 14px; border-radius: var(--r-sm); font-weight: 800; text-decoration: none; }
+.skip-link:focus { top: 8px; }
+main:focus { outline: none; }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+body.a11y-tint { --bg: #fbf3dc; --ink: #1d1a14; --soft: #4d4636; --card: #fffaf0; --line: #d8cba6; --acc: #5b47d6; color-scheme: light; }
+body.a11y-tint .btn { color: #fff; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+.mine-list > li, .track > li { content-visibility: auto; contain-intrinsic-size: auto 120px; }
+@media print { .skip-link { display: none; } .mine-list > li, .track > li { content-visibility: visible; } }

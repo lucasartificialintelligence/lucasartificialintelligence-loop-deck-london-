@@ -13,7 +13,7 @@ const real = (h: string) => {
   if (/^\/(sounds|alphabet)\/(en|es)$/.test(p)) return true;
   if (/^\/spanish\//.test(p)) return !!esLesson(p.split("/")[2]!);
   if (/^\/gym\/[\w-]+$/.test(p)) return existsSync("app/gym/[tool]/page.tsx");
-  if (/^\/work\/(hospitality|reception)$/.test(p)) return existsSync("app/work/[id]/page.tsx");
+  if (/^\/work\/(hospitality|reception|care|building|retail|delivery)$/.test(p)) return existsSync("app/work/[id]/page.tsx");
   return p === "/" || existsSync(`app${p}/page.tsx`);
 };
 

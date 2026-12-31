@@ -10,6 +10,8 @@ import { phrasesOf, type Printable } from "@/content/printables";
 import { canRecognise, listen } from "@/lib/listen";
 import { recLang } from "@/lib/say-check";
 import { gradeEs, normEs, whyNotYet } from "@/lib/spanish";
+import { logSay } from "@/lib/practice-log";
+import ReportLine from "@/components/ReportLine";
 
 const normEn = (t: string) =>
   t
@@ -54,6 +56,7 @@ export function SayCheck({ target, lang, ui, onScore, rec }: { target: string; l
       const r = checkLine(lang, target, [h.text, ...h.alts]);
       setTries((t) => [...t, r.score]);
       onScore?.(r.score);
+      logSay(lang, target, r.score);
       setTip(r.tip);
     } catch {
       setTip(en ? "The microphone didn't start. Check the browser lets this page use it." : "El micrófono no arrancó. Mira si el navegador deja usarlo a esta página.");
@@ -80,6 +83,7 @@ export function SayCheck({ target, lang, ui, onScore, rec }: { target: string; l
         </p>
       )}
       {last !== undefined && last < 60 && backChain(target).length > 1 && <FixUp target={target} lang={lang} en={en} />}
+      {last !== undefined && <ReportLine line={target} en={en} />}
     </div>
   );
 }

@@ -443,3 +443,32 @@ test("31 Dec: language packs, fifteen countries and the tools", async ({ page })
   await page.goto("/trip?c=es");
   await expect(page.getByText(/Going to Chile/)).toBeVisible();
 });
+
+test("31 Dec, the sixth set: grammar, verbs, writing, daily, plan, heatmap, assign", async ({ page }) => {
+  await page.goto("/grammar?c=es");
+  await page.getByRole("group").filter({ hasText: "Ser and estar" }).locator("summary").click();
+  await expect(page.getByText("Soy de Londres.")).toBeVisible();
+  await page.goto("/verbs?c=es");
+  await page.getByLabel("Verb").selectOption({ label: "tener (to have)" });
+  await expect(page.getByRole("cell", { name: /tengo/ })).toBeVisible();
+  await page.goto("/write?c=es");
+  await page.getByLabel("Your text").fill("Soy 30 años. Como estas?");
+  await expect(page.getByText(/Age uses tener/)).toBeVisible();
+  await page.goto("/daily");
+  await expect(page.getByText(/Priya y Dan/)).toBeVisible();
+  await page.goto("/plan?c=es");
+  await expect(page.getByText("Mon")).toBeVisible();
+  await page.goto("/teach/heatmap");
+  await page.getByRole("button", { name: "Seat 1, line 1: not marked" }).click();
+  await page.getByRole("button", { name: "Seat 1, line 1: got it" }).click();
+  await page.getByRole("button", { name: "Seat 1, line 1: nearly" }).click();
+  await expect(page.getByText(/100% not yet/)).toBeVisible();
+  await page.goto("/assign?u=%2Fverbs%3Fc%3Des&t=Practise%20tener");
+  await expect(page.getByText("Practise tener")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Start/ })).toHaveAttribute("href", "/verbs?c=es");
+  await page.goto("/assign?u=%2F%2Fevil.test");
+  await expect(page.getByRole("link", { name: /Empezar|Start/ })).toHaveAttribute("href", "/");
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: /Skip to content/ })).toBeFocused();
+});

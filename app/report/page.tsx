@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import MonthReport from "@/components/MonthReport";
+import { ProgressLetter } from "@/components/More6";
 import "@/styles/feat-gift.css";
 
 export const metadata: Metadata = { title: "Your month · Tu mes · Loop Deck", robots: { index: false } };
@@ -25,6 +26,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         </div>
       </header>
       <MonthReport course={course} />
+      <ProgressLetter course={course} />
     </div>
   );
 }

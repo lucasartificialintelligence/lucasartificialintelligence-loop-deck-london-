@@ -4,6 +4,7 @@
  * cards (#18), the conversation-club kit (#25) and the workplace packs (#26). Spain Spanish and London English,
  * invented names, no medical advice. Native review before schools.
  */
+import { WORK_MORE } from "@/content/more-6";
 type C = "en" | "es";
 
 // ---------- #3 Stress: tap the word that carries the beat ----------
@@ -271,3 +272,7 @@ export const WORK: Record<C, { id: string; icon: string; title: string; note: st
     },
   ],
 };
+
+// 31 Dec, the sixth set #12: four more workplace packs in both courses.
+WORK.es.push(...WORK_MORE.es);
+WORK.en.push(...WORK_MORE.en);

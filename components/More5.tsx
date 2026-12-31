@@ -602,6 +602,10 @@ export function PhraseFinder({ course }: { course: C }) {
   const [index, setIndex] = useState<Hit[] | null>(null);
   const [qy, setQy] = useState("");
   useEffect(() => {
+    const q0 = new URLSearchParams(location.search).get("q");
+    if (q0) setQy(q0.slice(0, 60));
+  }, []);
+  useEffect(() => {
     fetch(`/phrases-${course}.json`)
       .then((r) => r.json() as Promise<Hit[]>)
       .then(setIndex)

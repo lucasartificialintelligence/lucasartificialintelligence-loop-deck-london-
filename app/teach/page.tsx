@@ -62,6 +62,24 @@ export default async function TeachPage({ searchParams }: { searchParams: Promis
         <a className="btn ghost" href="/teach/ks3?c=es">
           🗓️ {en ? "Years 7–9 plan" : "Plan de 7.º a 9.º"}
         </a>
+        <a className="btn ghost" href="/teach/heatmap">
+          🟩 {en ? "Class heatmap" : "Mapa de la clase"}
+        </a>
+        <a className="btn ghost" href="/teach/assign">
+          📌 {en ? "Set an activity (Classroom, Teams)" : "Poner una tarea (Classroom, Teams)"}
+        </a>
+        <a className="btn ghost" href="/teach/unit/a1/print">
+          🖨️ {en ? "Unit packs to print" : "Unidades para imprimir"}
+        </a>
+        <a className="btn ghost" href="/teach/department-share">
+          🏫 {en ? "Share with your department" : "Compartir con el departamento"}
+        </a>
+        <a className="btn ghost" href="/teach/ambassador">
+          🤝 {en ? "Recommend Loop Deck" : "Recomienda Loop Deck"}
+        </a>
+        <a className="btn ghost" href="/schools/paperwork">
+          📄 {en ? "Paperwork for schools" : "Documentación para centros"}
+        </a>
         <a className="btn ghost" href={`/teach/department${q}`}>
           🧑‍💼 {en ? "Head of department pack" : "Pack para jefatura"}
         </a>
