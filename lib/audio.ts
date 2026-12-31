@@ -64,7 +64,7 @@ export function wait(ms: number, signal: AbortSignal): Promise<void> {
 }
 
 /** Country accents (31 Dec), separate from the lesson flavours so lessons are unchanged. */
-export type Country = "mx" | "co" | "do" | "pe" | "cr" | "ar";
+export type Country = "mx" | "co" | "paisa" | "do" | "pe" | "cr" | "ar";
 type Accent = Flavour | Country;
 
 const ES_LANG: Record<Accent, string[]> = {
@@ -76,6 +76,8 @@ const ES_LANG: Record<Accent, string[]> = {
   // Country packs (31 Dec): that country's own voice first, then the nearest region, then any Latin American voice.
   mx: ["es-MX", "es-US", "es-419", "es"],
   co: ["es-CO", "es-419", "es"],
+  // No phone offers a Paisa (Medellín) voice: a Colombian one is the nearest, and the pack says so.
+  paisa: ["es-CO", "es-419", "es"],
   do: ["es-DO", "es-PR", "es-CU", "es-419", "es"],
   pe: ["es-PE", "es-EC", "es-419", "es"],
   cr: ["es-CR", "es-419", "es"],

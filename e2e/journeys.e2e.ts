@@ -408,7 +408,7 @@ test("31 Dec, the fifth set: finder, pair mode, ladder, phone menu, wallet card,
 
 test("31 Dec: Spanish around the world, six country packs", async ({ page }) => {
   await page.goto("/spanish-world");
-  for (const c of ["Mexico", "Colombia", "Dominican Republic", "Peru", "Costa Rica", "Argentina"]) await expect(page.getByRole("link", { name: new RegExp(c) })).toBeVisible();
+  for (const c of ["mx", "co", "paisa", "do", "pe", "cr", "ar"]) await expect(page.locator(`a.mk-card[href="/spanish-world/${c}"]`)).toBeVisible();
   await expect(page.getByRole("columnheader", { name: /Argentina/ })).toBeVisible();
   await page.getByRole("link", { name: /Argentina/ }).first().click();
   await expect(page.getByRole("heading", { name: /Spanish from Argentina/ })).toBeVisible();
@@ -416,4 +416,7 @@ test("31 Dec: Spanish around the world, six country packs", async ({ page }) => 
   await expect(page.getByText(/device has (a|no) voice from Argentina/)).toBeVisible();
   await page.goto("/latam");
   await expect(page).toHaveURL(/\/spanish-world\/mx$/);
+  await page.goto("/spanish-world/paisa");
+  await expect(page.getByRole("heading", { name: /Spanish from Medellín \(Paisa Spanish\)/ })).toBeVisible();
+  await expect(page.getByText(/No phone offers a Paisa voice/)).toBeVisible();
 });

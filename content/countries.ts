@@ -13,6 +13,8 @@ export type Pack = {
   name: string;
   /** The name inside a sentence: "the Dominican Republic". */
   inName?: string;
+  /** For a region inside a country: the nearest voice a phone can have, said plainly. */
+  voiceNote?: string;
   nameEs: string;
   voiceTag: string;
   intro: string;
@@ -90,6 +92,41 @@ export const PACKS: Pack[] = [
     scenes: [
       { title: "At a café", steps: [{ them: "Buenas, ¿qué le provoca?", you: "¿Me regala un tinto, por favor?", hint: "Ask for a black coffee (tinto)." }, { them: "¿Algo más?", you: "Sí, un buñuelo.", hint: "Ask for a buñuelo." }, { them: "Son cuatro mil pesos.", you: "Listo, aquí tiene.", hint: "Say 'done' and pay." }, { them: "Con mucho gusto.", you: "Gracias, que esté bien.", hint: "Thank them and say take care." }] },
       { title: "A taxi", steps: [{ them: "Buenas, ¿para dónde va?", you: "Para el centro, por favor.", hint: "Say: to the centre." }, { them: "¿Por la séptima o por la autopista?", you: "Por donde haya menos tráfico.", hint: "Say: whichever has less traffic." }, { them: "Listo, llegamos.", you: "¿Cuánto es?", hint: "Ask how much." }, { them: "Quince mil.", you: "Aquí tiene. Muchas gracias.", hint: "Pay and thank them." }] },
+    ],
+  },
+  {
+    id: "paisa",
+    flag: "🇨🇴",
+    name: "Colombia: Medellín (Paisa)",
+    nameEs: "Colombia: Medellín (paisa)",
+    inName: "Medellín (Paisa Spanish)",
+    voiceTag: "es-CO",
+    voiceNote: "No phone offers a Paisa voice, only general Colombian ones at best. You'll hear the nearest Colombian voice the device has: listen to it for the words and rhythm, and use the accent notes for what makes Medellín sound like Medellín.",
+    intro: "Paisa Spanish is spoken in Medellín and the coffee region (Antioquia, Caldas, Risaralda, Quindío). It's famous for its warmth, its sing-song tune, vos, and «pues» at the end of everything.",
+    accent: [
+      { feature: "The s is often said with the tip of the tongue raised", example: "sí, señor", sounds: "many hear it as closer to Spain's s than to other Latin American accents" },
+      { feature: "A sing-song tune that stretches the end of a phrase", example: "¡Ave María, pues!", sounds: "rising, then a long fall" },
+      { feature: "«Pues» softened at the end of a sentence", example: "¿Qué más, pues?", sounds: "often «¿Qué más, pue?»" },
+    ],
+    you: "Vos with friends and family, with its own verb forms: vos sos, vos tenés, vos querés, ¿cómo te llamás? Usted is also very common, even inside families and between couples. Tú is heard much less than in Bogotá.",
+    words: [
+      { word: "parce / parcero", means: "mate", spain: "tío", line: "¿Qué más, parce?" },
+      { word: "¡Ave María!", means: "Wow! / Good grief!", spain: "¡Madre mía!", line: "¡Ave María, qué calor!" },
+      { word: "pues", means: "a softener at the end: then, well, come on", spain: "pues / venga", line: "Venga pues." },
+      { word: "¡Hágale (pues)!", means: "Go for it! / OK, let's do it!", spain: "¡Venga, vale!", line: "—¿Vamos? —¡Hágale pues!" },
+      { word: "¡Qué nota!", means: "How great!", spain: "¡Qué guay!", line: "¡Qué nota esa canción!" },
+      { word: "berraco", means: "tough, brave, great at something (or angry: depends on context)", spain: "valiente / cabreado", line: "Ese man es muy berraco." },
+      { word: "¡Qué pena!", means: "Sorry, I'm embarrassed (not 'what a pity')", spain: "¡Perdona!", line: "¡Qué pena con vos!" },
+      { word: "¡Eso!", means: "Great! / Exactly!", spain: "¡Eso es!", line: "¡Eso, parce!" },
+    ],
+    lessons: [
+      L("Hello", [["¡Hola! ¿Qué más, pues?", "Hi! How's it going?"], ["Bien, ¿y vos?", "Good, and you?"], ["¿Vos cómo te llamás?", "What's your name?"], ["Mucho gusto.", "Nice to meet you."], ["¡Ave María, qué nota!", "Wow, how great!"], ["Bueno, pues, nos vemos.", "Right then, see you."]]),
+      L("Out and about", [["¿Me regalás un tinto, por favor?", "Could I have a black coffee, please?"], ["¡Qué pena con vos!", "Sorry! (I'm embarrassed)"], ["¿Cuánto vale?", "How much is it?"], ["¿Dónde queda el metro?", "Where's the metro?"], ["¡Ave María, qué calor!", "Wow, it's hot!"], ["Listo, gracias.", "Done, thanks."]]),
+      L("Making plans", [["¿Qué vas a hacer el sábado?", "What are you doing on Saturday?"], ["¿Vamos a Guatapé?", "Shall we go to Guatapé?"], ["¡Hágale pues!", "Let's do it!"], ["¿Vos podés el domingo?", "Can you do Sunday?"], ["¡Eso, parce!", "Great, mate!"], ["Que te vaya bien.", "Take care."]]),
+    ],
+    scenes: [
+      { title: "At a café", steps: [{ them: "¡Buenas! ¿Qué te provoca?", you: "¿Me regalás un tinto y una arepa, por favor?", hint: "Ask for a black coffee and an arepa (vos form: regalás)." }, { them: "¿La arepa con queso?", you: "Sí, con queso, pues.", hint: "Say yes, with cheese (add pues)." }, { them: "Son seis mil.", you: "Listo, aquí tenés.", hint: "Say done, here you are (vos form: tenés)." }, { them: "Con mucho gusto. ¡Que te vaya bien!", you: "Igualmente, ¡chao!", hint: "Say same to you, bye." }] },
+      { title: "A taxi", steps: [{ them: "Buenas, ¿pa' dónde vamos?", you: "Pal Parque Lleras, por favor.", hint: "Say: to Parque Lleras (pal = para el)." }, { them: "¿Por la Las Vegas o por la Regional?", you: "Por donde haya menos trancón.", hint: "Say: whichever has less traffic (trancón = traffic jam)." }, { them: "Listo, llegamos.", you: "¿Cuánto es?", hint: "Ask how much." }, { them: "Doce mil.", you: "Tomá. ¡Muchas gracias!", hint: "Hand it over (vos form: tomá) and thank them." }] },
     ],
   },
   {
@@ -229,12 +266,12 @@ export const PACKS: Pack[] = [
 
 /** One idea, said in each country. Common everyday choices; people vary. */
 export const SIX_WAYS: { en: string; spain: string; by: Record<Country, string> }[] = [
-  { en: "What's up?", spain: "¿Qué pasa?", by: { mx: "¿Qué onda?", co: "¿Qué más?", do: "¿Qué lo que?", pe: "¿Qué tal, causa?", cr: "¿Qué hubo, mae?", ar: "¿Qué hacés?" } },
-  { en: "Cool!", spain: "¡Qué guay!", by: { mx: "¡Qué padre!", co: "¡Qué chévere!", do: "¡Qué jevi!", pe: "¡Qué chévere!", cr: "¡Qué tuanis!", ar: "¡Qué bárbaro!" } },
-  { en: "The bus", spain: "el autobús", by: { mx: "el camión", co: "el bus", do: "la guagua", pe: "la combi / el bus", cr: "el bus", ar: "el colectivo" } },
-  { en: "Mate (friend)", spain: "tío", by: { mx: "güey (casual)", co: "parce", do: "mi pana", pe: "pata / causa", cr: "mae", ar: "che" } },
-  { en: "Work", spain: "el curro", by: { mx: "la chamba", co: "el camello", do: "el trabajo", pe: "la chamba", cr: "el brete", ar: "el laburo" } },
-  { en: "Do you want…?", spain: "¿Quieres…?", by: { mx: "¿Quieres…?", co: "¿Quiere…? (usted)", do: "¿Tú quieres…?", pe: "¿Quieres…?", cr: "¿Quiere…? (usted)", ar: "¿Querés…? (vos)" } },
+  { en: "What's up?", spain: "¿Qué pasa?", by: { mx: "¿Qué onda?", co: "¿Qué más?", paisa: "¿Qué más, pues?", do: "¿Qué lo que?", pe: "¿Qué tal, causa?", cr: "¿Qué hubo, mae?", ar: "¿Qué hacés?" } },
+  { en: "Cool!", spain: "¡Qué guay!", by: { mx: "¡Qué padre!", co: "¡Qué chévere!", paisa: "¡Qué nota!", do: "¡Qué jevi!", pe: "¡Qué chévere!", cr: "¡Qué tuanis!", ar: "¡Qué bárbaro!" } },
+  { en: "The bus", spain: "el autobús", by: { mx: "el camión", co: "el bus", paisa: "el bus / el metro", do: "la guagua", pe: "la combi / el bus", cr: "el bus", ar: "el colectivo" } },
+  { en: "Mate (friend)", spain: "tío", by: { mx: "güey (casual)", co: "parce", paisa: "parce / parcero", do: "mi pana", pe: "pata / causa", cr: "mae", ar: "che" } },
+  { en: "Work", spain: "el curro", by: { mx: "la chamba", co: "el camello", paisa: "el camello", do: "el trabajo", pe: "la chamba", cr: "el brete", ar: "el laburo" } },
+  { en: "Do you want…?", spain: "¿Quieres…?", by: { mx: "¿Quieres…?", co: "¿Quiere…? (usted)", paisa: "¿Querés…? (vos)", do: "¿Tú quieres…?", pe: "¿Quieres…?", cr: "¿Quiere…? (usted)", ar: "¿Querés…? (vos)" } },
 ];
 
 export const inName = (p: Pack) => p.inName ?? p.name;

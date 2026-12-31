@@ -29,6 +29,13 @@ export function VoiceNote({ pack }: { pack: Pack }) {
     return () => speechSynthesis.removeEventListener("voiceschanged", check);
   }, [pack.voiceTag]);
   if (has === null) return null;
+  if (pack.voiceNote)
+    return (
+      <p className="card">
+        🔊 {pack.voiceNote} {has ? "This device has a Colombian voice." : "This device has no Colombian voice either, so you'll hear another Spanish one."}{" "}
+        <a href="/voices?c=es">Voice check →</a>
+      </p>
+    );
   return has ? (
     <p className="card">🔊 This device has a voice from {inName(pack)}: you&apos;ll hear the local accent.</p>
   ) : (
