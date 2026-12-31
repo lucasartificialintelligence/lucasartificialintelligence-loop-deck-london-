@@ -139,7 +139,14 @@ export function PlaylistMaker({ course }: { course: C }) {
               <br />
               <button className="btn ghost small noprint" onClick={() => void navigator.clipboard?.writeText(url)}>
                 📋 {en ? "Copy the link" : "Copia el enlace"}
-              </button>
+              </button>{" "}
+              {/* 31 Dec, #19: the services' own share pages; the teacher picks the class there. No script loaded. */}
+              <a className="btn ghost small noprint" href={`https://classroom.google.com/share?url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer">
+                {en ? "Share to Google Classroom" : "Compartir en Google Classroom"}
+              </a>{" "}
+              <a className="btn ghost small noprint" href={`https://teams.microsoft.com/share?href=${encodeURIComponent(url)}&msgText=${encodeURIComponent(en ? "This week's Spanish practice" : "La práctica de inglés de esta semana")}`} target="_blank" rel="noopener noreferrer">
+                {en ? "Share to Teams" : "Compartir en Teams"}
+              </a>
             </p>
           </div>
           <p className="note">{en ? "The list lives in the link itself: no accounts, nothing stored. Put the QR on the board or in your class page." : "La lista va en el propio enlace: sin cuentas, sin guardar nada. Pon el QR en la pizarra o en la página de tu clase."}</p>

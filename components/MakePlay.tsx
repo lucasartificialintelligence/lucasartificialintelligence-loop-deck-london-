@@ -79,6 +79,41 @@ export function SayCheck({ target, lang, ui, onScore }: { target: string; lang: 
           {tip && <span className="mk-tip">{tip}</span>}
         </p>
       )}
+      {last !== undefined && last < 60 && backChain(target).length > 1 && <FixUp target={target} lang={lang} en={en} />}
+    </div>
+  );
+}
+
+/**
+ * The instant fix-up (31 Dec, #1): a missed line is rebuilt from its end ("back-chaining"), so the hardest part, the
+ * end of a long line, is said most. Three steps: the last words, the second half, the whole line. Then try again.
+ */
+export function backChain(target: string): string[] {
+  const w = target.trim().split(/\s+/);
+  if (w.length < 3) return [target];
+  const tail = w.slice(-2).join(" ");
+  const half = w.slice(-Math.ceil(w.length / 2)).join(" ");
+  return [...new Set([tail, half, target])];
+}
+function FixUp({ target, lang, en }: { target: string; lang: "en" | "es"; en: boolean }) {
+  const steps = backChain(target);
+  const play = (t: string) => void speak(t, { lang, voice: "a", sex: "f", flavour: "spain", rate: 0.8, signal: new AbortController().signal }).catch(() => {});
+  return (
+    <div className="fixup">
+      <p className="small">
+        <b>🔧 {en ? "Quick fix-up: build it from the end" : "Arreglo rápido: constrúyela desde el final"}</b>
+      </p>
+      <ol>
+        {steps.map((s) => (
+          <li key={s} lang={lang}>
+            <button className="linklike" onClick={() => play(s)} aria-label={en ? `Hear: ${s}` : `Oír: ${s}`}>
+              🔊
+            </button>{" "}
+            {s}
+          </li>
+        ))}
+      </ol>
+      <p className="small muted">{en ? "Hear each part, say it out loud, then tap «Say it again»." : "Oye cada parte, dila en voz alta y luego pulsa «Dilo otra vez»."}</p>
     </div>
   );
 }

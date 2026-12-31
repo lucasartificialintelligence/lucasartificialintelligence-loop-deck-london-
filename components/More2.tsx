@@ -411,7 +411,7 @@ export function SlipMap({ course }: { course: C }) {
             </span>
             <span className="slip-bar" style={{ ["--w" as string]: `${(r.n / max) * 100}%` }} aria-label={`${r.n}`} />
             <b>
-              {r.n}× · {r.avg}%
+              {r.n}× · {r.avg}% · {r.avg < 70 ? (en ? "work on it" : "a trabajar") : r.avg < 85 ? (en ? "getting there" : "casi") : en ? "got it" : "dominado"}
             </b>
           </li>
         ))}

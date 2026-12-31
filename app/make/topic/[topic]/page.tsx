@@ -30,6 +30,11 @@ export default async function MakeTopic({ params, searchParams }: { params: Prom
         <h1>
           {t.icon} {t.title[ui]}: {en ? "the whole topic" : "todo el tema"}
         </h1>
+        <p className="no-print">
+          <a className="btn small" href={`/make/topic/${t.id}/print${course === "es" ? "?c=es" : ""}`}>
+            🖨️ {en ? "Print every piece as one PDF" : "Imprime todas las piezas en un PDF"}
+          </a>
+        </p>
         <ul className="mk-contents">
           {items.map((p) => (
             <li key={p.id}>

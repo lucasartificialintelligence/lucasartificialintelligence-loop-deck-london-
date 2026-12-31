@@ -84,7 +84,17 @@ export function applyA11y(a: A11y) {
 }
 
 export function A11yApply() {
-  useEffect(() => applyA11y(readA11y()), []);
+  useEffect(() => {
+    applyA11y(readA11y());
+    // 31 Dec, #26: lite mode, chosen by the learner or asked for by the phone's data saver.
+    try {
+      const lite = JSON.parse(localStorage.getItem("loopdeck.lite") || "false") === true;
+      const save = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+      document.body.classList.toggle("lite", lite || save);
+    } catch {
+      /* private mode */
+    }
+  }, []);
   return null;
 }
 

@@ -7,6 +7,19 @@ export const newsHref = (x: Item, course: "en" | "es") => (course === "es" ? (x.
 export const newsFor = (course: "en" | "es") => NEWS.map((n) => ({ ...n, items: n.items.filter((x) => !x.course || x.course === course) })).filter((n) => n.items.length);
 export const NEWS: { date: { en: string; es: string }; items: Item[] }[] = [
   {
+    date: { en: "31 Dec 2026", es: "31 dic 2026" },
+    items: [
+      { en: "Miss a line and you get an instant fix-up: hear it built from the end, say each part, then try again.", es: "Si fallas una frase, te sale un arreglo rápido: la oyes construida desde el final, dices cada parte y vuelves a probar." },
+      { en: "Phrase finder: type a situation and get every line that fits.", es: "Buscador de frases: escribe una situación y te salen todas las frases que encajan.", href: "/find" },
+      { en: "Pair mode: two phones, one scene, one side each.", es: "Modo pareja: dos móviles, una escena, un lado cada uno.", href: "/pair" },
+      { en: "New drills: pattern ladders, open answers, fast-speech decoding, phone menus, fillers, word partners and word families.", es: "Nuevos ejercicios: escaleras de estructuras, respuestas libres, habla rápida, menús telefónicos, muletillas, palabras que van juntas y familias de palabras.", href: "/pattern-ladder" },
+      { en: "A trip countdown, a daily mix of lessons you've done, and a spoken journal.", es: "Cuenta atrás del viaje, una mezcla diaria de lo que ya has hecho y un diario hablado.", href: "/trip" },
+      { en: "A wallet card for allergies and needs, in both languages.", es: "Una tarjeta para la cartera con alergias y necesidades, en los dos idiomas.", href: "/wallet-card" },
+      { en: "See everything stored on this phone and delete any part; lite mode for slow connections; microphone help.", es: "Mira todo lo guardado en este móvil y borra lo que quieras; modo ligero para conexiones lentas; ayuda con el micrófono.", href: "/my-data" },
+      { en: "Official exams, and completion badges that say completed, never certified.", es: "Exámenes oficiales e insignias que dicen completado, nunca certificado.", href: "/exams" },
+    ],
+  },
+  {
     date: { en: "28 Dec 2026", es: "28 dic 2026" },
     items: [
       {

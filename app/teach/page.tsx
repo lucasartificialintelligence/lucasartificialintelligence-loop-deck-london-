@@ -35,6 +35,21 @@ export default async function TeachPage({ searchParams }: { searchParams: Promis
         <a className="btn ghost" href={`/make${q}`}>
           ✂️ {en ? "Cut and make: printable speaking pieces" : "Recorta y monta: piezas para hablar"}
         </a>
+        <a className="btn ghost" href={`/teach/standards${q}`}>
+          ⚖️ {en ? "Marking standards" : "Estandarizar la corrección"}
+        </a>
+        <a className="btn ghost" href={`/teach/cross${q}`}>
+          🔬 {en ? "Cross-curricular phrases" : "Frases para otras asignaturas"}
+        </a>
+        <a className="btn ghost" href={`/teach/passport${q}`}>
+          🛂 {en ? "Year 6 → 7 passport" : "Pasaporte de sexto a primero"}
+        </a>
+        <a className="btn ghost" href={`/teach/parents-evening${q}`}>
+          👨‍👩‍👧 {en ? "Parents' evening phrases" : "Frases para reuniones con familias"}
+        </a>
+        <a className="btn ghost" href={`/make${q}`}>
+          🎟️ {en ? "Exit tickets to print" : "Tickets de salida para imprimir"}
+        </a>
         <a className="btn ghost" href={`/teach/cover/run${q}`}>
           ▶ {en ? "Cover lesson from one screen" : "Sustitución desde una pantalla"}
         </a>

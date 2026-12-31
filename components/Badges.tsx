@@ -113,7 +113,7 @@ function BadgeCard({ b, course, signing }: { b: Badge; course: C; signing: boole
   }, [svg]);
   return (
     <figure className="badge-card">
-      <img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`} alt={`${en ? "Completed" : "Completado"}: ${b.title}`} width={220} height={220} />
+      <img className="keep" src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`} alt={`${en ? "Completed" : "Completado"}: ${b.title}`} width={220} height={220} />
       <figcaption>
         {png && (
           <a className="btn ghost small" download={`loop-deck-${b.id}.png`} href={png}>

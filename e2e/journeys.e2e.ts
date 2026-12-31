@@ -382,3 +382,26 @@ test("31 Dec: badge checking says plainly when it's off and what a badge means",
   const issued = await page.request.post("/api/badges/issue", { data: { course: "es", badge: "boss-a1", at: "2026-12-02T10:00:00Z", adult: false } });
   expect([400, 503]).toContain(issued.status());
 });
+
+test("31 Dec, the fifth set: finder, pair mode, ladder, phone menu, wallet card, my data", async ({ page }) => {
+  await page.goto("/find?c=es");
+  await page.getByRole("searchbox").fill("tarjeta");
+  await expect(page.locator(".finder li").first()).toBeVisible();
+  await page.goto("/pair?c=es&s=es-twist-card&r=B");
+  await expect(page.getByText(/Listen to your partner|Your turn/)).toBeVisible();
+  await page.goto("/pattern-ladder?c=es");
+  await page.getByRole("button", { name: /Next step/ }).click();
+  await expect(page.getByText("Swap the thing: tea (el té).")).toBeVisible();
+  await page.goto("/phone-menus?c=es");
+  await page.getByRole("button", { name: "2", exact: true }).click();
+  await expect(page.getByText("Quiero anular la cita del martes, por favor.")).toBeVisible();
+  await page.goto("/wallet-card?c=es");
+  await page.getByLabel("I'm allergic to nuts.").check();
+  await expect(page.locator(".wallet").first()).toContainText("Soy alérgico/a a los frutos secos.");
+  await page.goto("/my-data");
+  await page.evaluate(() => localStorage.setItem("loopdeck.decks", "[]"));
+  await page.reload();
+  page.once("dialog", (d) => void d.accept());
+  await page.getByRole("row", { name: /Tus frases y barajas/ }).getByRole("button").click();
+  await expect(page.getByRole("row", { name: /Tus frases y barajas/ })).toHaveCount(0);
+});
