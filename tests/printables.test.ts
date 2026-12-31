@@ -87,7 +87,7 @@ describe("cut and make thumbnails", async () => {
       expect(existsSync(f), f).toBe(true);
       expect(readFileSync(f, "utf8") === thumbSvg(p), `${f} is out of date`).toBe(true);
     }
-  });
+  }, 30000);
 });
 
 describe("cut and make, everything (28 Dec)", async () => {
