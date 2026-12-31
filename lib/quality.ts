@@ -8,7 +8,7 @@ import { SCENES } from "@/content/real-life";
 import { BRANCHES, CULTURE, SERIES, CHANTS, TABOO } from "@/content/more-2";
 import { FIXES, MESSAGES, STORIES, STRESS, SWAPS, WHY } from "@/content/more-3";
 import { PILOTS } from "@/content/pilots";
-import { LATAM_LESSONS } from "@/content/latam";
+import { PACKS } from "@/content/countries";
 
 export type Row = { what: string; es: number; en: number };
 export function parity(): Row[] {
@@ -37,6 +37,6 @@ export function drafts(): { page: string; lines: number; note: string }[] {
   return [
     { page: "/pt", lines: 18, note: "Portuguese (Brazil) interface pilot" },
     ...PILOTS.map((p) => ({ page: `/${p.code}`, lines: p.lessons.reduce((a, l) => a + l.lines.length, 0), note: `${p.lang} interface pilot` })),
-    { page: "/latam", lines: LATAM_LESSONS.reduce((a, l) => a + l.lines.length, 0), note: "Latin American Spanish pilot (Mexico)" },
+    ...PACKS.map((p) => ({ page: `/spanish-world/${p.id}`, lines: p.lessons.reduce((a, l) => a + l.lines.length, 0) + p.scenes.reduce((a, s) => a + s.steps.length * 2, 0) + p.words.length, note: `Spanish from ${p.name} (country pack)` })),
   ];
 }

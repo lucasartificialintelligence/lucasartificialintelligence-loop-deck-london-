@@ -25,6 +25,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         </div>
       </header>
       <ModuleBar href="/dialects" course={course} />
+      {!es && (
+        <p className="card">
+          🌎 <a href="/spanish-world">Spanish around the world</a>: packs for Mexico, Colombia, the Dominican Republic, Peru, Costa Rica and Argentina.
+        </p>
+      )}
       <EarLab kind="dialect" course={course} />
     </div>
   );

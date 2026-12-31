@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { SCENES, swapScene } from "@/content/real-life";
 import { addWords, readSpoken } from "@/lib/spoken";
-import { LATAM_LESSONS } from "@/content/latam";
 import { CANDO_WEEK, CLUB, STRETCH } from "@/content/more-3";
 
 const mem = () => {
@@ -98,10 +97,8 @@ describe("the third 30 (30 Dec, evening)", () => {
     expect(s).toContain("index: false");
   });
 
-  it("#30 Latin American pilot: three lessons of six, noindex, the Latin American voice", () => {
-    expect(LATAM_LESSONS.map((l) => l.lines.length)).toEqual([6, 6, 6]);
-    expect(readFileSync("app/latam/page.tsx", "utf8")).toContain("index: false");
-    expect(readFileSync("components/LatamPilot.tsx", "utf8")).toContain('flavour: "neutral"');
+  it("#30 the Latin American pilot is now the Mexico pack", () => {
+    expect(readFileSync("app/latam/page.tsx", "utf8")).toContain('redirect("/spanish-world/mx")');
   });
 });
 

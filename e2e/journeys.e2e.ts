@@ -405,3 +405,15 @@ test("31 Dec, the fifth set: finder, pair mode, ladder, phone menu, wallet card,
   await page.getByRole("row", { name: /Tus frases y barajas/ }).getByRole("button").click();
   await expect(page.getByRole("row", { name: /Tus frases y barajas/ })).toHaveCount(0);
 });
+
+test("31 Dec: Spanish around the world, six country packs", async ({ page }) => {
+  await page.goto("/spanish-world");
+  for (const c of ["Mexico", "Colombia", "Dominican Republic", "Peru", "Costa Rica", "Argentina"]) await expect(page.getByRole("link", { name: new RegExp(c) })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: /Argentina/ })).toBeVisible();
+  await page.getByRole("link", { name: /Argentina/ }).first().click();
+  await expect(page.getByRole("heading", { name: /Spanish from Argentina/ })).toBeVisible();
+  await expect(page.getByText(/Vos instead of tú/)).toBeVisible();
+  await expect(page.getByText(/device has (a|no) voice from Argentina/)).toBeVisible();
+  await page.goto("/latam");
+  await expect(page).toHaveURL(/\/spanish-world\/mx$/);
+});

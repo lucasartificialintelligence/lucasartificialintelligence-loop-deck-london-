@@ -63,13 +63,30 @@ export function wait(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-const ES_LANG: Record<Flavour, string[]> = {
+/** Country accents (31 Dec), separate from the lesson flavours so lessons are unchanged. */
+export type Country = "mx" | "co" | "do" | "pe" | "cr" | "ar";
+type Accent = Flavour | Country;
+
+const ES_LANG: Record<Accent, string[]> = {
   neutral: ["es-419", "es-MX", "es-US", "es-CO", "es"],
   rioplatense: ["es-AR", "es-UY", "es-419", "es"],
   andean: ["es-CO", "es-PE", "es-EC", "es-419", "es"],
   caribbean: ["es-VE", "es-DO", "es-PR", "es-CU", "es-419", "es"],
   spain: ["es-ES", "es"],
+  // Country packs (31 Dec): that country's own voice first, then the nearest region, then any Latin American voice.
+  mx: ["es-MX", "es-US", "es-419", "es"],
+  co: ["es-CO", "es-419", "es"],
+  do: ["es-DO", "es-PR", "es-CU", "es-419", "es"],
+  pe: ["es-PE", "es-EC", "es-419", "es"],
+  cr: ["es-CR", "es-419", "es"],
+  ar: ["es-AR", "es-UY", "es-419", "es"],
 };
+
+/** Whether this device has a voice from the country itself (not just the region), for the honest note in each pack. */
+export function hasCountryVoice(tag: string): boolean {
+  const all = typeof speechSynthesis !== "undefined" ? speechSynthesis.getVoices() : [];
+  return all.some((x) => x.lang.toLowerCase().replace("_", "-").startsWith(tag.toLowerCase()));
+}
 
 const CLEAR_ES = /M[oó]nica|Marisol|Paulina|Jorge|Juan|Luc[ií]a|Elvira|Helena|Laura|Google espa[nñ]ol|Microsoft.*(Elvira|Alvaro|Helena|Laura|Pablo)|Siri/i;
 const CLEAR_EN = /Daniel|Serena|Kate|Oliver|Arthur|Martha|Stephanie|Jamie|Google UK English|Microsoft.*(Libby|Ryan|Sonia|Thomas|Maisie|George|Hazel|Susan)/i;
@@ -120,7 +137,7 @@ function ofSex(pool: SpeechSynthesisVoice[], sex: "f" | "m"): SpeechSynthesisVoi
   return pool.find((v) => genderOf(v) === sex) ?? pool.find((v) => genderOf(v) === null) ?? null;
 }
 
-export function pickVoice(lang: Lang, who: Voice, flavour: Flavour, sex?: "f" | "m"): SpeechSynthesisVoice | null {
+export function pickVoice(lang: Lang, who: Voice, flavour: Accent, sex?: "f" | "m"): SpeechSynthesisVoice | null {
   const all = typeof speechSynthesis !== "undefined" ? speechSynthesis.getVoices() : [];
   // The learner's own choices, when made: the model voice for each language, and the guide's voice. A chosen Spanish
   // voice is the main speaker's only (20 Dec: before, it went to every character, so they all sounded the same).
@@ -194,7 +211,7 @@ export const emitMic = (level: number) => micListeners.forEach((f) => f(level));
 export const CALM = 0.85;
 
 /** Speak a line with the device's voice. Resolves when it has finished. */
-export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Flavour; rate: number; signal: AbortSignal; sex?: "f" | "m"; onWord?: (charIndex: number) => void; onStart?: () => void }): Promise<void> {
+export function speak(text: string, o: { lang: Lang; voice: Voice; flavour: Accent; rate: number; signal: AbortSignal; sex?: "f" | "m"; onWord?: (charIndex: number) => void; onStart?: () => void }): Promise<void> {
   return new Promise((res, rej) => {
     if (typeof speechSynthesis === "undefined") return res();
     const u = new SpeechSynthesisUtterance(text);
