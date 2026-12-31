@@ -16,8 +16,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       <Badges course={course} />
       <p className="note">
         {en
-          ? "Each badge shows something you completed in Loop Deck. It isn't a certificate or a qualification, and the levels are Loop Deck's estimates. Badges are made on this phone, with no name on them."
-          : "Cada insignia muestra algo que completaste en Loop Deck. No es un certificado ni un título, y los niveles son estimaciones de Loop Deck. Las insignias se crean en este móvil, sin nombre."}
+          ? "Each badge shows something you completed in Loop Deck. It isn't a certificate or a qualification, and the levels are Loop Deck's estimates. The pictures are made on this phone with no name on them. If you're 18 or over you can have a badge signed so others can check it online, with your name only if you add it."
+          : "Cada insignia muestra algo que completaste en Loop Deck. No es un certificado ni un título, y los niveles son estimaciones de Loop Deck. Las imágenes se crean en este móvil, sin nombre. Si tienes 18 años o más, puedes firmar una insignia para que otros la comprueben en línea, con tu nombre solo si lo añades."}
       </p>
       <p className="row">
         <a className="btn" href={`/exams${q}`}>🎓 {en ? "Get an official certificate" : "Consigue un certificado oficial"}</a>

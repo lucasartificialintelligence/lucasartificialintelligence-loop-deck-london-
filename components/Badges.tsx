@@ -63,6 +63,13 @@ async function svgToPng(svg: string): Promise<string> {
 export function Badges({ course }: { course: C }) {
   const en = course === "es";
   const [list, setList] = useState<Badge[] | null>(null);
+  const [signing, setSigning] = useState(false);
+  useEffect(() => {
+    fetch("/api/badges/status")
+      .then((r) => r.json() as Promise<{ on?: boolean }>)
+      .then((j) => setSigning(!!j.on))
+      .catch(() => setSigning(false));
+  }, []);
   useEffect(() => {
     const ms = milestones(course, {
       answers: tries(course).length,
@@ -85,13 +92,13 @@ export function Badges({ course }: { course: C }) {
   return (
     <div className="badges">
       {list.map((b) => (
-        <BadgeCard key={b.id} b={b} course={course} />
+        <BadgeCard key={b.id} b={b} course={course} signing={signing} />
       ))}
     </div>
   );
 }
 
-function BadgeCard({ b, course }: { b: Badge; course: C }) {
+function BadgeCard({ b, course, signing }: { b: Badge; course: C; signing: boolean }) {
   const en = course === "es";
   const svg = useMemo(() => badgeSvg(b, course), [b, course]);
   const [png, setPng] = useState("");
@@ -113,7 +120,78 @@ function BadgeCard({ b, course }: { b: Badge; course: C }) {
             ⬇️ {en ? "Save" : "Guardar"}
           </a>
         )}
+        {signing && <MakeVerifiable b={b} course={course} />}
       </figcaption>
     </figure>
+  );
+}
+
+/* ---------- Verifiable: an Open Badges 3.0 credential signed by Loop Deck (adults only, nothing stored) ---------- */
+function MakeVerifiable({ b, course }: { b: Badge; course: C }) {
+  const en = course === "es";
+  const [open, setOpen] = useState(false);
+  const [adult, setAdult] = useState(false);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [jwt, setJwt] = useState("");
+  const make = async () => {
+    setBusy(true);
+    setErr("");
+    try {
+      const r = await fetch("/api/badges/issue", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ course, badge: b.id, at: b.at ?? new Date().toISOString(), name: name.trim() || undefined, adult }) });
+      const j = (await r.json()) as { jwt?: string; error?: string };
+      if (!r.ok || !j.jwt) throw new Error(j.error ?? "error");
+      setJwt(j.jwt);
+    } catch (e) {
+      const m = (e as Error).message;
+      setErr(m === "name" ? (en ? "Use letters only for the name (up to 60)." : "Usa solo letras en el nombre (hasta 60).") : m === "slow" ? (en ? "Too many at once: wait a minute." : "Demasiadas a la vez: espera un minuto.") : en ? "That didn't work. Try again later." : "No ha funcionado. Inténtalo más tarde.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (!open)
+    return (
+      <button className="linklike small" onClick={() => setOpen(true)}>
+        ✅ {en ? "Make it checkable online" : "Hazla comprobable en línea"}
+      </button>
+    );
+  const link = jwt ? `${location.origin}/verify#${jwt}` : "";
+  return (
+    <div className="verif card">
+      {jwt ? (
+        <>
+          <p className="small">✅ {en ? "Signed by Loop Deck. Anyone can check it with this link:" : "Firmada por Loop Deck. Cualquiera puede comprobarla con este enlace:"}</p>
+          <p className="row">
+            <button className="btn small" onClick={() => void navigator.clipboard?.writeText(link)}>
+              📋 {en ? "Copy the check link" : "Copia el enlace"}
+            </button>
+            <a className="btn ghost small" download={`loop-deck-${b.id}.jwt`} href={`data:application/jwt;charset=utf-8,${encodeURIComponent(jwt)}`}>
+              ⬇️ {en ? "Download (Open Badges 3.0)" : "Descargar (Open Badges 3.0)"}
+            </a>
+          </p>
+          <p className="small muted">{en ? "Loop Deck keeps no copy. Save the link or the file: if you lose both, make the badge again." : "Loop Deck no guarda copia. Guarda el enlace o el archivo: si pierdes los dos, vuelve a hacer la insignia."}</p>
+        </>
+      ) : (
+        <>
+          <p className="small">{en ? "Loop Deck signs this badge so an employer or school can check it's genuine and unchanged. It will say the completion was recorded on your own device and not supervised." : "Loop Deck firma esta insignia para que una empresa o un centro comprueben que es auténtica y no se ha cambiado. Dirá que se registró en tu propio dispositivo y sin supervisión."}</p>
+          <label className="small">
+            <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} /> {en ? "I'm 18 or over" : "Tengo 18 años o más"}
+          </label>
+          <label className="small">
+            {en ? "Your name on the badge (optional)" : "Tu nombre en la insignia (opcional)"} <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+          </label>
+          <p className="small muted">{en ? "The name is only written into your badge; Loop Deck doesn't keep it." : "El nombre solo se escribe en tu insignia; Loop Deck no lo guarda."}</p>
+          <button className="btn small" disabled={!adult || busy} onClick={() => void make()}>
+            {busy ? "…" : en ? "Sign my badge" : "Firma mi insignia"}
+          </button>
+          {err && (
+            <p className="small" role="alert">
+              {err}
+            </p>
+          )}
+        </>
+      )}
+    </div>
   );
 }

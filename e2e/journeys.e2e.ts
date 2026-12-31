@@ -372,3 +372,13 @@ test("31 Dec: official exams and completion badges say completed, not certified"
   await expect(page.getByRole("heading", { name: "Cambridge English Qualifications" })).toBeVisible();
   await expect(page.getByText(/no es socio de ninguna/)).toBeVisible();
 });
+
+test("31 Dec: badge checking says plainly when it's off and what a badge means", async ({ page }) => {
+  const status = await (await page.request.get("/api/badges/status")).json();
+  await page.goto("/verify#a.b.c");
+  if (!status.on) await expect(page.getByText("Badge checking isn't switched on yet.")).toBeVisible();
+  else await expect(page.getByText(/doesn't look like a Loop Deck badge|wasn't signed/)).toBeVisible();
+  await expect(page.getByText(/Loop Deck didn't supervise it/)).toBeVisible();
+  const issued = await page.request.post("/api/badges/issue", { data: { course: "es", badge: "boss-a1", at: "2026-12-02T10:00:00Z", adult: false } });
+  expect([400, 503]).toContain(issued.status());
+});
