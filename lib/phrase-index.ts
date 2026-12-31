@@ -8,6 +8,8 @@ import { courseLessons, lessonLines } from "@/lib/course-lines";
 import { WORK, MESSAGES } from "@/content/more-3";
 import { TEEN, NEWCOMER } from "@/content/more-4";
 import { OFFICES, PARENTS_ABROAD, CROSS } from "@/content/more-5";
+import { PACKS } from "@/content/countries";
+import { allLessons, allScenes } from "@/content/pack-tools";
 
 type C = "en" | "es";
 export type Hit = { t: string; where: string; href: string };
@@ -30,6 +32,11 @@ export function phraseIndex(course: C): Hit[] {
   for (const g of OFFICES[course]) for (const [s, m] of g.lines) add(s, `${g.head} · ${m}`, `/offices${q}`);
   for (const g of PARENTS_ABROAD[course]) for (const [s, m] of g.lines) add(s, `${g.head} · ${m}`, `/parents-abroad${q}`);
   for (const g of CROSS[course]) for (const [s, m] of g.lines) add(s, `${g.head} · ${m}`, `/teach/cross${q}`);
+  if (course === "es")
+    for (const p of PACKS) {
+      for (const l of allLessons(p)) for (const [s, m] of l.lines) add(s, `${p.flag} ${p.name} · ${m}`, `/spanish-world/${p.id}`);
+      for (const sc of allScenes(p)) for (const st of sc.steps) add(st.you, `${p.flag} ${p.name} · ${sc.title}`, `/spanish-world/${p.id}`);
+    }
   const seen = new Set<string>();
   return out.filter((h) => !seen.has(`${h.t}|${h.href}`) && !!seen.add(`${h.t}|${h.href}`));
 }

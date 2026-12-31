@@ -79,7 +79,7 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Listen and read", es: "Escuchar y leer" },
     lead: { en: "Films, podcasts, stories and books: real language at real speed, then say it back.", es: "Cortos, pódcasts, historias y cuentos: idioma real a velocidad real, y luego lo repites." },
     items: [
-      i("🌎", "/spanish-world", null, "Spanish around the world", "El español en el mundo", "Mexico, Colombia, Dominican Republic, Peru, Costa Rica, Argentina.", "México, Colombia, República Dominicana, Perú, Costa Rica, Argentina."),
+      i("🌎", "/spanish-world", null, "Spanish around the world", "El español en el mundo", "Fifteen country packs, from Mexico to Argentina.", "Quince paquetes de países, de México a Argentina."),
       i("⚡", "/decode?c=es", "/decode", "Fast-speech decoder", "Descifra el habla rápida", "Hear it at real speed; pick what was said.", "Óyelo a velocidad real y elige lo que se dijo."),
       i("📞", "/phone-menus?c=es", "/phone-menus", "Phone menus", "Menús telefónicos", "«Press one for…» and then speak.", "«Pulse uno para…» y luego habla."),
       i("📻", "/series?c=es", "/series", "The flat: an audio series", "El piso: una serie de audio", "Six short episodes, then your turn to speak.", "Seis episodios cortos y luego te toca hablar."),

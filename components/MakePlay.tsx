@@ -39,7 +39,7 @@ export function checkLine(lang: "en" | "es", target: string, readings: string[])
  * Say it, get the phone's estimate, say it again (28 Dec: "attempt → feedback → better attempt"). Listens only when you
  * tap; Loop Deck keeps no recordings of your voice. Shows your first try against your latest.
  */
-export function SayCheck({ target, lang, ui, onScore }: { target: string; lang: "en" | "es"; ui: Ui; onScore?: (n: number) => void }) {
+export function SayCheck({ target, lang, ui, onScore, rec }: { target: string; lang: "en" | "es"; ui: Ui; onScore?: (n: number) => void; rec?: string }) {
   const en = ui === "en";
   const [tries, setTries] = useState<number[]>([]);
   const [tip, setTip] = useState("");
@@ -50,7 +50,7 @@ export function SayCheck({ target, lang, ui, onScore }: { target: string; lang: 
   const go = async () => {
     setBusy(true);
     try {
-      const h = await listen({ ms: 6000, signal: new AbortController().signal, lang: recLang(lang), expect: target.split(" ").length });
+      const h = await listen({ ms: 6000, signal: new AbortController().signal, lang: rec ?? recLang(lang), expect: target.split(" ").length });
       const r = checkLine(lang, target, [h.text, ...h.alts]);
       setTries((t) => [...t, r.score]);
       onScore?.(r.score);

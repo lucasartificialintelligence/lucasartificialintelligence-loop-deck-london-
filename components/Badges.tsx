@@ -11,9 +11,11 @@ import { milestones, DIARY_KEY } from "@/components/More3";
 import { readMine } from "@/components/LearnerExtras";
 import { readSpoken } from "@/lib/spoken";
 import { tries } from "@/lib/traps";
+import { readPacks } from "@/lib/packs";
+import { PACKS } from "@/content/countries";
 
 type C = "en" | "es";
-export type Badge = { id: string; icon: string; title: string; kind: "stage" | "boss" | "milestone"; at?: string };
+export type Badge = { id: string; icon: string; title: string; kind: "stage" | "boss" | "milestone" | "pack"; at?: string };
 export const COMPLETED = { en: "COMPLETED", es: "COMPLETADO" };
 
 const get = <X,>(k: string, d: X): X => {
@@ -24,7 +26,7 @@ const get = <X,>(k: string, d: X): X => {
   }
 };
 
-export function collectBadges(course: C, d: { stages: Record<string, string>; boss: Record<string, string>; ms: ReturnType<typeof milestones> }): Badge[] {
+export function collectBadges(course: C, d: { stages: Record<string, string>; boss: Record<string, string>; ms: ReturnType<typeof milestones>; packs?: Partial<Record<string, string>> }): Badge[] {
   const ui = course === "es" ? "en" : "es";
   const out: Badge[] = [];
   for (const s of COURSE_MAP[course]) {
@@ -36,6 +38,11 @@ export function collectBadges(course: C, d: { stages: Record<string, string>; bo
     if (at) out.push({ id: `boss-${s.id}`, icon: "⚔️", title: `${ui === "en" ? "Boss level" : "Nivel final"} ${s.cefr}`, kind: "boss", at });
   }
   for (const m of d.ms) if (m.done) out.push({ id: `ms-${m.id}`, icon: m.icon, title: m[ui], kind: "milestone" });
+  if (course === "es")
+    for (const p of PACKS) {
+      const at = d.packs?.[p.id];
+      if (at) out.push({ id: `pack-${p.id}`, icon: p.flag, title: `${ui === "en" ? "Pack" : "Paquete"}: ${p.name}`, kind: "pack", at });
+    }
   return out;
 }
 
@@ -45,7 +52,7 @@ export function badgeSvg(b: Badge, course: C): string {
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
   const date = b.at ? new Date(b.at).toLocaleDateString(ui === "en" ? "en-GB" : "es-ES", { day: "numeric", month: "long", year: "numeric" }) : "";
   const title = b.title.length > 28 ? `${b.title.slice(0, 27)}…` : b.title;
-  const colour = b.kind === "stage" ? "#7c5cff" : b.kind === "boss" ? "#d9534f" : "#2f8f5b";
+  const colour = b.kind === "stage" ? "#7c5cff" : b.kind === "boss" ? "#d9534f" : b.kind === "pack" ? "#c27c0e" : "#2f8f5b";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" rx="48" fill="#14112b"/><circle cx="300" cy="235" r="150" fill="${colour}"/><circle cx="300" cy="235" r="128" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="4 10"/><text x="300" y="275" font-size="120" text-anchor="middle">${b.icon}</text><text x="300" y="440" font-family="system-ui,sans-serif" font-size="40" font-weight="800" fill="#fff" text-anchor="middle" letter-spacing="6">${COMPLETED[ui]}</text><text x="300" y="490" font-family="system-ui,sans-serif" font-size="30" fill="#e8e2ff" text-anchor="middle">${esc(title)}</text><text x="300" y="530" font-family="system-ui,sans-serif" font-size="22" fill="#b9adf0" text-anchor="middle">${esc(date)}</text><text x="300" y="572" font-family="system-ui,sans-serif" font-size="20" fill="#8f84c7" text-anchor="middle">Loop Deck</text></svg>`;
 }
 
@@ -79,7 +86,7 @@ export function Badges({ course }: { course: C }) {
       phrases: readMine(course).length,
       weeks: Object.keys(get(`${DIARY_KEY}.${course}`, {})).length,
     });
-    setList(collectBadges(course, { stages: readBadges(), boss: get("loopdeck.boss", {}), ms }));
+    setList(collectBadges(course, { stages: readBadges(), boss: get("loopdeck.boss", {}), ms, packs: readPacks() }));
   }, [course]);
   if (!list) return null;
   if (!list.length)

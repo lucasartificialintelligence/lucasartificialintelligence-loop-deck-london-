@@ -5,7 +5,7 @@ import { PACKS, SIX_WAYS } from "@/content/countries";
 
 describe("Spanish around the world", () => {
   it("has the six countries asked for, each with a full pack", () => {
-    expect(PACKS.map((p) => p.id)).toEqual(["mx", "co", "paisa", "do", "pe", "cr", "ar"]);
+    expect(PACKS.map((p) => p.id)).toEqual(["mx", "co", "paisa", "do", "pe", "cr", "ar", "cl", "ve", "cu", "pr", "uy", "ec", "gt", "bo"]);
     for (const p of PACKS) {
       expect(p.accent.length, p.id).toBeGreaterThanOrEqual(3);
       expect(p.words.length, p.id).toBe(8);
@@ -40,12 +40,13 @@ describe("Spanish around the world", () => {
   });
 
   it("the six-ways table covers every country", () => {
-    for (const r of SIX_WAYS) expect(Object.keys(r.by).sort()).toEqual(["ar", "co", "cr", "do", "mx", "paisa", "pe"]);
+    for (const r of SIX_WAYS) expect(Object.keys(r.by).sort()).toEqual(PACKS.map((p) => p.id).sort());
   });
 
   it("is a pilot, kept out of search, and honest when the device has no local voice", () => {
     expect(readFileSync("app/spanish-world/page.tsx", "utf8")).toContain("index: false");
     expect(readFileSync("app/spanish-world/[country]/page.tsx", "utf8")).toContain("index: false");
+    expect(readFileSync("app/spanish-world/[country]/page.tsx", "utf8")).toContain("isReviewed");
     const c = readFileSync("components/CountryPack.tsx", "utf8");
     expect(c).toContain("won&apos;t have the local accent");
     expect(c).not.toContain("SpeechRecognition");

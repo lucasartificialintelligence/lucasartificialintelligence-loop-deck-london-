@@ -4,6 +4,8 @@
  * Deck. Loop Deck didn't supervise it, so the badge says so. It says "completed", never "certified", and carries a name
  * only if the adult learner types one. Nothing is stored: the server signs and forgets.
  */
+import { PACKS, inName } from "@/content/countries";
+import { BOSS_PASS } from "@/content/pack-tools";
 import { COURSE_MAP } from "@/content/course-map";
 import { SITE_URL } from "@/lib/site";
 
@@ -32,6 +34,11 @@ export type Achievement = { key: string; title: { en: string; es: string }; crit
 export function achievementFor(course: C, badge: string): Achievement | null {
   const lang = course === "es" ? "Spanish (Spain)" : "English (London)";
   const langEs = course === "es" ? "español de España" : "inglés de Londres";
+  const pk = /^pack-([a-z]+)$/.exec(badge);
+  if (pk) {
+    const p = course === "es" ? PACKS.find((x) => x.id === pk[1]) : undefined;
+    return p ? { key: `es-pack-${p.id}`, title: { en: `Completed: Spanish from ${inName(p)} pack (pilot)`, es: `Completado: paquete de español de ${p.nameEs} (piloto)` }, criteria: { en: `Averaged ${BOSS_PASS}% or more, by the phone's speech estimate, on the boss level of the Loop Deck pack "Spanish from ${inName(p)}": one line from each of its scenes.`, es: `Obtuvo una media del ${BOSS_PASS} % o más, según la estimación de voz del móvil, en el nivel final del paquete «El español de ${p.nameEs}» de Loop Deck: una frase de cada escena.` } } : null;
+  }
   const m = /^(stage|boss|ms)-([a-z0-9]+)$/.exec(badge);
   if (!m) return null;
   const [, kind, id] = m;

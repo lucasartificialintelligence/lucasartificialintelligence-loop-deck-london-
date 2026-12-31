@@ -332,3 +332,10 @@ table.log td { border-bottom: 1px solid color-mix(in srgb, currentColor 15%, tra
 .pack-words td { vertical-align: top; }
 .six-scroll { overflow-x: auto; }
 .six-ways th, .six-ways td { white-space: nowrap; padding: 0.4rem 0.6rem; }
+
+/* Country packs: posters and phrase cards (31 Dec) */
+.pack-poster { break-after: page; page-break-after: always; }
+.poster-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.6rem; }
+.poster-grid li { border: 1px solid currentColor; border-radius: 0.6rem; padding: 0.5rem; }
+.poster-grid b { display: block; font-size: 1.15rem; }
+@media print { .pack-card .card, .pack-poster { box-shadow: none; } }

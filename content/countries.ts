@@ -6,6 +6,7 @@
  * and by person inside every country: these are common patterns, not rules.
  */
 import type { Country } from "@/lib/audio";
+import { NEW_PACKS } from "@/content/countries-new";
 
 export type Pack = {
   id: Country;
@@ -27,7 +28,7 @@ export type Pack = {
 
 const L = (title: string, lines: [string, string][]) => ({ title, lines });
 
-export const PACKS: Pack[] = [
+const FIRST: Pack[] = [
   {
     id: "mx",
     flag: "🇲🇽",
@@ -264,14 +265,17 @@ export const PACKS: Pack[] = [
   },
 ];
 
+/** All packs: the first seven (31 Dec), then eight more (language packs #39). */
+export const PACKS: Pack[] = [...FIRST, ...NEW_PACKS];
+
 /** One idea, said in each country. Common everyday choices; people vary. */
 export const SIX_WAYS: { en: string; spain: string; by: Record<Country, string> }[] = [
-  { en: "What's up?", spain: "¿Qué pasa?", by: { mx: "¿Qué onda?", co: "¿Qué más?", paisa: "¿Qué más, pues?", do: "¿Qué lo que?", pe: "¿Qué tal, causa?", cr: "¿Qué hubo, mae?", ar: "¿Qué hacés?" } },
-  { en: "Cool!", spain: "¡Qué guay!", by: { mx: "¡Qué padre!", co: "¡Qué chévere!", paisa: "¡Qué nota!", do: "¡Qué jevi!", pe: "¡Qué chévere!", cr: "¡Qué tuanis!", ar: "¡Qué bárbaro!" } },
-  { en: "The bus", spain: "el autobús", by: { mx: "el camión", co: "el bus", paisa: "el bus / el metro", do: "la guagua", pe: "la combi / el bus", cr: "el bus", ar: "el colectivo" } },
-  { en: "Mate (friend)", spain: "tío", by: { mx: "güey (casual)", co: "parce", paisa: "parce / parcero", do: "mi pana", pe: "pata / causa", cr: "mae", ar: "che" } },
-  { en: "Work", spain: "el curro", by: { mx: "la chamba", co: "el camello", paisa: "el camello", do: "el trabajo", pe: "la chamba", cr: "el brete", ar: "el laburo" } },
-  { en: "Do you want…?", spain: "¿Quieres…?", by: { mx: "¿Quieres…?", co: "¿Quiere…? (usted)", paisa: "¿Querés…? (vos)", do: "¿Tú quieres…?", pe: "¿Quieres…?", cr: "¿Quiere…? (usted)", ar: "¿Querés…? (vos)" } },
+  { en: "What's up?", spain: "¿Qué pasa?", by: { mx: "¿Qué onda?", co: "¿Qué más?", paisa: "¿Qué más, pues?", do: "¿Qué lo que?", pe: "¿Qué tal, causa?", cr: "¿Qué hubo, mae?", ar: "¿Qué hacés?", cl: "¿Qué onda?", ve: "¿Qué más, chamo?", cu: "¿Qué bolá?", pr: "¿Qué es la que hay?", uy: "¿Qué hacés?", ec: "¿Qué más, pana?", gt: "¿Qué onda, vos?", bo: "¿Qué tal?" } },
+  { en: "Cool!", spain: "¡Qué guay!", by: { mx: "¡Qué padre!", co: "¡Qué chévere!", paisa: "¡Qué nota!", do: "¡Qué jevi!", pe: "¡Qué chévere!", cr: "¡Qué tuanis!", ar: "¡Qué bárbaro!", cl: "¡Qué bacán!", ve: "¡Qué chévere!", cu: "¡Qué chévere!", pr: "¡Brutal!", uy: "¡Bárbaro!", ec: "¡Qué chévere!", gt: "¡Qué chilero!", bo: "¡Qué lindo!" } },
+  { en: "The bus", spain: "el autobús", by: { mx: "el camión", co: "el bus", paisa: "el bus / el metro", do: "la guagua", pe: "la combi / el bus", cr: "el bus", ar: "el colectivo", cl: "la micro", ve: "la camionetica", cu: "la guagua", pr: "la guagua", uy: "el ómnibus", ec: "el bus", gt: "la camioneta", bo: "el micro / el trufi" } },
+  { en: "Mate (friend)", spain: "tío", by: { mx: "güey (casual)", co: "parce", paisa: "parce / parcero", do: "mi pana", pe: "pata / causa", cr: "mae", ar: "che", cl: "compadre", ve: "chamo / pana", cu: "asere", pr: "pana", uy: "bo", ec: "pana / ñaño", gt: "vos (between friends)", bo: "amigo" } },
+  { en: "Work", spain: "el curro", by: { mx: "la chamba", co: "el camello", paisa: "el camello", do: "el trabajo", pe: "la chamba", cr: "el brete", ar: "el laburo", cl: "la pega", ve: "el trabajo", cu: "la pincha", pr: "el trabajo", uy: "el laburo", ec: "el trabajo", gt: "la chamba", bo: "el trabajo" } },
+  { en: "Do you want…?", spain: "¿Quieres…?", by: { mx: "¿Quieres…?", co: "¿Quiere…? (usted)", paisa: "¿Querés…? (vos)", do: "¿Tú quieres…?", pe: "¿Quieres…?", cr: "¿Quiere…? (usted)", ar: "¿Querés…? (vos)", cl: "¿Querís…? (casual)", ve: "¿Quieres…?", cu: "¿Tú quieres…?", pr: "¿Quieres…?", uy: "¿Querés…? (vos)", ec: "¿Quiere…? (usted)", gt: "¿Querés…? (vos)", bo: "¿Quiere…? (usted)" } },
 ];
 
 export const inName = (p: Pack) => p.inName ?? p.name;

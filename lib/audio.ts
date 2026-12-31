@@ -64,10 +64,10 @@ export function wait(ms: number, signal: AbortSignal): Promise<void> {
 }
 
 /** Country accents (31 Dec), separate from the lesson flavours so lessons are unchanged. */
-export type Country = "mx" | "co" | "paisa" | "do" | "pe" | "cr" | "ar";
+export type Country = "mx" | "co" | "paisa" | "do" | "pe" | "cr" | "ar" | "cl" | "ve" | "cu" | "pr" | "uy" | "ec" | "gt" | "bo";
 type Accent = Flavour | Country;
 
-const ES_LANG: Record<Accent, string[]> = {
+export const ES_LANG: Record<Accent, string[]> = {
   neutral: ["es-419", "es-MX", "es-US", "es-CO", "es"],
   rioplatense: ["es-AR", "es-UY", "es-419", "es"],
   andean: ["es-CO", "es-PE", "es-EC", "es-419", "es"],
@@ -82,6 +82,14 @@ const ES_LANG: Record<Accent, string[]> = {
   pe: ["es-PE", "es-EC", "es-419", "es"],
   cr: ["es-CR", "es-419", "es"],
   ar: ["es-AR", "es-UY", "es-419", "es"],
+  cl: ["es-CL", "es-419", "es"],
+  ve: ["es-VE", "es-CO", "es-419", "es"],
+  cu: ["es-CU", "es-DO", "es-PR", "es-419", "es"],
+  pr: ["es-PR", "es-DO", "es-CU", "es-419", "es"],
+  uy: ["es-UY", "es-AR", "es-419", "es"],
+  ec: ["es-EC", "es-PE", "es-CO", "es-419", "es"],
+  gt: ["es-GT", "es-MX", "es-419", "es"],
+  bo: ["es-BO", "es-PE", "es-419", "es"],
 };
 
 /** Whether this device has a voice from the country itself (not just the region), for the honest note in each pack. */

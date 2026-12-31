@@ -412,11 +412,34 @@ test("31 Dec: Spanish around the world, six country packs", async ({ page }) => 
   await expect(page.getByRole("columnheader", { name: /Argentina/ })).toBeVisible();
   await page.getByRole("link", { name: /Argentina/ }).first().click();
   await expect(page.getByRole("heading", { name: /Spanish from Argentina/ })).toBeVisible();
-  await expect(page.getByText(/Vos instead of tú/)).toBeVisible();
+  await expect(page.getByText(/Vos instead of tú/).first()).toBeVisible();
   await expect(page.getByText(/device has (a|no) voice from Argentina/)).toBeVisible();
   await page.goto("/latam");
   await expect(page).toHaveURL(/\/spanish-world\/mx$/);
   await page.goto("/spanish-world/paisa");
   await expect(page.getByRole("heading", { name: /Spanish from Medellín \(Paisa Spanish\)/ })).toBeVisible();
   await expect(page.getByText(/No phone offers a Paisa voice/)).toBeVisible();
+});
+
+test("31 Dec: language packs, fifteen countries and the tools", async ({ page }) => {
+  await page.goto("/spanish-world");
+  for (const c of ["cl", "ve", "cu", "pr", "uy", "ec", "gt", "bo"]) await expect(page.locator(`a.mk-card[href="/spanish-world/${c}"]`)).toBeVisible();
+  await page.getByLabel(/I'm going to/).selectOption("cl");
+  await expect(page.getByRole("link", { name: /Your pack: Chile/ })).toBeVisible();
+  await page.getByPlaceholder(/autobús/).fill("autobús");
+  await expect(page.getByText("la guagua").first()).toBeVisible();
+  await page.goto("/spanish-world/cl");
+  await expect(page.getByRole("heading", { name: /Lesson 6/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Slang ladder/ })).toBeVisible();
+  await page.getByRole("button", { name: "At the market (feria)" }).click();
+  await expect(page.getByText(/¿A cuánto la palta\?/).first()).toBeAttached();
+  await page.getByRole("button", { name: "Ver en español" }).click();
+  await expect(page.getByRole("heading", { name: /El español de Chile/ })).toBeVisible();
+  await page.goto("/spanish-world/grammar");
+  await expect(page.getByRole("cell", { name: "sos" }).first()).toBeVisible();
+  await page.goto("/spanish-world/detective");
+  await page.locator(".row .rp-chip").first().click();
+  await expect(page.getByRole("button", { name: /Next/ })).toBeVisible();
+  await page.goto("/trip?c=es");
+  await expect(page.getByText(/Going to Chile/)).toBeVisible();
 });
