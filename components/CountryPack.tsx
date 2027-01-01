@@ -141,6 +141,11 @@ export function CountryPack({ pack, ui = "en" }: { pack: Pack; ui?: PUi }) {
   return (
     <>
       <VoiceNote pack={pack} ui={ui} />
+      {pack.id === "paisa" && (
+        <p className="card">
+          🇨🇴 <a href="/medellin">{ui === "es" ? "El paquete de vida en Medellín: comida, barrios, Comuna 13, metro y cable →" : "The Medellín Life Pack: food, barrios, Comuna 13, metro and cable →"}</a>
+        </p>
+      )}
       {done && (
         <p className="card">
           🏅 {t.completedOn}: {new Date(done).toLocaleDateString(ui === "es" ? "es-ES" : "en-GB")} · <a href={ui === "es" ? "/badges" : "/badges?c=es"}>{ui === "es" ? "Insignias" : "Badges"} →</a>

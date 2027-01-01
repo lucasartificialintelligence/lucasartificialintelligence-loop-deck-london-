@@ -41,6 +41,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ u
       <div className="row">
         <a className="rp-chip" href={`/spanish-world/which${q}`}>🧭 {es ? "¿Qué español aprendo?" : "Which Spanish should I learn?"}</a>
         <a className="rp-chip" href={`/spanish-world/detective${q}`}>🕵️ {es ? "Detective de acentos" : "Accent detective"}</a>
+        <a className="rp-chip" href="/medellin">🇨🇴 {es ? "Vivir en Medellín" : "Medellín Life Pack"}</a>
         <a className="rp-chip" href={`/spanish-world/grammar${q}`}>🫵 {es ? "Vos, usted y el pasado" : "Vos, usted and the past"}</a>
         <a className="rp-chip" href={`/spanish-world/posters${q}`}>🖼️ {es ? "Pósteres para imprimir" : "Posters to print"}</a>
         <a className="rp-chip" href="/teach/spanish-world">🧑‍🏫 {es ? "Para profesores" : "For teachers"}</a>

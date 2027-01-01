@@ -348,3 +348,5 @@ table.log td { border-bottom: 1px solid color-mix(in srgb, currentColor 15%, tra
 .heat-cell.m2 { background: #854d0e; color: #fff; }
 .heat-cell.m3 { background: #991b1b; color: #fff; }
 .amb-poster { text-align: center; padding: 40px 20px; }
+.med-steps { list-style: none; padding: 0; display: grid; gap: 10px; }
+.med-ready { list-style: none; padding: 0; }

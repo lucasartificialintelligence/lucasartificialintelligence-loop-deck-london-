@@ -488,3 +488,15 @@ test("1 Jan review: capability check, goal first, quick 3 min, success setting, 
   await page.goto("/today");
   await expect(page.getByRole("link", { name: /Rápido: 3 min/ })).toBeVisible();
 });
+
+test("1 Jan: the Medellín Life Pack ends every card in speech", async ({ page }) => {
+  await page.goto("/spanish-world/paisa");
+  await page.getByRole("link", { name: /Medellín Life Pack/ }).click();
+  await expect(page.getByRole("heading", { name: "Medellín Life Pack" })).toBeVisible();
+  const card = page.locator("#bandeja");
+  for (let k = 0; k < 3; k++) await card.getByRole("button", { name: "Next →" }).click();
+  await expect(card.getByText("4 · Say it")).toBeVisible();
+  await expect(card.getByText("Sin chicharrón, por favor.")).toBeVisible();
+  await page.getByRole("button", { name: "Comuna 13", exact: true }).click();
+  await expect(page.getByText("¿Me lleva a Comuna 13?")).toBeVisible();
+});
