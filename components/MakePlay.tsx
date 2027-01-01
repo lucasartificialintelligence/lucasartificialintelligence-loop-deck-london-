@@ -102,7 +102,7 @@ export function SayCheck({ target, lang, ui, onScore, rec }: { target: string; l
       </button>
       {last !== undefined && (
         <p aria-live="polite">
-          <b>{last}%</b> <span className="muted small">{en ? "· the phone's estimate" : "· la estimación del móvil"}</span> · <span className={`verdict v-${verdict(last, ui).key}`}>{verdict(last, ui).label}</span>
+          <b>{last}%</b> <span className="muted small">{en ? "· pronunciation, the phone's estimate" : "· pronunciación, la estimación del móvil"}</span> · {en ? "Words" : "Palabras"}: <span className={`verdict v-${verdict(last, ui).key}`}>{verdict(last, ui).label}</span>
           {heard && (
             <span className="small muted" lang={lang}>
               {" "}

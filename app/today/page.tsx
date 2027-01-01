@@ -1,4 +1,5 @@
 /** Today (26 Dec, #29): /today for the English course, /today?c=es for Spanish. */
+import LockedCount from "@/components/LockedCount";
 import type { Metadata } from "next";
 import TodayPlan from "@/components/TodayPlan";
 import { NextBest } from "@/components/More4";
@@ -11,6 +12,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <div className="next-wrap">
+        <LockedCount course={es ? "es" : "en"} />
         <NextBest course={es ? "es" : "en"} />
       </div>
       <TodayPlan course={es ? "es" : "en"} />

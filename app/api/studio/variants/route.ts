@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { pinCheck } from "@/lib/supabase";
+import { pinCheck, pinFail } from "@/lib/supabase";
 import { TAG_ES } from "@/lib/tags-es";
 import type { Tag } from "@/lib/types";
 import { PAID_OFF, paidOn } from "@/lib/paid";
@@ -9,7 +9,7 @@ import { PAID_OFF, paidOn } from "@/lib/paid";
  * the Guide's fix in Spanish and the habit it shows. Studio PIN required. Returned for review; nothing is saved.
  */
 export async function POST(req: Request) {
-  if (!pinCheck(req)) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
+  if (!pinCheck(req)) return pinFail(req);
   if (!paidOn()) return NextResponse.json({ error: PAID_OFF }, { status: 503 });
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return NextResponse.json({ error: "Add ANTHROPIC_API_KEY in Vercel to draft variants." }, { status: 503 });

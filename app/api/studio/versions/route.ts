@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { admin, pinCheck } from "@/lib/supabase";
+import { admin, pinCheck, pinFail } from "@/lib/supabase";
 import { checkLesson } from "@/lib/validate";
 
 /** A lesson's saved versions, newest first (GET ?id=), and rolling back to one (POST {version}). Studio PIN required. */
 export async function GET(req: Request) {
-  if (!pinCheck(req)) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
+  if (!pinCheck(req)) return pinFail(req);
   const db = admin();
   if (!db) return NextResponse.json({ versions: [] });
   const id = new URL(req.url).searchParams.get("id") || "";
@@ -14,7 +14,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  if (!pinCheck(req)) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
+  if (!pinCheck(req)) return pinFail(req);
   const db = admin();
   if (!db) return NextResponse.json({ error: "Supabase isn't set up yet" }, { status: 503 });
   const body = (await req.json().catch(() => null)) as { version?: number } | null;

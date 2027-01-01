@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { admin, pinCheck } from "@/lib/supabase";
+import { admin, pinCheck, pinFail } from "@/lib/supabase";
 import { funnel, insights, lostSpots, type Row } from "@/lib/insights";
 import { ALL_LESSONS } from "@/lib/lessons-list";
 import { flagMatrix } from "@/lib/studio-tools";
 
 /** The hardest lines across the course, from shared scores (the last 5,000). Studio PIN required. */
 export async function GET(req: Request) {
-  if (!pinCheck(req)) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
+  if (!pinCheck(req)) return pinFail(req);
   const db = admin();
   if (!db) return NextResponse.json({ error: "Supabase isn't set up yet" }, { status: 503 });
   const { data, error } = await db.from("attempts").select("device_id,lesson_id,segment_id,scores,flags").order("created_at", { ascending: false }).limit(5000);

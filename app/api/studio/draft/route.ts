@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { pinCheck } from "@/lib/supabase";
+import { pinCheck, pinFail } from "@/lib/supabase";
 import { ALL_OUTLINES } from "@/content/curriculum";
 import { DRAFT_SYSTEM, draftUser, jsonOf } from "@/lib/draft";
 import { checkLesson } from "@/lib/validate";
@@ -12,7 +12,7 @@ export const maxDuration = 300;
  * editor, checked; never saves or publishes it.
  */
 export async function POST(req: Request) {
-  if (!pinCheck(req)) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
+  if (!pinCheck(req)) return pinFail(req);
   if (!paidOn()) return NextResponse.json({ error: PAID_OFF }, { status: 503 });
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return NextResponse.json({ error: "Add ANTHROPIC_API_KEY in Vercel to draft lessons." }, { status: 503 });

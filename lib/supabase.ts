@@ -41,6 +41,20 @@ export function pinCheck(req: Request): boolean {
   return false;
 }
 
+/** Minutes left on a lockout for this address, or 0 (1 Jan: the studio says so plainly). */
+export function pinLockedFor(req: Request): number {
+  const now = Date.now();
+  const recent = (fails.get(ipOf(req)) || []).filter((t) => now - t < WINDOW);
+  return recent.length >= 10 ? Math.max(1, Math.ceil((WINDOW - (now - recent[0]!)) / 60_000)) : 0;
+}
+/** The answer to a failed PIN check: «Locked for N minutes» after ten wrong tries, otherwise «Wrong PIN». */
+export function pinFail(req: Request): Response {
+  const m = pinLockedFor(req);
+  return m
+    ? Response.json({ error: `Locked for ${m} minute${m === 1 ? "" : "s"} after ten wrong PINs. Bloqueado ${m} min tras diez PIN incorrectos.` }, { status: 429 })
+    : Response.json({ error: "Wrong PIN" }, { status: 401 });
+}
+
 /** A database call that gives up after `ms` (1.5 s by default): the app falls back to the built-in lessons. */
 export async function within<T>(p: PromiseLike<T>, ms = 1500): Promise<T | null> {
   return Promise.race([Promise.resolve(p), new Promise<null>((r) => setTimeout(() => r(null), ms))]);

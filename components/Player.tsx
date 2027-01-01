@@ -1,6 +1,8 @@
 "use client";
 import "@/styles/feat-jan.css";
 import { successCue } from "@/lib/success";
+import { savePlace } from "@/lib/resume";
+import RepairBank, { LearningBanner } from "@/components/RepairBank";
 import { rememberSpeed, speedFor } from "@/lib/speed-memory";
 import { lockedIn, readSkipLocked, saveSkipLocked } from "@/lib/report-extras";
 import { englishTitle } from "@/lib/brand";
@@ -927,6 +929,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
           } catch {
             /* private mode */
           }
+          // 1 Jan (review, resume card): Today shows «Continue: <lesson>, frase 6/12» and returns to this exact part.
+          savePlace(`/lesson/${lesson.id}`, k, `${lesson.titleEs} · parte ${k + 1}/${list.length}`);
         }
         // The next two parts' recordings, fetched now so there's no gap between voices.
         const next = list.slice(k + 1, k + 3).map((x) => x.id);
@@ -994,6 +998,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         await sayLine({ id: `carry.${carryTag}`, text: CARRY_ES[carryTag], lang: "es", voice: "guide" }, c.signal);
       }
       setStatus("done");
+      savePlace(`/lesson/${lesson.id}`, 0, lesson.titleEs, true);
       try {
         localStorage.removeItem(RESUME);
       } catch {
@@ -1110,6 +1115,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
 
   return (
     <div className="player" translate="no">
+      <LearningBanner learn="en" />
+      <RepairBank learn="en" />
       {/* Pocket mode: the whole screen is one control. Tap: play or pause. Swipe right: I'm ready / next. Swipe left: this
           part again, Spanish first. Swipe down: leave. */}
       {pocket && (

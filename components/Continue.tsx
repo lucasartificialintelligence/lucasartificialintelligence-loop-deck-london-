@@ -26,6 +26,15 @@ export default function Continue() {
     setCue(weak ? CARRY_ES[weak] : null);
   }, []);
   const n = next ?? { id: "l01", module: 1, titleEs: CORE_LESSONS[0]!.titleEs, first: true };
+  // 1 Jan: the exact part you stopped at, not just the lesson.
+  const [part, setPart] = useState(0);
+  useEffect(() => {
+    try {
+      setPart(Number(localStorage.getItem(`loopdeck.resume.${n.id}`) || 0));
+    } catch {
+      /* private mode */
+    }
+  }, [n.id]);
   return (
     <div className="continue">
       <a className="go" href={`/lesson/${n.id}`} aria-label={`${n.first ? "Empezar" : "Continuar"}: módulo ${n.module}, ${n.titleEs}`}>
@@ -33,6 +42,7 @@ export default function Continue() {
         <strong>{n.first ? "Empezar" : "Continuar"}</strong>
         <small>
           Módulo {n.module} · {n.titleEs}
+          {part > 0 ? ` · sigues en la parte ${part + 1}` : ""}
         </small>
       </a>
       {n.first && (

@@ -29,3 +29,17 @@ export function byBrowser(rows: { browser: string; code: string; device_id: stri
     .map(([browser, e]) => ({ browser, total: e.total, devices: e.devices.size, perDevice: Math.round((e.total / e.devices.size) * 10) / 10, codes: [...e.codes].sort((a, b) => b[1] - a[1]).map(([code, n]) => ({ code, n })) }))
     .sort((a, b) => b.perDevice - a.perDevice);
 }
+
+/** Phrase requests grouped (1 Jan, review #13): the same ask, however it's typed, with how many learners asked. */
+export function groupRequests(rows: { text: string }[]) {
+  const norm = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, "").replace(/\s+/g, " ").trim();
+  const m = new Map<string, { text: string; n: number }>();
+  for (const r of rows) {
+    const k = norm(r.text);
+    if (!k) continue;
+    const e = m.get(k);
+    if (e) e.n++;
+    else m.set(k, { text: r.text.trim(), n: 1 });
+  }
+  return [...m.values()].sort((a, b) => b.n - a.n);
+}

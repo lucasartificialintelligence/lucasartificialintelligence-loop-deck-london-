@@ -10,8 +10,8 @@ export async function GET(req: Request) {
   const u = new URL(req.url);
   const db = admin();
   if (u.searchParams.get("all") === "1") {
-    const { pinCheck } = await import("@/lib/supabase");
-    if (!pinCheck(req)) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
+    const { pinCheck, pinFail } = await import("@/lib/supabase");
+    if (!pinCheck(req)) return pinFail(req);
     if (!db) return NextResponse.json({ done: [] });
     const { data } = await db.from("stems").select("lesson_id,segment_id").limit(20000);
     return NextResponse.json({ done: (data || []).map((r) => `${r.lesson_id}|${r.segment_id}`) });

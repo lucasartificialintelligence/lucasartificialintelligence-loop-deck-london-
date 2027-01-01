@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { admin, pinCheck } from "@/lib/supabase";
+import { admin, pinCheck, pinFail } from "@/lib/supabase";
 import { byBrowser } from "@/lib/usage-view";
 
 /**
@@ -7,7 +7,7 @@ import { byBrowser } from "@/lib/usage-view";
  * send: no words, no audio. Last 60 days. Studio PIN required.
  */
 export async function GET(req: Request) {
-  if (!pinCheck(req)) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
+  if (!pinCheck(req)) return pinFail(req);
   const db = admin();
   if (!db) return NextResponse.json({ rows: [], off: true });
   const since = new Date(Date.now() - 60 * 86_400_000).toISOString();

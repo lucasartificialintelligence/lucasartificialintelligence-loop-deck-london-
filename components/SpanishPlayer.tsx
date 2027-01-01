@@ -23,6 +23,7 @@ import { isEcho } from "@/lib/echo";
 import { chime, ding, speak, wait } from "@/lib/audio";
 import { successCue } from "@/lib/success";
 import { addCards } from "@/lib/review";
+import RepairBank, { LearningBanner } from "@/components/RepairBank";
 import { PHRASE, count, cue, fresh, locked, tierOf, voiceCommand, wrapPick, type Mastery, type Rep, type Tier } from "@/lib/drill";
 import Pips from "./Pips";
 import SaveOffline from "./SaveOffline";
@@ -440,6 +441,8 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
   const lockedN = rows.filter((r) => mastery[r.id] && locked(mastery[r.id]!)).length;
   return (
     <div lang="en" translate="no">
+      <LearningBanner learn="es" />
+      <RepairBank learn="es" />
       {!running && !rows.length && <MicCheck ui="en" lang="es-ES" />}
       {!running && <SaveOffline lessonId={lesson.id} href={`/spanish/${lesson.id}`} />}
       {running && canRecognise() && <p className="note">Lost? Say «again», «slower» or «skip» when it's your turn.</p>}

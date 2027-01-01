@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { admin, pinCheck, STEMS_BUCKET } from "@/lib/supabase";
+import { admin, pinCheck, pinFail, STEMS_BUCKET } from "@/lib/supabase";
 import { checkLesson } from "@/lib/validate";
 import { publishGate } from "@/lib/studio-tools";
 import { BUILT_IN } from "@/lib/lessons";
@@ -11,7 +11,7 @@ import type { Lesson } from "@/lib/types";
  * recording (a device voice can't do those), unless `force` is sent.
  */
 export async function POST(req: Request) {
-  if (!pinCheck(req)) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
+  if (!pinCheck(req)) return pinFail(req);
   const db = admin();
   if (!db) return NextResponse.json({ error: "Supabase isn't set up yet (see .env.example)" }, { status: 503 });
   const body = (await req.json().catch(() => null)) as { script?: unknown; publish?: boolean; force?: boolean } | null;

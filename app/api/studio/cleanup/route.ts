@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { admin, pinCheck, STEMS_BUCKET } from "@/lib/supabase";
+import { admin, pinCheck, pinFail, STEMS_BUCKET } from "@/lib/supabase";
 
 /**
  * Tidy a lesson's recordings. POST {lessonId, orphans: [segment ids]} removes the recordings of lines the lesson no
@@ -7,7 +7,7 @@ import { admin, pinCheck, STEMS_BUCKET } from "@/lib/supabase";
  * Studio PIN required. Returns how many files went.
  */
 export async function POST(req: Request) {
-  if (!pinCheck(req)) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
+  if (!pinCheck(req)) return pinFail(req);
   const db = admin();
   if (!db) return NextResponse.json({ error: "Supabase isn't set up yet" }, { status: 503 });
   const body = (await req.json().catch(() => null)) as { lessonId?: string; orphans?: string[] } | null;

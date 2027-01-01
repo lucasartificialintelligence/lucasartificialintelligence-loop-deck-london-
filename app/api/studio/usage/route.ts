@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { admin, pinCheck } from "@/lib/supabase";
+import { admin, pinCheck, pinFail } from "@/lib/supabase";
 
 /**
  * Usage counts for the owner (31 Dec, the sixth set #20): totals per page over the last 30 days, from usage_daily.
  * Counts only: the table holds the page and the day, nothing about anyone. Studio PIN required.
  */
 export async function GET(req: Request) {
-  if (!pinCheck(req)) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
+  if (!pinCheck(req)) return pinFail(req);
   const db = admin();
   if (!db) return NextResponse.json({ rows: [], off: true });
   const since = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);

@@ -3,6 +3,7 @@
  * Course insights: which lines learners find hardest, from the scores they chose to share (studio PIN required); which
  * habits trip people in which lesson; and, from the scripts themselves, which habits each module practises.
  */
+import { groupRequests } from "@/lib/usage-view";
 import { useState } from "react";
 import type { Insight } from "@/lib/insights";
 import { impact, tagCoverage } from "@/lib/studio-tools";
@@ -134,6 +135,19 @@ export default function Insights() {
         <section className="card">
           <h3>Frases que piden los alumnos</h3>
           {!asks.length && <p className="note">Ninguna todavía.</p>}
+          {asks.length > 0 && (
+            <>
+              <h4>Las más pedidas</h4>
+              <ol>
+                {groupRequests(asks).slice(0, 15).map((g) => (
+                  <li key={g.text}>
+                    {g.text} <b>× {g.n}</b>
+                  </li>
+                ))}
+              </ol>
+              <h4>Todas, de la más reciente</h4>
+            </>
+          )}
           {asks.map((q, i) => (
             <div key={i} className="seg">
               <div>

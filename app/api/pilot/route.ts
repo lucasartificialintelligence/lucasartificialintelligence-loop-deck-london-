@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { admin, ipOf, pinCheck } from "@/lib/supabase";
+import { admin, ipOf, pinCheck, pinFail } from "@/lib/supabase";
 import { checkPilot } from "@/lib/pilot";
 
 /**
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
 }
 
 export async function GET(req: Request) {
-  if (!pinCheck(req)) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
+  if (!pinCheck(req)) return pinFail(req);
   const db = admin();
   if (!db) return NextResponse.json({ pilots: [] });
   const { data, error } = await db.from("pilot_requests").select("role,size,course,term,email,note,created_at").order("created_at", { ascending: false }).limit(100);

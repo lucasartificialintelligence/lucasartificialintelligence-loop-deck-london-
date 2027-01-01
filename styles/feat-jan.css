@@ -14,3 +14,6 @@ body.commute .transport { position: sticky; bottom: 0; gap: 12px; }
 @keyframes tryflash { 0% { background: #16653499; } 100% { background: transparent; } }
 .kbd-hint { display: none; }
 @media (hover: hover) and (pointer: fine) { .kbd-hint { display: block; } }
+.learning-banner { display: inline-block; margin: 0 0 8px; padding: 4px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 700; font-size: 14px; }
+.repair-bank { margin: 8px 0; }
+.repair-bank .card { margin-top: 8px; }

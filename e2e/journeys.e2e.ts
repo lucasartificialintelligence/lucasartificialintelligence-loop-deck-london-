@@ -544,3 +544,12 @@ test("1 Jan, the seventh set: numbers, London life, result codes, crash course, 
   await page.goto("/share-phrase");
   await expect(page.locator("canvas.share-canvas")).toBeVisible();
 });
+
+test("1 Jan review B: course banner, repair bank in a lesson", async ({ page }) => {
+  await page.goto("/lesson/l01");
+  await expect(page.getByText("Estás aprendiendo inglés")).toBeVisible();
+  await page.getByRole("button", { name: /Frases de rescate/ }).click();
+  await expect(page.getByText("Sorry, could you say that more slowly?")).toBeVisible();
+  await page.goto("/spanish/esf4");
+  await expect(page.getByText("You are learning Spanish")).toBeVisible();
+});

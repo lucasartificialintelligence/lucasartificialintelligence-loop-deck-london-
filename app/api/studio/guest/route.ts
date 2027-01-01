@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { pinCheck } from "@/lib/supabase";
+import { pinCheck, pinFail } from "@/lib/supabase";
 import { makeToken } from "@/lib/guest-token";
 
 /** Make a guest link for a voice actor: one lesson, one voice, for 1–14 days. Studio PIN required. */
 export async function POST(req: Request) {
-  if (!pinCheck(req)) return NextResponse.json({ error: "Wrong PIN" }, { status: 401 });
+  if (!pinCheck(req)) return pinFail(req);
   const body = (await req.json().catch(() => null)) as { lessonId?: string; voice?: string; days?: number } | null;
   const l = String(body?.lessonId || "");
   const v = String(body?.voice || "");

@@ -17,7 +17,11 @@ import LineIcon from "./LineIcon";
  * English opens the English course (screens in Spanish); Spanish opens the Spanish course (screens in English).
  */
 function LangSwitch({ on }: { on: "en" | "es" }) {
-  const pick = (d: "es_to_en" | "en_to_es") => {
+  // 1 Jan (review #9): inside a lesson, switching course asks first, so a tap by mistake doesn't drop the lesson.
+  const pick = (d: "es_to_en" | "en_to_es", e?: { preventDefault: () => void }) => {
+    const inLesson = /^\/(lesson|spanish)\/[\w-]+/.test(location.pathname);
+    const switching = (d === "es_to_en" && on === "es") || (d === "en_to_es" && on === "en");
+    if (inLesson && switching && !confirm(d === "es_to_en" ? "Switch to learning English? Your place in this lesson is saved." : "¿Cambiar a aprender español? Tu sitio en esta lección queda guardado.")) return e?.preventDefault();
     try {
       localStorage.setItem(DIRECTION_KEY, d);
     } catch {
@@ -26,10 +30,10 @@ function LangSwitch({ on }: { on: "en" | "es" }) {
   };
   return (
     <nav className="langswitch" aria-label={on === "es" ? "Which language are you learning?" : "¿Qué idioma aprendes?"}>
-      <a href="/" lang="es" className={on === "en" ? "on" : ""} aria-current={on === "en" ? "true" : undefined} onClick={() => pick("es_to_en")} title="Aprender inglés">
+      <a href="/" lang="es" className={on === "en" ? "on" : ""} aria-current={on === "en" ? "true" : undefined} onClick={(e) => pick("es_to_en", e)} title="Aprender inglés">
         English
       </a>
-      <a href="/spanish" lang="en" className={on === "es" ? "on" : ""} aria-current={on === "es" ? "true" : undefined} onClick={() => pick("en_to_es")} title="Learn Spanish">
+      <a href="/spanish" lang="en" className={on === "es" ? "on" : ""} aria-current={on === "es" ? "true" : undefined} onClick={(e) => pick("en_to_es", e)} title="Learn Spanish">
         Spanish
       </a>
     </nav>
