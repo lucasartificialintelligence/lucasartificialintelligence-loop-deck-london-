@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { speak } from "@/lib/audio";
 import { markDictation } from "@/lib/dictation";
 import { readSayLog } from "@/lib/practice-log";
+import { sessionsOf, type Session } from "@/lib/talk-time";
 import { dueCards, readCards } from "@/lib/review";
 import { rowsFor } from "@/components/MonthReport";
 import { buildReport, monthName, monthOf } from "@/lib/month-report";
@@ -528,7 +529,9 @@ export function weakSpots(course: C, rows: { line: string; score: number }[]) {
 export function WeakSpots({ course }: { course: C }) {
   const en = course === "es";
   const [r, setR] = useState<ReturnType<typeof weakSpots> | null>(null);
+  const [talk, setTalk] = useState<Session[]>([]);
   useEffect(() => {
+    if (course === "en") setTalk(sessionsOf(get<{ at: string; timing?: { ms: number } }[]>("loopdeck.attempts", []).map((a) => ({ at: a.at, ms: a.timing?.ms ?? 0 }))).slice(-5));
     const rows = [...rowsFor(course).map((x) => ({ line: x.line, score: x.score })), ...readSayLog().filter((x) => x.c === course).map((x) => ({ line: x.t, score: x.s }))];
     setR(weakSpots(course, rows));
   }, [course]);
@@ -536,6 +539,19 @@ export function WeakSpots({ course }: { course: C }) {
   if (!r.lines.length) return <p className="card">{en ? "Nothing yet: say a few lines in a lesson or a pack and your weak spots appear here." : "Aún nada: di unas frases en una lección y aquí aparecerán tus puntos débiles."}</p>;
   return (
     <>
+      {talk.length > 0 && (
+        <section className="card">
+          <h2>🗣️ Cuánto hablas</h2>
+          <ul className="pack-list">
+            {talk.map((t) => (
+              <li key={t.start}>
+                {new Date(t.start).toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" })}: {t.spokenSec} s hablando en unos {t.minutes} min ({t.share} %)
+              </li>
+            ))}
+          </ul>
+          <p className="small muted">Solo cuenta el tiempo con tu voz; escuchar el modelo y pensar también son práctica. Una estimación aproximada.</p>
+        </section>
+      )}
       <h2>{en ? "Sounds" : "Sonidos"}</h2>
       {r.sounds.length ? (
         <ul className="pack-list">

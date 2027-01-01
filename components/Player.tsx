@@ -1,4 +1,5 @@
 "use client";
+import { successCue } from "@/lib/success";
 import { lockedIn, readSkipLocked, saveSkipLocked } from "@/lib/report-extras";
 import { englishTitle } from "@/lib/brand";
 /**
@@ -108,6 +109,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   welcomeRef.current = welcome;
   const lastPrompt = useRef<PromptSegment | null>(null);
   useEffect(() => {
+    quickMin.current = Number(/[?&]min=(3|5|10)\b/.exec(location.search)?.[1] ?? 0);
     const st = loadSettings();
     setS(st);
     setVolumes({ voice: st.voiceVol, fx: st.fxVol, haptics: st.haptics });
@@ -213,6 +215,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   const soonQueue = useRef<{ p: PromptSegment; at: number; times: number }[]>([]);
   const misses = useRef(0);
   // This session: when it started, each score (for the mid-lesson review and the fatigue check), the run of 90s.
+  // 1 Jan (review #6): ?min=3 is a quick session, without changing the saved setting.
+  const quickMin = useRef(0);
   const session = useRef<{ start: number; scores: { at: number; score: number; id: string }[]; run90: number; sped: boolean; tiredSaid: boolean }>({ start: Date.now(), scores: [], run90: 0, sped: false, tiredSaid: false });
   const [shadow, setShadow] = useState(false);
   const [lockedSet, setLockedSet] = useState<Set<string>>(new Set());
@@ -333,6 +337,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         // so no score is kept and the learner is asked again (17 Dec: 0% words but 100% fluency looked broken).
         if (scored.scores.accuracy === 0 && scored.scores.completeness === 0 && !unclearOnce.current) {
           unclearOnce.current = true;
+          // 1 Jan (review #1): which browsers mishear most, for learners who share. A code and the browser, never words.
+          if (s.share) void send("/api/errors", { device: deviceId(), code: "misheard", browser, lessonId: lesson.id });
           return "unclear";
         }
         unclearOnce.current = false;
@@ -448,7 +454,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
     async (a: Scored | null, signal: AbortSignal) => {
       if (!a) return;
       // Silent by default (lib/drill.ts): a clean answer gets a ding, no words; the score is on screen.
-      if (tierOf(a.scores.overall) === "clean") return void ding();
+      if (tierOf(a.scores.overall) === "clean") return void successCue("en");
       const fb = spokenFeedback(a);
       // Rapid fire: just the score.
       await sayLine({ id: "feedback", text: s.feedback === "rapid" ? `${a.scores.overall}.` : fb.en, lang: "en", voice: "guide" }, signal, 1.05);
@@ -921,7 +927,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
         if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${lesson.titleEs} · ${k + 1}/${list.length}`, artist: last ? `Loop Deck · última: ${last.scores.overall}%` : englishTitle, album: `Módulo ${lesson.module}` });
         await play(list[k]!, c.signal);
         // The commute timer: time's up, so stop at this natural break; next time carries on from here.
-        if (s.sessionMin > 0 && Date.now() - session.current.start >= s.sessionMin * 60_000 && k < list.length - 1) {
+        if ((quickMin.current || s.sessionMin) > 0 && Date.now() - session.current.start >= (quickMin.current || s.sessionMin) * 60_000 && k < list.length - 1) {
           await sayLine({ id: "timeup", text: "Tiempo cumplido. Lo dejamos aquí y la próxima vez seguimos justo desde este punto.", lang: "es", voice: "guide" }, c.signal);
           try {
             localStorage.setItem(RESUME, String(k + 1));
@@ -1276,6 +1282,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
                 ▶ Mi versión
               </button>
             )}
+            <p className="note">✋ Te corriges tú: este móvil no puede puntuar la pronunciación aquí, así que decides tú cómo te salió. El móvil no puntúa nada.</p>
             {(
               [
                 ["nailed", "Lo clavé"],
@@ -1540,6 +1547,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
           Sesión
           <select value={s.sessionMin} onChange={(e) => update({ sessionMin: Number(e.target.value) })}>
             <option value={0}>Sin límite</option>
+            <option value={3}>3 minutos (rápido)</option>
             <option value={10}>10 minutos (trayecto corto)</option>
             <option value={15}>15 minutos</option>
             <option value={20}>20 minutos</option>

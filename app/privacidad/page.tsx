@@ -8,6 +8,12 @@ export default function Privacy() {
   return (
     <>
       <h1>Privacidad</h1>
+      {/* 1 Jan (review #11): the message first, in human words; the detail follows. */}
+      <p className="lead">
+        Tú hablas. Tu móvil escucha. Loop Deck guarda la nota en tu móvil, no la grabación.
+        <br />
+        <span lang="en" className="muted small">You speak. Your phone listens. Loop Deck keeps the score on your phone, not the recording.</span>
+      </p>
       <section className="card">
         <h3>Lo corto</h3>
         <ul>

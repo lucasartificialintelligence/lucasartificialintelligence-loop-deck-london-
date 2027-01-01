@@ -29,8 +29,8 @@ export default function ExamAim({ course }: { course: "en" | "es" }) {
           : `Por lo que has hecho aquí, ${lvl} es un nivel razonable para mirar primero. Es una estimación de Loop Deck, no una predicción de que vayas a aprobar: prueba los modelos de examen gratuitos antes de reservar.`
         : en
           ? "Not sure which level? Take the 5-minute placement first; then try the exam's free sample papers."
-          : "¿No sabes qué nivel? Haz antes la prueba de nivel de 5 minutos y luego los modelos de examen gratuitos."}{" "}
-      {!lvl && <a href={`/placement${course === "es" ? "?c=es" : ""}`}>{en ? "Placement →" : "Prueba de nivel →"}</a>}
+          : "¿No sabes qué nivel? Haz antes la comprobación rápida de nivel (5 minutos) y luego los modelos de examen gratuitos."}{" "}
+      {!lvl && <a href={`/placement${course === "es" ? "?c=es" : ""}`}>{en ? "Quick level check →" : "Comprobación de nivel →"}</a>}
     </p>
   );
 }

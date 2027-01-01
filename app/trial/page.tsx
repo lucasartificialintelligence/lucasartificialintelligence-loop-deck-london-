@@ -14,11 +14,11 @@ const PLAN = {
     ["Day 14", "Take the placement again and the boss level again. Write both down, then fill in the questions."],
   ],
   es: [
-    ["Día 1", "Haz la prueba de nivel de 5 minutos y apunta tu etapa en esta hoja. Luego haz una lección."],
+    ["Día 1", "Haz la comprobación rápida de nivel (5 minutos) y apunta tu etapa en esta hoja. Luego haz una lección."],
     ["Días 2–6", "Una lección o escena al día, 10–20 minutos. Marca la casilla cada día."],
     ["Día 7", "Haz el nivel final de tu etapa. Apunta tu estimación."],
     ["Días 8–13", "Sigue: una al día. Prueba una vez el gimnasio o una conversación con caminos."],
-    ["Día 14", "Repite la prueba de nivel y el nivel final. Apunta los dos y contesta las preguntas."],
+    ["Día 14", "Repite la comprobación de nivel y el nivel final. Apunta los dos y contesta las preguntas."],
   ],
 };
 const QS = {
@@ -46,7 +46,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         ))}
       </ol>
       <p className="noprint row">
-        <a className="btn ghost" href={`/placement${q}`}>📍 {en ? "The placement" : "La prueba de nivel"}</a>
+        <a className="btn ghost" href={`/placement${q}`}>📍 {en ? "The quick level check" : "La comprobación de nivel"}</a>
         <a className="btn ghost" href={`/boss${q}`}>⚔️ {en ? "Boss levels" : "Niveles finales"}</a>
       </p>
       <h2>{en ? "Your numbers (estimates, not certificates)" : "Tus números (estimaciones, no certificados)"}</h2>

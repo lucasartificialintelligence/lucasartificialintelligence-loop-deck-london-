@@ -73,7 +73,8 @@ describe("cut and make, round three: a speaking loop", async () => {
     const miss = checkLine("es", "Son las tres.", ["las tres"]);
     expect(miss.score).toBeLessThan(85);
     expect(miss.tip).toMatch(/son/);
-    expect(checkLine("en", "Could I have a coffee, please?", ["could i have a coffee please"]).score).toBe(100);
+    // 1 Jan: the phone's estimate never shows 100%.
+    expect(checkLine("en", "Could I have a coffee, please?", ["could i have a coffee please"]).score).toBe(95);
     expect(checkLine("en", "Could I have a coffee, please?", ["a coffee"]).tip).toMatch(/No se oyó/);
   });
 });

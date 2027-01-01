@@ -21,6 +21,7 @@ import { audioSession, canRecognise, isMobile, listen, primeMic, releaseMic } fr
 import { playStem, warmVoice } from "@/lib/audio";
 import { isEcho } from "@/lib/echo";
 import { chime, ding, speak, wait } from "@/lib/audio";
+import { successCue } from "@/lib/success";
 import { PHRASE, count, cue, fresh, locked, tierOf, voiceCommand, wrapPick, type Mastery, type Rep, type Tier } from "@/lib/drill";
 import Pips from "./Pips";
 import SaveOffline from "./SaveOffline";
@@ -254,8 +255,9 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
         const tier = tierFor(r);
         mark(p.id, tier, rep);
         if (tier === "clean") {
-          // No words: a ding, a flash, and the next line. Other ways are shown; heard only on a tap.
-          ding();
+          // No words: a ding, a flash, and the next line. Other ways are shown; heard only on a tap. (1 Jan: or the
+          // learner's choice: a short "Bien", or nothing.)
+          successCue("es");
           setFlash((f) => f + 1);
           (setCueLine(""), setWhy(""));
           if (p.ways?.length) setWays(p.ways);
@@ -558,6 +560,9 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
             </p>
           ))}
         </section>
+      )}
+      {selfGrade && (
+        <p className="note">✋ Self-marking: this phone can&apos;t score pronunciation here, so you judge your own answer. Nothing is scored by the phone.</p>
       )}
       {selfGrade && (
         <div className="row">

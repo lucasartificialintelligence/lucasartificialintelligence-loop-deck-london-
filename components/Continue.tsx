@@ -37,7 +37,7 @@ export default function Continue() {
       </a>
       {n.first && (
         <p className="note">
-          Antes de empezar: <a href="/sound-check">prueba tus auriculares y el micrófono (30 s)</a>. ¿Ya sabes algo de inglés? <a href="/lesson/placement">Prueba de nivel (1 minuto)</a>.
+          Antes de empezar: <a href="/sound-check">prueba tus auriculares y el micrófono (30 s)</a>. ¿Ya sabes algo de inglés? <a href="/lesson/placement">Comprobación rápida de nivel (1 minuto)</a>.
         </p>
       )}
       {cue && <p className="cue">👂 {cue}</p>}

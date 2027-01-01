@@ -70,7 +70,15 @@ export function NextBest({ course }: { course: C }) {
     setN(nextBest(course, { due: dueCards(course).length, slips, whyTags: Object.keys(WHY[course]), track: tk ? { id: tk.id, next: step ? { href: step.href, label: step.label[en ? "en" : "es"] } : undefined } : undefined, bossDone: boss, answers: tries(course).length }));
   }, [course, en]);
   if (!n) return null;
+  // 1 Jan (review #6): a quick three minutes, for a short hop; the lesson stops itself at three minutes.
+  const quick = /^\/lesson\//.test(n.href) ? `${n.href}${n.href.includes("?") ? "&" : "?"}min=3` : en ? "/review?c=es" : "/review";
   return (
+    <>
+    <p className="row">
+      <a className="rp-chip" href={quick}>
+        ⚡ {en ? "Quick 3 min" : "Rápido: 3 min"}
+      </a>
+    </p>
     <a className="card next-best" href={n.href}>
       <span className="mk-huge" aria-hidden="true">
         {n.icon}
@@ -81,6 +89,7 @@ export function NextBest({ course }: { course: C }) {
         {n.why[en ? "en" : "es"]}
       </span>
     </a>
+    </>
   );
 }
 

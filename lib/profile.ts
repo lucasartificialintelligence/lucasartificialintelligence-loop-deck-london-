@@ -188,6 +188,25 @@ export function pathFor(p: Pick<Profile, "learn" | "level" | "goal">): Step[] {
   return steps;
 }
 
+/** 1 Jan (review #3): three steps for the goal, shown first on /start, for both courses. The path below is unchanged. */
+const gs = (title: string, href: string, note: string): Step => ({ title: `🎯 ${title}`, href, note });
+export const GOAL_STEPS: Record<"en" | "es", Record<Goal, Step[]>> = {
+  en: {
+    conversation: [gs("Respuestas de reflejo", "/lesson/lab-reply", "You alright? Cheers! Contestar al momento."), gs("Taller de arreglos", "/repair", "Cuando te equivocas: arreglarlo y seguir."), gs("Compañeros de charla", "/partners", "Charla corta, llevar la conversación.")],
+    fluent: [gs("Apagón de la schwa", "/lesson/lab-blackout", "Sin pararte en cada palabra."), gs("Descifra el habla rápida", "/decode", "Entender a velocidad de calle."), gs("Muletillas", "/fillers", "Ganar tiempo como un nativo.")],
+    travel: [gs("Rescates de 3 minutos", "/practice", "El médico, el piso, el transporte: lo urgente."), gs("Menús telefónicos", "/phone-menus", "«Press one for…»."), gs("Tarjeta para la cartera", "/wallet-card", "Lo esencial, a mano.")],
+    work: [gs("La oficina y las videollamadas", "/lesson/pack-office", "Reuniones, el micro silenciado, pedir con educación."), gs("Recepción", "/work/reception", "Atender con frases cortas."), gs("Tienda", "/work/retail", "Atender en la caja y resolver problemas.")],
+    pronunciation: [gs("Jefe final: la th", "/lesson/boss-th", "Frases difíciles para un solo sonido."), gs("Sonidos que se confunden", "/mixups", "ship/sheep: oye la diferencia."), gs("Mis puntos débiles", "/weak-spots", "Los sonidos que más te cuestan.")],
+  },
+  es: {
+    conversation: [gs("Conversation partners", "/partners?c=es", "Short chats, keeping it going."), gs("Fillers", "/fillers?c=es", "Buy time like a native speaker."), gs("Real life", "/real-life?c=es", "The café, the flat, the shop.")],
+    fluent: [gs("Fast-speech decoder", "/decode?c=es", "Follow real-speed Spanish."), gs("Long talk", "/long?c=es", "Keep talking for a minute."), gs("Daily mix", "/mix", "A bit of everything, every day.")],
+    travel: [gs("Trip countdown", "/trip?c=es", "A day-by-day plan to your trip."), gs("Which Spanish?", "/spanish-world/which", "Spain or Latin America: what changes."), gs("Wallet card", "/wallet-card?c=es", "The essentials, in your pocket.")],
+    work: [gs("Workplace: hospitality", "/work/hospitality?c=es", "Front of house, politely."), gs("Workplace: retail", "/work/retail?c=es", "The till and the fitting room."), gs("Offices", "/offices?c=es", "The town hall, the bank, the doctor's.")],
+    pronunciation: [gs("Sound mix-ups", "/mixups?c=es", "pero/perro: hear the difference."), gs("Stress taps", "/stress?c=es", "Where the beat falls."), gs("My weak spots", "/weak-spots?c=es", "The sounds you find hardest.")],
+  },
+};
+
 const ui0 = (p: Pick<Profile, "learn">): "en" | "es" => (p.learn === "en" ? "es" : "en");
 export type SkillKey = "load" | "mediate" | "register" | "reframe" | "subtext" | "adapt";
 export const SKILL_KEYS: SkillKey[] = ["load", "mediate", "register", "reframe", "subtext", "adapt"];

@@ -83,6 +83,8 @@ describe("the drill: silent by default, two clean hits", () => {
     expect(alpha).toContain("loopdeck.teach");
     expect(es).not.toContain("Now you, once more.");
     expect(es).not.toContain('say("Or:"');
-    expect(en).toContain('tierOf(a.scores.overall) === "clean") return void ding()');
+    // 1 Jan: the learner can choose «Nice» or nothing (lib/success.ts); the default stays a ding.
+    expect(en).toContain('tierOf(a.scores.overall) === "clean") return void successCue("en")');
+    expect(readFileSync("lib/success.ts", "utf8")).toContain('return v === "nice" || v === "off" ? v : "ding"');
   });
 });

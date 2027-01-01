@@ -55,6 +55,15 @@ export function align(target: string, heard: string, tok: (s: string) => string[
 }
 
 const pct = (x: number) => Math.max(0, Math.min(100, Math.round(x)));
+/** The shown estimate: at most 95, and at most 45 unless the words matched. */
+export const honestCap = (n: number, matched: boolean) => Math.min(matched ? 95 : 45, Math.max(0, Math.round(n)));
+/** What the phone's estimate means, in words (1 Jan): recognised, close, not recognised, or no scoring here. */
+export function verdict(n: number | null, ui: "en" | "es"): { key: "recognised" | "close" | "not" | "off"; label: string } {
+  if (n === null) return { key: "off", label: ui === "en" ? "Scoring unavailable on this phone" : "Sin puntuación en este móvil" };
+  if (n >= 70) return { key: "recognised", label: ui === "en" ? "Recognised" : "Reconocida" };
+  if (n >= 25) return { key: "close", label: ui === "en" ? "Close" : "Casi" };
+  return { key: "not", label: ui === "en" ? "Not recognised" : "No reconocida" };
+}
 
 /** The habits a transcript can show. Each comes with the one thing to say about it. */
 export function interference(heard: string, prompt?: Pick<PromptSegment, "tags">): { tag: Tag; note: string }[] {
@@ -170,7 +179,10 @@ export function scoreAttempt(o: { lessonId: string; prompt: PromptSegment; heard
   const clearBest = Math.max(0, ...o.prompt.answers.filter((a) => !a.street).map((a) => rawAcc(a.text)));
   const street = best.acc >= 70 && o.prompt.answers.some((a) => a.street && rawAcc(a.text) >= 70 && rawAcc(a.text) > clearBest);
   const parts = [best.acc, best.comp, flow, ...(o.rhythm !== null ? [o.rhythm] : [])];
-  const overall = pct(parts.reduce((s, v) => s + v, 0) / parts.length + (street ? 5 : 0));
+  // 1 Jan (review, #5 scoring honesty): the phone's estimate never shows 100%; a match sits at 70–95; when the words
+  // didn't match (a near miss, e.g. "ship" for "sheep") the estimate is capped at 45, however fluent it sounded.
+  const raw = pct(parts.reduce((s, v) => s + v, 0) / parts.length + (street ? 5 : 0));
+  const overall = honestCap(raw, best.acc >= 70);
   return {
     lessonId: o.lessonId,
     segmentId: o.prompt.id,

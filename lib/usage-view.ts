@@ -14,3 +14,18 @@ export function dropOff(rows: Count[], order: string[]): { page: string; views: 
   });
 }
 export const refCounts = (rows: Count[]) => rows.filter((r) => /^\/ref\/[a-z2-9]{4}$/.test(r.page)).map((r) => ({ code: r.page.slice(5), views: r.views }));
+
+/** Recognition problems by browser: how many, of what kind, on how many devices (1 Jan). */
+export function byBrowser(rows: { browser: string; code: string; device_id: string }[]) {
+  const m = new Map<string, { total: number; devices: Set<string>; codes: Map<string, number> }>();
+  for (const r of rows) {
+    const e = m.get(r.browser) ?? { total: 0, devices: new Set(), codes: new Map() };
+    e.total++;
+    e.devices.add(r.device_id);
+    e.codes.set(r.code, (e.codes.get(r.code) ?? 0) + 1);
+    m.set(r.browser, e);
+  }
+  return [...m]
+    .map(([browser, e]) => ({ browser, total: e.total, devices: e.devices.size, perDevice: Math.round((e.total / e.devices.size) * 10) / 10, codes: [...e.codes].sort((a, b) => b[1] - a[1]).map(([code, n]) => ({ code, n })) }))
+    .sort((a, b) => b.perDevice - a.perDevice);
+}

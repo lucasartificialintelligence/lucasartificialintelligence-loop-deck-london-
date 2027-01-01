@@ -49,13 +49,13 @@ export function Tracks({ course }: { course: C }) {
     <>
       {st ? (
         <p className="card">
-          📍 {en ? `Your placement put you at ${st.cefr} · ${st.title.en}. Earlier stages count as tested out; the tracks below work at any level.` : `Tu prueba de nivel te situó en ${st.cefr} · ${st.title.es}. Las etapas anteriores cuentan como superadas; estos caminos sirven para cualquier nivel.`}{" "}
+          📍 {en ? `Your level check put you at ${st.cefr} · ${st.title.en}. Earlier stages count as tested out; the tracks below work at any level.` : `Tu comprobación de nivel te situó en ${st.cefr} · ${st.title.es}. Las etapas anteriores cuentan como superadas; estos caminos sirven para cualquier nivel.`}{" "}
           <a href={`/map${course === "es" ? "?c=es" : ""}`}>{en ? "See the map →" : "Ver el mapa →"}</a>
         </p>
       ) : (
         <p className="card">
           📍 {en ? "Not sure of your level? " : "¿No sabes tu nivel? "}
-          <a href={`/placement${course === "es" ? "?c=es" : ""}`}>{en ? "Take the 5-minute placement" : "Haz la prueba de nivel de 5 minutos"}</a>
+          <a href={`/placement${course === "es" ? "?c=es" : ""}`}>{en ? "Take the 5-minute level check" : "Haz la comprobación rápida de nivel (5 minutos)"}</a>
         </p>
       )}
       <div className="mk-grid">

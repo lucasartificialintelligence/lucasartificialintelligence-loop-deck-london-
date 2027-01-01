@@ -163,7 +163,7 @@ test("27 Dec: your month", async ({ page }) => {
   });
   await page.reload();
   await expect(page.getByText("sentences said out loud")).toBeVisible();
-  await expect(page.getByText("75%")).toBeVisible();
+  await expect(page.getByText("75%", { exact: true })).toBeVisible();
   await expect(page.getByText("Got better this month")).toBeVisible();
 });
 
@@ -471,4 +471,20 @@ test("31 Dec, the sixth set: grammar, verbs, writing, daily, plan, heatmap, assi
   await page.goto("/");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: /Skip to content/ })).toBeFocused();
+});
+
+test("1 Jan review: capability check, goal first, quick 3 min, success setting, privacy message", async ({ page }) => {
+  await page.goto("/start?learn=es");
+  await page.evaluate(() => localStorage.setItem("loopdeck.profile", JSON.stringify({ learn: "es", level: "beginner", goal: "travel", at: new Date().toISOString() })));
+  await page.reload();
+  await expect(page.locator(".capability")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /For your goal: travel/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Trip countdown" }).first()).toBeVisible();
+  await page.goto("/accessibility");
+  await page.getByLabel(/Un «Bien» corto/).check();
+  expect(await page.evaluate(() => localStorage.getItem("loopdeck.success"))).toBe('"nice"');
+  await page.goto("/privacidad");
+  await expect(page.getByText(/Tu móvil escucha/)).toBeVisible();
+  await page.goto("/today");
+  await expect(page.getByRole("link", { name: /Rápido: 3 min/ })).toBeVisible();
 });

@@ -11,6 +11,7 @@ import { canRecognise, listen } from "@/lib/listen";
 import { recLang } from "@/lib/say-check";
 import { gradeEs, normEs, whyNotYet } from "@/lib/spanish";
 import { logSay } from "@/lib/practice-log";
+import { honestCap, verdict } from "@/lib/score";
 import ReportLine from "@/components/ReportLine";
 
 const normEn = (t: string) =>
@@ -24,7 +25,7 @@ const normEn = (t: string) =>
 export function checkLine(lang: "en" | "es", target: string, readings: string[]): { score: number; tip: string } {
   if (lang === "es") {
     const r = gradeEs({ id: "make", kind: "prompt", cue: "", answers: [target] }, readings);
-    return { score: r.score, tip: whyNotYet(r) };
+    return { score: honestCap(r.score, r.score >= 70), tip: whyNotYet(r) };
   }
   const want = normEn(target).split(" ").filter(Boolean);
   let best = { score: 0, missing: want };
@@ -34,7 +35,7 @@ export function checkLine(lang: "en" | "es", target: string, readings: string[])
     const score = Math.round(((want.length - missing.length) / want.length) * 100);
     if (score > best.score) best = { score, missing };
   }
-  return { score: best.score, tip: best.score >= 85 ? "" : best.missing.length ? `No se oyó: ${best.missing.slice(0, 3).join(", ")}.` : "Casi. Otra vez, a tu ritmo." };
+  return { score: honestCap(best.score, best.score >= 70), tip: best.score >= 85 ? "" : best.missing.length ? `No se oyó: ${best.missing.slice(0, 3).join(", ")}.` : "Casi. Otra vez, a tu ritmo." };
 }
 
 /**
@@ -46,14 +47,18 @@ export function SayCheck({ target, lang, ui, onScore, rec }: { target: string; l
   const [tries, setTries] = useState<number[]>([]);
   const [tip, setTip] = useState("");
   const [busy, setBusy] = useState(false);
-  const [can, setCan] = useState(false);
+  const [can, setCan] = useState<boolean | null>(null);
+  const [heard, setHeard] = useState("");
   useEffect(() => setCan(canRecognise()), []);
-  if (!can) return null;
+  if (can === null) return null;
+  // 1 Jan (review, #1): say so plainly when this phone can't score, instead of hiding the button.
+  if (!can) return <p className="small muted">{en ? "Your phone can't score pronunciation here. You can still practise speaking, but scoring is off." : "Tu móvil no puede puntuar la pronunciación aquí. Puedes seguir practicando en voz alta, pero sin puntuación."}</p>;
   const go = async () => {
     setBusy(true);
     try {
       const h = await listen({ ms: 6000, signal: new AbortController().signal, lang: rec ?? recLang(lang), expect: target.split(" ").length });
       const r = checkLine(lang, target, [h.text, ...h.alts]);
+      setHeard(h.text);
       setTries((t) => [...t, r.score]);
       onScore?.(r.score);
       logSay(lang, target, r.score);
@@ -72,7 +77,13 @@ export function SayCheck({ target, lang, ui, onScore, rec }: { target: string; l
       </button>
       {last !== undefined && (
         <p aria-live="polite">
-          <b>{last}%</b> <span className="muted small">{en ? "· the phone's estimate" : "· la estimación del móvil"}</span>
+          <b>{last}%</b> <span className="muted small">{en ? "· the phone's estimate" : "· la estimación del móvil"}</span> · <span className={`verdict v-${verdict(last, ui).key}`}>{verdict(last, ui).label}</span>
+          {heard && (
+            <span className="small muted" lang={lang}>
+              {" "}
+              · {en ? "It heard" : "Ha oído"}: «{heard}»
+            </span>
+          )}
           {tries.length > 1 && (
             <span className="small">
               {" "}

@@ -73,7 +73,7 @@ export default function CourseMap({ course }: { course: "en" | "es" }) {
               <span className="cmap-cefr">{s.cefr}</span> {s.title[ui]}
             </h2>
             {i === here && <p className="cmap-you">📍 {t.here}</p>}
-            {placed !== null && i < placed && <p className="cmap-tested">✓ {ui === "en" ? "Tested out in your placement: dip in if you like." : "Superada en tu prueba de nivel: entra si quieres repasar."}</p>}
+            {placed !== null && i < placed && <p className="cmap-tested">✓ {ui === "en" ? "Covered by your level check: dip in if you like." : "Cubierta por tu comprobación de nivel: entra si quieres repasar."}</p>}
             <p className="small">
               <a href={`/boss/${s.id}${course === "es" ? "?c=es" : ""}`}>
                 {boss[`${course}:${s.id}`] ? "🏆" : "⚔️"} {ui === "en" ? "Boss level for this stage" : "Nivel final de esta etapa"}

@@ -5,8 +5,9 @@
  * language you read: Spanish if you're learning English, English if you're learning Spanish. ?learn=en or ?learn=es
  * skips the first question (the buttons on lucasdeck.com).
  */
+import CapabilityCheck from "@/components/CapabilityCheck";
 import { useEffect, useState } from "react";
-import { GOALS, LEVELS, PROFILE_KEY, SKILL_KEYS, SKILL_LABEL, pathFor, skillKey, type Goal, type Level, type Profile } from "@/lib/profile";
+import { GOAL_STEPS, GOALS, LEVELS, PROFILE_KEY, SKILL_KEYS, SKILL_LABEL, pathFor, skillKey, type Goal, type Level, type Profile } from "@/lib/profile";
 import { DIRECTION_KEY } from "@/lib/spanish";
 import type { AlphaLang } from "@/lib/alphabet";
 import FoundationPath from "@/components/FoundationPath";
@@ -222,7 +223,19 @@ export default function Start() {
         {es ? `${LEVELS[level].es} (${LEVELS[level].cefr}) · ${GOALS[goal].es}. Paso a paso: empieza por el primero.` : `${LEVELS[level].en} (${LEVELS[level].cefr}) · ${GOALS[goal].en}. Step by step: start with the first.`}
       </p>
       {/* The 10-second mic test, once per device (19 Dec): before the first step that listens. */}
+      <CapabilityCheck ui={es ? "es" : "en"} learn={learn} />
       <MicTest first ui={es ? "es" : "en"} learn={learn} />
+      {/* 1 Jan (review #3): the goal changes what you get first. */}
+      <section className="card goal-first">
+        <h2>🎯 {es ? `Para tu objetivo: ${GOALS[goal].es.toLowerCase()}` : `For your goal: ${GOALS[goal].en.toLowerCase()}`}</h2>
+        <div className="row">
+          {GOAL_STEPS[learn === "en" ? "en" : "es"][goal].map((g) => (
+            <a key={g.href} className="rp-chip" href={g.href} title={g.note}>
+              {g.title.replace(/^🎯 /, "")}
+            </a>
+          ))}
+        </div>
+      </section>
       {/* Pick up where you left off (18 Dec, polish pass): the last lab you did here, and the next step, above the fold. */}
       {(() => {
         const last = lastLab(learn);
