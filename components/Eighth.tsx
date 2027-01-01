@@ -9,6 +9,7 @@ import { speak } from "@/lib/audio";
 import { canRecognise } from "@/lib/listen";
 import { hearFree } from "@/lib/say-check";
 import { trackPitch, shapeOf } from "@/lib/pitch-live";
+import { MORE_BRANCHES } from "@/content/conversations-more";
 import { BRANCHES, countdown, EVENT_STEPS, EVENTS, INTONATION, pickChoice, type EventKind } from "@/content/eighth";
 
 type C = "en" | "es";
@@ -24,8 +25,8 @@ function useVoice(course: C) {
 }
 
 /* ---------- #1 Branching conversations ---------- */
-export function BranchTalk({ course }: { course: C }) {
-  const list = BRANCHES[course];
+export function BranchTalk({ course, branches }: { course: C; branches?: typeof BRANCHES.es }) {
+  const list = branches ?? [...BRANCHES[course], ...MORE_BRANCHES[course]];
   const [b, setB] = useState(0);
   const br = list[b]!;
   const [at, setAt] = useState(br.start);

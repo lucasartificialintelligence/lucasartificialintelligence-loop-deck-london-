@@ -1,0 +1,29 @@
+/* The ninth set (1 Jan 2027): drills, signs, challenge week, reports. Kept out of globals.css (its size budget). */
+.say-big { font-size: 1.35rem; font-weight: 700; margin: 6px 0; }
+.big-line { display: grid; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.cards { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+.table-wrap { overflow-x: auto; }
+.center { text-align: center; }
+.sign-wrap { display: flex; justify-content: center; margin: 14px 0; }
+.sign { font: 800 clamp(1.3rem, 5vw, 2.2rem) / 1.1 system-ui, sans-serif; letter-spacing: .04em; padding: 18px 26px; border-radius: 10px; border: 4px solid currentColor; text-align: center; max-width: 100%; }
+.sign-red { background: #b91c1c; color: #fff; }
+.sign-blue { background: #1e3a8a; color: #fff; }
+.sign-green { background: #166534; color: #fff; }
+.sign-yellow { background: #facc15; color: #111; }
+.sign-white { background: #fff; color: #111; }
+.sign-tube { background: #fff; color: #0b2a8a; border-color: #c8102e; border-width: 6px; border-radius: 999px; }
+.reset-list { columns: 2 260px; padding-left: 1.5em; }
+.reset-list li { break-inside: avoid; margin: 4px 0; }
+.bedtime { background: #05040c; color: #cfcbe6; padding: 16px; border-radius: 14px; }
+.bedtime li.now { color: #fff; font-weight: 700; }
+.ch-meter { height: 22px; background: #0e0c20; border-radius: 11px; overflow: hidden; margin: 10px 0; }
+.ch-meter span { display: block; height: 100%; background: var(--ok, #22c55e); }
+.seat-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); }
+.seat-tile { display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: 10px; background: color-mix(in srgb, var(--ink, #fff) 6%, transparent); }
+.seat-tile span { flex: 1; font-weight: 700; }
+.term-cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+@media print {
+  .term-card { break-inside: avoid; page-break-inside: avoid; }
+  .handover, .term-card { color: #000; background: #fff; }
+}

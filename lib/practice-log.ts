@@ -49,3 +49,24 @@ export function readKinds(c: "en" | "es"): Record<string, number> {
     return {};
   }
 }
+
+/** The grammar coach (1 Jan, the ninth set #15): counts of slips the phone heard, by pattern, on this device only. */
+export const COACH_KEY = "loopdeck.coach";
+export function logCoach(c: "en" | "es", ids: string[]) {
+  if (!ids.length) return;
+  try {
+    const all = JSON.parse(localStorage.getItem(COACH_KEY) || "{}") as Record<string, number>;
+    for (const id of ids) all[`${c}:${id}`] = (all[`${c}:${id}`] ?? 0) + 1;
+    localStorage.setItem(COACH_KEY, JSON.stringify(all));
+  } catch {
+    /* not kept */
+  }
+}
+export function readCoach(c: "en" | "es"): Record<string, number> {
+  try {
+    const all = JSON.parse(localStorage.getItem(COACH_KEY) || "{}") as Record<string, number>;
+    return Object.fromEntries(Object.entries(all).filter(([k]) => k.startsWith(`${c}:`)).map(([k, v]) => [k.slice(3), v]));
+  } catch {
+    return {};
+  }
+}

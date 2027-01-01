@@ -68,6 +68,20 @@ export function Heatmap({ lessons }: { lessons: { id: string; label: string; lin
         <button className="btn ghost small" onClick={() => (setGrid({}), put(key, {}))}>
           Clear
         </button>
+        <button
+          className="btn ghost small"
+          onClick={() => {
+            // 1 Jan, the ninth set #18: seat numbers and marks only, for the department overview.
+            const blob = new Blob([JSON.stringify({ kind: "loopdeck-heatmap", lesson, lines, seats, grid })], { type: "application/json" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = `heatmap-${lesson}.json`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+          }}
+        >
+          Export for the department
+        </button>
       </div>
       <p className="small">Cold call by seat number; tap a cell to mark it: ✓ got it, ~ nearly, ✗ not yet. Kept on this device only.</p>
       <div className="six-scroll" tabIndex={0} role="region" aria-label="Class heatmap">
