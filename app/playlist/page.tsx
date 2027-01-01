@@ -11,7 +11,7 @@ import { playlist } from "@/lib/growth";
 import { trapsFor } from "@/lib/traps";
 import type { Lesson } from "@/lib/types";
 
-const CHOICES = [5, 15, 20, 30];
+const CHOICES = [2, 3, 5, 15, 20, 30];
 
 export default function Playlist() {
   const [min, setMin] = useState(20);

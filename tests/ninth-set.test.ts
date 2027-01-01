@@ -129,3 +129,25 @@ describe("the ninth set (1 Jan 2027)", () => {
     for (const p of ["cognates", "build-longer", "quickfire", "wish-if", "signs", "names-places", "slang-ladder", "missions", "confidence", "bedtime", "reset", "time-to-lock", "coach", "tutor-handover", "story-choice", "requested", "podcast", "portuguese", "ab/[id]", "teach/challenge", "teach/department/overview", "teach/term-report"]) expect(existsSync(`app/${p}/page.tsx`), p).toBe(true);
   });
 });
+
+describe("1 Jan 2027 review: the gaps", () => {
+  it("rescue lines gate conversations and stories, with a self-mark so there's no dead end", () => {
+    const g = readFileSync("components/RepairGate.tsx", "utf8");
+    expect(g).toContain("I said it");
+    expect(g).toContain("Ya lo he dicho");
+    for (const p of ["app/conversations/page.tsx", "app/story-choice/page.tsx"]) expect(readFileSync(p, "utf8")).toContain("<RepairGate course={course}>");
+  });
+  it("the goal shows on Today every day; travel on the Spanish course starts with a rescue", () => {
+    expect(readFileSync("components/TodayPlan.tsx", "utf8")).toContain("For your goal:");
+    expect(readFileSync("lib/profile.ts", "utf8")).toMatch(/travel: \[gs\("Rescue: the train's been cancelled", "\/spanish\/esr5"/);
+  });
+  it("2, 3 and 5 minute hands-free sessions on both courses; resume keeps the exact phrase", () => {
+    expect(readFileSync("app/playlist/page.tsx", "utf8")).toContain("[2, 3, 5, 15, 20, 30]");
+    expect(readFileSync("app/spanish/trayecto/page.tsx", "utf8")).toContain("[2, 3, 5, 10, 20, 30]");
+    expect(readFileSync("components/Player.tsx", "utf8")).toContain("phraseId: seg.id, phrase: seg.answers[0]?.text");
+  });
+  it("Chrome or Edge named as best supported; one button deletes everything", () => {
+    expect(readFileSync("components/CapabilityCheck.tsx", "utf8")).toContain("Best supported: Chrome or Edge");
+    expect(readFileSync("components/More5.tsx", "utf8")).toContain("Delete everything");
+  });
+});

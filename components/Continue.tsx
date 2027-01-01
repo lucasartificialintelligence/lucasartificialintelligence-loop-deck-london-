@@ -9,6 +9,7 @@ import { moduleRows, results } from "@/lib/results";
 import { loadAttempts, loadSettings } from "@/lib/store";
 import { CARRY_ES, DIALECT_WATCH } from "@/lib/smart-coach";
 import { WEEK_GOAL, weekSessions } from "@/lib/streak";
+import { readPlace } from "@/lib/resume";
 
 export default function Continue() {
   const [next, setNext] = useState<{ id: string; module: number; titleEs: string; first: boolean } | null>(null);
@@ -28,9 +29,11 @@ export default function Continue() {
   const n = next ?? { id: "l01", module: 1, titleEs: CORE_LESSONS[0]!.titleEs, first: true };
   // 1 Jan: the exact part you stopped at, not just the lesson.
   const [part, setPart] = useState(0);
+  const [phrase, setPhrase] = useState("");
   useEffect(() => {
     try {
       setPart(Number(localStorage.getItem(`loopdeck.resume.${n.id}`) || 0));
+      setPhrase(readPlace(`/lesson/${n.id}`)?.phrase ?? "");
     } catch {
       /* private mode */
     }
@@ -42,7 +45,7 @@ export default function Continue() {
         <strong>{n.first ? "Empezar" : "Continuar"}</strong>
         <small>
           Módulo {n.module} · {n.titleEs}
-          {part > 0 ? ` · sigues en la parte ${part + 1}` : ""}
+          {part > 0 ? ` · sigues en la parte ${part + 1}${phrase ? `: «${phrase}»` : ""}` : ""}
         </small>
       </a>
       {n.first && (

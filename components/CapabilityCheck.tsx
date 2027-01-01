@@ -104,7 +104,7 @@ export default function CapabilityCheck({ ui, learn }: { ui: "en" | "es"; learn:
           🚆 {ui === "en" ? "Noisy commute" : "Trayecto con ruido"}
         </button>
       </p>
-      <p className="small muted">{ui === "en" ? "Speech recognition varies by browser, device and noise: scores are the phone's estimate, not a test." : "El reconocimiento de voz cambia según el navegador, el móvil y el ruido: la nota es una estimación del móvil, no un examen."} <a href="/sound-check">{ui === "en" ? "Full sound check →" : "Prueba de sonido completa →"}</a></p>
+      <p className="small muted">{ui === "en" ? "Speech recognition varies by browser, device and noise: scores are the phone's estimate, not a test. Best supported: Chrome or Edge. Safari works with more limits; where scoring is off, you self-mark instead." : "El reconocimiento de voz cambia según el navegador, el móvil y el ruido: la nota es una estimación del móvil, no un examen. Funciona mejor en Chrome o Edge. Safari funciona con más límites; donde no hay puntuación, te corriges tú."} <a href="/sound-check">{ui === "en" ? "Full sound check →" : "Prueba de sonido completa →"}</a></p>
     </div>
   );
 }

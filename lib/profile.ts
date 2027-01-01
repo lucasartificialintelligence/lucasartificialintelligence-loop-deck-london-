@@ -201,7 +201,7 @@ export const GOAL_STEPS: Record<"en" | "es", Record<Goal, Step[]>> = {
   es: {
     conversation: [gs("Conversation partners", "/partners?c=es", "Short chats, keeping it going."), gs("Fillers", "/fillers?c=es", "Buy time like a native speaker."), gs("Real life", "/real-life?c=es", "The café, the flat, the shop.")],
     fluent: [gs("Fast-speech decoder", "/decode?c=es", "Follow real-speed Spanish."), gs("Long talk", "/long?c=es", "Keep talking for a minute."), gs("Daily mix", "/mix", "A bit of everything, every day.")],
-    travel: [gs("Trip countdown", "/trip?c=es", "A day-by-day plan to your trip."), gs("Which Spanish?", "/spanish-world/which", "Spain or Latin America: what changes."), gs("Wallet card", "/wallet-card?c=es", "The essentials, in your pocket.")],
+    travel: [gs("Rescue: the train's been cancelled", "/spanish/esr5", "What to say when the plan falls apart."), gs("Trip countdown", "/trip?c=es", "A day-by-day plan to your trip."), gs("Which Spanish?", "/spanish-world/which", "Spain or Latin America: what changes.")],
     work: [gs("Workplace: hospitality", "/work/hospitality?c=es", "Front of house, politely."), gs("Workplace: retail", "/work/retail?c=es", "The till and the fitting room."), gs("Offices", "/offices?c=es", "The town hall, the bank, the doctor's.")],
     pronunciation: [gs("Sound mix-ups", "/mixups?c=es", "pero/perro: hear the difference."), gs("Stress taps", "/stress?c=es", "Where the beat falls."), gs("My weak spots", "/weak-spots?c=es", "The sounds you find hardest.")],
   },

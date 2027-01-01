@@ -4,7 +4,7 @@
  * say, picked from what you've done on this phone. Nothing is sent anywhere.
  */
 import { useEffect, useState } from "react";
-import { PROFILE_KEY, pathFor, type Profile } from "@/lib/profile";
+import { GOAL_STEPS, GOALS, PROFILE_KEY, pathFor, type Profile } from "@/lib/profile";
 import { doneSteps } from "@/lib/where";
 import { dueCards } from "@/lib/review";
 import { FILMS } from "@/content/films";
@@ -47,7 +47,7 @@ export default function TodayPlan({ course }: { course: "en" | "es" }) {
     let level = "beginner";
     // 26 Dec (#32): what you were in the middle of comes first.
     const lp = lastPlace(course);
-    if (lp) out.push({ icon: "↪️", mins: 3, kind: ui === "en" ? "Carry on" : "Sigue", title: lp.label, href: lp.path, why: ui === "en" ? "You stopped part-way through." : "Lo dejaste a medias." });
+    if (lp) out.push({ icon: "↪️", mins: 3, kind: ui === "en" ? "Carry on" : "Sigue", title: lp.phrase ? `${lp.label} · «${lp.phrase}»` : lp.label, href: lp.path, why: ui === "en" ? "You stopped part-way through: back to that exact phrase." : "Lo dejaste a medias: vuelves a esa misma frase." });
     try {
       const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null") as Profile | null;
       if (p && p.learn === course) {
@@ -56,6 +56,11 @@ export default function TodayPlan({ course }: { course: "en" | "es" }) {
         const done = doneSteps(steps.map((s) => s.href));
         const next = steps.find((s) => !done.has(s.href)) ?? steps[0];
         if (next) out.push({ icon: "🧗", mins: 5, kind: t.path, title: next.title, href: next.href, why: t.why.path });
+        // 1 Jan 2027 (review: "goal actually changes the path"): the next step for your goal, every day, not only at the end of the path.
+        const gsteps = GOAL_STEPS[course][p.goal] ?? [];
+        const gdone = doneSteps(gsteps.map((s) => s.href));
+        const g = gsteps.find((s) => !gdone.has(s.href)) ?? gsteps[0];
+        if (g && g.href !== next?.href) out.push({ icon: "🎯", mins: 4, kind: ui === "en" ? `For your goal: ${GOALS[p.goal].en}` : `Para tu meta: ${GOALS[p.goal].es}`, title: g.title, href: g.href, why: g.note ?? "" });
       } else out.push({ icon: "🧗", mins: 2, kind: t.path, title: t.nopath, href: `/placement${q}`, why: ui === "en" ? "Finds where you start." : "Para saber por dónde empiezas." });
     } catch {
       out.push({ icon: "🧗", mins: 2, kind: t.path, title: t.nopath, href: `/placement${q}`, why: ui === "en" ? "Finds where you start." : "Para saber por dónde empiezas." });
@@ -93,6 +98,14 @@ export default function TodayPlan({ course }: { course: "en" | "es" }) {
         <label className="today-quiet">
           <input type="checkbox" checked={quiet} onChange={toggleQuiet} /> {ui === "en" ? "🚆 No microphone (on a train, or in public)" : "🚆 Sin micrófono (en el tren o en público)"}
         </label>
+      </p>
+      <p className="row" aria-label={ui === "en" ? "Short, hands-free sessions" : "Sesiones cortas, manos libres"}>
+        <span className="small">{ui === "en" ? "Only got a moment? Hands-free:" : "¿Solo tienes un momento? Manos libres:"}</span>
+        {[2, 3, 5].map((m) => (
+          <a key={m} className="rp-chip small" href={course === "es" ? `/spanish/trayecto?min=${m}` : `/playlist?min=${m}`}>
+            {m} min
+          </a>
+        ))}
       </p>
       <ol className="today-list">
         {cards.map((c, k) => (

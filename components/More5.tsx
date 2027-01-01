@@ -905,6 +905,19 @@ export function PrivacyDash({ course }: { course: C }) {
         </table>
       )}
       <p className="row">
+        {rows.length > 0 && (
+          <button
+            className="btn small"
+            onClick={() => {
+              // 1 Jan 2027 (review #13): one button for everything: profile, scores, progress, settings.
+              if (!confirm(en ? "Delete everything Loop Deck keeps on this phone: your profile, scores, progress and settings? It can't be undone." : "¿Borrar todo lo que Loop Deck guarda en este móvil: tu perfil, notas, progreso y ajustes? No se puede deshacer.")) return;
+              for (const ks of Object.values(groups)) for (const k of ks) localStorage.removeItem(k);
+              load();
+            }}
+          >
+            🗑️ {en ? "Delete everything" : "Borrarlo todo"}
+          </button>
+        )}
         <a className="btn ghost small" href="/backup">
           ⬇️ {en ? "Back it all up first" : "Haz antes una copia"}
         </a>

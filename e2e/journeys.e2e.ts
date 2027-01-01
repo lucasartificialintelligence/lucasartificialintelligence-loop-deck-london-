@@ -556,6 +556,9 @@ test("1 Jan review B: course banner, repair bank in a lesson", async ({ page }) 
 
 test("1 Jan, the eighth set: a conversation branches, countdown plan, jobs list, tune drawing", async ({ page }) => {
   await page.goto("/conversations?c=es");
+  // 1 Jan 2027: the three rescue lines come first, once per course.
+  await expect(page.getByText("Más despacio, por favor.")).toBeVisible();
+  for (let k = 0; k < 3; k++) await page.getByRole("button", { name: "I said it" }).first().click();
   await expect(page.getByText("¡Hola! ¿Qué te pongo?")).toBeVisible();
   await page.getByRole("button", { name: "Un café con leche, por favor." }).click();
   await expect(page.getByText("Muy bien. ¿Algo de comer?")).toBeVisible();
@@ -582,6 +585,7 @@ test("1 Jan 2027, the ninth set: drills, a new conversation, a story, missions, 
   await page.goto("/slang-ladder");
   await expect(page.getByText(/No digas las muy informales/)).toBeVisible();
   await page.goto("/conversations?c=es");
+  for (let k = 0; k < 3; k++) await page.getByRole("button", { name: "I said it" }).first().click();
   await page.getByRole("button", { name: "A taxi" }).click();
   await expect(page.getByText("Buenas, ¿a dónde vamos?")).toBeVisible();
   await page.goto("/story-choice?c=es");

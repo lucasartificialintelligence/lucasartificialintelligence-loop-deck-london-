@@ -10,7 +10,7 @@ import { byBrowser } from "@/lib/usage-view";
 
 const page = (href: string) => {
   const p = href.split("?")[0]!;
-  return existsSync(`app${p}/page.tsx`) || (/^\/lesson\//.test(p) && existsSync("app/lesson/[id]/page.tsx")) || (/^\/work\//.test(p) && existsSync("app/work/[id]/page.tsx"));
+  return existsSync(`app${p}/page.tsx`) || (/^\/lesson\//.test(p) && existsSync("app/lesson/[id]/page.tsx")) || (/^\/work\//.test(p) && existsSync("app/work/[id]/page.tsx")) || (/^\/spanish\/es[a-z]*\d+$/.test(p) && existsSync("app/spanish/[id]/page.tsx"));
 };
 
 describe("the 1 Jan review", () => {

@@ -4,7 +4,7 @@
  * One small record on this phone: the page, a place in it, a label and when.
  */
 export const PLACES_KEY = "loopdeck.places";
-export type Place = { at: number; label: string; when: string };
+export type Place = { at: number; label: string; when: string; /** 1 Jan 2027: the exact phrase and its last score, for the resume card. */ phrase?: string; phraseId?: string; score?: number };
 
 function all(): Record<string, Place> {
   try {
@@ -14,11 +14,11 @@ function all(): Record<string, Place> {
   }
 }
 /** Remember where you are on this page. A place of 0 (the start) or a finished item clears it. */
-export function savePlace(path: string, at: number, label: string, finished = false): void {
+export function savePlace(path: string, at: number, label: string, finished = false, extra: Pick<Place, "phrase" | "phraseId" | "score"> = {}): void {
   try {
     const a = all();
     if (finished || at <= 0) delete a[path];
-    else a[path] = { at, label, when: new Date().toISOString() };
+    else a[path] = { at, label, when: new Date().toISOString(), ...extra };
     const keep = Object.entries(a).sort((x, y) => y[1].when.localeCompare(x[1].when)).slice(0, 30);
     localStorage.setItem(PLACES_KEY, JSON.stringify(Object.fromEntries(keep)));
   } catch {

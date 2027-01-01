@@ -113,7 +113,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   welcomeRef.current = welcome;
   const lastPrompt = useRef<PromptSegment | null>(null);
   useEffect(() => {
-    quickMin.current = Number(/[?&]min=(3|5|10)\b/.exec(location.search)?.[1] ?? 0);
+    quickMin.current = Number(/[?&]min=(2|3|5|10)\b/.exec(location.search)?.[1] ?? 0);
     const st0 = loadSettings();
     // 1 Jan (#34): the speed you last chose for this kind of lesson.
     const st = { ...st0, speed: (speedFor(lesson.id) ?? st0.speed) as typeof st0.speed };
@@ -930,7 +930,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
             /* private mode */
           }
           // 1 Jan (review, resume card): Today shows «Continue: <lesson>, frase 6/12» and returns to this exact part.
-          savePlace(`/lesson/${lesson.id}`, k, `${lesson.titleEs} · parte ${k + 1}/${list.length}`);
+          const seg = list[k]!;
+          savePlace(`/lesson/${lesson.id}`, k, `${lesson.titleEs} · parte ${k + 1}/${list.length}`, false, seg.kind === "prompt" ? { phraseId: seg.id, phrase: seg.answers[0]?.text, score: last?.scores.overall } : {});
         }
         // The next two parts' recordings, fetched now so there's no gap between voices.
         const next = list.slice(k + 1, k + 3).map((x) => x.id);

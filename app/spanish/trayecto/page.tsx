@@ -10,7 +10,7 @@ import { esIndex, trapsFor } from "@/lib/traps";
 import { ES_TIPS } from "@/content/spanish-tips";
 import type { EsLesson, EsPrompt, EsSegment } from "@/lib/spanish";
 
-const CHOICES = [10, 20, 30];
+const CHOICES = [2, 3, 5, 10, 20, 30];
 
 function build(min: number): EsLesson {
   const want = Math.round((min * 60) / 25);
@@ -38,6 +38,11 @@ function build(min: number): EsLesson {
 export default function Trayecto() {
   const [min, setMin] = useState(20);
   const [lesson, setLesson] = useState<EsLesson | null>(null);
+  // 1 Jan 2027 (review): 2, 3 or 5 minutes from Today, via ?min=.
+  useEffect(() => {
+    const m = Number(new URLSearchParams(location.search).get("min"));
+    if (CHOICES.includes(m)) setMin(m);
+  }, []);
   useEffect(() => setLesson(build(min)), [min]);
   return (
     <div lang="en">
