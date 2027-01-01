@@ -22,6 +22,7 @@ import { playStem, warmVoice } from "@/lib/audio";
 import { isEcho } from "@/lib/echo";
 import { chime, ding, speak, wait } from "@/lib/audio";
 import { successCue } from "@/lib/success";
+import { addCards } from "@/lib/review";
 import { PHRASE, count, cue, fresh, locked, tierOf, voiceCommand, wrapPick, type Mastery, type Rep, type Tier } from "@/lib/drill";
 import Pips from "./Pips";
 import SaveOffline from "./SaveOffline";
@@ -279,6 +280,8 @@ export default function SpanishPlayer({ lesson }: { lesson: EsLesson }) {
         bestRef.current[p.id] = Math.max(bestRef.current[p.id] ?? 0, n);
         setRows((xs) => [...xs.filter((x) => x.id !== p.id), { id: p.id, cue: p.cue, result: null, self: n }]);
         saveAttempt({ lessonId: lesson.id, promptId: p.id, score: n, at: new Date().toISOString(), traps: [] });
+        // 1 Jan (#25): your own marks count. «Almost» and «Again» put the line in your review and your weak spots.
+        if (n < 90) addCards([{ course: "es", prompt: p.cue, model: p.answers[0]!, from: lesson.title, href: `/spanish/${lesson.id}`, src: "quick" }], { again: n < 60 });
         return;
       }
     }

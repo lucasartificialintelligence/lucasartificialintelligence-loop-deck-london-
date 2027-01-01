@@ -6,8 +6,11 @@
  */
 export const REVIEW_KEY = "loopdeck.more-review";
 export type Source = "class" | "film" | "radar" | "scene" | "quick";
-export type Card = { id: string; course: "en" | "es"; prompt: string; model: string; from: string; href: string; src: Source; box: number; due: string; added: string };
+export type Card = { id: string; course: "en" | "es"; prompt: string; model: string; from: string; href: string; src: Source; box: number; due: string; added: string; /** 1 Jan (#17): right again at the longest gap: locked for life, checked twice a year. */ life?: string };
 export const GAPS = [0, 1, 3, 7, 16, 35];
+/** After the longest gap, a locked-for-life line comes back about twice a year, to check it is still there. */
+export const LIFE_GAP = 180;
+export const lifeCount = (course: "en" | "es", cards: Card[]) => cards.filter((c) => c.course === course && c.life).length;
 const DAY = 86_400_000;
 const MAX = 400;
 
@@ -51,7 +54,13 @@ export function grade(id: string, right: boolean, now = Date.now()): void {
   const cards = readCards();
   const c = cards.find((x) => x.id === id);
   if (!c) return;
+  if (right && c.box === GAPS.length - 1) {
+    c.life = c.life ?? new Date(now).toISOString();
+    c.due = new Date(now + LIFE_GAP * DAY).toISOString();
+    return write(cards);
+  }
   c.box = right ? Math.min(GAPS.length - 1, c.box + 1) : 0;
+  if (!right) delete c.life;
   c.due = new Date(now + (right ? GAPS[c.box]! : 1) * DAY).toISOString();
   write(cards);
 }

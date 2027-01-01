@@ -9,6 +9,8 @@ import { speak, chime, ding } from "@/lib/audio";
 import { MIC_NOTE, micOk, hearFree } from "@/lib/say-check";
 import { primeMic, releaseMic, micReason } from "@/lib/listen";
 import { addCards } from "@/lib/review";
+import { IN_A_SENTENCE } from "@/content/in-a-sentence";
+import { SayCheck } from "@/components/MakePlay";
 
 const T = {
   en: { title: "Sound mix-ups", lead: "One sound can turn «but» into «dog». Hear each pair, read the tip, then test your ear and your voice.", game: "🎧 Which one did you hear?", play: "Play one", again: "🔊 Again", right: "✓ Yes", wrong: (w: string) => `It was «${w}».`, say: (w: string) => `🎙️ Say «${w}»`, heard: (w: string) => `The phone heard «${w}».`, both: "The phone heard something else: try again, a little slower.", score: (r: number, n: number) => `${r} of ${n}`, listening: "Listening…", tip: "Tip", a: "🔊 A", b: "🔊 B", x: "🔊 Which one? (X)", slow: "🐢 Slower", normal: "Normal speed", hard: "Can't hear it yet? That's normal. Watch the mouth: ", hardAfter: "Listen to A and B a few times, then try X again." },
@@ -137,6 +139,20 @@ export default function MixupTable({ course }: { course: "en" | "es" }) {
               <p className="mix-tip">
                 <b>{t.tip}:</b> {m.tip}
               </p>
+              {/* 1 Jan (#15): the sound inside a real line, so it survives normal speech. */}
+              {IN_A_SENTENCE[m.id] && (
+                <div className="mix-sentence">
+                  <p>
+                    <b>{ui === "en" ? "Now in a sentence" : "Ahora en una frase"}:</b>{" "}
+                    <span lang={course}>{IN_A_SENTENCE[m.id]![0]}</span>{" "}
+                    <button type="button" className="linklike small" aria-label={`${ui === "en" ? "Hear" : "Oír"}: ${IN_A_SENTENCE[m.id]![0]}`} onClick={() => hear(IN_A_SENTENCE[m.id]![0])}>
+                      🔊
+                    </button>{" "}
+                    <span className="muted small">· {IN_A_SENTENCE[m.id]![1]}</span>
+                  </p>
+                  <SayCheck target={IN_A_SENTENCE[m.id]![0]} lang={course} ui={ui} />
+                </div>
+              )}
               {micOk() && (
                 <p className="rvq-actions">
                   {(["a", "b"] as const)

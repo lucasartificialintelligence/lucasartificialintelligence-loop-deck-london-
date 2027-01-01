@@ -128,7 +128,7 @@ a.startcard small { color: var(--soft); }
 .fstep strong { font-size: 17px; }
 .fstep small { color: var(--soft); }
 .fstep .fmeta { font-size: 12px; opacity: .85; }
-.fstep .fbadge { justify-self: start; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #fff; background: var(--acc); padding: 2px 8px; border-radius: 999px; }
+.fstep .fbadge { justify-self: start; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #120f2a; background: var(--acc); padding: 2px 8px; border-radius: 999px; }
 .fstep.next { border: 2px solid var(--acc); background: color-mix(in srgb, var(--acc) 18%, var(--card)); box-shadow: 0 10px 30px color-mix(in srgb, var(--acc) 25%, transparent); }
 .fstep.next .fnum { background: var(--acc); color: #fff; }
 .fstep.done .fnum { background: color-mix(in srgb, var(--ok) 30%, transparent); color: var(--ok); }
@@ -2476,3 +2476,9 @@ body.a11y-tint .btn { color: #fff; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 .mine-list > li, .track > li { content-visibility: auto; contain-intrinsic-size: auto 120px; }
 @media print { .skip-link { display: none; } .mine-list > li, .track > li { content-visibility: visible; } }
+
+/* 1 Jan (#1): commute mode: big thumb controls, a large mic state, and no text walls while a lesson plays. */
+body.commute .transport button { min-width: 72px; min-height: 72px; font-size: 28px; }
+body.commute .player .state { font-size: 26px; padding: 14px 18px; }
+body.commute .player .note, body.commute .player .flag { display: none; }
+body.commute .transport { position: sticky; bottom: 0; gap: 12px; }

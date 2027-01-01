@@ -28,6 +28,9 @@ export type Settings = {
   textMode: "off" | "keys" | "full";
   /** Spoken feedback: the score and one tip, or just the score (fast drills). */
   feedback: "full" | "rapid";
+  /** 1 Jan: commute mode (big controls) and a noisy place (slower, longer pauses). */
+  commute?: boolean;
+  noisy?: boolean;
   /** Voices and the chime/beat, each 0–1. */
   voiceVol: number;
   fxVol: number;

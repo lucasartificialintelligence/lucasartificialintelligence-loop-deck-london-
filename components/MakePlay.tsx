@@ -12,8 +12,17 @@ import { recLang } from "@/lib/say-check";
 import { gradeEs, normEs, whyNotYet } from "@/lib/spanish";
 import { logSay } from "@/lib/practice-log";
 import { honestCap, verdict } from "@/lib/score";
+import { retryPlan, RETRY_TIP, type Retry } from "@/lib/retry-plan";
 import ReportLine from "@/components/ReportLine";
 
+const plainWords = (t: string) =>
+  t
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9' ]+/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
 const normEn = (t: string) =>
   t
     .toLowerCase()
@@ -49,6 +58,9 @@ export function SayCheck({ target, lang, ui, onScore, rec }: { target: string; l
   const [busy, setBusy] = useState(false);
   const [can, setCan] = useState<boolean | null>(null);
   const [heard, setHeard] = useState("");
+  const [conf, setConf] = useState<number | null>(null);
+  const [plan, setPlan] = useState<Retry>("ok");
+  const misses = useRef(0);
   useEffect(() => setCan(canRecognise()), []);
   if (can === null) return null;
   // 1 Jan (review, #1): say so plainly when this phone can't score, instead of hiding the button.
@@ -59,6 +71,11 @@ export function SayCheck({ target, lang, ui, onScore, rec }: { target: string; l
       const h = await listen({ ms: 6000, signal: new AbortController().signal, lang: rec ?? recLang(lang), expect: target.split(" ").length });
       const r = checkLine(lang, target, [h.text, ...h.alts]);
       setHeard(h.text);
+      setConf(typeof h.confidence === "number" && h.confidence > 0 ? h.confidence : null);
+      misses.current = r.score >= 70 ? 0 : misses.current + 1;
+      const want = plainWords(target);
+      const got = new Set(plainWords(h.text));
+      setPlan(retryPlan({ heard: h.text, score: r.score, missing: want.filter((w) => !got.has(w)).length, words: want.length, missesInRow: misses.current }));
       setTries((t) => [...t, r.score]);
       onScore?.(r.score);
       logSay(lang, target, r.score);
@@ -84,6 +101,14 @@ export function SayCheck({ target, lang, ui, onScore, rec }: { target: string; l
               · {en ? "It heard" : "Ha oído"}: «{heard}»
             </span>
           )}
+          {/* 1 Jan (#22): how sure the phone was of the words, kept apart from the score. Not every phone says. */}
+          {heard && conf !== null && (
+            <span className="small muted">
+              {" "}
+              · {en ? "How sure the phone was of the words" : "Seguridad del móvil con las palabras"}: {conf >= 0.8 ? (en ? "high" : "alta") : conf >= 0.5 ? (en ? "medium" : "media") : en ? "low" : "baja"}
+            </span>
+          )}
+          {plan !== "ok" && <span className="mk-tip">{RETRY_TIP[plan][en ? "en" : "es"]}</span>}
           {tries.length > 1 && (
             <span className="small">
               {" "}

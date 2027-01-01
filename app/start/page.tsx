@@ -6,6 +6,7 @@
  * skips the first question (the buttons on lucasdeck.com).
  */
 import CapabilityCheck from "@/components/CapabilityCheck";
+import FirstRunDemo from "@/components/FirstRunDemo";
 import { useEffect, useState } from "react";
 import { GOAL_STEPS, GOALS, LEVELS, PROFILE_KEY, SKILL_KEYS, SKILL_LABEL, pathFor, skillKey, type Goal, type Level, type Profile } from "@/lib/profile";
 import { DIRECTION_KEY } from "@/lib/spanish";
@@ -164,6 +165,7 @@ export default function Start() {
   if (!learn)
     return (
       <section>
+        <FirstRunDemo ui="es" learn="en" />
         <h1>¿Qué quieres aprender? · What do you want to learn?</h1>
         <ul className="bookshelf choiceshelf two">
           <li><PicChoice kind="learn-en" title="🇬🇧 Inglés" line="Hablo español y quiero aprender inglés (el de Londres)." onClick={() => setLearn("en")} lang="es" /></li>
@@ -176,6 +178,7 @@ export default function Start() {
   if (!level)
     return (
       <section lang={es ? "es" : "en"}>
+        <FirstRunDemo ui={es ? "es" : "en"} learn={learn} />
         <p className="note">{es ? "Paso 2 de 3" : "Step 2 of 3"}</p>
         <h1>{es ? "¿Qué nivel tienes?" : "What's your level?"}</h1>
         <p className="note">{es ? "Una idea aproximada basta. Lo puedes cambiar cuando quieras." : "A rough idea is enough. You can change it any time."}</p>

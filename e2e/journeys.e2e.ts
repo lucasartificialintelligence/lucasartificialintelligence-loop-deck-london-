@@ -500,3 +500,17 @@ test("1 Jan: the Medellín Life Pack ends every card in speech", async ({ page }
   await page.getByRole("button", { name: "Comuna 13", exact: true }).click();
   await expect(page.getByText("¿Me lleva a Comuna 13?")).toBeVisible();
 });
+
+test("1 Jan, the twelve: try one phrase, first-run demo, sound in a sentence, commute chip", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Prueba una frase ahora" })).toBeVisible();
+  await page.goto("/start");
+  await expect(page.getByText("Así funciona (20 segundos)")).toBeVisible();
+  await page.getByRole("button", { name: "Saltar" }).click();
+  await expect(page.getByText("Así funciona (20 segundos)")).toHaveCount(0);
+  await page.goto("/mixups?c=es");
+  await expect(page.getByText("Pero el perro no quiere salir.")).toBeVisible();
+  await page.goto("/lesson/l01");
+  await page.getByRole("switch", { name: /Modo trayecto/ }).click();
+  await expect(page.locator("body")).toHaveClass(/commute/);
+});

@@ -1,5 +1,6 @@
 "use client";
 import { successCue } from "@/lib/success";
+import { rememberSpeed, speedFor } from "@/lib/speed-memory";
 import { lockedIn, readSkipLocked, saveSkipLocked } from "@/lib/report-extras";
 import { englishTitle } from "@/lib/brand";
 /**
@@ -110,7 +111,10 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   const lastPrompt = useRef<PromptSegment | null>(null);
   useEffect(() => {
     quickMin.current = Number(/[?&]min=(3|5|10)\b/.exec(location.search)?.[1] ?? 0);
-    const st = loadSettings();
+    const st0 = loadSettings();
+    // 1 Jan (#34): the speed you last chose for this kind of lesson.
+    const st = { ...st0, speed: (speedFor(lesson.id) ?? st0.speed) as typeof st0.speed };
+    document.body.classList.toggle("commute", !!st.commute);
     setS(st);
     setVolumes({ voice: st.voiceVol, fx: st.fxVol, haptics: st.haptics });
     setRecognises(canRecognise());
@@ -140,6 +144,8 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
     const n = { ...s, ...p };
     setS(n);
     saveSettings(n);
+    if (p.speed !== undefined) rememberSpeed(lesson.id, p.speed);
+    document.body.classList.toggle("commute", !!n.commute);
     setVolumes({ voice: n.voiceVol, fx: n.fxVol, haptics: n.haptics });
     // Settings in the look: sunlight contrast and the readable font, on the whole page.
     document.documentElement.classList.toggle("sunlight", !!n.sunlight);
@@ -439,7 +445,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
       if (isCmd(got)) {
         if (got === "lost") await bridge(p.answers[0]!.text, signal);
         else {
-          await sayLine({ id: got === "unclear" ? "unclear" : "again", text: got === "slower" ? "Más despacio:" : got === "unclear" ? "No te he entendido bien. Otra vez:" : "Otra vez:", lang: "es", voice: "guide" }, signal);
+          await sayLine({ id: got === "unclear" ? "unclear" : "again", text: got === "slower" ? "Más despacio:" : got === "unclear" ? "No te he entendido bien. Otra vez:" : s.noisy ? "Hay ruido: acerca el micro. Otra vez:" : "Otra vez:", lang: "es", voice: "guide" }, signal);
           await sayLine({ id: `${p.id}.q`, text: p.es, lang: "es", voice: "guide" }, signal, got === "slower" ? 0.85 : s.speed);
         }
         chime();
@@ -447,7 +453,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
       }
       return isCmd(got) ? null : got;
     },
-    [bridge, hear, s.speed, sayLine],
+    [bridge, hear, s.speed, s.noisy, sayLine],
   );
 
   const feedback = useCallback(
@@ -605,7 +611,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
       }
       await sayLine({ id: `${g.id}.good`, text: g.good, lang: "en", voice: "local" }, signal);
     },
-    [bridge, hear, s.speed, sayLine],
+    [bridge, hear, s.speed, s.noisy, sayLine],
   );
 
   /** What did the Londoner just say? A fast line, the learner says it in plain English, then the answer and its meaning. */
@@ -1012,6 +1018,20 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
     releaseMic();
   };
 
+  // 1 Jan (#1): leaving the app while the mic is open (a call, a notification) pauses at that exact line; play resumes
+  // there. Playing with the phone locked still works: this only fires while listening.
+  useEffect(() => {
+    const f = () => {
+      if (document.hidden && listening) pause();
+    };
+    document.addEventListener("visibilitychange", f);
+    return () => {
+      document.removeEventListener("visibilitychange", f);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listening]);
+  useEffect(() => () => document.body.classList.remove("commute"), []);
+
   // The lock screen and earphone buttons.
   useEffect(() => {
     if (!("mediaSession" in navigator)) return;
@@ -1189,6 +1209,14 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
             </button>
           )}
           {/* Quiet (28 Dec): on a crowded bus or train, no mic. Say it in your head or under your breath, hear the model, mark yourself. */}
+          {/* 1 Jan (#1): commute mode: big thumb controls, no text walls, and a pause if you leave the app while the mic is open. */}
+          <button role="switch" aria-checked={!!s.commute} className={`rp-chip small ${s.commute ? "on" : ""}`} onClick={() => update({ commute: !s.commute })}>
+            🚇 Modo trayecto
+          </button>
+          {/* 1 Jan (#5): noisy place: slower voice, longer pauses, full volume, and a closer-mic reminder. */}
+          <button role="switch" aria-checked={!!s.noisy} className={`rp-chip small ${s.noisy ? "on" : ""}`} onClick={() => update(s.noisy ? { noisy: false, speed: 1, pause: "normal" } : { noisy: true, speed: 0.85, pause: "long", voiceVol: 1 })}>
+            🚆 Con ruido
+          </button>
           <button role="switch" aria-checked={!!s.shadow} className={`rp-chip small ${s.shadow ? "on" : ""}`} onClick={() => update({ shadow: !s.shadow })} title="Sin micro: dilo para ti, escucha el modelo y marca cómo te salió">
             🤫 Silencio: sin micro
           </button>

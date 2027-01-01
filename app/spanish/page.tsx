@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import TryOne from "@/components/TryOne";
 import CourseGoal from "@/components/CourseGoal";
 import DirectionSwitch from "@/components/DirectionSwitch";
 import FoundationPath from "@/components/FoundationPath";
@@ -80,6 +81,7 @@ export default function SpanishHome() {
           <span>Free, no account</span>
         </div>
       </section>
+      <TryOne learn="es" />
       <CourseGoal course="es" compact />
       <TroubleCard lang="es" />
       <div className="sechead" id="foundation">

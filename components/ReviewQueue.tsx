@@ -4,7 +4,7 @@
  * schedule. See the prompt, say the line, then compare. On this phone only.
  */
 import { useEffect, useRef, useState } from "react";
-import { dueCards, grade, readCards, removeCard, type Card } from "@/lib/review";
+import { dueCards, grade, lifeCount, readCards, removeCard, type Card } from "@/lib/review";
 import { MIC_NOTE, micOk, sayCheck, type SayResult } from "@/lib/say-check";
 import { primeMic, releaseMic, micReason } from "@/lib/listen";
 import { speak, chime, ding } from "@/lib/audio";
@@ -74,6 +74,7 @@ export default function ReviewQueue({ course }: { course: "en" | "es" }) {
         <div className="rvq-card">
           <p>{doneN ? t.done : total ? t.none : t.empty}</p>
           {total > 0 && <p className="muted">{t.nonePlus(readCards().filter((x) => x.course === course).length)}</p>}
+          {lifeCount(course, readCards()) > 0 && <p className="muted">🔒 {course === "es" ? `Locked for life: ${lifeCount(course, readCards())}. They come back about twice a year, just to check.` : `Para siempre: ${lifeCount(course, readCards())}. Vuelven unas dos veces al año, solo para comprobar.`}</p>}
         </div>
       ) : (
         <div className="rvq-card">

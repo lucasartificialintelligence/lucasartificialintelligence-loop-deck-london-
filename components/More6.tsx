@@ -526,19 +526,49 @@ export function weakSpots(course: C, rows: { line: string; score: number }[]) {
     .sort((a, b) => (a.avg ?? 100) - (b.avg ?? 100));
   return { lines: lines.slice(0, 10), sounds };
 }
+/** 1 Jan (#27): the phone's average estimate week by week, oldest first, last 8 weeks with any practice. */
+export function weeklyTimeline(rows: { score: number; at: string }[], now = Date.now()) {
+  const wk = (t: number) => Math.floor((now - t) / (7 * 86_400_000));
+  const by = new Map<number, number[]>();
+  for (const r of rows) {
+    const t = Date.parse(r.at);
+    if (Number.isNaN(t) || t > now) continue;
+    const w = wk(t);
+    if (w < 8) by.set(w, [...(by.get(w) ?? []), r.score]);
+  }
+  return [...by].sort((a, b) => b[0] - a[0]).map(([w, s]) => ({ weeksAgo: w, avg: Math.round(s.reduce((a, b) => a + b, 0) / s.length), n: s.length }));
+}
 export function WeakSpots({ course }: { course: C }) {
   const en = course === "es";
   const [r, setR] = useState<ReturnType<typeof weakSpots> | null>(null);
   const [talk, setTalk] = useState<Session[]>([]);
+  const [tl, setTl] = useState<ReturnType<typeof weeklyTimeline>>([]);
   useEffect(() => {
     if (course === "en") setTalk(sessionsOf(get<{ at: string; timing?: { ms: number } }[]>("loopdeck.attempts", []).map((a) => ({ at: a.at, ms: a.timing?.ms ?? 0 }))).slice(-5));
-    const rows = [...rowsFor(course).map((x) => ({ line: x.line, score: x.score })), ...readSayLog().filter((x) => x.c === course).map((x) => ({ line: x.t, score: x.s }))];
+    const rows = [...rowsFor(course).map((x) => ({ line: x.line, score: x.score, at: x.at })), ...readSayLog().filter((x) => x.c === course).map((x) => ({ line: x.t, score: x.s, at: x.at }))];
+    setTl(weeklyTimeline(rows));
     setR(weakSpots(course, rows));
   }, [course]);
   if (!r) return null;
   if (!r.lines.length) return <p className="card">{en ? "Nothing yet: say a few lines in a lesson or a pack and your weak spots appear here." : "Aún nada: di unas frases en una lección y aquí aparecerán tus puntos débiles."}</p>;
   return (
     <>
+      {tl.length > 1 && (
+        <section className="card">
+          <h2>📈 {en ? "Week by week" : "Semana a semana"}</h2>
+          <ul className="pack-list timeline">
+            {tl.map((w) => (
+              <li key={w.weeksAgo}>
+                <span className="small">{w.weeksAgo === 0 ? (en ? "This week" : "Esta semana") : en ? `${w.weeksAgo} wk ago` : `Hace ${w.weeksAgo} sem.`}</span> <b>{w.avg}%</b> <span className="muted small">({w.n})</span>
+                <div className="bar" aria-hidden="true">
+                  <div style={{ width: `${w.avg}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="small muted">{en ? "The phone's average estimate each week. A guide, not a grade." : "La estimación media del móvil cada semana. Una guía, no una nota."}</p>
+        </section>
+      )}
       {talk.length > 0 && (
         <section className="card">
           <h2>🗣️ Cuánto hablas</h2>
