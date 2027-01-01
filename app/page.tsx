@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Loop Deck · Inglés de Londres sin apuntes",
   description: "Aprende a entender y hablar el inglés británico de Londres: audio con auriculares, respondes en voz alta y tu móvil te corrige. Gratis, sin cuenta.",
-  openGraph: { title: "Loop Deck · Inglés de Londres", description: "Entiende el inglés rápido de Londres y habla con su ritmo. Sin apuntes: solo auriculares y tu voz.", type: "website", locale: "es_ES" },
+  openGraph: { title: "Loop Deck · Inglés de Londres", description: "Sin escribir. Sin deberes. Solo habla en tu trayecto: inglés de Londres, en voz alta.", type: "website", locale: "es_ES" },
 };
 
 /** Questions people search for, answered (structured data for search engines). */
@@ -40,10 +40,11 @@ export default async function Home() {
       <DirectionSwitch current="es_to_en" follow />
       <section className="homehero">
         <span className="homehero-pill">🎧 Solo habla · inglés de Londres</span>
+        {/* 1 Jan: the front door sells the outcome first (owner approved). */}
         <h1>
-          Habla inglés de Londres. <span className="grad">Sin apuntes.</span>
+          Sin escribir. Sin deberes. <span className="grad">Solo habla en tu trayecto.</span>
         </h1>
-        <p>Lo oyes, lo dices en voz alta y tu móvil te dice qué tal. Diez minutos al día, de camino al trabajo.</p>
+        <p>Inglés de Londres: lo oyes, lo dices en voz alta y tu móvil te da una estimación de qué tal. Diez minutos al día, de camino al trabajo.</p>
         <div className="homehero-cta">
           <a className="btn big" href="/start?learn=en">
             ▶ Empieza por aquí

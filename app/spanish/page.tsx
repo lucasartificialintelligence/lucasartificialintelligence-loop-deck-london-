@@ -18,7 +18,7 @@ import { ES_BOSSES, ES_LABS_2 } from "@/content/spanish-labs2";
 import { sceneFor } from "@/content/roleplays";
 import TipList from "@/components/TipList";
 
-export const metadata: Metadata = { title: "Loop Deck: Spanish", description: "Speak real Spanish out loud: audio lessons for English speakers, checked on your phone. Sounds first, then the alphabet, then the building blocks, then real conversations. Free, no account." };
+export const metadata: Metadata = { title: "Loop Deck: Spanish", description: "No writing. No homework. Just speak on your commute: Spanish from Spain, out loud, checked on your phone. Sounds first, then the alphabet, then the building blocks, then real conversations. Free, no account." };
 
 /**
  * The English → Spanish track's home (Gemini, 17 Dec): the foundation as the path to the first conversation; real
@@ -49,10 +49,11 @@ export default function SpanishHome() {
       <DirectionSwitch current="en_to_es" />
       <section className="homehero es">
         <span className="homehero-pill">🎧 Just speak · Spanish from Spain</span>
+        {/* 1 Jan: the front door sells the outcome first (owner approved). */}
         <h1>
-          Speak Spanish. <span className="grad">Out loud.</span>
+          No writing. No homework. <span className="grad">Just speak on your commute.</span>
         </h1>
-        <p>You hear it, you say it, your phone tells you how you did. Ten minutes a day, on the way to work.</p>
+        <p>Spanish from Spain: you hear it, you say it out loud, and your phone gives you an estimate of how you did. Ten minutes a day, on the way to work.</p>
         <div className="homehero-cta">
           <a className="btn big" href="/start?learn=es">
             ▶ Start here
