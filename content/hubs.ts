@@ -13,6 +13,9 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Learn", es: "Aprender" },
     lead: { en: "Where the patterns are taught: lessons, the Classroom, sounds and letters.", es: "Donde se enseñan las frases modelo: lecciones, la clase, los sonidos y las letras." },
     items: [
+      i("🗨️", "/conversations?c=es", "/conversations", "Conversations that listen", "Conversaciones que escuchan", "Your answer chooses where it goes next.", "Tu respuesta decide por dónde sigue."),
+      i("📅", "/countdown?c=es", "/countdown", "Countdown to your date", "Cuenta atrás para tu fecha", "A plan worked back from an interview, trip or move.", "Un plan hacia atrás desde una entrevista, viaje o mudanza."),
+      i("💼", "/work?c=es", "/work", "Spanish for work", "Inglés para el trabajo", "14 jobs: nurse, chef, developer, driver and more.", "14 trabajos: enfermería, cocina, programación, conducción y más."),
       i("🔢", "/numbers?c=es", "/numbers", "Numbers at speed", "Números rápidos", "Prices, times, phone numbers and dates, fast.", "Precios, horas, teléfonos y fechas, rápido."),
       i("❓", "/ask?c=es", "/ask", "Asking, not answering", "Preguntar, no contestar", "Hear the answer; ask the question.", "Oyes la respuesta; haces la pregunta."),
       i("🔄", "/swap-roles?c=es", "/swap-roles", "Swap roles", "Cambia de papel", "Play the waiter, the driver, the receptionist.", "Haz del camarero, del conductor, de la recepcionista."),

@@ -353,3 +353,8 @@ table.log td { border-bottom: 1px solid color-mix(in srgb, currentColor 15%, tra
 .usage-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); margin-bottom: 6px; }
 .scene-svg { width: 100%; max-width: 520px; height: auto; border-radius: 14px; display: block; }
 .share-canvas { width: 100%; max-width: 420px; height: auto; border-radius: 16px; display: block; margin: 12px 0; }
+.talk-log { list-style: none; padding: 0; display: grid; gap: 6px; }
+.talk-log li { padding: 8px 12px; border-radius: 14px; max-width: 85%; }
+.talk-them { background: var(--card); border: 1px solid var(--line); }
+.talk-you { background: #5b47d6; color: #fff; justify-self: end; }
+.tune-svg { width: 100%; max-width: 480px; height: 110px; display: block; border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; }

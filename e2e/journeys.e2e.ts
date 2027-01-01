@@ -553,3 +553,18 @@ test("1 Jan review B: course banner, repair bank in a lesson", async ({ page }) 
   await page.goto("/spanish/esf4");
   await expect(page.getByText("You are learning Spanish")).toBeVisible();
 });
+
+test("1 Jan, the eighth set: a conversation branches, countdown plan, jobs list, tune drawing", async ({ page }) => {
+  await page.goto("/conversations?c=es");
+  await expect(page.getByText("¡Hola! ¿Qué te pongo?")).toBeVisible();
+  await page.getByRole("button", { name: "Un café con leche, por favor." }).click();
+  await expect(page.getByText("Muy bien. ¿Algo de comer?")).toBeVisible();
+  await page.goto("/countdown?c=es");
+  await page.getByLabel(/^On/).fill("2030-06-01");
+  await expect(page.getByText(/days to go/)).toBeVisible();
+  await expect(page.locator("ol.track > li")).toHaveCount(7);
+  await page.goto("/work?c=es");
+  await expect(page.getByRole("link", { name: /Nursing/ })).toBeVisible();
+  await page.goto("/tune?c=es");
+  await expect(page.getByRole("heading", { name: /See your voice's tune/ })).toBeVisible();
+});

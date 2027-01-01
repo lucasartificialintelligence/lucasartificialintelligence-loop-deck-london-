@@ -5,6 +5,7 @@
  * invented names, no medical advice. Native review before schools.
  */
 import { WORK_MORE } from "@/content/more-6";
+import { WORK_PRO } from "@/content/work-pro";
 type C = "en" | "es";
 
 // ---------- #3 Stress: tap the word that carries the beat ----------
@@ -276,3 +277,6 @@ export const WORK: Record<C, { id: string; icon: string; title: string; note: st
 // 31 Dec, the sixth set #12: four more workplace packs in both courses.
 WORK.es.push(...WORK_MORE.es);
 WORK.en.push(...WORK_MORE.en);
+// 1 Jan, the eighth set #14: ten more professions in both courses.
+WORK.es.push(...WORK_PRO.es);
+WORK.en.push(...WORK_PRO.en);
