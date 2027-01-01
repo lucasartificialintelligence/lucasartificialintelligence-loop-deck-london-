@@ -7,14 +7,16 @@
 import { useState } from "react";
 import { SayCheck } from "@/components/MakePlay";
 import { useCountrySay } from "@/components/CountryPack";
-import { AREA_ASK, AREA_HEAR, AREAS, COMUNA13, EAT, MOVE, PLACES, SAFETY, type Card } from "@/content/medellin";
+import { AREA_ASK, AREA_HEAR, AREAS, COMUNA13, EAT, FOOD_SURVIVAL, MOVE, PLACES, SAFETY, USAGE_LABEL, type Card } from "@/content/medellin";
+import { PACKS } from "@/content/countries";
+import { speak } from "@/lib/audio";
 
 const REC = "es-CO";
-function Hear({ t, fast }: { t: string; fast?: boolean }) {
+function Hear({ t, fast, slow }: { t: string; fast?: boolean; slow?: boolean }) {
   const say = useCountrySay("paisa");
   return (
-    <button className="linklike small" aria-label={`${fast ? "Hear it fast" : "Hear it"}: ${t}`} onClick={() => void say(t, fast ? 1.12 : 0.9)}>
-      {fast ? "⏩" : "🔊"}
+    <button className="linklike small" aria-label={`${fast ? "Hear it fast" : slow ? "Hear it slower" : "Hear it"}: ${t}`} onClick={() => void say(t, fast ? 1.12 : slow ? 0.7 : 0.9)}>
+      {fast ? "⏩" : slow ? "🐢" : "🔊"}
     </button>
   );
 }
@@ -38,6 +40,7 @@ export function SpeakCard({ card }: { card: Card }) {
   return (
     <article className="card med-card" id={card.id}>
       <h3>{card.title}</h3>
+      {card.where && <span className="usage-tag">{USAGE_LABEL[card.where]}</span>}
       {card.note && <p className="small muted">{card.note}</p>}
       <ol className="med-steps">
         {steps.slice(0, step + 1).map((s, k) => (
@@ -63,7 +66,67 @@ export function SpeakCard({ card }: { card: Card }) {
 }
 
 export function Eat() {
-  return <div className="mk-grid">{EAT.map((c) => <SpeakCard key={c.id} card={c} />)}</div>;
+  return (
+    <>
+      <div className="mk-grid">{EAT.map((c) => <SpeakCard key={c.id} card={c} />)}</div>
+      <section className="card">
+        <h3>Food survival: any menu</h3>
+        <ul className="pack-list">
+          {FOOD_SURVIVAL.map((p) => (
+            <li key={p[0]}>
+              <Line p={p} />
+              <SayCheck target={p[0]} lang="es" ui="en" rec={REC} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}
+
+/** The Paisa listening bridge (1 Jan, review #8): Spain Spanish first, then the Paisa line slow, then natural, then you. */
+export function Bridge() {
+  const words = PACKS.find((p) => p.id === "paisa")!.words.filter((w) => w.spain !== "—");
+  const [i, setI] = useState(0);
+  const w = words[i % words.length]!;
+  const paisa = useCountrySay("paisa");
+  const spain = () => void speak(w.spain, { lang: "es", voice: "a", sex: "f", flavour: "spain", rate: 0.92, signal: new AbortController().signal }).catch(() => {});
+  return (
+    <div className="card">
+      <ol className="med-steps">
+        <li>
+          <span className="small muted">1 · Spain Spanish</span>
+          <br />
+          <b lang="es">{w.spain}</b>{" "}
+          <button className="linklike small" aria-label={`Hear the Spain word: ${w.spain}`} onClick={spain}>
+            🔊
+          </button>{" "}
+          <span className="muted small">· {w.means}</span>
+        </li>
+        <li>
+          <span className="small muted">2 · Paisa, slowly</span>
+          <br />
+          <b lang="es">{w.line}</b>{" "}
+          <button className="linklike small" aria-label={`Hear it slowly: ${w.line}`} onClick={() => void paisa(w.line, 0.7)}>
+            🐢
+          </button>
+        </li>
+        <li>
+          <span className="small muted">3 · Paisa, natural speed</span>{" "}
+          <button className="linklike small" aria-label={`Hear it at natural speed: ${w.line}`} onClick={() => void paisa(w.line, 1.05)}>
+            ⏩
+          </button>
+        </li>
+        <li>
+          <span className="small muted">4 · You say it</span>
+          <SayCheck key={w.line} target={w.line} lang="es" ui="en" rec={REC} />
+        </li>
+      </ol>
+      <button className="btn small" onClick={() => setI(i + 1)}>
+        Next word →
+      </button>
+    </div>
+  );
 }
 
 export function Areas() {
@@ -138,6 +201,20 @@ export function Move() {
       {MOVE.map((g) => (
         <section key={g.title} className="card">
           <h3>{g.title}</h3>
+          {/* 1 Jan (review #20): fast first, as you'll hear it; then slower; then you speak. */}
+          {g.fast && (
+            <>
+              <p className="small muted">1 · Hear it fast, then slower</p>
+              <ul className="pack-list">
+                {g.fast.map((p) => (
+                  <li key={p[0]}>
+                    <Line p={p} fast /> <Hear t={p[0]} slow />
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <p className="small muted">{g.fast ? "2 · " : ""}Say it</p>
           <ul className="pack-list">
             {g.lines.map((p) => (
               <li key={p[0]}>
@@ -146,18 +223,6 @@ export function Move() {
               </li>
             ))}
           </ul>
-          {g.fast && (
-            <>
-              <p className="small muted">Hear it fast</p>
-              <ul className="pack-list">
-                {g.fast.map((p) => (
-                  <li key={p[0]}>
-                    <Line p={p} fast />
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
         </section>
       ))}
     </div>

@@ -1,14 +1,14 @@
 /** The Medellín Life Pack (1 Jan): the Spanish you need there, every card ending in speech. A pilot, noindex. */
 import type { Metadata } from "next";
 import { READY_FIRST, SECTIONS } from "@/content/medellin";
-import { Areas, Comuna13, Eat, Move, Places, Safety } from "@/components/MedellinPack";
+import { Areas, Bridge, Comuna13, Eat, Move, Places, Safety } from "@/components/MedellinPack";
 import { VoiceNote } from "@/components/CountryPack";
 import { PACKS } from "@/content/countries";
 import "@/styles/feat-make.css";
 
 export const metadata: Metadata = { title: "Medellín Life Pack (pilot) · Loop Deck", robots: { index: false } };
 
-const BODY: Record<string, () => React.JSX.Element> = { eat: Eat, areas: Areas, c13: Comuna13, move: Move, places: Places, safety: Safety };
+const BODY: Record<string, () => React.JSX.Element> = { eat: Eat, areas: Areas, c13: Comuna13, move: Move, places: Places, safety: Safety, bridge: Bridge };
 
 export default function Page() {
   const paisa = PACKS.find((p) => p.id === "paisa")!;
@@ -19,6 +19,7 @@ export default function Page() {
       </p>
       <h1>🇨🇴 Medellín Life Pack</h1>
       <p className="lead">The Spanish you actually need in Medellín: what to order, how to get there, how to ask. Every card ends with you saying it out loud.</p>
+      <p className="note">An optional real-world layer: your course stays Spain Spanish, and nothing here replaces it. Each line is labelled where it matters (common in Medellín, across Colombia, more informal).</p>
       <section className="card">
         <h2>Ready first?</h2>
         <p className="small">If you can&apos;t say «más despacio» yet, start here. Then come back.</p>

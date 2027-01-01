@@ -10,7 +10,7 @@ import { phrasesOf, type Printable } from "@/content/printables";
 import { canRecognise, listen } from "@/lib/listen";
 import { recLang } from "@/lib/say-check";
 import { gradeEs, normEs, whyNotYet } from "@/lib/spanish";
-import { logSay } from "@/lib/practice-log";
+import { logKind, logSay } from "@/lib/practice-log";
 import { honestCap, verdict } from "@/lib/score";
 import { retryPlan, RETRY_TIP, type Retry } from "@/lib/retry-plan";
 import ReportLine from "@/components/ReportLine";
@@ -61,6 +61,8 @@ export function SayCheck({ target, lang, ui, onScore, rec }: { target: string; l
   const [conf, setConf] = useState<number | null>(null);
   const [plan, setPlan] = useState<Retry>("ok");
   const misses = useRef(0);
+  const [missing, setMissing] = useState<string[]>([]);
+  const [micFail, setMicFail] = useState(false);
   useEffect(() => setCan(canRecognise()), []);
   if (can === null) return null;
   // 1 Jan (review, #1): say so plainly when this phone can't score, instead of hiding the button.
@@ -75,12 +77,18 @@ export function SayCheck({ target, lang, ui, onScore, rec }: { target: string; l
       misses.current = r.score >= 70 ? 0 : misses.current + 1;
       const want = plainWords(target);
       const got = new Set(plainWords(h.text));
-      setPlan(retryPlan({ heard: h.text, score: r.score, missing: want.filter((w) => !got.has(w)).length, words: want.length, missesInRow: misses.current }));
+      const gone = want.filter((w) => !got.has(w));
+      setMissing(gone);
+      const pl = retryPlan({ heard: h.text, score: r.score, missing: gone.length, words: want.length, missesInRow: misses.current });
+      setPlan(pl);
+      logKind(lang, target, pl);
       setTries((t) => [...t, r.score]);
       onScore?.(r.score);
       logSay(lang, target, r.score);
+      setMicFail(false);
       setTip(r.tip);
     } catch {
+      setMicFail(true);
       setTip(en ? "The microphone didn't start. Check the browser lets this page use it." : "El micrófono no arrancó. Mira si el navegador deja usarlo a esta página.");
     } finally {
       setBusy(false);
@@ -109,6 +117,14 @@ export function SayCheck({ target, lang, ui, onScore, rec }: { target: string; l
             </span>
           )}
           {plan !== "ok" && <span className="mk-tip">{RETRY_TIP[plan][en ? "en" : "es"]}</span>}
+          {/* 1 Jan (review #30): the expected line and the words the phone didn't hear. */}
+          {heard && missing.length > 0 && last < 70 && (
+            <span className="small">
+              {" "}
+              · {en ? "Expected" : "Se esperaba"}: <span lang={lang}>«{target}»</span> · {en ? "Not heard" : "No se oyó"}:{" "}
+              <b lang={lang}>{missing.join(", ")}</b>
+            </span>
+          )}
           {tries.length > 1 && (
             <span className="small">
               {" "}
@@ -118,6 +134,7 @@ export function SayCheck({ target, lang, ui, onScore, rec }: { target: string; l
           {tip && <span className="mk-tip">{tip}</span>}
         </p>
       )}
+      {micFail && <p className="small"><span className="verdict v-off">{en ? "Mic failed" : "Falló el micrófono"}</span></p>}
       {last !== undefined && last < 60 && backChain(target).length > 1 && <FixUp target={target} lang={lang} en={en} />}
       {last !== undefined && <ReportLine line={target} en={en} />}
     </div>

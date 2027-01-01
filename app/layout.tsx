@@ -1,4 +1,5 @@
 import UsageCount from "@/components/UsageCount";
+import StorageCheck from "@/components/StorageCheck";
 import { englishTitle } from "@/lib/brand";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <WhereAmI />
         <main id="main" tabIndex={-1}>
+          <StorageCheck />
           <PackGate>{children}</PackGate>
           <UsageCount />
         </main>

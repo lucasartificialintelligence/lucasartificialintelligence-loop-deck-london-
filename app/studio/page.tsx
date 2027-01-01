@@ -410,7 +410,7 @@ export default function Studio() {
       </label>
       {msg && <p className="flag">{msg}</p>}
       <p className="note">
-        <a href="/studio/insights">Ver lo más difícil del curso →</a> · <a href="/studio/calibrate">Calibrar las notas →</a> · <a href="/studio/record-first">Graba esto primero →</a> · <a href="/studio/pack-review">Paquetes de países: revisión y grabación →</a> · <a href="/studio/coverage">Mapa de cobertura →</a> · <a href="/studio/usage">Uso y abandono →</a> · <a href="/studio/find-line">Buscar una frase →</a> · <a href="/studio/backup-drill">Seguridad y restauración →</a>
+        <a href="/studio/insights">Ver lo más difícil del curso →</a> · <a href="/studio/calibrate">Calibrar las notas →</a> · <a href="/studio/record-first">Graba esto primero →</a> · <a href="/studio/pack-review">Paquetes de países: revisión y grabación →</a> · <a href="/studio/coverage">Mapa de cobertura →</a> · <a href="/studio/usage">Uso y abandono →</a> · <a href="/studio/find-line">Buscar una frase →</a> · <a href="/studio/backup-drill">Seguridad y restauración →</a> · <a href="/studio/variant-builder">Variantes España / Medellín →</a>
       </p>
       <Block1 pin={pin} current={lessonId} onPick={setLessonId} />
       <section className="card">

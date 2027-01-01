@@ -27,3 +27,25 @@ export function logSay(c: "en" | "es", t: string, s: number, now = new Date()) {
     /* storage full or blocked: nothing kept */
   }
 }
+
+/** The kind of miss, per line (1 Jan, review #33): mic/noise, missing words, a sound, or tired. For weak spots. */
+export const KINDS_KEY = "loopdeck.missKinds";
+export function logKind(c: "en" | "es", t: string, kind: string) {
+  if (kind === "ok") return;
+  try {
+    const all = JSON.parse(localStorage.getItem(KINDS_KEY) || "{}") as Record<string, number>;
+    all[`${c}:${kind}`] = (all[`${c}:${kind}`] ?? 0) + 1;
+    localStorage.setItem(KINDS_KEY, JSON.stringify(all));
+  } catch {
+    /* not kept */
+  }
+  void t;
+}
+export function readKinds(c: "en" | "es"): Record<string, number> {
+  try {
+    const all = JSON.parse(localStorage.getItem(KINDS_KEY) || "{}") as Record<string, number>;
+    return Object.fromEntries(Object.entries(all).filter(([k]) => k.startsWith(`${c}:`)).map(([k, v]) => [k.slice(3), v]));
+  } catch {
+    return {};
+  }
+}

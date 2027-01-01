@@ -1,0 +1,14 @@
+
+/* 1 Jan (#1): commute mode: big thumb controls, a large mic state, and no text walls while a lesson plays. */
+body.commute .transport button { min-width: 72px; min-height: 72px; font-size: 28px; }
+body.commute .player .state { font-size: 26px; padding: 14px 18px; }
+body.commute .player .note, body.commute .player .flag { display: none; }
+body.commute .transport { position: sticky; bottom: 0; gap: 12px; }
+
+/* 1 Jan: the capability state and the storage warning. */
+.cap-state { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--line); }
+.cap-state.cap-ready { background: #166534; color: #fff; }
+.cap-state.cap-mic-blocked, .cap-state.cap-no-voice { background: #991b1b; color: #fff; }
+.storage-warn { background: #854d0e; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 14px; }
+.try-ok { animation: tryflash 0.9s ease-out; border-radius: 10px; }
+@keyframes tryflash { 0% { background: #16653499; } 100% { background: transparent; } }

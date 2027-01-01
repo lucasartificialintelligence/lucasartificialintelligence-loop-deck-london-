@@ -7,7 +7,7 @@ const all = JSON.stringify({ AREAS, COMUNA13, EAT, MOVE, PLACES, SAFETY });
 
 describe("Medellín Life Pack", () => {
   it("has the seven parts asked for (directions inside getting around)", () => {
-    expect(SECTIONS.map((s) => s.id)).toEqual(["eat", "areas", "c13", "move", "places", "safety"]);
+    expect(SECTIONS.map((s) => s.id)).toEqual(["eat", "areas", "c13", "move", "places", "bridge", "safety"]);
     expect(MOVE.map((g) => g.title)).toEqual(["Metro", "Metrocable", "Bus", "Taxi or ride app", "Directions"]);
   });
   it("every food and place card goes hear → say → hear fast → say", () => {

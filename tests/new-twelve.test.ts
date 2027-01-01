@@ -20,7 +20,7 @@ describe("the twelve", () => {
     const p = f("components/Player.tsx");
     expect(p).toContain("Modo trayecto");
     expect(p).toContain("document.hidden && listening");
-    expect(f("app/globals.css")).toContain("body.commute .transport button");
+    expect(f("styles/feat-jan.css")).toContain("body.commute .transport button");
   });
   it("#5 noisy place: slower, longer pauses, closer-mic cue", () => {
     const p = f("components/Player.tsx");

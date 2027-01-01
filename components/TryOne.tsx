@@ -3,8 +3,9 @@
  * Try one phrase now (1 Jan, #40), on the homepage: hear it, say it, get the phone's estimate. No sign-up, nothing
  * kept. Light on purpose: no lesson code loads until you start one. Honest when this phone can't score.
  */
+import "@/styles/feat-jan.css";
 import { useEffect, useRef, useState } from "react";
-import { speak } from "@/lib/audio";
+import { ding, speak } from "@/lib/audio";
 import { canRecognise } from "@/lib/listen";
 import { MIC_NOTE, sayCheck } from "@/lib/say-check";
 
@@ -30,6 +31,8 @@ export default function TryOne({ learn }: { learn: "en" | "es" }) {
       const r = await sayCheck(line, learn, { signal: new AbortController().signal });
       const n = Math.min(r.share >= 0.7 ? 95 : 45, Math.round(r.share * 100));
       setRes({ n, heard: r.heard });
+      // 1 Jan (review #11): the first success is a ding and a green flash, nothing spoken.
+      if (n >= 70) ding();
     } catch {
       setRes({ n: 0, heard: "" });
     } finally {
@@ -55,7 +58,7 @@ export default function TryOne({ learn }: { learn: "en" | "es" }) {
       </p>
       {can === false && <p className="small">{ui === "es" ? "Este navegador no puede puntuar la pronunciación; puedes oírla y decirla igualmente." : "This browser can't score pronunciation; you can still hear it and say it."}</p>}
       {res && (
-        <p aria-live="polite">
+        <p aria-live="polite" className={res.n >= 70 ? "try-ok" : ""}>
           <b>{res.n}%</b> <span className="muted small">{ui === "es" ? "· la estimación del móvil" : "· the phone's estimate"}</span>
           {res.heard && <span className="small muted"> · {ui === "es" ? "Ha oído" : "It heard"}: «{res.heard}»</span>}
         </p>

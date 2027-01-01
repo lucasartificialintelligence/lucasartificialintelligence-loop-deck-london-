@@ -2476,9 +2476,3 @@ body.a11y-tint .btn { color: #fff; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 .mine-list > li, .track > li { content-visibility: auto; contain-intrinsic-size: auto 120px; }
 @media print { .skip-link { display: none; } .mine-list > li, .track > li { content-visibility: visible; } }
-
-/* 1 Jan (#1): commute mode: big thumb controls, a large mic state, and no text walls while a lesson plays. */
-body.commute .transport button { min-width: 72px; min-height: 72px; font-size: 28px; }
-body.commute .player .state { font-size: 26px; padding: 14px 18px; }
-body.commute .player .note, body.commute .player .flag { display: none; }
-body.commute .transport { position: sticky; bottom: 0; gap: 12px; }

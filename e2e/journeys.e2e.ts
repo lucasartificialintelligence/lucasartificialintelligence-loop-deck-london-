@@ -514,3 +514,16 @@ test("1 Jan, the twelve: try one phrase, first-run demo, sound in a sentence, co
   await page.getByRole("switch", { name: /Modo trayecto/ }).click();
   await expect(page.locator("body")).toHaveClass(/commute/);
 });
+
+test("1 Jan fix list: one capability state, quiet or noisy, Paisa bridge, food survival", async ({ page }) => {
+  await page.goto("/start?learn=es");
+  await page.evaluate(() => localStorage.setItem("loopdeck.profile", JSON.stringify({ learn: "es", level: "beginner", goal: "travel", at: new Date().toISOString() })));
+  await page.reload();
+  await expect(page.locator(".cap-state")).toBeVisible();
+  await page.getByRole("button", { name: /Noisy commute/ }).click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("loopdeck.settings") || "{}").noisy)).toBe(true);
+  await page.goto("/medellin");
+  await expect(page.getByRole("heading", { name: "Paisa listening bridge" })).toBeVisible();
+  await expect(page.getByText("Sin cebolla, por favor.")).toBeVisible();
+  await expect(page.getByText("Common in Medellín").first()).toBeVisible();
+});

@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/feat-jan.css";
 import { successCue } from "@/lib/success";
 import { rememberSpeed, speedFor } from "@/lib/speed-memory";
 import { lockedIn, readSkipLocked, saveSkipLocked } from "@/lib/report-extras";

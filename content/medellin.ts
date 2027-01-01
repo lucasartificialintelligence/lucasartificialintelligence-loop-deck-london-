@@ -5,7 +5,10 @@
  * safety lesson gives the words to ask a local. Paisa Spanish: usted with drivers and staff. A pilot, like the packs.
  */
 type Pair = [es: string, en: string];
-export type Card = { id: string; title: string; note?: string; hear: Pair; say: Pair; fast: Pair; problem: Pair };
+/** Where you'll hear it (1 Jan, review #15). */
+export type Usage = "medellin" | "colombia" | "informal" | "spain";
+export const USAGE_LABEL: Record<Usage, string> = { medellin: "Common in Medellín", colombia: "Common across Colombia", informal: "More informal", spain: "Spain usage" };
+export type Card = { id: string; title: string; note?: string; hear: Pair; say: Pair; fast: Pair; problem: Pair; where?: Usage };
 export type Group = { title: string; lines: Pair[]; fast?: Pair[] };
 const c = (id: string, title: string, hear: Pair, say: Pair, fast: Pair, problem: Pair, note?: string): Card => ({ id, title, hear, say, fast, problem, note });
 
@@ -92,5 +95,22 @@ export const SECTIONS = [
   { id: "c13", title: "Comuna 13" },
   { id: "move", title: "Metro, cable and taxi" },
   { id: "places", title: "Places to visit" },
+  { id: "bridge", title: "Paisa listening bridge" },
   { id: "safety", title: "Safety and repair" },
+];
+
+/** Where each food is usually heard (1 Jan, review #15). */
+const WHERE: Record<string, Usage> = {"bandeja": "medellin", "arepa": "colombia", "empanada": "colombia", "ajiaco": "colombia", "mondongo": "colombia", "tinto": "colombia", "jugo": "colombia", "pan": "colombia", "calle": "colombia"};
+for (const c of EAT) c.where = WHERE[c.id];
+
+/** The lines that get you through any menu (1 Jan, review #17): ask what's in it, leave things out, pay. */
+export const FOOD_SURVIVAL: Pair[] = [
+  ["¿Qué trae?", "What does it come with?"],
+  ["¿Qué lleva?", "What's in it?"],
+  ["Sin cebolla, por favor.", "No onion, please."],
+  ["Sin chicharrón, por favor.", "No crackling, please."],
+  ["Soy alérgico al maní.", "I'm allergic to peanuts."],
+  ["¿Tiene algo sin carne?", "Have you got anything without meat?"],
+  ["¿Cuánto es?", "How much is it?"],
+  ["La cuenta, por favor.", "The bill, please."],
 ];

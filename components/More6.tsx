@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { speak } from "@/lib/audio";
 import { markDictation } from "@/lib/dictation";
-import { readSayLog } from "@/lib/practice-log";
+import { readKinds, readSayLog } from "@/lib/practice-log";
 import { sessionsOf, type Session } from "@/lib/talk-time";
 import { dueCards, readCards } from "@/lib/review";
 import { rowsFor } from "@/components/MonthReport";
@@ -543,16 +543,32 @@ export function WeakSpots({ course }: { course: C }) {
   const [r, setR] = useState<ReturnType<typeof weakSpots> | null>(null);
   const [talk, setTalk] = useState<Session[]>([]);
   const [tl, setTl] = useState<ReturnType<typeof weeklyTimeline>>([]);
+  const [kinds, setKinds] = useState<Record<string, number>>({});
   useEffect(() => {
     if (course === "en") setTalk(sessionsOf(get<{ at: string; timing?: { ms: number } }[]>("loopdeck.attempts", []).map((a) => ({ at: a.at, ms: a.timing?.ms ?? 0 }))).slice(-5));
     const rows = [...rowsFor(course).map((x) => ({ line: x.line, score: x.score, at: x.at })), ...readSayLog().filter((x) => x.c === course).map((x) => ({ line: x.t, score: x.s, at: x.at }))];
     setTl(weeklyTimeline(rows));
+    setKinds(readKinds(course));
     setR(weakSpots(course, rows));
   }, [course]);
   if (!r) return null;
   if (!r.lines.length) return <p className="card">{en ? "Nothing yet: say a few lines in a lesson or a pack and your weak spots appear here." : "Aún nada: di unas frases en una lección y aquí aparecerán tus puntos débiles."}</p>;
   return (
     <>
+      {Object.keys(kinds).length > 0 && (
+        <section className="card">
+          <h2>🔎 {en ? "What kind of misses" : "Qué tipo de fallos"}</h2>
+          <ul className="pack-list">
+            {Object.entries(kinds)
+              .sort((a, b) => b[1] - a[1])
+              .map(([k, n]) => (
+                <li key={k}>
+                  {(en ? { mic: "Nothing heard (mic or noise)", "hear-slow": "Most words missing", build: "Some words missing", sound: "A sound not clear", later: "Tired: rested for later" } : { mic: "No se oyó nada (micro o ruido)", "hear-slow": "Faltaban casi todas las palabras", build: "Faltaban algunas palabras", sound: "Un sonido no claro", later: "Cansancio: para luego" })[k as "mic"] ?? k}: <b>{n}</b>
+                </li>
+              ))}
+          </ul>
+        </section>
+      )}
       {tl.length > 1 && (
         <section className="card">
           <h2>📈 {en ? "Week by week" : "Semana a semana"}</h2>

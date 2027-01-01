@@ -350,3 +350,4 @@ table.log td { border-bottom: 1px solid color-mix(in srgb, currentColor 15%, tra
 .amb-poster { text-align: center; padding: 40px 20px; }
 .med-steps { list-style: none; padding: 0; display: grid; gap: 10px; }
 .med-ready { list-style: none; padding: 0; }
+.usage-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); margin-bottom: 6px; }
