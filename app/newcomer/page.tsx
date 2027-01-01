@@ -13,6 +13,9 @@ export default function Page() {
       <h1>🎒 Recién llegado a un colegio en Reino Unido</h1>
       <p className="lead">Las frases en inglés para los primeros días: la clase, las necesidades, el recreo y pedir ayuda. Para practicarlas con un profesor o con la familia; los niños no necesitan cuenta.</p>
       <PhraseGroups course="en" groups={NEWCOMER} />
+      <p className="note">
+        <a href="/subjects">🎒 Asignaturas en inglés: matemáticas, ciencias, historia y geografía, KS3 y KS4 →</a>
+      </p>
       <section className="card">
         <h2>Para el profesorado (in English)</h2>
         <p lang="en">For a Spanish-speaking pupil who has just arrived. Practise five lines a day, buddy them with a classmate, and print this page for their pencil case. «Someone is being unkind to me» is here on purpose: make sure they know who to tell, and follow your school&apos;s procedure.</p>

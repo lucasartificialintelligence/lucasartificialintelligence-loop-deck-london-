@@ -608,3 +608,16 @@ test("1 Jan 2027, the ninth set: drills, a new conversation, a story, missions, 
   const rss = await page.request.get("/podcast.xml");
   expect(await rss.text()).toContain("<rss");
 });
+
+test("1 Jan 2027: school subjects in both languages, KS3 and KS4, word cards", async ({ page }) => {
+  await page.goto("/subjects");
+  await page.getByRole("link", { name: /Ciencias/ }).click();
+  await expect(page.getByRole("heading", { name: /Ciencias en inglés/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "🔊 Put your safety goggles on." })).toBeVisible();
+  await page.getByRole("button", { name: /KS4/ }).click();
+  await expect(page.getByRole("heading", { name: "Química: átomos y enlaces" })).toBeVisible();
+  await page.goto("/subjects/history?c=es");
+  await expect(page.getByRole("button", { name: "🔊 Compara las dos fuentes." })).toBeVisible();
+  await page.goto("/subjects/maths/print");
+  await expect(page.getByText("hypotenuse")).toBeVisible();
+});

@@ -17,6 +17,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       </h1>
       <p className="lead">{en ? "Maths, science and PE in the language, for language across the school." : "Matemáticas, ciencias y educación física en el idioma, para usarlo en todo el centro."}</p>
       <PhraseGroups course={course} groups={CROSS[course]} />
+      <p className="note">
+        <a href={`/subjects${course === "es" ? "?c=es" : ""}`}>🎒 Full subject sets: maths, science, history and geography, KS3 and KS4, with printable word cards →</a>
+      </p>
       <p className="noprint">
         <PrintNow label={en ? "Print the phrases" : "Imprime las frases"} />
       </p>

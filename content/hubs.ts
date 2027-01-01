@@ -13,6 +13,7 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Learn", es: "Aprender" },
     lead: { en: "Where the patterns are taught: lessons, the Classroom, sounds and letters.", es: "Donde se enseñan las frases modelo: lecciones, la clase, los sonidos y las letras." },
     items: [
+      i("🎒", "/subjects?c=es", "/subjects", "School subjects in Spanish", "Asignaturas en inglés", "Maths, science, history and geography, KS3 and KS4.", "Matemáticas, ciencias, historia y geografía, KS3 y KS4."),
       i("🔁", "/cognates?c=es", "/cognates", "Word endings that carry across", "Terminaciones que pasan", "Six endings, hundreds of words.", "Seis terminaciones, cientos de palabras."),
       i("🧱", "/build-longer?c=es", "/build-longer", "Build it longer", "Alárgala", "Add one piece at a time, out loud.", "Añade una pieza cada vez, en voz alta."),
       i("⚡", "/quickfire?c=es", "/quickfire", "El or la? Quick-fire", "¿A o an? Ronda rápida", "The little word, said with the big one.", "La palabrita, dicha con la grande."),
