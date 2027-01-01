@@ -12,3 +12,5 @@ body.commute .transport { position: sticky; bottom: 0; gap: 12px; }
 .storage-warn { background: #854d0e; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 14px; }
 .try-ok { animation: tryflash 0.9s ease-out; border-radius: 10px; }
 @keyframes tryflash { 0% { background: #16653499; } 100% { background: transparent; } }
+.kbd-hint { display: none; }
+@media (hover: hover) and (pointer: fine) { .kbd-hint { display: block; } }

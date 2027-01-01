@@ -351,3 +351,5 @@ table.log td { border-bottom: 1px solid color-mix(in srgb, currentColor 15%, tra
 .med-steps { list-style: none; padding: 0; display: grid; gap: 10px; }
 .med-ready { list-style: none; padding: 0; }
 .usage-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); margin-bottom: 6px; }
+.scene-svg { width: 100%; max-width: 520px; height: auto; border-radius: 14px; display: block; }
+.share-canvas { width: 100%; max-width: 420px; height: auto; border-radius: 16px; display: block; margin: 12px 0; }

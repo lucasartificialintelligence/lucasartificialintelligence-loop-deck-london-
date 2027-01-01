@@ -1033,6 +1033,25 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
   }, [listening]);
   useEffect(() => () => document.body.classList.remove("commute"), []);
 
+  // 1 Jan (the seventh set #24): keyboard shortcuts on a laptop. Space: play or pause. R: repeat this part.
+  // S: slower on/off. Ignored while typing in a box.
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === " " && t?.tagName !== "BUTTON") {
+        e.preventDefault();
+        if (status === "playing") pause();
+        else void run.current(status === "done" ? 0 : status === "idle" ? resumeAt : idx.current);
+      } else if (e.key === "r" || e.key === "R") void run.current(idx.current);
+      else if (e.key === "s" || e.key === "S") update({ speed: s.speed === 0.85 ? 1 : 0.85 });
+    };
+    addEventListener("keydown", f);
+    return () => removeEventListener("keydown", f);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, resumeAt, s.speed]);
+
   // The lock screen and earphone buttons.
   useEffect(() => {
     if (!("mediaSession" in navigator)) return;
@@ -1286,6 +1305,7 @@ export default function Player({ lesson, stems, face = false, onSegment }: { les
       </div>
 
       {/* The thumb bar: play/pause, this part again, slow, and hold to peek at the text. */}
+      <p className="small muted kbd-hint">Teclado: espacio = reproducir o pausa · R = repetir · S = más despacio</p>
       <nav className="transport" aria-label="Controles">
         <button onClick={() => (status === "playing" ? pause() : void run.current(status === "done" ? 0 : status === "idle" ? resumeAt : idx.current))} aria-label={status === "playing" ? "Pausa" : "Reproducir"}>
           {status === "playing" ? "❚❚" : "▶"}

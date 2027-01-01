@@ -527,3 +527,20 @@ test("1 Jan fix list: one capability state, quiet or noisy, Paisa bridge, food s
   await expect(page.getByText("Sin cebolla, por favor.")).toBeVisible();
   await expect(page.getByText("Common in Medellín").first()).toBeVisible();
 });
+
+test("1 Jan, the seventh set: numbers, London life, result codes, crash course, share card", async ({ page }) => {
+  await page.goto("/numbers?c=es");
+  await page.getByRole("button", { name: /Start/ }).click();
+  await page.getByLabel(/Type the number you heard/).fill("1");
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByText(/Now say it back/)).toBeVisible();
+  await page.goto("/life/london");
+  await expect(page.getByRole("heading", { name: /Vivir en Londres/ })).toBeVisible();
+  await page.goto("/teach/codes");
+  await page.getByLabel(/Type or paste the codes/).fill("12-l03-84-x nonsense");
+  await expect(page.getByText(/don't check out/)).toBeVisible();
+  await page.goto("/crash-course?c=es");
+  await expect(page.locator("ol.track > li")).toHaveCount(7);
+  await page.goto("/share-phrase");
+  await expect(page.locator("canvas.share-canvas")).toBeVisible();
+});

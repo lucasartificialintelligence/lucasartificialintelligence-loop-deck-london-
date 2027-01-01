@@ -62,6 +62,18 @@ export default async function TeachPage({ searchParams }: { searchParams: Promis
         <a className="btn ghost" href="/teach/ks3?c=es">
           🗓️ {en ? "Years 7–9 plan" : "Plan de 7.º a 9.º"}
         </a>
+        <a className="btn ghost" href="/teach/assess">
+          ⏱️ {en ? "Timed speaking assessment" : "Evaluación oral con tiempo"}
+        </a>
+        <a className="btn ghost" href="/teach/codes">
+          🔢 {en ? "Result codes from pupils" : "Códigos de resultados"}
+        </a>
+        <a className="btn ghost" href="/teach/starters">
+          ⚡ {en ? "Five-minute starters" : "Calentamientos de 5 minutos"}
+        </a>
+        <a className="btn ghost" href="/teach/mats">
+          🗂️ {en ? "Speaking mats to print" : "Tapetes de conversación"}
+        </a>
         <a className="btn ghost" href="/teach/heatmap">
           🟩 {en ? "Class heatmap" : "Mapa de la clase"}
         </a>
