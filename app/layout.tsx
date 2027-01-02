@@ -21,12 +21,15 @@ export const metadata: Metadata = {
   description: "Habla inglés de Londres sin apuntes: solo auriculares, tu voz y el ritmo de la calle.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
+  // 2 Jan 2027 (the owner's screenshot: a song page crashed after Chrome auto-translated it): machine translation
+  // rewrites the page under React and would also turn the language being learnt into the learner's own.
+  other: { google: "notranslate" },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#14112b" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es" translate="no" className="notranslate">
       <body>
         {/* The switch shared with Lucas Deck: Music (lucasdeck.com) and Learn English (here). Hidden unless
             LOOP_DECK_ENABLE_MUSIC_TOOLS=true (lib/features.ts). */}

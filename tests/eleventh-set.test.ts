@@ -42,3 +42,15 @@ describe("the eleventh set (2 Jan 2027)", () => {
     for (const p of ["twist-talk", "give-instructions", "twisters", "say-it-kinder", "news", "feelings", "doctor", "renting", "bank", "volunteering", "milestones", "confidence-map", "homework-code", "subjects/quiz", "subjects/practical", "subjects/word-problems", "newcomer/first-week", "teach/homework-code", "teach/cover/subjects", "teach/pair-cards", "studio/record-list", "portuguese/talk"]) expect(existsSync(`app/${p}/page.tsx`), p).toBe(true);
   });
 });
+
+describe("2 Jan 2027: the song page crash after Chrome translated it", () => {
+  it("machine translation is off for the site, and a crash shows our own recovery screen", () => {
+    const l = readFileSync("app/layout.tsx", "utf8");
+    expect(l).toContain('translate="no"');
+    expect(l).toContain('google: "notranslate"');
+    const e = readFileSync("app/error.tsx", "utf8");
+    expect(e).toContain("Try again");
+    expect(e).toContain("Tu progreso está a salvo");
+    expect(e).not.toContain("sendBeacon");
+  });
+});
