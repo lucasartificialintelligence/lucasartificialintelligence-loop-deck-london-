@@ -22,6 +22,9 @@ export function logSay(c: "en" | "es", t: string, s: number, now = new Date()) {
   try {
     const all = [...readSayLog(), { c, t, s, at: now.toISOString() }].slice(-800);
     localStorage.setItem(SAYLOG_KEY, JSON.stringify(all));
+    // 2 Jan 2027 (milestones): a lifetime count per course, since the log keeps only the last 800.
+    const k = `loopdeck.sayCount.${c}`;
+    localStorage.setItem(k, String((Number(localStorage.getItem(k)) || 0) + 1));
     if (s < REVIEW_BELOW) addCards([{ course: c, prompt: t, model: t, from: c === "es" ? "Practice" : "Práctica", href: location.pathname + location.search, src: "quick" }], { again: true });
   } catch {
     /* storage full or blocked: nothing kept */

@@ -10,7 +10,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const q = en ? "?c=es" : "";
   return (
     <section className="mk" lang={en ? "en" : "es"}>
-      <h1>🎒 {en ? "Maths, science, history and geography in Spanish" : "Matemáticas, ciencias, historia y geografía en inglés"}</h1>
+      <h1>🎒 {en ? "School subjects in Spanish" : "Las asignaturas en inglés"}</h1>
       <p className="lead">
         {en
           ? "The words and sentences of each subject, KS3 and KS4, with what the teacher says in class. Hear it, then say it."
@@ -25,6 +25,23 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
             <p className="small muted">{(en ? s.ks3.map((t) => t.title[1]) : s.ks3.map((t) => t.title[0])).join(" · ")}</p>
           </li>
         ))}
+      </ul>
+      <ul className="plain">
+        <li>
+          <a href={`/subjects/quiz${q}`}>🎯 {en ? "Word quiz: hear the meaning, say the word" : "Concurso: oye el significado y di la palabra"}</a>
+        </li>
+        <li>
+          <a href={`/subjects/practical${q}`}>🧪 {en ? "Science practicals, safety first" : "Prácticas de ciencias, primero la seguridad"}</a>
+        </li>
+        <li>
+          <a href={`/subjects/word-problems${q}`}>➗ {en ? "Maths word problems, read aloud" : "Problemas de matemáticas en voz alta"}</a>
+        </li>
+        <li>
+          <a href={`/subjects/command-words${q}`}>📝 {en ? "What the instruction words ask for" : "Qué piden las palabras de las preguntas"}</a>
+        </li>
+        <li>
+          <a href="/newcomer/first-week">🏫 {en ? "A newcomer's first week (for pupils new to English)" : "Tu primera semana en un colegio inglés"}</a>
+        </li>
       </ul>
       <p className="note">
         {en

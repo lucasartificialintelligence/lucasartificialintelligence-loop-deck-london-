@@ -21,6 +21,9 @@ export default function Page() {
         </ul>
       </details>
       <PtPilotCourse />
+      <p className="note">
+        <a href="/portuguese/talk">🗨️ Three short conversations that follow what you say →</a>
+      </p>
     </section>
   );
 }

@@ -254,4 +254,9 @@ export const BUILDERS: Record<string, L[]> = {
   science: [["The graph shows that…", "El gráfico muestra que…"], ["As the temperature increases, …", "Cuando sube la temperatura, …"], ["My prediction is that…", "Mi predicción es que…"]],
   history: [["This source suggests that…", "Esta fuente sugiere que…"], ["One cause was…", "Una causa fue…"], ["On the other hand, …", "Por otro lado, …"]],
   geography: [["The map shows…", "El mapa muestra…"], ["One advantage is…", "Una ventaja es…"], ["For example, in…", "Por ejemplo, en…"]],
+  art: [["In my work, I used…", "En mi obra, he usado…"], ["The colours make me feel…", "Los colores me hacen sentir…"], ["Next time I would…", "La próxima vez…"]],
+  music: [["The piece sounds…", "La pieza suena…"], ["The tempo is…", "El tempo es…"], ["I can hear…", "Oigo…"]],
+  pe: [["My team did well because…", "Mi equipo lo hizo bien porque…"], ["I need to improve my…", "Tengo que mejorar mi…"], ["Before exercise, we…", "Antes del ejercicio, …"]],
+  computing: [["The program works by…", "El programa funciona…"], ["The bug was…", "El error era…"], ["To stay safe online, …", "Para estar seguro en internet, …"]],
+  re: [["I think… because…", "Creo que… porque…"], ["Some people believe…", "Algunas personas creen…"], ["On the other hand, …", "Por otro lado, …"]],
 };

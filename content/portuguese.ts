@@ -1,5 +1,6 @@
+import type { Branch } from "@/content/eighth";
 /**
- * A third course, as a pilot (1 Jan, the ninth set #25): a European Portuguese starter for English speakers. Four
+ * A third course, as a pilot (1 Jan, the ninth set #25): a European Portuguese starter for English speakers. Eight
  * short units of everyday lines. Not reviewed by a native speaker yet, so it's labelled a pilot and not indexed.
  */
 export type PtLine = { pt: string; en: string; sounds: string };
@@ -68,4 +69,32 @@ export const WHICH_PT = [
   "In Portugal many unstressed vowels almost disappear, and an s before a consonant or at the end of a word often sounds like «sh».",
   "Everyday differences: breakfast is pequeno-almoço in Portugal and café da manhã in Brazil; a bus is autocarro in Portugal and ônibus in Brazil.",
   "People in both countries understand each other. If you're going to Brazil, this is still a start, but the voice and some words won't match.",
+];
+
+/** Three conversations for the pilot (2 Jan 2027, the eleventh set #30): keywords in what you say pick the branch. */
+const ptc = (id: string, title: string, nodes: Record<string, [string, string, [string[], string, string, string][]]>, bye: [string, string]): Branch => ({
+  id,
+  title,
+  start: "a",
+  nodes: {
+    ...Object.fromEntries(Object.entries(nodes).map(([k, [them, gloss, ch]]) => [k, { them, gloss, choices: ch.map(([keys, next, model, g]) => ({ keys, next, model, gloss: g })) }])),
+    end: { them: bye[0], gloss: bye[1], choices: [], end: true },
+  },
+});
+export const PT_BRANCHES: Branch[] = [
+  ptc("cafe", "At the café", {
+    a: ["Bom dia! O que vai ser?", "Good morning! What'll it be?", [[["café", "bica"], "b", "Um café, por favor.", "A coffee, please."], [["galão", "leite"], "b", "Um galão, por favor.", "A milky coffee, please."]]],
+    b: ["Mais alguma coisa?", "Anything else?", [[["pastel", "nata"], "c", "Um pastel de nata também.", "A custard tart too."], [["não", "só"], "c", "Não, só isso, obrigado.", "No, just that, thanks."]]],
+    c: ["São três euros.", "That's three euros.", [[["cartão"], "end", "Posso pagar com cartão?", "Can I pay by card?"], [["aqui", "tem"], "end", "Aqui tem.", "Here you are."]]],
+  }, ["Obrigado, bom dia!", "Thanks, have a good day!"]),
+  ptc("way", "Asking the way", {
+    a: ["Precisa de ajuda?", "Do you need help?", [[["estação", "metro"], "b", "Sim, onde fica a estação de metro?", "Yes, where's the metro station?"], [["castelo"], "b", "Sim, onde fica o castelo?", "Yes, where's the castle?"]]],
+    b: ["Siga sempre em frente e depois vire à direita.", "Keep going straight on, then turn right.", [[["longe"], "c", "É longe?", "Is it far?"], [["repetir", "devagar"], "a", "Desculpe, pode repetir mais devagar?", "Sorry, could you repeat that more slowly?"]]],
+    c: ["Não, são cinco minutos a pé.", "No, it's five minutes on foot.", [[["obrigado", "obrigada"], "end", "Muito obrigado!", "Thanks very much!"]]],
+  }, ["De nada, boa viagem!", "You're welcome, have a good trip!"]),
+  ptc("hotel", "At the hotel", {
+    a: ["Boa tarde. Tem reserva?", "Good afternoon. Have you got a booking?", [[["sim", "reserva", "nome"], "b", "Sim, em nome de Taylor.", "Yes, under Taylor."]]],
+    b: ["Perfeito. Pode mostrar o passaporte?", "Perfect. Could you show your passport?", [[["sim", "aqui"], "c", "Sim, aqui está.", "Yes, here it is."]]],
+    c: ["O pequeno-almoço é das sete às dez.", "Breakfast is from seven to ten.", [[["wifi", "palavra"], "end", "Qual é a palavra-passe do wifi?", "What's the wifi password?"], [["obrigado", "ótimo"], "end", "Ótimo, obrigado.", "Great, thanks."]]],
+  }, ["Quarto 204. Boa estadia!", "Room 204. Enjoy your stay!"]),
 ];

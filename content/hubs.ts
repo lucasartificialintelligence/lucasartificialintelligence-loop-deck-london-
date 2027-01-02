@@ -13,7 +13,7 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Learn", es: "Aprender" },
     lead: { en: "Where the patterns are taught: lessons, the Classroom, sounds and letters.", es: "Donde se enseñan las frases modelo: lecciones, la clase, los sonidos y las letras." },
     items: [
-      i("🎒", "/subjects?c=es", "/subjects", "School subjects in Spanish", "Asignaturas en inglés", "Maths, science, history and geography, KS3 and KS4.", "Matemáticas, ciencias, historia y geografía, KS3 y KS4."),
+      i("🎒", "/subjects?c=es", "/subjects", "School subjects in Spanish", "Asignaturas en inglés", "Nine subjects, from maths to music, KS3 and KS4.", "Nueve asignaturas, de matemáticas a música, KS3 y KS4."),
       i("🔁", "/cognates?c=es", "/cognates", "Word endings that carry across", "Terminaciones que pasan", "Six endings, hundreds of words.", "Seis terminaciones, cientos de palabras."),
       i("🧱", "/build-longer?c=es", "/build-longer", "Build it longer", "Alárgala", "Add one piece at a time, out loud.", "Añade una pieza cada vez, en voz alta."),
       i("⚡", "/quickfire?c=es", "/quickfire", "El or la? Quick-fire", "¿A o an? Ronda rápida", "The little word, said with the big one.", "La palabrita, dicha con la grande."),
@@ -73,6 +73,14 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Speak", es: "Hablar" },
     lead: { en: "Out loud, in real situations: streets, stations, conversations that go off-script.", es: "En voz alta y en situaciones reales: calles, estaciones, conversaciones que se salen del guion." },
     items: [
+      i("🌀", "/twist-talk?c=es", "/twist-talk", "When the plan goes wrong", "Cuando algo sale mal", "Sort out a problem, out loud.", "Arregla un problema en voz alta."),
+      i("🧭", "/give-instructions?c=es", "/give-instructions", "Give instructions", "Da instrucciones", "Recipe, directions, a machine.", "Receta, direcciones, una máquina."),
+      i("👅", "/twisters?c=es", "/twisters", "Tongue-twister warm-up", "Trabalenguas", "One hard sound at a time.", "Un sonido difícil cada vez."),
+      i("🌷", "/say-it-kinder?c=es", "/say-it-kinder", "Say it kinder", "Dilo con más tacto", "Blunt to polite.", "De brusco a educado."),
+      i("🩺", "/doctor?c=es", "/doctor", "Doctor's appointment", "Cita con el médico", "Rehearse it. No medical advice.", "Ensáyala. Sin consejos médicos."),
+      i("🏠", "/renting?c=es", "/renting", "Renting and bills", "Alquiler y facturas", "Landlord calls and bills.", "Casero y facturas."),
+      i("🏦", "/bank?c=es", "/bank", "Bank and money", "Banco y dinero", "Accounts and a lost card.", "Cuentas y una tarjeta perdida."),
+      i("🤲", "/volunteering?c=es", "/volunteering", "Volunteering and clubs", "Voluntariado y clubes", "Joining in where you live.", "Apúntate donde vives."),
       i("🎭", "/shadow-talk?c=es", "/shadow-talk", "Shadow a whole conversation", "Sombra de una conversación", "Hear both sides, then take one.", "Oye los dos papeles y haz uno."),
       i("✋", "/jump-in?c=es", "/jump-in", "Interrupt politely", "Interrumpir con educación", "Get a word in, then back on track.", "Mete baza y vuelve al tema."),
       i("📞", "/phone-call?c=es", "/phone-call", "Phone-call practice", "Practica las llamadas", "A call that breaks up, then a voicemail.", "Una llamada que se corta y un mensaje de voz."),
@@ -123,6 +131,8 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Listen and read", es: "Escuchar y leer" },
     lead: { en: "Films, podcasts, stories and books: real language at real speed, then say it back.", es: "Cortos, pódcasts, historias y cuentos: idioma real a velocidad real, y luego lo repites." },
     items: [
+      i("📻", "/news?c=es", "/news", "Radio-style news", "Noticias de radio", "Invented bulletins at real speed.", "Noticias inventadas a velocidad real."),
+      i("🎭", "/feelings?c=es", "/feelings", "Listen for feelings", "Escucha cómo se sienten", "Happy, annoyed or joking?", "¿Contento, molesto o de broma?"),
       i("👂", "/overheard?c=es", "/overheard", "Overheard", "Conversaciones al vuelo", "Real-speed chats: get the gist.", "Charlas a velocidad real: pilla la idea."),
       i("📣", "/announcements?c=es", "/announcements", "Announcements", "Anuncios", "Stations, airports and shops.", "Estaciones, aeropuertos y tiendas."),
       i("🔊", "/numbers-noise?c=es", "/numbers-noise", "Numbers in noise", "Números con ruido", "Prices and platforms over a crowd.", "Precios y andenes entre la gente."),
@@ -167,6 +177,9 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Your progress", es: "Tu progreso" },
     lead: { en: "Where you are and what's next. Kept on this phone only.", es: "Dónde estás y qué sigue. Se guarda solo en este móvil." },
     items: [
+      i("🪨", "/milestones?c=es", "/milestones", "Quiet milestones", "Hitos tranquilos", "Lines said, counted. No streaks.", "Frases dichas. Sin rachas."),
+      i("🗺️", "/confidence-map?c=es", "/confidence-map", "Confidence map", "Mapa de confianza", "Your ratings over time.", "Tus puntuaciones en el tiempo."),
+      i("🔑", "/homework-code?c=es", "/homework-code", "Homework code", "Código de deberes", "Type your teacher's code.", "Escribe el código del profe."),
       i("📸", "/snapshot?c=es", "/snapshot", "Monthly snapshot", "Resumen del mes", "This month against last.", "Este mes frente al pasado."),
       i("✅", "/can-do?c=es", "/can-do", "Can I do it?", "¿Lo sé hacer?", "Real tasks, ticked as you do them.", "Tareas reales, marcadas al hacerlas."),
       i("📈", "/confidence?c=es", "/confidence", "Confidence check", "Mide tu confianza", "How sure you feel, before and after.", "Tu seguridad, antes y después."),

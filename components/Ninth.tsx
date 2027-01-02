@@ -333,6 +333,9 @@ export function Confidence({ course }: { course: C }) {
     const v = { ...all, [tp.id]: { ...rec, [which]: n } };
     setAll(v);
     put(key, v);
+    // 2 Jan 2027 (confidence map): a dated history too, on this device.
+    const hk = `loopdeck.confidence.history.${course}`;
+    put(hk, [...get<{ topic: string; which: string; n: number; at: string }[]>(hk, []), { topic: tp.id, which, n, at: new Date().toISOString() }].slice(-300));
   };
   const Scale = ({ which }: { which: "before" | "after" }) => (
     <div className="row" role="group" aria-label={which === "before" ? t2(course, "How sure before", "Confianza antes") : t2(course, "How sure after", "Confianza después")}>

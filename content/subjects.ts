@@ -113,6 +113,61 @@ export const SUBJECTS: Subject[] = [
       { id: "resources", title: ["Recursos y medio ambiente", "Resources and the environment"], words: [["el recurso", "resource"], ["la energía renovable", "renewable energy"], ["el combustible fósil", "fossil fuel"], ["el cambio climático", "climate change"], ["la deforestación", "deforestation"], ["el ecosistema", "ecosystem"], ["la huella de carbono", "carbon footprint"], ["el abastecimiento de agua", "water supply"]], lines: [["La energía eólica es renovable.", "Wind power is renewable."], ["La deforestación daña el ecosistema.", "Deforestation damages the ecosystem."], ["Podemos reducir nuestra huella de carbono.", "We can reduce our carbon footprint."]] },
     ],
   },
+{
+    id: "art",
+    icon: "🎨",
+    title: ["Arte", "Art"],
+    teacher: [["Coge un lápiz y un pincel.", "Get a pencil and a brush."], ["Haz un boceto primero.", "Do a sketch first."], ["Mira la luz y las sombras.", "Look at the light and the shadows."], ["Limpia los pinceles al terminar.", "Clean the brushes when you finish."], ["Comenta la obra de tu compañero.", "Comment on your partner's work."], ["Pon tu nombre por detrás.", "Put your name on the back."]],
+    ks3: [
+      { id: "colour", title: ["El color", "Colour"], words: [["los colores primarios", "primary colours"], ["mezclar", "mix"], ["claro", "light"], ["oscuro", "dark"], ["cálido", "warm"], ["frío", "cool"]], lines: [["Si mezclas azul y amarillo, sale verde.", "If you mix blue and yellow, you get green."], ["Los colores cálidos parecen más cerca.", "Warm colours seem closer."]] },
+      { id: "drawing", title: ["Dibujo", "Drawing"], words: [["el boceto", "sketch"], ["el sombreado", "shading"], ["la línea", "line"], ["la textura", "texture"], ["la forma", "shape"], ["la perspectiva", "perspective"]], lines: [["Usa el sombreado para dar volumen.", "Use shading to give it depth."], ["Las líneas se juntan en el horizonte.", "The lines meet on the horizon."]] },
+    ],
+    ks4: [{ id: "artists", title: ["Analizar una obra", "Analysing an artwork"], words: [["la composición", "composition"], ["el estilo", "style"], ["el artista", "artist"], ["la técnica", "technique"], ["el ambiente", "mood"], ["el contraste", "contrast"]], lines: [["El artista usa colores oscuros para crear un ambiente triste.", "The artist uses dark colours to create a sad mood."], ["En mi obra, he probado una técnica nueva.", "In my work, I've tried a new technique."]] }],
+  },
+  {
+    id: "music",
+    icon: "🎵",
+    title: ["Música", "Music"],
+    teacher: [["Escuchad con atención.", "Listen carefully."], ["Seguid el ritmo con las palmas.", "Clap along to the rhythm."], ["Practicad en parejas.", "Practise in pairs."], ["Más suave, por favor.", "Softer, please."], ["Empezamos desde el principio.", "Let's start from the beginning."], ["Guarda el instrumento con cuidado.", "Put the instrument away carefully."]],
+    ks3: [
+      { id: "basics", title: ["Lo básico", "The basics"], words: [["el ritmo", "rhythm"], ["la melodía", "melody"], ["el tempo", "tempo"], ["fuerte", "loud"], ["suave", "soft"], ["la nota", "note"]], lines: [["El tempo es rápido y alegre.", "The tempo is fast and cheerful."], ["La melodía sube y luego baja.", "The melody goes up and then down."]] },
+      { id: "instruments", title: ["Instrumentos", "Instruments"], words: [["el teclado", "keyboard"], ["la guitarra", "guitar"], ["el tambor", "drum"], ["el violín", "violin"], ["la flauta", "flute"], ["la trompeta", "trumpet"]], lines: [["Toco el teclado desde hace un año.", "I've played the keyboard for a year."], ["La trompeta es un instrumento de viento.", "The trumpet is a wind instrument."]] },
+    ],
+    ks4: [{ id: "analysis", title: ["Analizar una pieza", "Analysing a piece"], words: [["la armonía", "harmony"], ["la textura", "texture"], ["la estructura", "structure"], ["el estribillo", "chorus"], ["la estrofa", "verse"], ["la dinámica", "dynamics"]], lines: [["La pieza empieza suave y se hace cada vez más fuerte.", "The piece starts soft and gets louder and louder."], ["La estructura es estrofa, estribillo, estrofa.", "The structure is verse, chorus, verse."]] }],
+  },
+  {
+    id: "pe",
+    icon: "⚽",
+    title: ["Educación física", "PE"],
+    teacher: [["Poneos en fila.", "Line up."], ["Calentad primero.", "Warm up first."], ["Formad equipos de cuatro.", "Get into teams of four."], ["Pásala a tu compañero.", "Pass it to your teammate."], ["¡Parad!", "Stop!"], ["Bebed agua.", "Have some water."]],
+    ks3: [
+      { id: "games", title: ["Juegos de equipo", "Team games"], words: [["el equipo", "team"], ["el partido", "match"], ["marcar", "score"], ["la portería", "goal"], ["el árbitro", "referee"], ["el silbato", "whistle"]], lines: [["Cuando suena el silbato, paramos.", "When the whistle blows, we stop."], ["Hemos ganado tres a dos.", "We won three-two."]] },
+      { id: "body", title: ["El cuerpo", "The body"], words: [["el músculo", "muscle"], ["el corazón", "heart"], ["estirar", "stretch"], ["el ritmo cardíaco", "heart rate"], ["la resistencia", "stamina"], ["la flexibilidad", "flexibility"]], lines: [["Estira antes de correr.", "Stretch before you run."], ["El ritmo cardíaco sube cuando corremos.", "Your heart rate goes up when we run."]] },
+    ],
+    ks4: [{ id: "fitness", title: ["Forma física", "Fitness"], words: [["el entrenamiento", "training"], ["la fuerza", "strength"], ["la velocidad", "speed"], ["la lesión", "injury"], ["la recuperación", "recovery"], ["el descanso", "rest"]], lines: [["El descanso es parte del entrenamiento.", "Rest is part of training."], ["Para evitar lesiones, calienta bien.", "To avoid injuries, warm up properly."]] }],
+  },
+  {
+    id: "computing",
+    icon: "💻",
+    title: ["Informática", "Computing"],
+    teacher: [["Inicia sesión en el ordenador.", "Log in to the computer."], ["Guarda tu trabajo a menudo.", "Save your work often."], ["Abre el archivo de la clase.", "Open the class file."], ["No compartas tu contraseña.", "Don't share your password."], ["Prueba tu programa.", "Test your program."], ["Cierra sesión al terminar.", "Log out when you finish."]],
+    ks3: [
+      { id: "coding", title: ["Programar", "Coding"], words: [["el programa", "program"], ["el algoritmo", "algorithm"], ["el bucle", "loop"], ["la variable", "variable"], ["el error", "bug"], ["depurar", "debug"]], lines: [["Un bucle repite los pasos.", "A loop repeats the steps."], ["Hay un error en la línea cinco.", "There's a bug on line five."]] },
+      { id: "safety", title: ["Seguridad en internet", "Staying safe online"], words: [["la contraseña", "password"], ["la privacidad", "privacy"], ["el enlace", "link"], ["descargar", "download"], ["la estafa", "scam"], ["denunciar", "report"]], lines: [["No hagas clic en enlaces raros.", "Don't click on strange links."], ["Si algo te preocupa, díselo a un adulto de confianza.", "If something worries you, tell a trusted adult."]] },
+    ],
+    ks4: [{ id: "systems", title: ["Sistemas y datos", "Systems and data"], words: [["el procesador", "processor"], ["la memoria", "memory"], ["la red", "network"], ["el binario", "binary"], ["la base de datos", "database"], ["el cifrado", "encryption"]], lines: [["El binario solo usa ceros y unos.", "Binary only uses noughts and ones."], ["El cifrado protege los datos.", "Encryption protects data."]] }],
+  },
+  {
+    id: "re",
+    icon: "🕊️",
+    title: ["Religión y valores", "Religious education"],
+    teacher: [["Escucha las opiniones de los demás.", "Listen to other people's views."], ["Da tu opinión con respeto.", "Give your view respectfully."], ["¿En qué se parecen?", "How are they similar?"], ["¿En qué se diferencian?", "How are they different?"], ["Da una razón.", "Give a reason."], ["Piensa en los dos lados.", "Think about both sides."]],
+    ks3: [
+      { id: "beliefs", title: ["Creencias", "Beliefs"], words: [["la religión", "religion"], ["la creencia", "belief"], ["la fiesta", "festival"], ["el lugar de culto", "place of worship"], ["la oración", "prayer"], ["la tradición", "tradition"]], lines: [["Muchas religiones tienen fiestas importantes.", "Many religions have important festivals."], ["Respetamos las creencias de todos.", "We respect everyone's beliefs."]] },
+      { id: "values", title: ["Valores", "Values"], words: [["el respeto", "respect"], ["la justicia", "fairness"], ["la amabilidad", "kindness"], ["la verdad", "truth"], ["el perdón", "forgiveness"], ["la comunidad", "community"]], lines: [["Creo que el perdón es importante porque…", "I think forgiveness is important because…"], ["Ayudar a la comunidad nos une.", "Helping the community brings us together."]] },
+    ],
+    ks4: [{ id: "ethics", title: ["Debates éticos", "Ethical debates"], words: [["la ética", "ethics"], ["el argumento", "argument"], ["el punto de vista", "point of view"], ["la moral", "morality"], ["la responsabilidad", "responsibility"], ["el desacuerdo", "disagreement"]], lines: [["Desde otro punto de vista, se podría decir que…", "From another point of view, you could say that…"], ["Estoy de acuerdo en parte, pero…", "I partly agree, but…"]] }],
+  },
 ];
 
 export const subject = (id: string) => SUBJECTS.find((s) => s.id === id);

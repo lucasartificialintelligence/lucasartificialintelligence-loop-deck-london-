@@ -84,6 +84,15 @@ export default async function TeachPage({ searchParams }: { searchParams: Promis
         <a className="btn ghost" href="/subjects/letter">
           ✉️ {en ? "Letter for families (Spanish and English)" : "Carta para las familias"}
         </a>
+        <a className="btn ghost" href="/teach/homework-code">
+          🔑 {en ? "Homework by code" : "Deberes con código"}
+        </a>
+        <a className="btn ghost" href={`/teach/pair-cards${course === "en" ? "?c=en" : ""}`}>
+          👥 {en ? "Pair-work cards" : "Tarjetas para parejas"}
+        </a>
+        <a className="btn ghost" href="/teach/cover/subjects">
+          📦 {en ? "Cover lesson for a subject topic" : "Clase de guardia por asignatura"}
+        </a>
         <a className="btn ghost" href="/teach/topic-card">
           🗓️ {en ? "Topic of the week card" : "Tarjeta del tema de la semana"}
         </a>

@@ -650,3 +650,29 @@ test("1 Jan 2027, the tenth set: interview per job, phone call, picture story, l
   await page.getByText("Which Portuguese is this?").click();
   await expect(page.getByText(/pequeno-almoço in Portugal/)).toBeVisible();
 });
+
+test("2 Jan 2027, the eleventh set: twist, kinder, news, homework code, subjects quiz, first week, pair cards, Portuguese talk", async ({ page }) => {
+  await page.goto("/twist-talk?c=es");
+  await expect(page.getByText("Buenas noches, ¿tiene reserva?")).toBeVisible();
+  await page.goto("/say-it-kinder");
+  await expect(page.getByText("Could I get a glass of water, please?")).toBeVisible();
+  await page.goto("/news?c=es");
+  await page.getByRole("button", { name: "In the south" }).click();
+  await expect(page.getByText("✅")).toBeVisible();
+  await page.goto("/teach/homework-code");
+  await page.getByLabel("1. School subjects").check();
+  await page.getByLabel("5. Quick-fire round").check();
+  await expect(page.getByText("HW-1-5", { exact: true })).toBeVisible();
+  await page.goto("/homework-code?code=HW-1-5");
+  await expect(page.getByRole("link", { name: "Asignaturas" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ronda rápida" })).toBeVisible();
+  await page.goto("/subjects/music");
+  await expect(page.getByRole("heading", { name: /Música en inglés/ })).toBeVisible();
+  await page.goto("/newcomer/first-week");
+  await expect(page.getByText("Can I go to the toilet, please?")).toBeVisible();
+  await page.goto("/teach/pair-cards");
+  await expect(page.getByRole("heading", { name: /Role A/ })).toBeVisible();
+  await page.goto("/portuguese/talk");
+  await page.getByRole("button", { name: /Um café, por favor/ }).click();
+  await expect(page.getByText("Mais alguma coisa?")).toBeVisible();
+});
