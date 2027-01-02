@@ -13,7 +13,9 @@ export async function POST(req: Request) {
   if (!db) return NextResponse.json({ ok: true, stored: false });
   const flags = Array.isArray(b.flags) ? b.flags.slice(0, 6).map((f) => ({ tag: String(f.tag).slice(0, 20) })) : [];
   const kind = typeof b.kind === "string" && /^[a-z-]{1,20}$/.test(b.kind) ? b.kind : null;
-  const row = { device_id: b.device, lesson_id: b.lessonId, segment_id: b.segmentId, scores: b.scores, timing: b.timing, flags };
+  // 2 Jan 2027 (review #22): numbers only, whatever is sent: no words can ride along in scores or timing.
+  const nums = (o: unknown) => (o && typeof o === "object" ? Object.fromEntries(Object.entries(o as Record<string, unknown>).slice(0, 12).filter(([k, v]) => /^[a-z]{1,20}$/i.test(k) && (v === null || (typeof v === "number" && Number.isFinite(v))))) : {});
+  const row = { device_id: b.device, lesson_id: b.lessonId, segment_id: b.segmentId, scores: nums(b.scores), timing: nums(b.timing), flags };
   const first = await db.from("attempts").insert({ ...row, kind });
   // A database from before the kind column: store without it.
   const { error } = first.error && /kind/.test(first.error.message) ? await db.from("attempts").insert(row) : first;

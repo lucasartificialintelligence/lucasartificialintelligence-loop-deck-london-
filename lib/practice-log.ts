@@ -73,3 +73,23 @@ export function readCoach(c: "en" | "es"): Record<string, number> {
     return {};
   }
 }
+
+/** The Phone Lab (2 Jan 2027): what the phone heard against the line, the last 100 tries, on this device only. */
+export const HEARD_KEY = "loopdeck.heardlog";
+export type Heard = { c: "en" | "es"; target: string; heard: string; s: number; at: string };
+export function logHeard(c: "en" | "es", target: string, heard: string, s: number) {
+  try {
+    const all = [...readHeard(), { c, target, heard: heard.slice(0, 200), s, at: new Date().toISOString() }].slice(-100);
+    localStorage.setItem(HEARD_KEY, JSON.stringify(all));
+  } catch {
+    /* not kept */
+  }
+}
+export function readHeard(): Heard[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(HEARD_KEY) || "[]") as Heard[];
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}

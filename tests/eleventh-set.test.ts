@@ -54,3 +54,14 @@ describe("2 Jan 2027: the song page crash after Chrome translated it", () => {
     expect(e).not.toContain("sendBeacon");
   });
 });
+
+describe("2 Jan 2027, the tightened review: the two gaps", () => {
+  it("shared attempts keep numbers only, and the Phone Lab exists on both courses", () => {
+    const a = readFileSync("app/api/attempts/route.ts", "utf8");
+    expect(a).toContain("scores: nums(b.scores), timing: nums(b.timing)");
+    expect(readFileSync("components/MakePlay.tsx", "utf8")).toContain("logHeard(lang, target, h.text, r.score)");
+    const lab = readFileSync("components/PhoneLab.tsx", "utf8");
+    expect(lab).toContain("Math.min(95");
+    expect(existsSync("app/phone-lab/page.tsx")).toBe(true);
+  });
+});

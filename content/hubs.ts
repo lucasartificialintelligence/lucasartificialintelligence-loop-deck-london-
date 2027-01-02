@@ -177,6 +177,7 @@ export const HUBS: Record<HubId, { icon: string; title: { en: string; es: string
     title: { en: "Your progress", es: "Tu progreso" },
     lead: { en: "Where you are and what's next. Kept on this phone only.", es: "Dónde estás y qué sigue. Se guarda solo en este móvil." },
     items: [
+      i("🔬", "/phone-lab?c=es", "/phone-lab", "Phone Lab", "Laboratorio del móvil", "Target, heard, and the sounds that keep coming back.", "La frase, lo que oyó el móvil y lo que se repite."),
       i("🪨", "/milestones?c=es", "/milestones", "Quiet milestones", "Hitos tranquilos", "Lines said, counted. No streaks.", "Frases dichas. Sin rachas."),
       i("🗺️", "/confidence-map?c=es", "/confidence-map", "Confidence map", "Mapa de confianza", "Your ratings over time.", "Tus puntuaciones en el tiempo."),
       i("🔑", "/homework-code?c=es", "/homework-code", "Homework code", "Código de deberes", "Type your teacher's code.", "Escribe el código del profe."),

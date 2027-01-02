@@ -10,7 +10,7 @@ import { phrasesOf, type Printable } from "@/content/printables";
 import { canRecognise, listen } from "@/lib/listen";
 import { recLang } from "@/lib/say-check";
 import { gradeEs, normEs, whyNotYet } from "@/lib/spanish";
-import { logCoach, logKind, logSay } from "@/lib/practice-log";
+import { logCoach, logHeard, logKind, logSay } from "@/lib/practice-log";
 import { slipsIn } from "@/content/ninth";
 import { honestCap, verdict } from "@/lib/score";
 import { retryPlan, RETRY_TIP, type Retry } from "@/lib/retry-plan";
@@ -87,6 +87,7 @@ export function SayCheck({ target, lang, ui, onScore, rec }: { target: string; l
       onScore?.(r.score);
       logSay(lang, target, r.score);
       logCoach(lang, slipsIn(lang, target, h.text));
+      logHeard(lang, target, h.text, r.score);
       setMicFail(false);
       setTip(r.tip);
     } catch {
