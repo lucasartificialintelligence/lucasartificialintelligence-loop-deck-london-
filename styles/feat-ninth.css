@@ -69,3 +69,17 @@ td.warn { color: #fca5a5; font-weight: 700; }
 .turn-seat.pulse .turn-hit { animation: turnpulse .3s ease-out; }
 @keyframes turnpulse { from { transform: scale(1.06); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .turn-seat.pulse .turn-hit { animation: none; } }
+/* The thirteenth set */
+.scenario-card { font-size: 1.15rem; display: grid; gap: 6px; border: 2px dashed #8b7dff; }
+.scenario-card p { margin: 0; }
+.board { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+.board-key { display: flex; gap: 6px; }
+.board-play { flex: 1; min-height: 64px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 2px solid #3b3870; background: #1f1c42; color: inherit; font-size: 1.05rem; cursor: pointer; }
+.board-slow { border-radius: 12px; border: 2px solid #3b3870; background: transparent; color: inherit; font-size: 1.3rem; padding: 0 12px; }
+.map-place { filter: grayscale(1); opacity: .55; }
+.map-place.some { filter: none; opacity: .85; }
+.map-place.full { filter: none; opacity: 1; outline: 3px solid #22c55e; border-radius: 12px; }
+.timetable td { min-width: 110px; vertical-align: top; }
+.tt-cell { display: block; font-weight: 700; }
+@media print { .timetable select { display: none; } .obs td, .obs th { border: 1px solid #000; padding: 6px; } }
+.stress { background: #facc15; color: #111; padding: 0 .2em; border-radius: 4px; }

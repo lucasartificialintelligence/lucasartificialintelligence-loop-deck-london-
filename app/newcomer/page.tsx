@@ -14,6 +14,9 @@ export default function Page() {
       <p className="lead">Las frases en inglés para los primeros días: la clase, las necesidades, el recreo y pedir ayuda. Para practicarlas con un profesor o con la familia; los niños no necesitan cuenta.</p>
       <PhraseGroups course="en" groups={NEWCOMER} />
       <p className="note">
+        <a href="/newcomer/timetable">🗓️ Tu horario en los dos idiomas, para imprimir →</a>
+      </p>
+      <p className="note">
         <a href="/newcomer/first-week">🗓️ Tu primera semana, día a día, con una tarjeta para tu compañero →</a>
       </p>
       <p className="note">

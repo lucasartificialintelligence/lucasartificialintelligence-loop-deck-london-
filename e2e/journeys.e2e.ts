@@ -709,3 +709,30 @@ test("2 Jan 2027, the twelfth set: memory chain, drawn room, diagram, glossary, 
   await page.goto("/portuguese/numbers");
   await expect(page.getByText("Quatro, cinco, seis.")).toBeVisible();
 });
+
+test("2 Jan 2027, the thirteenth set: scenario card, graded ladder, stress, maths aloud, timetable, moderation, soundboard, Italian pilot", async ({ page }) => {
+  await page.goto("/scenario-cards?c=es");
+  await expect(page.getByText(/You're talking to/)).toBeVisible();
+  await page.getByRole("button", { name: /New card/ }).click();
+  await expect(page.locator(".scenario-card")).toBeVisible();
+  await page.goto("/graded-listening");
+  await page.getByRole("button", { name: "B1" }).click();
+  await page.getByRole("button", { name: "No le apetecían mucho" }).click();
+  await expect(page.getByText("✅")).toBeVisible();
+  await page.goto("/stress-meaning");
+  await expect(page.locator(".stress", { hasText: "SAY" })).toBeVisible();
+  await expect(page.locator(".stress")).toHaveCount(4);
+  await page.goto("/subjects/maths-aloud?c=es");
+  await expect(page.getByText("√16 = 4")).toBeVisible();
+  await page.goto("/newcomer/timetable");
+  await page.getByLabel("Monday, lesson 1").selectOption("maths");
+  await expect(page.locator(".tt-cell").first()).toContainText("Maths");
+  await page.goto("/teach/moderate");
+  await expect(page.getByText(/Teacher A's file/)).toBeVisible();
+  await page.goto("/teach/soundboard");
+  await expect(page.locator(".board-play").first()).toBeVisible();
+  await page.goto("/italian");
+  await expect(page.getByText("Buongiorno!")).toBeVisible();
+  await page.goto("/studio/word-levels");
+  await expect(page.getByText(/lines use a word outside the 1,000 most common/)).toBeVisible();
+});

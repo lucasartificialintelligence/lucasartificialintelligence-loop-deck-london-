@@ -1,14 +1,19 @@
 /** Life packs (1 Jan): real places and situations, every card ending in speech. ?c=es for the Spanish course. */
 import type { Metadata } from "next";
 import { LIFE_PACKS } from "@/content/life-packs";
+import { RELEASES } from "@/content/releases";
+import { released } from "@/lib/thirteenth";
 import "@/styles/feat-make.css";
 
+export const revalidate = 3600;
 export const metadata: Metadata = { title: "Life packs · Loop Deck" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
   const course = (await searchParams).c === "es" ? "es" : "en";
   const en = course === "es";
-  const packs = LIFE_PACKS.filter((p) => p.course === course);
+  // 2 Jan 2027 (#27): a pack with a release date in content/releases.ts shows from that day.
+  const today = new Date().toISOString().slice(0, 10);
+  const packs = LIFE_PACKS.filter((p) => p.course === course && released(RELEASES, p.id, today));
   return (
     <section className="mk-index" lang={en ? "en" : "es"}>
       <h1>🧳 {en ? "Life packs" : "Paquetes de vida real"}</h1>

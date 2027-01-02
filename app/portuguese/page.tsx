@@ -25,7 +25,7 @@ export default function Page() {
         <a href="/portuguese/talk">🗨️ Three short conversations that follow what you say →</a>
       </p>
       <p className="note">
-        <a href="/portuguese/numbers">🔢 Numbers and prices →</a> · <a href="/portuguese/review">🔁 Review the lines you missed →</a>
+        <a href="/portuguese/numbers">🔢 Numbers and prices →</a> · <a href="/portuguese/review">🔁 Review the lines you missed →</a> · <a href="/portuguese/listening">👂 Listening →</a>
       </p>
     </section>
   );

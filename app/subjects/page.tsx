@@ -28,6 +28,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       </ul>
       <ul className="plain">
         <li>
+          <a href={`/subjects/maths-aloud${q}`}>🔢 {en ? "Reading maths aloud" : "Leer matemáticas en voz alta"}</a>
+        </li>
+        <li>
+          <a href={`/subjects/method${q}`}>🔬 {en ? "Your experiment, spoken" : "Tu experimento, en voz alta"}</a>
+        </li>
+        <li>
+          <a href={`/subjects/explain${q}`}>💬 {en ? "Explain it to a friend in 30 seconds" : "Explícaselo a un amigo en 30 segundos"}</a>
+        </li>
+        <li>
+          <a href={`/subjects/family${q}`}>🏡 {en ? "This week's topic, for home" : "El tema de la semana, para casa"}</a>
+        </li>
+        <li>
           <a href={`/subjects/glossary${q}`}>🔎 {en ? "Search every subject word" : "Busca cualquier palabra de las asignaturas"}</a>
         </li>
         <li>
