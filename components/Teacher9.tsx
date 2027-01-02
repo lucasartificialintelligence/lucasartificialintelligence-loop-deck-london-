@@ -141,6 +141,20 @@ export function TermReport({ course }: { course: C }) {
       <p className="no-print">
         <button className="btn" onClick={() => window.print()}>
           🖨️ Print the reports
+        </button>{" "}
+        <button
+          className="btn ghost"
+          onClick={() => {
+            // 1 Jan 2027 (#27): seat numbers and marks only, for the department term pack.
+            const blob = new Blob([JSON.stringify({ kind: "loopdeck-term", course, marks: get(`loopdeck.teach.assess.${course}`, {}) })], { type: "application/json" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = `term-${course}.json`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+          }}
+        >
+          Export for the department
         </button>
       </p>
       <p className="small muted">One card per seat, from your marks (1–4). Write the pupil's name by hand on the printout if you need to: Loop Deck never stores it.</p>

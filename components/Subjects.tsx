@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { speak } from "@/lib/audio";
 import { SayCheck } from "@/components/MakePlay";
 import { subject, type Pair } from "@/content/subjects";
+import { BUILDERS } from "@/content/tenth";
 
 type C = "en" | "es";
 const pick = (c: C, p: Pair) => ({ say: c === "es" ? p[0] : p[1], means: c === "es" ? p[1] : p[0] });
@@ -55,6 +56,22 @@ export function SubjectView({ course, id }: { course: C; id: string }) {
             <Word key={p[1]} p={p} />
           ))}
         </ul>
+      </section>
+      <section className="card">
+        <h2>🧱 {en ? "Sentence starters for this subject" : "Para empezar frases en esta asignatura"}</h2>
+        {(BUILDERS[s.id] ?? []).map(([e, sp]) => {
+          const l = course === "es" ? { say: sp, means: e } : { say: e, means: sp };
+          return (
+            <div key={e} className="big-line">
+              <p className="say-big">{l.say}</p>
+              <p className="small muted">{l.means}</p>
+              <SayCheck target={l.say.replace(/…/g, "").trim()} lang={course} ui={en ? "en" : "es"} />
+            </div>
+          );
+        })}
+        <p className="small">
+          <a href={`/subjects/command-words${course === "es" ? "?c=es" : ""}`}>{en ? "What do «describe», «explain» and «evaluate» ask for? →" : "¿Qué piden «describe», «explain» y «evaluate»? →"}</a>
+        </p>
       </section>
       {s[ks].map((t) => {
         const title = en ? t.title[1] : t.title[0];

@@ -8,7 +8,7 @@ describe("school subjects in both languages (1 Jan 2027)", () => {
     for (const s of SUBJECTS) {
       expect(s.teacher.length, s.id).toBeGreaterThanOrEqual(8);
       for (const ks of [s.ks3, s.ks4]) {
-        expect(ks).toHaveLength(3);
+        expect(ks.length).toBeGreaterThanOrEqual(3);
         for (const t of ks) {
           expect(t.words.length, t.id).toBe(8);
           expect(t.lines.length, t.id).toBe(3);

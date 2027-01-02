@@ -621,3 +621,32 @@ test("1 Jan 2027: school subjects in both languages, KS3 and KS4, word cards", a
   await page.goto("/subjects/maths/print");
   await expect(page.getByText("hypotenuse")).toBeVisible();
 });
+
+test("1 Jan 2027, the tenth set: interview per job, phone call, picture story, listening quiz, can-do, teacher and studio tools", async ({ page }) => {
+  await page.goto("/interview?c=es");
+  await page.getByLabel("The job").selectOption({ index: 3 });
+  await expect(page.getByText("Buenos días, siéntese. ¿Por qué quiere este trabajo?")).toBeVisible();
+  await page.goto("/phone-call");
+  await expect(page.getByText("Good morning, Bright Smile Dental.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Deja un mensaje de voz" })).toBeVisible();
+  await page.goto("/picture-story?c=es");
+  await expect(page.getByRole("img", { name: "Picture 4" })).toBeVisible();
+  await page.getByRole("button", { name: "Show the model story" }).click();
+  await expect(page.getByText("Por la mañana, Leo sale de casa.")).toBeVisible();
+  await page.goto("/announcements");
+  await page.getByRole("button", { name: "Del siete" }).click();
+  await expect(page.getByText("✅")).toBeVisible();
+  await page.goto("/can-do");
+  await expect(page.getByText(/de 8\. Cada una se marca sola/)).toBeVisible();
+  await page.goto("/subjects/command-words");
+  await expect(page.getByRole("rowheader", { name: "Evaluate" })).toBeVisible();
+  await page.goto("/teach/quiz");
+  await page.getByLabel("Question 1").fill("What is a cell?");
+  await page.getByRole("button", { name: "✓ Got it" }).click();
+  await expect(page.getByText("This question: 1 of 1 asked got it.")).toBeVisible();
+  await page.goto("/studio/gaps");
+  await expect(page.getByRole("columnheader", { name: "Spanish course" })).toBeVisible();
+  await page.goto("/portuguese");
+  await page.getByText("Which Portuguese is this?").click();
+  await expect(page.getByText(/pequeno-almoço in Portugal/)).toBeVisible();
+});

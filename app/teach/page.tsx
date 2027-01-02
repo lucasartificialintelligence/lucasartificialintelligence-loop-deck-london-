@@ -77,6 +77,34 @@ export default async function TeachPage({ searchParams }: { searchParams: Promis
         <a className="btn ghost" href="/teach/heatmap">
           🟩 {en ? "Class heatmap" : "Mapa de la clase"}
         </a>
+        {/* 1 Jan 2027: the ninth and tenth sets, and school subjects. */}
+        <a className="btn ghost" href={`/subjects${q}`}>
+          🎒 {en ? "School subjects in two languages" : "Asignaturas en dos idiomas"}
+        </a>
+        <a className="btn ghost" href="/subjects/letter">
+          ✉️ {en ? "Letter for families (Spanish and English)" : "Carta para las familias"}
+        </a>
+        <a className="btn ghost" href="/teach/topic-card">
+          🗓️ {en ? "Topic of the week card" : "Tarjeta del tema de la semana"}
+        </a>
+        <a className="btn ghost" href="/teach/starter-maker">
+          ⏱️ {en ? "Starter from a subject topic" : "Calentamiento de un tema"}
+        </a>
+        <a className="btn ghost" href="/teach/quiz">
+          🙋 {en ? "Seat-code class quiz" : "Concurso por número de asiento"}
+        </a>
+        <a className="btn ghost" href="/teach/challenge">
+          🏁 {en ? "Class challenge week" : "Semana de reto de la clase"}
+        </a>
+        <a className="btn ghost" href="/teach/term-report">
+          📝 {en ? "End-of-term speaking report" : "Informe oral de fin de trimestre"}
+        </a>
+        <a className="btn ghost" href="/teach/department/overview">
+          🏫 {en ? "Department overview (heatmaps)" : "Resumen del departamento (mapas)"}
+        </a>
+        <a className="btn ghost" href="/teach/department/term">
+          🏫 {en ? "Department term pack" : "Paquete trimestral del departamento"}
+        </a>
         <a className="btn ghost" href="/teach/assign">
           📌 {en ? "Set an activity (Classroom, Teams)" : "Poner una tarea (Classroom, Teams)"}
         </a>

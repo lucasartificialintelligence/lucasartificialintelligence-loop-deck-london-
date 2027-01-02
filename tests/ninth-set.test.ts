@@ -122,7 +122,7 @@ describe("the ninth set (1 Jan 2027)", () => {
     expect(pt).toContain("index: false");
     expect(pt).toMatch(/pilot/i);
     expect(pt).toMatch(/hasn't been checked by a native speaker/);
-    expect(PT_UNITS.flatMap((u) => u.lines)).toHaveLength(20);
+    expect(PT_UNITS.flatMap((u) => u.lines)).toHaveLength(40);
     expect(readFileSync("lib/pt-voice.ts", "utf8")).toContain('lang: "pt-PT"');
   });
   it("every new page exists", () => {

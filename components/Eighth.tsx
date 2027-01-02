@@ -9,6 +9,7 @@ import { speak } from "@/lib/audio";
 import { canRecognise } from "@/lib/listen";
 import { hearFree } from "@/lib/say-check";
 import { trackPitch, shapeOf } from "@/lib/pitch-live";
+import { markLab } from "@/lib/lab-progress";
 import { MORE_BRANCHES } from "@/content/conversations-more";
 import { BRANCHES, countdown, EVENT_STEPS, EVENTS, INTONATION, pickChoice, type EventKind } from "@/content/eighth";
 
@@ -37,6 +38,10 @@ export function BranchTalk({ course, branches }: { course: C; branches?: typeof 
   const say = useVoice(course);
   const node = br.nodes[at]!;
   const can = typeof window !== "undefined" && canRecognise();
+  // 1 Jan 2027: reaching the end ticks the page for "Can I do it?".
+  useEffect(() => {
+    if (node.end) markLab();
+  }, [node.end]);
   useEffect(() => {
     setLog((l) => [...l, { who: "them", t: node.them }]);
     void say(node.them);
