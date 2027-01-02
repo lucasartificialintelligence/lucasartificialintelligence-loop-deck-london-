@@ -10,7 +10,7 @@ export default function Page() {
   return (
     <section className="mk" lang="en">
       <h1>🗣️ Speaking turns</h1>
-      <p className="lead">Tap when a seat speaks. See who hasn't had a turn yet. No ranking.</p>
+      <p className="lead">Tap a seat when it speaks. See who hasn't had a turn yet. Undo any tap. No ranking, no names.</p>
       <TurnTally />
     </section>
   );

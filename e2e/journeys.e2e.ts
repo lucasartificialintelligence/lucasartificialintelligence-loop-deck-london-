@@ -695,8 +695,13 @@ test("2 Jan 2027, the twelfth set: memory chain, drawn room, diagram, glossary, 
   await page.getByRole("button", { name: "The park" }).click();
   await expect(page.getByText("✅")).toBeVisible();
   await page.goto("/teach/turns");
-  await page.getByRole("button", { name: "Seat 2 spoke" }).click();
-  await expect(page.getByText(/Not spoken yet: seats 1, 3,/)).toBeVisible();
+  await page.getByRole("button", { name: /^Seat 2 spoke/ }).click();
+  await expect(page.getByRole("button", { name: /29 left/ })).toBeVisible();
+  await page.getByRole("button", { name: /Undo \(seat 2\)/ }).click();
+  await expect(page.getByRole("button", { name: /30 left/ })).toBeVisible();
+  await page.getByRole("button", { name: /^Seat 4 spoke/ }).click();
+  await page.getByRole("button", { name: /29 left/ }).click();
+  await expect(page.getByRole("button", { name: /^Seat 4 spoke/ })).toHaveCount(0);
   await page.goto("/teach/vocab-test");
   await expect(page.getByRole("heading", { name: "Answers" })).toBeVisible();
   await page.goto("/studio/twins");

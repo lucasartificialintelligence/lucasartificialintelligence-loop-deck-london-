@@ -635,36 +635,155 @@ export function SeatingPlan() {
   );
 }
 
-/* #23 Speaking-time tally: turns per seat, so everyone gets one */
+/* #23 Speaking turns (reworked 2 Jan 2027 after review): tap the whole seat, undo, "left" filter, room layouts,
+   a talk timer and lesson snapshots. Seat numbers only; no ranking; nothing leaves this device. */
+type Layout = "rows" | "tables4" | "tables6";
+type Turns = { seats: number; cols: number; layout: Layout; turns: Record<string, number>; log: number[]; snaps: { at: string; turns: Record<string, number> }[] };
+const TURNS0: Turns = { seats: 30, cols: 6, layout: "rows", turns: {}, log: [], snaps: [] };
+export function groupSeats(seats: number, layout: Layout, cols: number): number[][] {
+  const size = layout === "tables4" ? 4 : layout === "tables6" ? 6 : Math.max(1, cols);
+  const all = Array.from({ length: seats }, (_, i) => i + 1);
+  const out: number[][] = [];
+  for (let i = 0; i < all.length; i += size) out.push(all.slice(i, i + size));
+  return out;
+}
 export function TurnTally() {
   const key = "loopdeck.teach.turns";
-  const [st, setSt] = useState<{ seats: number; turns: Record<string, number> }>({ seats: 30, turns: {} });
-  useEffect(() => setSt(get(key, { seats: 30, turns: {} })), []);
-  const save = (n: typeof st) => (setSt(n), put(key, n));
-  const waiting = Array.from({ length: st.seats }, (_, i) => i + 1).filter((s) => !st.turns[s]);
+  const [st, setSt] = useState<Turns>(TURNS0);
+  const [onlyLeft, setOnlyLeft] = useState(false);
+  const [pulse, setPulse] = useState<number | null>(null);
+  const [timer, setTimer] = useState(0);
+  useEffect(() => setSt({ ...TURNS0, ...get<Partial<Turns>>(key, {}) }), []);
+  useEffect(() => {
+    if (timer <= 0) return;
+    const h = setTimeout(() => {
+      setTimer(timer - 1);
+      if (timer === 1)
+        try {
+          const ctx = audioCtx();
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          g.gain.value = 0.08;
+          o.frequency.value = 660;
+          o.connect(g).connect(ctx.destination);
+          o.start();
+          o.stop(ctx.currentTime + 0.25);
+        } catch {
+          /* silent */
+        }
+    }, 1000);
+    return () => clearTimeout(h);
+  }, [timer]);
+  const save = (n: Turns) => (setSt(n), put(key, n));
+  const tap = (seat: number) => {
+    save({ ...st, turns: { ...st.turns, [seat]: (st.turns[seat] ?? 0) + 1 }, log: [...st.log, seat].slice(-50) });
+    setPulse(seat);
+    setTimeout(() => setPulse(null), 350);
+  };
+  const minus = (seat: number) => {
+    if (!st.turns[seat]) return;
+    const i = st.log.lastIndexOf(seat);
+    save({ ...st, turns: { ...st.turns, [seat]: st.turns[seat]! - 1 }, log: i >= 0 ? [...st.log.slice(0, i), ...st.log.slice(i + 1)] : st.log });
+  };
+  const undo = () => {
+    const last = st.log.at(-1);
+    if (last !== undefined) save({ ...st, turns: { ...st.turns, [last]: Math.max(0, (st.turns[last] ?? 0) - 1) }, log: st.log.slice(0, -1) });
+  };
+  const all = Array.from({ length: st.seats }, (_, i) => i + 1);
+  const left = all.filter((s) => !st.turns[s]).length;
+  const endLesson = () => save({ ...st, snaps: [...st.snaps, { at: new Date().toISOString(), turns: st.turns }].slice(-30), turns: {}, log: [] });
+  const exportCsv = () => {
+    const rows = [["lesson", "seat", "turns"], ...st.snaps.flatMap((sn) => all.map((seat) => [sn.at.slice(0, 16).replace("T", " "), String(seat), String(sn.turns[seat] ?? 0)]))];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" }));
+    a.download = "speaking-turns.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  const last = st.log.at(-1);
   return (
     <>
-      <div className="row">
-        <label>
-          Seats <input type="number" min={1} max={40} value={st.seats} onChange={(e) => save({ ...st, seats: Math.max(1, Math.min(40, Number(e.target.value) || 1)) })} style={{ width: "5em" }} />
-        </label>
-        <button className="btn ghost small" onClick={() => save({ ...st, turns: {} })}>
-          New lesson
+      <div className="turns-bar">
+        <button className={`pill-btn ${onlyLeft ? "on" : ""}`} aria-pressed={onlyLeft} onClick={() => setOnlyLeft(!onlyLeft)}>
+          {left === 0 ? "Everyone has spoken 🎉" : `${left} left · ${onlyLeft ? "show all" : "show only them"}`}
         </button>
+        <button className="btn ghost small" onClick={undo} disabled={last === undefined}>
+          ↶ Undo{last !== undefined ? ` (seat ${last})` : ""}
+        </button>
+        <span className="turns-timer" aria-live="polite">
+          {timer > 0 ? (
+            <>
+              ⏱️ {Math.floor(timer / 60)}:{String(timer % 60).padStart(2, "0")}{" "}
+              <button className="btn ghost small" onClick={() => setTimer(0)}>
+                Stop
+              </button>
+            </>
+          ) : (
+            [1, 2, 3].map((m) => (
+              <button key={m} className="btn ghost small" onClick={() => setTimer(m * 60)} aria-label={`Talk timer, ${m} minute${m > 1 ? "s" : ""}`}>
+                ⏱️ {m}′
+              </button>
+            ))
+          )}
+        </span>
       </div>
-      <p className="note">{waiting.length ? `Not spoken yet: seats ${waiting.join(", ")}` : "Everyone has spoken. 🎉"}</p>
-      <div className="seat-grid">
-        {Array.from({ length: st.seats }, (_, i) => i + 1).map((s) => (
-          <div key={s} className="seat-tile">
-            <span>
-              Seat {s} · {st.turns[s] ?? 0}
-            </span>
-            <button className="btn small" onClick={() => save({ ...st, turns: { ...st.turns, [s]: (st.turns[s] ?? 0) + 1 } })} aria-label={`Seat ${s} spoke`}>
-              +1
-            </button>
+      <div className="turns-groups">
+        {groupSeats(st.seats, st.layout, st.cols).map((g, gi) => (
+          <div key={gi} className={`turns-group ${st.layout === "rows" ? "row" : "table"}`} aria-label={st.layout === "rows" ? `Row ${gi + 1}` : `Table ${gi + 1}`} role="group">
+            {g
+              .filter((seat) => !onlyLeft || !st.turns[seat])
+              .map((seat) => {
+                const n = st.turns[seat] ?? 0;
+                return (
+                  <div key={seat} className={`turn-seat ${n ? "spoke" : ""} ${pulse === seat ? "pulse" : ""}`}>
+                    <button className="turn-hit" onClick={() => tap(seat)} aria-label={`Seat ${seat} spoke (${n} so far)`}>
+                      <span className="turn-no">{seat}</span>
+                      {n > 0 && <span className="turn-badge">{n}</span>}
+                    </button>
+                    {n > 0 && (
+                      <button className="turn-minus" onClick={() => minus(seat)} aria-label={`Seat ${seat}: take one away`}>
+                        −1
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
           </div>
         ))}
       </div>
+      <details className="card">
+        <summary>Room and lesson settings</summary>
+        <div className="row">
+          <label>
+            Seats <input type="number" min={1} max={40} value={st.seats} onChange={(e) => save({ ...st, seats: Math.max(1, Math.min(40, Number(e.target.value) || 1)) })} style={{ width: "5em" }} />
+          </label>
+          <label>
+            Layout{" "}
+            <select value={st.layout} onChange={(e) => save({ ...st, layout: e.target.value as Layout })}>
+              <option value="rows">Rows</option>
+              <option value="tables4">Tables of 4</option>
+              <option value="tables6">Tables of 6</option>
+            </select>
+          </label>
+          {st.layout === "rows" && (
+            <label>
+              Desks per row <input type="number" min={1} max={10} value={st.cols} onChange={(e) => save({ ...st, cols: Math.max(1, Math.min(10, Number(e.target.value) || 1)) })} style={{ width: "4em" }} />
+            </label>
+          )}
+        </div>
+        <div className="row">
+          <button className="btn ghost small" onClick={() => confirm("Reset every seat's count to zero?") && save({ ...st, turns: {}, log: [] })}>
+            Reset counts
+          </button>
+          <button className="btn small" onClick={endLesson}>
+            End lesson and keep a snapshot
+          </button>
+          <button className="btn ghost small" onClick={exportCsv} disabled={!st.snaps.length}>
+            ⬇️ Export snapshots ({st.snaps.length})
+          </button>
+        </div>
+        <p className="small muted">Seat numbers match the seating plan (/teach/seating). Names are never stored: use the paper plan for those. Snapshots stay on this device until you export them.</p>
+      </details>
     </>
   );
 }

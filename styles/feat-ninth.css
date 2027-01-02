@@ -51,3 +51,21 @@ td.warn { color: #fca5a5; font-weight: 700; }
   .answers { break-before: page; page-break-before: always; }
   .wall-card, .seat-box { color: #000; }
 }
+/* Speaking turns, reworked */
+.tool-top { flex-wrap: wrap; gap: 8px 16px; }
+.turns-bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; background: var(--bg, #14112b); }
+.pill-btn { border-radius: 999px; padding: 10px 16px; font-weight: 800; border: 2px solid #8b7dff; background: transparent; color: inherit; font-size: 1rem; }
+.pill-btn.on { background: #8b7dff; color: #111; }
+.turns-timer { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; }
+.turns-groups { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.turns-group { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); padding: 8px; border-radius: 12px; border: 1px dashed #3b3870; }
+.turns-group.row { grid-column: 1 / -1; }
+.turn-seat { position: relative; }
+.turn-hit { width: 100%; min-height: 72px; border-radius: 12px; border: 2px solid #3b3870; background: #1f1c42; color: inherit; display: grid; place-items: center; cursor: pointer; }
+.turn-seat.spoke .turn-hit { border-color: #22c55e; background: #173326; }
+.turn-no { font-size: 1.5rem; font-weight: 800; }
+.turn-badge { position: absolute; top: 4px; right: 6px; min-width: 1.4rem; padding: 0 4px; border-radius: 999px; background: #22c55e; color: #06220f; font-weight: 800; font-size: .85rem; }
+.turn-minus { position: absolute; bottom: 4px; right: 4px; border: 0; border-radius: 6px; padding: 2px 6px; background: #2b2856; color: inherit; font-size: .8rem; }
+.turn-seat.pulse .turn-hit { animation: turnpulse .3s ease-out; }
+@keyframes turnpulse { from { transform: scale(1.06); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .turn-seat.pulse .turn-hit { animation: none; } }

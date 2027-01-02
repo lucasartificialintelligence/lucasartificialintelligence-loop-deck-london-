@@ -70,6 +70,24 @@ export default function SiteHeader() {
         : "🎙️ You're inside another app (Instagram, WhatsApp…), and the microphone doesn't work here. Tap ⋯ or ⋮ at the top and choose \"Open in browser\" (Chrome or Safari)."}
     </p>
   );
+  // 2 Jan 2027 (review of /teach/turns): teacher and studio tools get a plain tool bar in the tools' own language,
+  // not the learner site's navigation and prices.
+  if (/^\/(teach|studio)(\/|$)/.test(path) && path !== "/teach") {
+    const studio = path.startsWith("/studio");
+    return (
+      <>
+        {warn}
+        <header className="top tool-top" lang="en">
+          <a href={studio ? "/studio" : "/teach"} className="brand">
+            Loop Deck <span>{studio ? "Studio" : "Teachers"}</span>
+          </a>
+          <nav className="topnav" aria-label={studio ? "Studio" : "Teacher tools"}>
+            <a href={studio ? "/studio" : "/teach"}>← {studio ? "All studio tools" : "All teacher tools"}</a>
+          </nav>
+        </header>
+      </>
+    );
+  }
   if (spanishTrack(path, learn, c))
     return (
       <>

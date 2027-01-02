@@ -39,10 +39,23 @@ describe("the twelfth set (2 Jan 2027)", () => {
   it("teacher tools keep seat numbers only and never rank; Portuguese review leaves the queue on a clean line", () => {
     const src = readFileSync("components/Twelfth.tsx", "utf8");
     expect(src).not.toMatch(/pupil name|student name/i);
-    expect(src).toContain("Not spoken yet: seats");
+    expect(src).toContain("left · ");
+    expect(src).toContain("↶ Undo");
+    expect(src).toContain("turn-hit");
     expect(readFileSync("components/Ninth2.tsx", "utf8")).toContain('n < 60 ? [...q, line.pt].slice(-40) : q');
   });
   it("every new page exists", () => {
     for (const p of ["memory-chain", "where-is-it", "shopping-relay", "adaptive-talk", "clarify", "services", "official-calls", "voicemails", "overlap", "sports", "directions", "subjects/glossary", "subjects/label", "subjects/timeline", "subjects/compass", "subjects/word-wall", "subjects/ask-teacher", "last-month", "my-mix", "line-history", "week-goals", "teach/seating", "teach/turns", "teach/vocab-test", "teach/word-of-the-day", "studio/line-length", "studio/translations", "studio/twins", "portuguese/review", "portuguese/numbers"]) expect(existsSync(`app/${p}/page.tsx`), p).toBe(true);
+  });
+});
+
+describe("2 Jan 2027: speaking turns reworked after review", () => {
+  it("rows and tables group seats; teacher pages get a plain tool bar", async () => {
+    const { groupSeats } = await import("../components/Twelfth");
+    expect(groupSeats(10, "tables4", 6)).toEqual([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10]]);
+    expect(groupSeats(7, "rows", 3)).toEqual([[1, 2, 3], [4, 5, 6], [7]]);
+    const h = readFileSync("components/SiteHeader.tsx", "utf8");
+    expect(h).toContain("All teacher tools");
+    expect(readFileSync("styles/feat-ninth.css", "utf8")).toMatch(/prefers-reduced-motion: reduce\) \{ \.turn-seat\.pulse/);
   });
 });
