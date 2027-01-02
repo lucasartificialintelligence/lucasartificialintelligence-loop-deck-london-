@@ -28,6 +28,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       </ul>
       <ul className="plain">
         <li>
+          <a href={`/subjects/glossary${q}`}>🔎 {en ? "Search every subject word" : "Busca cualquier palabra de las asignaturas"}</a>
+        </li>
+        <li>
+          <a href={`/subjects/label${q}`}>🏷️ {en ? "Label the diagram by voice" : "Etiqueta el dibujo hablando"}</a>
+        </li>
+        <li>
+          <a href={`/subjects/timeline${q}`}>📜 {en ? "History timeline by voice" : "Línea del tiempo hablando"}</a>
+        </li>
+        <li>
+          <a href={`/subjects/compass${q}`}>🧭 {en ? "Compass and map" : "Brújula y mapa"}</a>
+        </li>
+        <li>
+          <a href={`/subjects/ask-teacher${q}`}>🙋 {en ? "Asking the teacher for help" : "Pedir ayuda al profesor"}</a>
+        </li>
+        <li>
           <a href={`/subjects/quiz${q}`}>🎯 {en ? "Word quiz: hear the meaning, say the word" : "Concurso: oye el significado y di la palabra"}</a>
         </li>
         <li>

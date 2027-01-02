@@ -84,7 +84,7 @@ export function AbLesson({ id }: { id: string }) {
   );
 }
 
-export function PtPilotCourse() {
+export function PtPilotCourse({ units = PT_UNITS }: { units?: { id: string; title: string; lines: { pt: string; en: string; sounds: string }[] }[] } = {}) {
   const [u, setU] = useState(0);
   const [i, setI] = useState(0);
   const [kind, setKind] = useState<"pt-PT" | "pt-BR" | "none" | null>(null);
@@ -102,7 +102,7 @@ export function PtPilotCourse() {
       if (typeof speechSynthesis !== "undefined") speechSynthesis.removeEventListener?.("voiceschanged", pick);
     };
   }, []);
-  const unit = PT_UNITS[u]!;
+  const unit = units[u]!;
   const line = unit.lines[i]!;
   const fresh = () => {
     ctl.current?.abort();
@@ -114,7 +114,16 @@ export function PtPilotCourse() {
     setBusy(true);
     try {
       const r = await hearPt(line.pt, fresh());
-      setRes({ n: honestCap(r.share * 100, r.share >= 0.7), heard: r.heard });
+      const n = honestCap(r.share * 100, r.share >= 0.7);
+      setRes({ n, heard: r.heard });
+      // 2 Jan 2027 (#29): missed lines come back on /portuguese/review; a clean one leaves the queue.
+      try {
+        const k = "loopdeck.pt.missed";
+        const q = (JSON.parse(localStorage.getItem(k) || "[]") as string[]).filter((x) => x !== line.pt);
+        localStorage.setItem(k, JSON.stringify(n < 60 ? [...q, line.pt].slice(-40) : q));
+      } catch {
+        /* not kept */
+      }
     } catch {
       setRes({ n: 0, heard: "" });
     }
@@ -126,7 +135,7 @@ export function PtPilotCourse() {
       {kind === "none" && <p className="note">This phone has no Portuguese voice, so you'll see the lines and the sounds-like guide but won't hear them. Adding a Portuguese voice in your phone's settings fixes that.</p>}
       {kind === "pt-BR" && <p className="note">This phone only has a Brazilian Portuguese voice. It's understandable, but Portugal sounds different: vowels are swallowed and many s's sound like «sh».</p>}
       <div className="chips">
-        {PT_UNITS.map((x, k) => (
+        {units.map((x, k) => (
           <button key={x.id} className={`rp-chip small ${k === u ? "on" : ""}`} aria-pressed={k === u} onClick={() => go(k, 0)}>
             {x.title}
           </button>

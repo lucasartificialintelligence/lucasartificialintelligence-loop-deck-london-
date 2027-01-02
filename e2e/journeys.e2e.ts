@@ -676,3 +676,31 @@ test("2 Jan 2027, the eleventh set: twist, kinder, news, homework code, subjects
   await page.getByRole("button", { name: /Um café, por favor/ }).click();
   await expect(page.getByText("Mais alguma coisa?")).toBeVisible();
 });
+
+test("2 Jan 2027, the twelfth set: memory chain, drawn room, diagram, glossary, directions, teacher sheets, studio checks, Portuguese numbers", async ({ page }) => {
+  await page.goto("/memory-chain?c=es");
+  await page.getByText("Peek at the chain").click();
+  await expect(page.getByText("Fui al mercado y compré pan.")).toBeVisible();
+  await page.getByRole("button", { name: /Add the next item/ }).click();
+  await expect(page.getByText("Fui al mercado y compré pan y leche.")).toBeVisible();
+  await page.goto("/where-is-it");
+  await expect(page.getByRole("img", { name: /Una habitación/ })).toBeVisible();
+  await page.goto("/subjects/label?c=es");
+  await expect(page.getByRole("img", { name: "The cell" })).toBeVisible();
+  await expect(page.getByText("What is number 1?")).toBeVisible();
+  await page.goto("/subjects/glossary");
+  await page.getByLabel(/Busca una palabra/).fill("núcleo");
+  await expect(page.getByRole("cell", { name: "nucleus" }).first()).toBeVisible();
+  await page.goto("/directions?c=es");
+  await page.getByRole("button", { name: "The park" }).click();
+  await expect(page.getByText("✅")).toBeVisible();
+  await page.goto("/teach/turns");
+  await page.getByRole("button", { name: "Seat 2 spoke" }).click();
+  await expect(page.getByText(/Not spoken yet: seats 1, 3,/)).toBeVisible();
+  await page.goto("/teach/vocab-test");
+  await expect(page.getByRole("heading", { name: "Answers" })).toBeVisible();
+  await page.goto("/studio/twins");
+  await expect(page.getByText(/same number of items on both courses|sets differ in size/)).toBeVisible();
+  await page.goto("/portuguese/numbers");
+  await expect(page.getByText("Quatro, cinco, seis.")).toBeVisible();
+});

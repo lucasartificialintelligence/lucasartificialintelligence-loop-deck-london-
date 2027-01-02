@@ -33,3 +33,21 @@
 .panel-pic { font-size: 3rem; line-height: 1.2; }
 .panel figcaption { font-weight: 700; }
 td.warn { color: #fca5a5; font-weight: 700; }
+/* The twelfth set */
+.scene { position: relative; width: 100%; max-width: 520px; aspect-ratio: 4 / 3; margin: 12px auto; border-radius: 14px; background: linear-gradient(#24214a, #1a1838); border: 2px solid #3b3870; }
+.scene-item { position: absolute; transform: translate(-50%, -50%); font-size: clamp(1.8rem, 7vw, 3rem); line-height: 1; }
+.scene-n { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #fff; color: #111; font-size: 1rem; }
+.diagram { display: block; width: 100%; max-width: 420px; margin: 12px auto; background: #14112b; border-radius: 14px; }
+.wall { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+.wall-card { display: grid; gap: 4px; padding: 18px; border-radius: 14px; border: 3px solid currentColor; text-align: center; }
+.wall-card span:first-child { font-size: 1.8rem; font-weight: 800; }
+.wall-card span:last-child { font-size: 1.3rem; opacity: .85; }
+.seats { display: grid; gap: 8px; max-width: 720px; margin: 0 auto; }
+.seat-box { border: 2px solid currentColor; border-radius: 8px; padding: 14px 4px; text-align: center; font-weight: 800; font-size: 1.2rem; }
+.wotd-word { font-size: clamp(2rem, 9vw, 4rem); font-weight: 800; margin: 0; text-align: center; }
+.wotd-word.es { font-size: clamp(1.5rem, 6vw, 2.6rem); opacity: .85; }
+.test-line { margin: 10px 0; font-size: 1.1rem; }
+@media print {
+  .answers { break-before: page; page-break-before: always; }
+  .wall-card, .seat-box { color: #000; }
+}
